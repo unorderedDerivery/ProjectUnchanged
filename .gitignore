@@ -1,0 +1,18 @@
+# Unreal generated
+Binaries/
+DerivedDataCache/
+Intermediate/
+Saved/
+Plugins/*/Binaries/
+Plugins/*/Intermediate/
+
+# Packaged game, clip and submission bundle
+Build/
+
+# IDE and generated project files
+.vs/
+.idea/
+*.sln
+*.slnx
+*.suo
+*.user

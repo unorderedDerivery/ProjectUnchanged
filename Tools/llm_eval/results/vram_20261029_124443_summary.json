@@ -1,0 +1,57 @@
+﻿{
+    "stamp":  "20261029_124443",
+    "gameStillRunningAtEnd":  true,
+    "gpuTotalIdleMiB":  823,
+    "gameOnly":  {
+                     "samples":  7,
+                     "gameMax":  2212,
+                     "ollamaMax":  0,
+                     "gpuTotalMax":  3046
+                 },
+    "runs":  [
+                 {
+                     "run":  "gemma4:e2b-it-q4_K_M, gpu, on",
+                     "from":  "\/Date(1793245583962)\/",
+                     "to":  "\/Date(1793245617450)\/",
+                     "vram":  {
+                                  "samples":  12,
+                                  "gameMax":  2212,
+                                  "ollamaMax":  0,
+                                  "gpuTotalMax":  6167
+                              }
+                 },
+                 {
+                     "run":  "gemma4:e2b-it-q4_K_M, gpu, off",
+                     "from":  "\/Date(1793245627582)\/",
+                     "to":  "\/Date(1793245640465)\/",
+                     "vram":  {
+                                  "samples":  5,
+                                  "gameMax":  2212,
+                                  "ollamaMax":  0,
+                                  "gpuTotalMax":  6167
+                              }
+                 },
+                 {
+                     "run":  "gemma4:e2b-it-q4_K_M, cpu, off",
+                     "from":  "\/Date(1793245649613)\/",
+                     "to":  "\/Date(1793245705914)\/",
+                     "vram":  {
+                                  "samples":  20,
+                                  "gameMax":  2212,
+                                  "ollamaMax":  0,
+                                  "gpuTotalMax":  3046
+                              }
+                 },
+                 {
+                     "run":  "gemma4:e2b-it-q4_K_M, cpu, on",
+                     "from":  "\/Date(1793245715218)\/",
+                     "to":  "\/Date(1793245858475)\/",
+                     "vram":  {
+                                  "samples":  51,
+                                  "gameMax":  2213,
+                                  "ollamaMax":  0,
+                                  "gpuTotalMax":  3046
+                              }
+                 }
+             ]
+}

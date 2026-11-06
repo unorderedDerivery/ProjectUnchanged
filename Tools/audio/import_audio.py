@@ -1,0 +1,29 @@
+# Imports Tools/audio/wav/*.wav into /Game/Unchanged/Audio. Run by the editor commandlet:
+# UnrealEditor-Cmd.exe ProjectUnchanged.uproject -run=pythonscript -script="Tools/audio/import_audio.py" -unattended -nullrhi
+
+import glob
+import os
+import unreal
+
+SRC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "wav")
+DEST = "/Game/Unchanged/Audio"
+LOOPING = {"SW_Ambience"}
+
+tasks = []
+for path in glob.glob(os.path.join(SRC, "*.wav")):
+    task = unreal.AssetImportTask()
+    task.filename = path
+    task.destination_path = DEST
+    task.replace_existing = True
+    task.automated = True
+    task.save = True
+    tasks.append(task)
+
+unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks(tasks)
+
+for name in LOOPING:
+    wave = unreal.load_asset(DEST + "/" + name)
+    wave.set_editor_property("looping", True)
+    unreal.EditorAssetLibrary.save_loaded_asset(wave)
+
+print("imported", len(tasks), "sounds")

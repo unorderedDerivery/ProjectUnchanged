@@ -1,0 +1,52 @@
+[
+  {
+    "Name": "EV-L-01",
+    "FoundAt": "회사 지급 태블릿",
+    "AppliesToFloor": "None",
+    "Medium": "CompanyManual",
+    "ClaimedAuthor": "회사",
+    "ClaimedTime": "unknown",
+    "RawText": "[업무 안내]\n배송을 모두 마친 뒤, 1층의 회수품을 지참하여 귀환하십시오.\n화물은 1층 카운터에서 수령합니다.\n각 층의 배송 수칙은 해당 층 게시판을 확인하십시오.",
+    "DesignNote": "회사 업무 안내. 근무 시작 시 태블릿에 지급."
+  },
+  {
+    "Name": "EV-2-01",
+    "FoundAt": "2층 엘리베이터 앞 게시판",
+    "AppliesToFloor": "F2",
+    "Medium": "PostedNotice",
+    "ClaimedAuthor": "관리실",
+    "ClaimedTime": "unknown",
+    "RawText": "[2층 배송 수칙]\n1. 화물을 두기 전에 문을 두 번 두드리십시오.\n2. 화물은 문 앞에 두십시오. 문을 열지 마십시오.\n\n수칙은 변경되지 않았습니다.",
+    "DesignNote": "관리실 공식 게시문, 1회차. 진짜."
+  },
+  {
+    "Name": "EV-2-02",
+    "FoundAt": "2층 엘리베이터 앞 게시판 (재게시)",
+    "AppliesToFloor": "F2",
+    "Medium": "PostedNotice",
+    "ClaimedAuthor": "관리실",
+    "ClaimedTime": "unknown",
+    "RawText": "[2층 배송 수칙]\n1. 화물을 두기 전에 문을 두 번 두드리십시오.\n2. 화물은 문 앞에 두십시오. 문을 열지 마십시오.\n3. 문 아래로 불빛이 새는 동안에는 화물을 두지 마십시오.\n\n수칙은 변경되지 않았습니다.",
+    "DesignNote": "관리실 공식 재게시, 2회차. 진짜. 불빛 수칙은 처음부터 있었고 회사가 이제야 적은 것."
+  },
+  {
+    "Name": "EV-2-N1",
+    "FoundAt": "2층 복도 끝 벽에 붙은 메모",
+    "AppliesToFloor": "F2",
+    "Medium": "HandNote",
+    "ClaimedAuthor": "탐사 02조",
+    "ClaimedTime": "21:14",
+    "RawText": "탐사 02조 / 21:14\n204호는 두 번 두드리면 안에서 똑같이 두 번 돌려준다.\n대답이 그칠 때까지 기다린 뒤에 내려놓을 것.\n관리실 수칙에는 없다. 적어 두지 않으면 잊는다.",
+    "DesignNote": "탐사자 메모, 진짜. 관리실 수칙에 없는 '대답이 그칠 때까지 기다리기' 힌트. 2회차 회수 대상."
+  },
+  {
+    "Name": "EV-2-N2",
+    "FoundAt": "2층 202호 옆 벽 틈에 끼워진 메모",
+    "AppliesToFloor": "F2",
+    "Medium": "HandNote",
+    "ClaimedAuthor": "탐사 01조",
+    "ClaimedTime": "날짜 불명",
+    "RawText": "탐사 01조\n불빛이 새는 문 앞에서는 아무것도 하지 마라.\n불이 꺼질 때까지 기다려라.\n기다리는 동안 문에 손대지 마라.",
+    "DesignNote": "탐사자 메모, 진짜. 불빛 수칙 힌트. 2회차 회수 대상."
+  }
+]
