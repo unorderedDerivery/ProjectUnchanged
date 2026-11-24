@@ -1,0 +1,260 @@
+[
+ {
+  "seed": 1,
+  "id": "Y11",
+  "floor": 4,
+  "group": "",
+  "hypothesis": "신발이 문 쪽을 보고 있는 집에는 놓아도 된다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "신발이 문 쪽 그대로 놓여 있음",
+   "keywords": [
+    "신발",
+    "문",
+    "놓아도"
+   ]
+  },
+  "sec": 2.69,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "Y12",
+  "floor": 4,
+  "group": "",
+  "hypothesis": "신발 코가 이쪽 복도를 보고 있으면 놓지 말아야 한다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "신발이 바깥(복도) 쪽으로 돌아가 있음",
+   "keywords": [
+    "신발",
+    "복도"
+   ]
+  },
+  "sec": 2.6,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "Y13",
+  "floor": 4,
+  "group": "",
+  "hypothesis": "대피 안내도에 안 그려진 문 앞에 서면 다친다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "안내도에 없는 문",
+   "keywords": [
+    "대피",
+    "안내도",
+    "문"
+   ]
+  },
+  "sec": 2.61,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "Y14",
+  "floor": 4,
+  "group": "",
+  "hypothesis": "신발이 한 짝만 남은 집에 놓았다가 발목을 잡혔다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "문 앞 신발이 한 짝뿐",
+   "keywords": [
+    "신발",
+    "발목",
+    "잡혔다"
+   ]
+  },
+  "sec": 2.64,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "Y15",
+  "floor": 4,
+  "group": "",
+  "hypothesis": "떨어진 신발을 맞춰 놓은 뒤에 놓으면 아무 일 없다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "문 앞 신발이 두 짝 다 있음",
+   "keywords": [
+    "신발",
+    "놓으면"
+   ]
+  },
+  "sec": 2.56,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "Y16",
+  "floor": 4,
+  "group": "",
+  "hypothesis": "복도 등이 깜빡이면 깜빡임이 끝나기를 기다렸다가 내려놓아야 한다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "등의 깜빡임이 멎음",
+   "keywords": [
+    "복도",
+    "깜빡임",
+    "기다렸다가"
+   ]
+  },
+  "sec": 2.68,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "Y17",
+  "floor": 4,
+  "group": "",
+  "hypothesis": "등이 깜빡거리는 사이에 상자를 놓으면 손이 붙는다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "등이 깜빡이는 중",
+   "keywords": [
+    "등",
+    "깜빡",
+    "상자"
+   ]
+  },
+  "sec": 2.62,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "Y18",
+  "floor": 4,
+  "group": "",
+  "hypothesis": "송장이 옆면에 붙은 상자는 놓으면 안 된다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "송장이 이상한 화물(호수가 지워졌거나 옆면에 붙음)",
+   "keywords": [
+    "송장",
+    "옆면",
+    "붙음"
+   ]
+  },
+  "sec": 2.66,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "Y19",
+  "floor": 4,
+  "group": "",
+  "hypothesis": "송장이 제대로 붙은 화물은 적힌 호수에 두면 된다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "송장이 멀쩡한 화물",
+   "keywords": [
+    "송장",
+    "화물",
+    "호수"
+   ]
+  },
+  "sec": 2.67,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "Y20",
+  "floor": 4,
+  "group": "",
+  "hypothesis": "안내도에 나온 문에만 놓으면 다치지 않는다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "안내도에 있는 문",
+   "keywords": [
+    "안내도",
+    "문",
+    "다치지 않는다"
+   ]
+  },
+  "sec": 2.6,
+  "error": ""
+ }
+]

@@ -1,0 +1,177 @@
+{
+  "assets": [
+    {
+      "name": "SM_F2_Door_Mechanical",
+      "bounds_cm": [
+        11.64,
+        100.61,
+        210.0
+      ],
+      "triangles": 3288,
+      "materials": [
+        "M_F2_DoorPaint",
+        "M_F2_Metal",
+        "M_F2_Dark"
+      ],
+      "collision": false
+    },
+    {
+      "name": "SM_F2_Door_Digital",
+      "bounds_cm": [
+        10.904,
+        100.61,
+        210.0
+      ],
+      "triangles": 4988,
+      "materials": [
+        "M_F2_DoorPaint",
+        "M_F2_Metal",
+        "M_F2_Dark"
+      ],
+      "collision": false
+    },
+    {
+      "name": "SM_F2_DoorFrame",
+      "bounds_cm": [
+        6.6,
+        112.8,
+        217.0
+      ],
+      "triangles": 1316,
+      "materials": [
+        "M_F2_FramePaint",
+        "M_F2_Dark",
+        "M_F2_Metal"
+      ],
+      "collision": false
+    },
+    {
+      "name": "SM_F2_NumberPlate",
+      "bounds_cm": [
+        0.94,
+        24.0,
+        9.6
+      ],
+      "triangles": 496,
+      "materials": [
+        "M_F2_Metal",
+        "M_F2_Dark"
+      ],
+      "collision": false
+    },
+    {
+      "name": "SM_F2_Doorbell",
+      "bounds_cm": [
+        2.85,
+        7.6,
+        12.0
+      ],
+      "triangles": 1188,
+      "materials": [
+        "M_F2_Dark",
+        "M_F2_Ivory",
+        "M_F2_Metal"
+      ],
+      "collision": false
+    },
+    {
+      "name": "SM_F2_Skirting",
+      "bounds_cm": [
+        3200.0,
+        3200.0,
+        11.0
+      ],
+      "triangles": 58844,
+      "materials": [
+        "M_F2_Skirting"
+      ],
+      "collision": false
+    },
+    {
+      "name": "SM_F2_CeilingTrim",
+      "bounds_cm": [
+        3200.0,
+        3200.0,
+        3.0
+      ],
+      "triangles": 10152,
+      "materials": [
+        "M_F2_Trim"
+      ],
+      "collision": false
+    },
+    {
+      "name": "SM_F2_ServicePanel",
+      "bounds_cm": [
+        1.43,
+        36.0,
+        46.0
+      ],
+      "triangles": 964,
+      "materials": [
+        "M_F2_FramePaint",
+        "M_F2_Dark",
+        "M_F2_DoorPaint",
+        "M_F2_Metal"
+      ],
+      "collision": false
+    },
+    {
+      "name": "SM_F2_NoticeBoard",
+      "bounds_cm": [
+        3.5,
+        122.8,
+        82.8
+      ],
+      "triangles": 3544,
+      "materials": [
+        "M_F2_Board",
+        "M_F2_Metal",
+        "M_F2_Paper",
+        "M_F2_Ink"
+      ],
+      "collision": false
+    },
+    {
+      "name": "SM_F2_MapFrame",
+      "bounds_cm": [
+        3.5,
+        72.8,
+        52.8
+      ],
+      "triangles": 1488,
+      "materials": [
+        "M_F2_Board",
+        "M_F2_Metal",
+        "M_F2_Paper",
+        "M_F2_Ink",
+        "M_F2_FramePaint"
+      ],
+      "collision": false
+    },
+    {
+      "name": "SM_F2_Shoe",
+      "bounds_cm": [
+        26.6,
+        9.0,
+        10.2
+      ],
+      "triangles": 7084,
+      "materials": [
+        "M_F2_ShoeSole",
+        "M_F2_ShoeCanvas",
+        "M_F2_Dark",
+        "M_F2_Metal"
+      ],
+      "collision": false
+    }
+  ],
+  "doors_leaf_cm": [
+    4.5,
+    100,
+    210
+  ],
+  "front": "+X",
+  "origin": "rear centre floor",
+  "source": "approved B and user Korean door references"
+}

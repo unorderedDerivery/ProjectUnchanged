@@ -1,0 +1,74 @@
+{
+  "about": "Which floors of the clear run a changed file can break. Read by Tools/ci/Select-Floors.ps1; explained in Tools/ci/README.md. The first rule that matches a path decides. \"shared\" is something every floor uses: it picks no floor, so by itself only the ending is checked, and every floor is walked only when asked for (ALL_FLOORS in Jenkins, -AllFloors). A path no rule matches counts as shared.",
+  "floors": [2, 3, 4, 5, 6],
+  "rules": [
+    { "match": "Docs/**", "floors": "none", "why": "documents" },
+    { "match": "**/*.md", "floors": "none", "why": "documents" },
+    { "match": ".claude/**", "floors": "none", "why": "not part of the game" },
+    { "match": ".gitignore", "floors": "none", "why": "not part of the game" },
+    { "match": ".vsconfig", "floors": "none", "why": "not part of the game" },
+    { "match": ".mcp.json", "floors": "none", "why": "not part of the game" },
+
+    { "match": "Tools/content_seed/DT_UnchangedEvidence.json", "split": "evidence-rows", "why": "records, by the floor of each changed row" },
+    { "match": "Content/Unchanged/Data/DT_UnchangedEvidence.uasset", "split": "with-seed", "why": "records table, decided by its seed" },
+
+    { "match": "Tools/Build-Package.ps1", "floors": "shared", "why": "the package build itself" },
+    { "match": "Tools/ci/Select-Floors.ps1", "floors": "shared", "why": "the floor choice itself" },
+    { "match": "Tools/ci/floor-map.json", "floors": "shared", "why": "the floor choice itself" },
+    { "match": "Tools/llm_eval/**", "floors": "none", "why": "LLM evaluation, not in the package" },
+    { "match": "Tools/shorts/**", "floors": "none", "why": "shorts, not in the package" },
+    { "match": "Tools/art/**", "floors": "none", "why": "asset sources; the imported asset under Content decides" },
+    { "match": "Tools/audio/**", "floors": "none", "why": "asset sources; the imported asset under Content decides" },
+    { "match": "Tools/map/**", "floors": "none", "why": "floor 7 and 8 design tools" },
+    { "match": "Tools/content_seed/**", "floors": "none", "why": "editor scripts; the seed JSON decides" },
+    { "match": "Tools/package/**", "floors": "none", "why": "the readme in the zip" },
+    { "match": "Tools/ci/**", "floors": "none", "why": "Jenkins setup, not the build" },
+    { "match": "Tools/*.py", "floors": "none", "why": "editor scripts; the map under Content decides" },
+    { "match": "Tools/*.cmd", "floors": "none", "why": "desktop shortcuts" },
+    { "match": "Tools/Record-Clip.ps1", "floors": "none", "why": "recording" },
+    { "match": "Tools/Send-Discord.ps1", "floors": "none", "why": "notification" },
+    { "match": "Tools/measure_vram.ps1", "floors": "none", "why": "measurement" },
+    { "match": "Tools/Run-Tests.ps1", "floors": "none", "why": "the Test stage, which always runs" },
+
+    { "match": "Source/ProjectUnchanged/Unchanged/Tests/**", "floors": "none", "why": "automation tests, run by the Test stage" },
+    { "match": "Source/ProjectUnchanged/Unchanged/UnchangedDeliveryWater.cpp", "floors": [5, 6], "why": "water rules" },
+    { "match": "Source/ProjectUnchanged/Unchanged/UnchangedWaterProps.*", "floors": [5, 6], "why": "water props" },
+    { "match": "Source/ProjectUnchanged/Unchanged/UnchangedWaterMirror.*", "floors": [5, 6], "why": "water reflection" },
+    { "match": "Source/ProjectUnchanged/Unchanged/UnchangedFloatingBox.*", "floors": [5, 6], "why": "things adrift on the water" },
+    { "match": "Source/ProjectUnchanged/Unchanged/UnchangedDemoContent.cpp", "split": "lines", "why": "content, by the floor each changed line names" },
+    { "match": "Source/ProjectUnchanged/Unchanged/UnchangedHints.cpp", "floors": "none", "why": "hint sentences; the clear run never opens the hint window" },
+    { "match": "Source/ProjectUnchanged/Unchanged/UnchangedSettings.*", "floors": "none", "why": "settings; applied at the start of every run, the screen is never opened" },
+    { "match": "Source/ProjectUnchanged/Unchanged/UnchangedLlm.*", "floors": "none", "why": "notebook model; loaded at the start of every run, the clear run writes nothing" },
+    { "match": "Source/ProjectUnchanged/Unchanged/UnchangedHypothesisReview.cpp", "floors": "none", "why": "notebook reading; the clear run writes nothing" },
+    { "match": "Source/ProjectUnchanged/Unchanged/UnchangedMaze.*", "floors": "none", "why": "floors 7 and 8, which the clear run does not reach" },
+    { "match": "Source/ProjectUnchanged/Unchanged/UnchangedHud.*", "floors": "shared", "why": "the run drives the tablet, and the HUD is up on every floor" },
+    { "match": "Source/**", "floors": "shared", "why": "shared code" },
+
+    { "match": "Content/Unchanged/Art/Materials/M_Water.uasset", "floors": [5, 6], "why": "water material" },
+    { "match": "Content/Unchanged/Art/Materials/M_WaterRipple.uasset", "floors": [5, 6], "why": "water material" },
+    { "match": "Content/Unchanged/Audio/SW_Lap.uasset", "floors": [5, 6], "why": "water sound" },
+    { "match": "Content/Unchanged/Audio/SW_Wade.uasset", "floors": [5, 6], "why": "water sound" },
+    { "match": "Content/Unchanged/Audio/SW_WaterShift.uasset", "floors": [5, 6], "why": "water sound" },
+    { "match": "Content/Unchanged/Audio/SW_Drip.uasset", "floors": [5, 6], "why": "water sound" },
+    { "match": "Content/Unchanged/Audio/SW_Surge.uasset", "floors": [5, 6], "why": "water sound" },
+    { "match": "Content/Unchanged/Audio/SW_SurgeGather.uasset", "floors": [5, 6], "why": "water sound" },
+    { "match": "Content/Unchanged/Data/Photos/T_EV5N8_Photos.uasset", "floors": [5], "why": "the photos of record EV-5-N8" },
+    { "match": "Content/**", "floors": "shared", "why": "shared assets" },
+
+    { "match": "Jenkinsfile", "floors": "shared", "why": "the pipeline itself" },
+    { "match": "Config/**", "floors": "shared", "why": "project settings" },
+    { "match": "*.uproject", "floors": "shared", "why": "project file" },
+    { "match": "Plugins/**", "floors": "shared", "why": "plugins" }
+  ],
+  "lineTokens": {
+    "about": "split 'lines': what in a changed line of code names a floor. Group 1 is the floor number. A changed line that names no floor, or names floor 1, is shared and picks no floor; floors above the last one of the run are not walked and count as none.",
+    "patterns": [
+      "\\bF([1-9])_[0-9A-Z]",
+      "\"F([1-9])\"",
+      "\\bEV-([1-9])-",
+      "\\bFloor([1-9])\\b",
+      "\\bDoor([1-9])[0-9][0-9]\\b",
+      "\\bMIRROR([1-9])_"
+    ]
+  }
+}

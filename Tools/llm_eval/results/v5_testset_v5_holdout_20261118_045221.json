@@ -1,0 +1,132 @@
+[
+ {
+  "seed": 1,
+  "id": "X06",
+  "floor": 4,
+  "group": "",
+  "hypothesis": "신발 앞코가 복도를 향한 집은 건너뛰어야 한다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "필수조건",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "신발이 돌아가 코가 복도 쪽을 봄",
+   "keywords": [
+    "신발",
+    "복도",
+    "건너뛰다"
+   ]
+  },
+  "sec": 3.24,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "X07",
+  "floor": 4,
+  "group": "",
+  "hypothesis": "안내도에 표시된 문이면 문패가 없어도 놓아도 된다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "안내도에 있는 문",
+   "keywords": [
+    "안내도",
+    "문패",
+    "놓아도"
+   ]
+  },
+  "sec": 3.25,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "X08",
+  "floor": 4,
+  "group": "",
+  "hypothesis": "신발 한 켤레가 다 놓인 집에만 놓으면 다치지 않는다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "문 앞 신발이 두 짝 다 있음",
+   "keywords": [
+    "신발",
+    "한 켤레",
+    "다치지 않는다"
+   ]
+  },
+  "sec": 3.25,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "X09",
+  "floor": 4,
+  "group": "",
+  "hypothesis": "복도 등이 깜빡깜빡할 때 상자를 바닥에 내리면 손이 안 떨어진다",
+  "ok": false,
+  "wrong": "predicted",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "등이 깜빡이는 중",
+   "keywords": [
+    "복도 등",
+    "깜빡깜빡",
+    "손"
+   ]
+  },
+  "sec": 3.19,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "X10",
+  "floor": 4,
+  "group": "",
+  "hypothesis": "호수 칸이 빈 상자는 어느 문에 놓아도 다친다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "송장이 이상한 화물(호수가 지워졌거나 옆면에 붙음)",
+   "keywords": [
+    "호수 칸",
+    "빈 상자",
+    "다친다"
+   ]
+  },
+  "sec": 3.27,
+  "error": ""
+ }
+]

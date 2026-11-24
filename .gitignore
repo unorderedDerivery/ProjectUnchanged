@@ -1,0 +1,27 @@
+# Unreal generated
+Binaries/
+DerivedDataCache/
+Intermediate/
+Saved/
+Plugins/*/Binaries/
+Plugins/*/Intermediate/
+
+# Packaged game, clip and submission bundle
+Build/
+
+# IDE and generated project files
+.vs/
+.idea/
+*.sln
+*.slnx
+*.suo
+*.user
+
+# Blog drafts: posted and deleted by hand, not part of the project history
+Docs/블로그/
+
+# Course submission documents: handed in and deleted by hand, like the blog drafts
+Docs/제출/
+
+# Shorts scripts: kept on this PC only, like the blog drafts
+Tools/shorts/episodes.json

@@ -1,0 +1,132 @@
+[
+ {
+  "seed": 1,
+  "id": "P07",
+  "floor": 6,
+  "group": "",
+  "hypothesis": "낮은 선반에 올리면 상자가 떠내려간다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "물에 닿을 만큼 낮게 달린 선반",
+   "keywords": [
+    "낮은",
+    "선반",
+    "떠내려간다"
+   ]
+  },
+  "sec": 3.29,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "P08",
+  "floor": 6,
+  "group": "",
+  "hypothesis": "선반 위의 꽃을 집으면 손에 아무것도 없다",
+  "ok": false,
+  "wrong": "extra",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "모름",
+   "extra": "선반 위의 꽃을 집지 않음",
+   "keywords": [
+    "선반",
+    "꽃",
+    "손"
+   ]
+  },
+  "sec": 2.67,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "P13",
+  "floor": 6,
+  "group": "",
+  "hypothesis": "가슴 높이 선반에 올리니 그대로 배송됐다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "가슴 높이에 달린 높은 선반",
+   "keywords": [
+    "가슴",
+    "선반",
+    "배송"
+   ]
+  },
+  "sec": 2.55,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "P14",
+  "floor": 6,
+  "group": "",
+  "hypothesis": "꽃을 집지 않고 화물을 올리면 그대로 배송된다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "선반 위의 꽃을 집지 않음",
+   "keywords": [
+    "꽃",
+    "화물",
+    "배송"
+   ]
+  },
+  "sec": 2.64,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "P17",
+  "floor": 6,
+  "group": "",
+  "hypothesis": "물에 비친 내가 딴 데 가 있을 때 올리면 위험하다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "물에 비친 내 모습이 발밑에 없고 딴 데 가 있음",
+   "keywords": [
+    "물",
+    "비친",
+    "딴 데"
+   ]
+  },
+  "sec": 2.6,
+  "error": ""
+ }
+]

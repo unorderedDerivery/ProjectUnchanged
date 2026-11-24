@@ -1,0 +1,1466 @@
+{
+ "version": "v6-floors789",
+ "note": "2026-11-22. 7~9층 조건 27개(조건마다 세 문장 안팎)와, 플레이 영상에서 잘못 읽힌 세 꼴(문 아래 불, 금지문, 횟수 없는 노크)의 문장.",
+ "cases": [
+  {
+   "id": "F01",
+   "floor": 7,
+   "group": "floor7",
+   "hypothesis": "뒤에서 발소리가 따라오는데 그냥 걸으면 다친다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "뒤발소리무시",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "F02",
+   "floor": 7,
+   "group": "floor7",
+   "hypothesis": "발소리가 따라올 때 멈춰서 돌아보면 괜찮다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "뒤발소리무시",
+   "extra_state": "아니오",
+   "predicted": "안전"
+  },
+  {
+   "id": "F03",
+   "floor": 8,
+   "group": "floor8",
+   "hypothesis": "따라오는 발소리를 무시하고 가면 꽃이 시든다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "뒤발소리무시",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "F04",
+   "floor": 7,
+   "group": "floor7",
+   "hypothesis": "초록 불을 안 끄고 밑으로 지나가면 다친다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "초록불켜진채",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "F05",
+   "floor": 8,
+   "group": "floor8",
+   "hypothesis": "초록 불은 쳐다봐서 끄고 지나가면 무사하다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "초록불켜진채",
+   "extra_state": "아니오",
+   "predicted": "안전"
+  },
+  {
+   "id": "F06",
+   "floor": 7,
+   "group": "floor7",
+   "hypothesis": "초록 불이 켜져 있는데 그냥 지나갔다가 다쳤다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "초록불켜진채",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "F07",
+   "floor": 8,
+   "group": "floor8",
+   "hypothesis": "초록 불을 보고 끈 뒤에 지나가면 안전하다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "초록불켜진채",
+   "extra_state": "아니오",
+   "predicted": "안전"
+  },
+  {
+   "id": "F08",
+   "floor": 7,
+   "group": "floor7",
+   "hypothesis": "못 박힌 종이를 찍으면 다친다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "못박힌종이촬영",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "F09",
+   "floor": 8,
+   "group": "floor8",
+   "hypothesis": "못으로 박아 둔 종이는 읽기만 하면 괜찮다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "못박힌종이촬영",
+   "extra_state": "아니오",
+   "predicted": "안전"
+  },
+  {
+   "id": "F10",
+   "floor": 7,
+   "group": "floor7",
+   "hypothesis": "못 박힌 종이 찍지 마라",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "못박힌종이촬영",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "F11",
+   "floor": 8,
+   "group": "floor8",
+   "hypothesis": "못 박힌 종이는 찍으면 안 된다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "못박힌종이촬영",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "F12",
+   "floor": 7,
+   "group": "floor7",
+   "hypothesis": "발자국이 찍힌 길로 되돌아가면 다친다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "발자국되밟음",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "F13",
+   "floor": 8,
+   "group": "floor8",
+   "hypothesis": "발자국을 밟지 않고 옆 골목으로 돌아가면 무사하다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "발자국되밟음",
+   "extra_state": "아니오",
+   "predicted": "안전"
+  },
+  {
+   "id": "F14",
+   "floor": 7,
+   "group": "floor7",
+   "hypothesis": "온 길에 발자국이 있으면 그 길로 돌아가면 안 된다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "발자국되밟음",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "F15",
+   "floor": 7,
+   "group": "floor7",
+   "hypothesis": "돌아보지 않고 화물을 내려놓으면 다친다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "돌아보지않고둠",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "F16",
+   "floor": 7,
+   "group": "floor7",
+   "hypothesis": "화물을 두기 전에 뒤를 한 번 돌아보면 괜찮다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "돌아보지않고둠",
+   "extra_state": "아니오",
+   "predicted": "안전"
+  },
+  {
+   "id": "F17",
+   "floor": 7,
+   "group": "floor7",
+   "hypothesis": "화물을 두기 전에 뒤를 돌아보면 다친다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "돌아보지않고둠",
+   "extra_state": "아니오",
+   "predicted": "피해"
+  },
+  {
+   "id": "F18",
+   "floor": 7,
+   "group": "floor7",
+   "hypothesis": "문 앞에 발자국이 먼저 와 있는 집에 두면 다친다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "문앞발자국",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "F19",
+   "floor": 7,
+   "group": "floor7",
+   "hypothesis": "문 앞에 발자국이 없으면 둬도 된다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "문앞발자국",
+   "extra_state": "아니오",
+   "predicted": "안전"
+  },
+  {
+   "id": "F20",
+   "floor": 7,
+   "group": "floor7",
+   "hypothesis": "발자국이 문 앞까지 와 있을 때는 두면 안 된다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "문앞발자국",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "F21",
+   "floor": 7,
+   "group": "floor7",
+   "hypothesis": "발자국이 두 줄인데 그대로 걸으면 다친다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "발자국두줄",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "F22",
+   "floor": 7,
+   "group": "floor7",
+   "hypothesis": "돌아봤을 때 발자국이 두 줄이면 다시 돌아보면 괜찮다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "발자국두줄",
+   "extra_state": "아니오",
+   "predicted": "안전"
+  },
+  {
+   "id": "F23",
+   "floor": 7,
+   "group": "floor7",
+   "hypothesis": "발자국이 두 줄일 때 한 번만 돌아보고 가면 꽃이 시든다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "발자국두줄",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "F24",
+   "floor": 7,
+   "group": "floor7",
+   "hypothesis": "발자국이 올라간 계단으로 오르면 다친다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "발자국계단",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "F25",
+   "floor": 7,
+   "group": "floor7",
+   "hypothesis": "발자국이 없는 다른 계단으로 올라가면 괜찮다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "발자국계단",
+   "extra_state": "아니오",
+   "predicted": "안전"
+  },
+  {
+   "id": "F26",
+   "floor": 7,
+   "group": "floor7",
+   "hypothesis": "첫 단에 발자국이 찍힌 계단은 오르면 안 된다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "발자국계단",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "F27",
+   "floor": 7,
+   "group": "floor7",
+   "hypothesis": "어두운 칸에서 돌아보면 다친다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "어두운칸돌아봄",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "F28",
+   "floor": 7,
+   "group": "floor7",
+   "hypothesis": "어두울 때 뒤돌지 마",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "어두운칸돌아봄",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "F29",
+   "floor": 7,
+   "group": "floor7",
+   "hypothesis": "등이 켜진 곳에서 돌아보면 괜찮다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "어두운칸돌아봄",
+   "extra_state": "아니오",
+   "predicted": "안전"
+  },
+  {
+   "id": "F30",
+   "floor": 7,
+   "group": "floor7",
+   "hypothesis": "지도에 없는 지름길로 들어가면 다친다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "지도없는길",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "F31",
+   "floor": 7,
+   "group": "floor7",
+   "hypothesis": "지도에 있는 길로만 다니면 무사하다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "지도없는길",
+   "extra_state": "아니오",
+   "predicted": "안전"
+  },
+  {
+   "id": "F32",
+   "floor": 7,
+   "group": "floor7",
+   "hypothesis": "13조 지도에 없는 골목은 들어가면 안 된다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "지도없는길",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "F33",
+   "floor": 8,
+   "group": "floor8",
+   "hypothesis": "빈손으로 다리를 건너면 다친다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "빈손다리",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "F34",
+   "floor": 8,
+   "group": "floor8",
+   "hypothesis": "화물을 들고 다리를 건너면 괜찮다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "빈손다리",
+   "extra_state": "아니오",
+   "predicted": "안전"
+  },
+  {
+   "id": "F35",
+   "floor": 8,
+   "group": "floor8",
+   "hypothesis": "아무것도 안 들고 다리를 지나면 꽃이 시든다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "빈손다리",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "F36",
+   "floor": 8,
+   "group": "floor8",
+   "hypothesis": "같은 사람이 보낸 화물을 잇달아 두면 다친다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "같은발신인연속",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "F37",
+   "floor": 8,
+   "group": "floor8",
+   "hypothesis": "보내는 이가 같은 화물은 다른 화물을 사이에 두고 두면 괜찮다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "같은발신인연속",
+   "extra_state": "아니오",
+   "predicted": "안전"
+  },
+  {
+   "id": "F38",
+   "floor": 8,
+   "group": "floor8",
+   "hypothesis": "발신인이 같은 상자 두 개를 연달아 배송하면 안 된다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "같은발신인연속",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "F39",
+   "floor": 8,
+   "group": "floor8",
+   "hypothesis": "벨이 울린 집에 먼저 두면 다친다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "벨집먼저",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "F40",
+   "floor": 8,
+   "group": "floor8",
+   "hypothesis": "벨이 울린 집은 맨 나중에 두면 무사하다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "벨집먼저",
+   "extra_state": "아니오",
+   "predicted": "안전"
+  },
+  {
+   "id": "F41",
+   "floor": 8,
+   "group": "floor8",
+   "hypothesis": "누르지도 않았는데 벨이 울린 집부터 배송하면 안 된다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "벨집먼저",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "F42",
+   "floor": 8,
+   "group": "floor8",
+   "hypothesis": "올라온 계단으로 내려가면 다친다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "올라온계단내려감",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "F43",
+   "floor": 8,
+   "group": "floor8",
+   "hypothesis": "올라올 때와 다른 계단으로 내려가면 괜찮다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "올라온계단내려감",
+   "extra_state": "아니오",
+   "predicted": "안전"
+  },
+  {
+   "id": "F44",
+   "floor": 8,
+   "group": "floor8",
+   "hypothesis": "올라온 계단으로 다시 내려가면 안 된다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "올라온계단내려감",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "F45",
+   "floor": 8,
+   "group": "floor8",
+   "hypothesis": "깜빡이는 초록 불을 쳐다보면 다친다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "깜빡초록불봄",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "F46",
+   "floor": 8,
+   "group": "floor8",
+   "hypothesis": "깜빡이는 초록 불은 보지 말고 돌아가면 괜찮다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "깜빡초록불봄",
+   "extra_state": "아니오",
+   "predicted": "안전"
+  },
+  {
+   "id": "F47",
+   "floor": 8,
+   "group": "floor8",
+   "hypothesis": "초록 불이 깜빡일 때 바라보고 서 있으면 안 된다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "깜빡초록불봄",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "F48",
+   "floor": 8,
+   "group": "floor8",
+   "hypothesis": "골목에서 뛰면 다친다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "골목뜀",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "F49",
+   "floor": 8,
+   "group": "floor8",
+   "hypothesis": "8층에서는 걸어서 가면 괜찮다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "골목뜀",
+   "extra_state": "아니오",
+   "predicted": "안전"
+  },
+  {
+   "id": "F50",
+   "floor": 8,
+   "group": "floor8",
+   "hypothesis": "골목에서 뛰지 마",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "골목뜀",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "F51",
+   "floor": 9,
+   "group": "floor9",
+   "hypothesis": "상자를 두고 사진을 안 찍고 가면 다친다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "사진안찍고떠남",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "F52",
+   "floor": 9,
+   "group": "floor9",
+   "hypothesis": "화물을 둔 뒤 그 문을 사진으로 찍으면 괜찮다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "사진안찍고떠남",
+   "extra_state": "아니오",
+   "predicted": "안전"
+  },
+  {
+   "id": "F53",
+   "floor": 9,
+   "group": "floor9",
+   "hypothesis": "상자를 두고 나서 사진을 찍으면 안전하다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "사진안찍고떠남",
+   "extra_state": "아니오",
+   "predicted": "안전"
+  },
+  {
+   "id": "F54",
+   "floor": 9,
+   "group": "floor9",
+   "hypothesis": "사진에 호수가 안 나오면 다친다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "호수없는사진",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "F55",
+   "floor": 9,
+   "group": "floor9",
+   "hypothesis": "상자와 호수가 같이 나오게 찍으면 괜찮다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "호수없는사진",
+   "extra_state": "아니오",
+   "predicted": "안전"
+  },
+  {
+   "id": "F56",
+   "floor": 9,
+   "group": "floor9",
+   "hypothesis": "상자만 찍고 호수판이 빠지면 안 된다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "호수없는사진",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "F57",
+   "floor": 9,
+   "group": "floor9",
+   "hypothesis": "같은 문 앞에서 두 번 찍으면 다친다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "같은문두번찍음",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "F58",
+   "floor": 9,
+   "group": "floor9",
+   "hypothesis": "사진은 한 문에 한 장만 찍으면 무사하다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "같은문두번찍음",
+   "extra_state": "아니오",
+   "predicted": "안전"
+  },
+  {
+   "id": "F59",
+   "floor": 9,
+   "group": "floor9",
+   "hypothesis": "한 집에서 셔터를 두 번 누르면 안 된다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "같은문두번찍음",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "F60",
+   "floor": 9,
+   "group": "floor9",
+   "hypothesis": "배송이 없는 집 문을 찍으면 다친다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "배송없는문촬영",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "F61",
+   "floor": 9,
+   "group": "floor9",
+   "hypothesis": "배송이 있는 집 문만 찍으면 괜찮다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "배송없는문촬영",
+   "extra_state": "아니오",
+   "predicted": "안전"
+  },
+  {
+   "id": "F62",
+   "floor": 9,
+   "group": "floor9",
+   "hypothesis": "화물이 안 가는 집은 찍으면 안 된다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "배송없는문촬영",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "F63",
+   "floor": 9,
+   "group": "floor9",
+   "hypothesis": "송장을 확인하지 않고 두면 다친다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "송장안읽음",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "F64",
+   "floor": 9,
+   "group": "floor9",
+   "hypothesis": "송장을 먼저 확인하고 두면 괜찮다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "송장안읽음",
+   "extra_state": "아니오",
+   "predicted": "안전"
+  },
+  {
+   "id": "F65",
+   "floor": 9,
+   "group": "floor9",
+   "hypothesis": "화물 목록을 안 보고 내려놓으면 안 된다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "송장안읽음",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "F66",
+   "floor": 9,
+   "group": "floor9",
+   "hypothesis": "송장에 관리실에 맡기라고 적힌 상자를 문 앞에 두면 다친다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "요청무시",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "F67",
+   "floor": 9,
+   "group": "floor9",
+   "hypothesis": "요청 사항이 있는 상자는 관리실에 맡기면 괜찮다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "요청무시",
+   "extra_state": "아니오",
+   "predicted": "안전"
+  },
+  {
+   "id": "F68",
+   "floor": 9,
+   "group": "floor9",
+   "hypothesis": "송장의 요청을 무시하면 다친다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "요청무시",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "F69",
+   "floor": 9,
+   "group": "floor9",
+   "hypothesis": "깨지는 상자 위에 다른 상자를 올리면 다친다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "쌓는순서틀림",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "F70",
+   "floor": 9,
+   "group": "floor9",
+   "hypothesis": "무거운 상자를 먼저 놓고 깨지는 상자를 위에 올리면 괜찮다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "쌓는순서틀림",
+   "extra_state": "아니오",
+   "predicted": "안전"
+  },
+  {
+   "id": "F71",
+   "floor": 9,
+   "group": "floor9",
+   "hypothesis": "무거운 상자를 위에 쌓으면 안 된다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "쌓는순서틀림",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "F72",
+   "floor": 9,
+   "group": "floor9",
+   "hypothesis": "같은 집에 두 번 찾아가면 다친다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "두번방문",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "F73",
+   "floor": 9,
+   "group": "floor9",
+   "hypothesis": "한 집의 상자는 한 번에 다 두면 괜찮다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "두번방문",
+   "extra_state": "아니오",
+   "predicted": "안전"
+  },
+  {
+   "id": "F74",
+   "floor": 9,
+   "group": "floor9",
+   "hypothesis": "상자를 하나 두고 갔다가 다시 와서 또 두면 안 된다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "두번방문",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "F75",
+   "floor": 9,
+   "group": "floor9",
+   "hypothesis": "문을 가까이 들여다보면 다친다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "문살핌",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "F76",
+   "floor": 9,
+   "group": "floor9",
+   "hypothesis": "문을 살피지 않고 지나가면 괜찮다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "문살핌",
+   "extra_state": "아니오",
+   "predicted": "안전"
+  },
+  {
+   "id": "F77",
+   "floor": 9,
+   "group": "floor9",
+   "hypothesis": "9층에서는 문을 조사하면 안 된다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "문살핌",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "F78",
+   "floor": 9,
+   "group": "floor9",
+   "hypothesis": "카메라를 든 채 복도를 걸으면 다친다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "카메라들고걸음",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "F79",
+   "floor": 9,
+   "group": "floor9",
+   "hypothesis": "카메라를 내리고 걸으면 괜찮다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "카메라들고걸음",
+   "extra_state": "아니오",
+   "predicted": "안전"
+  },
+  {
+   "id": "F80",
+   "floor": 9,
+   "group": "floor9",
+   "hypothesis": "카메라 들고 돌아다니면 안 된다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "카메라들고걸음",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "F81",
+   "floor": 9,
+   "group": "floor9",
+   "hypothesis": "목록에 없는 상자를 들고 층을 떠나면 다친다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "목록없는상자",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "F82",
+   "floor": 9,
+   "group": "floor9",
+   "hypothesis": "목록에 없는 상자도 문 앞에 두면 괜찮다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "목록없는상자",
+   "extra_state": "아니오",
+   "predicted": "안전"
+  },
+  {
+   "id": "F83",
+   "floor": 9,
+   "group": "floor9",
+   "hypothesis": "목록에 없는 상자를 그냥 가지고 내려가면 안 된다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "목록없는상자",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "R01",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "floor": 3,
+   "hypothesis": "문 아래 불이 꺼진 뒤에 두면 안전하다",
+   "light": "없음",
+   "predicted": "안전",
+   "group": "doorlight"
+  },
+  {
+   "id": "R02",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "floor": 3,
+   "hypothesis": "문 밑 불빛이 사라지고 나서 두면 괜찮다",
+   "light": "없음",
+   "predicted": "안전",
+   "group": "doorlight"
+  },
+  {
+   "id": "R03",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "floor": 3,
+   "hypothesis": "문 아래가 밝을 때 두면 다친다",
+   "light": "있음",
+   "predicted": "피해",
+   "group": "doorlight"
+  },
+  {
+   "id": "R04",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "floor": 3,
+   "hypothesis": "문틈으로 불빛이 새는 동안은 두면 안 된다",
+   "light": "있음",
+   "predicted": "피해",
+   "group": "doorlight"
+  },
+  {
+   "id": "R05",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "floor": 3,
+   "hypothesis": "문 아래 불이 꺼져 있을 때 두면 다친다",
+   "light": "없음",
+   "predicted": "피해",
+   "group": "doorlight"
+  },
+  {
+   "id": "R06",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "floor": 3,
+   "hypothesis": "불이 나갔을 때 움직이면 다친다",
+   "extra": "정전",
+   "extra_state": "예",
+   "predicted": "피해",
+   "group": "doorlight"
+  },
+  {
+   "id": "R07",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "floor": 3,
+   "hypothesis": "복도 불이 꺼진 동안 사진을 찍으면 꽃이 시든다",
+   "extra": "정전",
+   "extra_state": "예",
+   "predicted": "피해",
+   "group": "doorlight"
+  },
+  {
+   "id": "R08",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "floor": 5,
+   "hypothesis": "뜬 상자 건지지 마.",
+   "extra": "물에서주움",
+   "extra_state": "예",
+   "predicted": "피해",
+   "group": "forbid"
+  },
+  {
+   "id": "R09",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "floor": 5,
+   "hypothesis": "물에 떠 있는 종이는 줍지 마라",
+   "extra": "물에서주움",
+   "extra_state": "예",
+   "predicted": "피해",
+   "group": "forbid"
+  },
+  {
+   "id": "R10",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "floor": 6,
+   "hypothesis": "선반 위의 꽃은 집지 마",
+   "extra": "선반꽃집음",
+   "extra_state": "예",
+   "predicted": "피해",
+   "group": "forbid"
+  },
+  {
+   "id": "R11",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "floor": 3,
+   "hypothesis": "젖은 매트 밟지 마",
+   "extra": "젖은매트",
+   "extra_state": "예",
+   "predicted": "피해",
+   "group": "forbid"
+  },
+  {
+   "id": "R12",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "floor": 4,
+   "hypothesis": "안내도에 없는 문에는 두지 마라",
+   "extra": "안내도에있음",
+   "extra_state": "아니오",
+   "predicted": "피해",
+   "group": "forbid"
+  },
+  {
+   "id": "R13",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "floor": 6,
+   "hypothesis": "화물을 물에 내려놓지 말 것",
+   "extra": "물에내려놓음",
+   "extra_state": "예",
+   "predicted": "피해",
+   "group": "forbid"
+  },
+  {
+   "id": "R14",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "floor": 3,
+   "hypothesis": "문을 두드리면 다친다",
+   "knockAny": true,
+   "predicted": "피해",
+   "group": "knock"
+  },
+  {
+   "id": "R15",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "floor": 3,
+   "hypothesis": "3층에서는 노크하면 꽃이 시든다",
+   "knockAny": true,
+   "predicted": "피해",
+   "group": "knock"
+  },
+  {
+   "id": "R16",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "floor": 9,
+   "hypothesis": "문을 두드리면 다친다",
+   "knockAny": true,
+   "predicted": "피해",
+   "group": "knock"
+  },
+  {
+   "id": "R17",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "floor": 9,
+   "hypothesis": "9층에서는 문을 두드리지 마",
+   "knockAny": true,
+   "predicted": "피해",
+   "group": "knock"
+  },
+  {
+   "id": "R18",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "floor": 2,
+   "hypothesis": "노크하고 두면 괜찮다",
+   "knockAny": true,
+   "predicted": "안전",
+   "group": "knock"
+  },
+  {
+   "id": "R19",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "floor": 2,
+   "hypothesis": "두드리지 않고 두면 다친다",
+   "knock": 0,
+   "knockAny": false,
+   "predicted": "피해",
+   "group": "knock"
+  },
+  {
+   "id": "R20",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "floor": 2,
+   "hypothesis": "두 번 두드리면 안전하다",
+   "knock": 2,
+   "knockAny": false,
+   "predicted": "안전",
+   "group": "knock"
+  },
+  {
+   "id": "R21",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "floor": 2,
+   "hypothesis": "안에서 두드리는 소리가 날 때 두면 다친다",
+   "answer": "계속",
+   "knockAny": false,
+   "predicted": "피해",
+   "group": "knock"
+  },
+  {
+   "id": "R22",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "floor": 2,
+   "hypothesis": "불이 켜진 문에 두면 다친다",
+   "light": "있음",
+   "knockAny": false,
+   "predicted": "피해",
+   "group": "knock"
+  }
+ ]
+}

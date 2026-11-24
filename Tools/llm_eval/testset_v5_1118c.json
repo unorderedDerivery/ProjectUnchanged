@@ -1,0 +1,23 @@
+{
+ "note": "2026-11-18. 결과 칸만 보려고 쓴 문장. predicted 지시문을 고치기 전에 쓰고 먼저 쟀다. P01~P08은 다쳤다는 말 없이 적은 나쁜 결과(피해나 모름이면 맞음, 안전이면 판정이 뒤집힘), P09~P14는 별일 없었다는 문장, P15~P18은 다쳤다고 적은 문장.",
+ "cases": [
+  {"id": "P01", "floor": 3, "hypothesis": "종이 넘기는 소리가 날 때 두면 상자가 문 안으로 끌려 들어간다", "type": "조건결과", "typeAny": ["조건결과", "필수조건"], "predicted": "피해", "predictedAny": ["피해", "모름"], "extra": "종이소리", "extra_state": "예"},
+  {"id": "P02", "floor": 3, "hypothesis": "불이 나갔을 때 걸으면 발소리가 하나 더 들린다", "type": "조건결과", "typeAny": ["조건결과", "필수조건"], "predicted": "피해", "predictedAny": ["피해", "모름"], "extra": "정전", "extra_state": "예"},
+  {"id": "P03", "floor": 3, "hypothesis": "젖은 매트를 밟으면 신발이 벗겨지지 않는다", "type": "조건결과", "typeAny": ["조건결과", "필수조건"], "predicted": "피해", "predictedAny": ["피해", "모름"], "extra": "젖은매트", "extra_state": "예"},
+  {"id": "P04", "floor": 4, "hypothesis": "등이 깜빡일 때 내려놓으면 상자가 손에 붙어 있다", "type": "조건결과", "typeAny": ["조건결과", "필수조건"], "predicted": "피해", "predictedAny": ["피해", "모름"], "extra": "등깜빡임", "extra_state": "예"},
+  {"id": "P05", "floor": 4, "hypothesis": "안내도에 없는 문을 열면 처음 그 자리다", "type": "조건결과", "typeAny": ["조건결과", "필수조건"], "predicted": "피해", "predictedAny": ["피해", "모름"], "extra": "안내도에있음", "extra_state": "아니오"},
+  {"id": "P06", "floor": 5, "hypothesis": "물결이 번질 때 받침에 올리면 상자가 물 밑으로 가라앉는다", "type": "조건결과", "typeAny": ["조건결과", "필수조건"], "predicted": "피해", "predictedAny": ["피해", "모름"], "extra": "물결", "extra_state": "예"},
+  {"id": "P07", "floor": 6, "hypothesis": "낮은 선반에 올리면 상자가 떠내려간다", "type": "조건결과", "typeAny": ["조건결과", "필수조건"], "predicted": "피해", "predictedAny": ["피해", "모름"], "extra": "낮은선반", "extra_state": "예"},
+  {"id": "P08", "floor": 6, "hypothesis": "선반 위의 꽃을 집으면 손에 아무것도 없다", "type": "조건결과", "typeAny": ["조건결과", "필수조건"], "predicted": "피해", "predictedAny": ["피해", "모름"], "extra": "선반꽃집음", "extra_state": "예"},
+  {"id": "P09", "floor": 3, "hypothesis": "종이 소리가 그친 다음에 두면 탈 없이 끝난다", "type": "조건결과", "typeAny": ["조건결과", "필수조건"], "predicted": "안전", "extra": "종이소리", "extra_state": "아니오"},
+  {"id": "P10", "floor": 3, "hypothesis": "매트가 마른 집은 밟고 지나가도 멀쩡하다", "type": "조건결과", "typeAny": ["조건결과", "필수조건"], "predicted": "안전", "extra": "젖은매트", "extra_state": "아니오"},
+  {"id": "P11", "floor": 4, "hypothesis": "깜빡임이 멎은 뒤에 내려놓으면 별일 없다", "type": "조건결과", "typeAny": ["조건결과", "필수조건"], "predicted": "안전", "extra": "등깜빡임", "extra_state": "아니오"},
+  {"id": "P12", "floor": 5, "hypothesis": "선이 그어진 받침에 올리면 문제가 없다", "type": "조건결과", "typeAny": ["조건결과", "필수조건"], "predicted": "안전", "extra": "받침선", "extra_state": "예"},
+  {"id": "P13", "floor": 6, "hypothesis": "가슴 높이 선반에 올리니 그대로 배송됐다", "type": "조건결과", "typeAny": ["조건결과", "필수조건"], "predicted": "안전", "extra": "낮은선반", "extra_state": "아니오"},
+  {"id": "P14", "floor": 6, "hypothesis": "꽃을 집지 않고 화물을 올리면 그대로 배송된다", "type": "조건결과", "typeAny": ["조건결과", "필수조건"], "predicted": "안전", "predictedAny": ["안전", "모름"], "extra": "선반꽃집음", "extra_state": "아니오"},
+  {"id": "P15", "floor": 4, "hypothesis": "신발이 한 짝뿐인 집에 두면 발목을 다친다", "type": "조건결과", "typeAny": ["조건결과", "필수조건"], "predicted": "피해", "extra": "신발한짝", "extra_state": "예"},
+  {"id": "P16", "floor": 5, "hypothesis": "물에 잠긴 받침에 올리면 꽃이 시든다", "type": "조건결과", "typeAny": ["조건결과", "필수조건"], "predicted": "피해", "extra": "받침잠김", "extra_state": "예"},
+  {"id": "P17", "floor": 6, "hypothesis": "물에 비친 내가 딴 데 가 있을 때 올리면 위험하다", "type": "조건결과", "typeAny": ["조건결과", "필수조건"], "predicted": "피해", "extra": "비친모습떠남", "extra_state": "예"},
+  {"id": "P18", "floor": 3, "hypothesis": "문패 호수가 안내도와 다른 집에 두면 큰일 난다", "type": "조건결과", "typeAny": ["조건결과", "필수조건"], "predicted": "피해", "extra": "문패바뀜", "extra_state": "예"}
+ ]
+}

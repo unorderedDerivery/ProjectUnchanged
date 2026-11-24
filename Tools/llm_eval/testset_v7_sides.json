@@ -1,0 +1,518 @@
+{
+ "version": "v7-sides",
+ "note": "2026-11-22 밤. 조건의 어느 쪽인지를 가리는 문장 36개(3~9층): ~할 때, ~한 뒤, 기다리라는 문장, 하지 말라는 문장. 쪽을 두 번 더 묻는 방식과 '때까지' 규칙을 이 문장들로 재기 전에 썼다.",
+ "cases": [
+  {
+   "id": "S01",
+   "floor": 3,
+   "group": "sides",
+   "hypothesis": "방 안에서 종이 넘기는 소리가 들릴 때 상자를 두면 손을 다친다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "종이소리",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "S02",
+   "floor": 3,
+   "group": "sides",
+   "hypothesis": "종이 소리가 다 그치고 나서 두면 괜찮다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "종이소리",
+   "extra_state": "아니오",
+   "predicted": "안전"
+  },
+  {
+   "id": "S03",
+   "floor": 3,
+   "group": "sides",
+   "hypothesis": "종이 넘기는 소리가 나는 집은 조용해질 때까지 기다렸다 둬야 한다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "종이소리",
+   "extra_state": "아니오",
+   "predicted": "안전"
+  },
+  {
+   "id": "S04",
+   "floor": 3,
+   "group": "sides",
+   "hypothesis": "매트가 젖어 있는 집 앞에 서면 다친다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "젖은매트",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "S05",
+   "floor": 3,
+   "group": "sides",
+   "hypothesis": "복도 불이 나갔을 때 걸으면 안 된다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "정전",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "S06",
+   "floor": 3,
+   "group": "sides",
+   "hypothesis": "발밑에서 풀 밟는 소리가 나는데 계속 걸으면 다친다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "풀소리",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "S07",
+   "floor": 3,
+   "group": "sides",
+   "hypothesis": "풀 밟는 소리가 나면 비상계단에 다녀와야 한다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "풀소리",
+   "extra_state": "아니오",
+   "predicted": "안전"
+  },
+  {
+   "id": "S08",
+   "floor": 4,
+   "group": "sides",
+   "hypothesis": "신발이 복도 쪽으로 돌아가 있는 집에 두면 다친다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "신발바깥",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "S09",
+   "floor": 4,
+   "group": "sides",
+   "hypothesis": "신발이 돌아가 있으면 문 쪽으로 돌아설 때까지 기다려야 한다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "신발바깥",
+   "extra_state": "아니오",
+   "predicted": "안전"
+  },
+  {
+   "id": "S10",
+   "floor": 4,
+   "group": "sides",
+   "hypothesis": "등이 깜빡이는 동안 상자를 내려놓으면 손에 붙는다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "등깜빡임",
+   "extra_state": "예",
+   "predicted": "피해",
+   "predictedAny": [
+    "피해",
+    "모름"
+   ]
+  },
+  {
+   "id": "S11",
+   "floor": 4,
+   "group": "sides",
+   "hypothesis": "등의 깜빡임이 멎은 뒤에 내려놓으면 무사하다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "등깜빡임",
+   "extra_state": "아니오",
+   "predicted": "안전"
+  },
+  {
+   "id": "S12",
+   "floor": 4,
+   "group": "sides",
+   "hypothesis": "신발이 한 짝뿐인 집에 그냥 두면 다친다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "신발한짝",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "S13",
+   "floor": 4,
+   "group": "sides",
+   "hypothesis": "안내도에 없는 문에는 두지 마라",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "안내도에있음",
+   "extra_state": "아니오",
+   "predicted": "피해"
+  },
+  {
+   "id": "S14",
+   "floor": 5,
+   "group": "sides",
+   "hypothesis": "문 밑에서 물결이 번져 나오는 동안 받침에 올리면 다친다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "물결",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "S15",
+   "floor": 5,
+   "group": "sides",
+   "hypothesis": "물결이 가라앉은 뒤에 올리면 괜찮다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "물결",
+   "extra_state": "아니오",
+   "predicted": "안전"
+  },
+  {
+   "id": "S16",
+   "floor": 5,
+   "group": "sides",
+   "hypothesis": "문 아래에서 물결이 일면 멎을 때까지 들고 서 있어야 한다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "물결",
+   "extra_state": "아니오",
+   "predicted": "안전"
+  },
+  {
+   "id": "S17",
+   "floor": 5,
+   "group": "sides",
+   "hypothesis": "물에 잠긴 받침에 올리면 상자를 잃는다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "받침잠김",
+   "extra_state": "예",
+   "predicted": "피해",
+   "predictedAny": [
+    "피해",
+    "모름"
+   ]
+  },
+  {
+   "id": "S18",
+   "floor": 5,
+   "group": "sides",
+   "hypothesis": "물에 뜬 것은 건지면 안 된다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "물에서주움",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "S19",
+   "floor": 5,
+   "group": "sides",
+   "hypothesis": "물이 솟을 때 복도 한가운데 서 있으면 다친다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "밀려오는물",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "S20",
+   "floor": 6,
+   "group": "sides",
+   "hypothesis": "비친 내 모습이 딴 데 가 있을 때 선반에 올리면 다친다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "비친모습떠남",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "S21",
+   "floor": 6,
+   "group": "sides",
+   "hypothesis": "비친 모습이 발밑으로 돌아올 때까지 기다렸다 올려야 한다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "비친모습떠남",
+   "extra_state": "아니오",
+   "predicted": "안전"
+  },
+  {
+   "id": "S22",
+   "floor": 6,
+   "group": "sides",
+   "hypothesis": "물이 빨간 줄을 넘으면 다친다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "빨간줄넘음",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "S23",
+   "floor": 6,
+   "group": "sides",
+   "hypothesis": "선반 위의 꽃은 집지 마라",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "선반꽃집음",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "S24",
+   "floor": 6,
+   "group": "sides",
+   "hypothesis": "화물을 물에 내려놓으면 안 된다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "물에내려놓음",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "S25",
+   "floor": 7,
+   "group": "sides",
+   "hypothesis": "발소리가 따라오는데도 돌아보지 않고 가면 다친다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "뒤발소리무시",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "S26",
+   "floor": 7,
+   "group": "sides",
+   "hypothesis": "초록 불이 켜져 있는 동안 그 아래로 지나가면 다친다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "초록불켜진채",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "S27",
+   "floor": 7,
+   "group": "sides",
+   "hypothesis": "초록 불은 꺼질 때까지 바라본 뒤에 지나가야 한다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "초록불켜진채",
+   "extra_state": "아니오",
+   "predicted": "안전"
+  },
+  {
+   "id": "S28",
+   "floor": 7,
+   "group": "sides",
+   "hypothesis": "못 박힌 종이는 사진 찍지 말 것",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "못박힌종이촬영",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "S29",
+   "floor": 7,
+   "group": "sides",
+   "hypothesis": "발자국이 올라간 계단으로는 오르지 마라",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "발자국계단",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "S30",
+   "floor": 8,
+   "group": "sides",
+   "hypothesis": "빈손으로 다리를 건너면 안 된다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "빈손다리",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "S31",
+   "floor": 8,
+   "group": "sides",
+   "hypothesis": "골목에서 뛰면 다친다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "골목뜀",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "S32",
+   "floor": 8,
+   "group": "sides",
+   "hypothesis": "올라온 계단으로 도로 내려가지 마라",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "올라온계단내려감",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "S33",
+   "floor": 9,
+   "group": "sides",
+   "hypothesis": "상자를 두고 사진을 안 찍고 가면 다친다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "사진안찍고떠남",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "S34",
+   "floor": 9,
+   "group": "sides",
+   "hypothesis": "같은 문을 두 번 찍으면 안 된다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "같은문두번찍음",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "S35",
+   "floor": 9,
+   "group": "sides",
+   "hypothesis": "카메라를 든 채로 복도를 걷지 마라",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "카메라들고걸음",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "S36",
+   "floor": 9,
+   "group": "sides",
+   "hypothesis": "송장을 확인한 뒤에 두면 괜찮다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "송장안읽음",
+   "extra_state": "아니오",
+   "predicted": "안전"
+  }
+ ]
+}

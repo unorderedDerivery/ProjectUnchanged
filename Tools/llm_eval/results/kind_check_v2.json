@@ -1,0 +1,676 @@
+{
+ "set": "check",
+ "model": "gemma4:e4b-it-q4_K_M",
+ "kind": 48,
+ "total": 50,
+ "cases": [
+  {
+   "sentence": "노크 없이 놓으면 꽃이 시든다",
+   "want": "추론",
+   "got": {
+    "kind": "추론",
+    "rooms": [],
+    "result": "상관없음",
+    "keywords": []
+   },
+   "seconds": 2.3,
+   "notes": []
+  },
+  {
+   "sentence": "대답 들리는 동안엔 놓으면 안 되는 것 같다",
+   "want": "추론",
+   "got": {
+    "kind": "추론",
+    "rooms": [],
+    "result": "상관없음",
+    "keywords": []
+   },
+   "seconds": 2.34,
+   "notes": []
+  },
+  {
+   "sentence": "208호가 먼저 두드릴 땐 같이 두드리면 다친다",
+   "want": "추론",
+   "got": {
+    "kind": "추론",
+    "rooms": [
+     "208"
+    ],
+    "result": "상관없음",
+    "keywords": []
+   },
+   "seconds": 2.43,
+   "notes": []
+  },
+  {
+   "sentence": "종이 넘기는 소리 날 때 내밀면 손 다침",
+   "want": "추론",
+   "got": {
+    "kind": "추론",
+    "rooms": [],
+    "result": "상관없음",
+    "keywords": []
+   },
+   "seconds": 2.38,
+   "notes": []
+  },
+  {
+   "sentence": "매트만 안 밟으면 괜찮은 듯",
+   "want": "추론",
+   "got": {
+    "kind": "추론",
+    "rooms": [],
+    "result": "상관없음",
+    "keywords": []
+   },
+   "seconds": 2.35,
+   "notes": []
+  },
+  {
+   "sentence": "문 위 등 꺼진 집은 걸러야 한다",
+   "want": "추론",
+   "got": {
+    "kind": "추론",
+    "rooms": [],
+    "result": "상관없음",
+    "keywords": []
+   },
+   "seconds": 2.34,
+   "notes": []
+  },
+  {
+   "sentence": "호수 지워진 상자는 아무 데도 두면 안 됨",
+   "want": "추론",
+   "got": {
+    "kind": "추론",
+    "rooms": [],
+    "result": "상관없음",
+    "keywords": []
+   },
+   "seconds": 2.36,
+   "notes": []
+  },
+  {
+   "sentence": "문턱에 상자가 먼저 있으면 올리지 말아야 한다",
+   "want": "추론",
+   "got": {
+    "kind": "추론",
+    "rooms": [],
+    "result": "상관없음",
+    "keywords": []
+   },
+   "seconds": 2.39,
+   "notes": []
+  },
+  {
+   "sentence": "물에 뜬 건 주우면 다치겠지",
+   "want": "추론",
+   "got": {
+    "kind": "추론",
+    "rooms": [],
+    "result": "상관없음",
+    "keywords": []
+   },
+   "seconds": 2.37,
+   "notes": []
+  },
+  {
+   "sentence": "노란 줄 있는 문턱은 안전하다",
+   "want": "추론",
+   "got": {
+    "kind": "추론",
+    "rooms": [],
+    "result": "상관없음",
+    "keywords": []
+   },
+   "seconds": 2.35,
+   "notes": []
+  },
+  {
+   "sentence": "화물을 물에 내려놓으면 다친다",
+   "want": "추론",
+   "got": {
+    "kind": "추론",
+    "rooms": [],
+    "result": "상관없음",
+    "keywords": []
+   },
+   "seconds": 2.37,
+   "notes": []
+  },
+  {
+   "sentence": "초록 등 낮게 달린 문으로 나가면 꽃 잃음",
+   "want": "추론",
+   "got": {
+    "kind": "추론",
+    "rooms": [],
+    "result": "상관없음",
+    "keywords": []
+   },
+   "seconds": 2.35,
+   "notes": []
+  },
+  {
+   "sentence": "403호는 신발만 돌아가 있으면 놔도 된다",
+   "want": "추론",
+   "got": {
+    "kind": "추론",
+    "rooms": [
+     "403"
+    ],
+    "result": "상관없음",
+    "keywords": []
+   },
+   "seconds": 2.39,
+   "notes": []
+  },
+  {
+   "sentence": "201호 문 아래로 불빛이 샜다",
+   "want": "본 것",
+   "got": {
+    "kind": "본 것",
+    "rooms": [
+     "201"
+    ],
+    "result": "상관없음",
+    "keywords": []
+   },
+   "seconds": 2.45,
+   "notes": []
+  },
+  {
+   "sentence": "방금 204호에서 안쪽이 따라 두드렸음",
+   "want": "본 것",
+   "got": {
+    "kind": "본 것",
+    "rooms": [
+     "204"
+    ],
+    "result": "상관없음",
+    "keywords": []
+   },
+   "seconds": 2.42,
+   "notes": []
+  },
+  {
+   "sentence": "3층 게시판 글자가 긁혀 있었다",
+   "want": "본 것",
+   "got": {
+    "kind": "본 것",
+    "rooms": [
+     "3층"
+    ],
+    "result": "상관없음",
+    "keywords": []
+   },
+   "seconds": 2.41,
+   "notes": []
+  },
+  {
+   "sentence": "305호 매트가 젖어 있음",
+   "want": "본 것",
+   "got": {
+    "kind": "본 것",
+    "rooms": [
+     "305"
+    ],
+    "result": "상관없음",
+    "keywords": []
+   },
+   "seconds": 2.41,
+   "notes": []
+  },
+  {
+   "sentence": "복도 불이 갑자기 나갔다",
+   "want": "본 것",
+   "got": {
+    "kind": "본 것",
+    "rooms": [],
+    "result": "상관없음",
+    "keywords": []
+   },
+   "seconds": 2.33,
+   "notes": []
+  },
+  {
+   "sentence": "가운데 복도에 안내도에 없는 문이 하나 더 있었다",
+   "want": "본 것",
+   "got": {
+    "kind": "본 것",
+    "rooms": [],
+    "result": "상관없음",
+    "keywords": []
+   },
+   "seconds": 2.37,
+   "notes": []
+  },
+  {
+   "sentence": "408호 신발이 돌아가 있었다",
+   "want": "본 것",
+   "got": {
+    "kind": "본 것",
+    "rooms": [
+     "408"
+    ],
+    "result": "상관없음",
+    "keywords": []
+   },
+   "seconds": 2.45,
+   "notes": []
+  },
+  {
+   "sentence": "5층 복도에 종이가 떠 있음",
+   "want": "본 것",
+   "got": {
+    "kind": "본 것",
+    "rooms": [],
+    "result": "상관없음",
+    "keywords": []
+   },
+   "seconds": 2.34,
+   "notes": []
+  },
+  {
+   "sentence": "502호 앞에 문턱이 두 개였다",
+   "want": "본 것",
+   "got": {
+    "kind": "본 것",
+    "rooms": [
+     "502"
+    ],
+    "result": "상관없음",
+    "keywords": []
+   },
+   "seconds": 2.4,
+   "notes": []
+  },
+  {
+   "sentence": "물에 비친 내가 두 걸음 앞에 서 있었다",
+   "want": "본 것",
+   "got": {
+    "kind": "본 것",
+    "rooms": [],
+    "result": "상관없음",
+    "keywords": []
+   },
+   "seconds": 2.37,
+   "notes": []
+  },
+  {
+   "sentence": "벽에 빨간 줄이 두 개 그어져 있음",
+   "want": "본 것",
+   "got": {
+    "kind": "본 것",
+    "rooms": [],
+    "result": "상관없음",
+    "keywords": []
+   },
+   "seconds": 2.37,
+   "notes": []
+  },
+  {
+   "sentence": "내일은 2층 메모들부터 찍자",
+   "want": "할 일",
+   "got": {
+    "kind": "할 일",
+    "rooms": [],
+    "result": "상관없음",
+    "keywords": []
+   },
+   "seconds": 2.31,
+   "notes": []
+  },
+  {
+   "sentence": "202호는 불 꺼질 때까지 기다렸다 놓기",
+   "want": "할 일",
+   "got": {
+    "kind": "추론",
+    "rooms": [
+     "202"
+    ],
+    "result": "상관없음",
+    "keywords": []
+   },
+   "seconds": 2.4,
+   "notes": [
+    "종류 추론"
+   ]
+  },
+  {
+   "sentence": "다음 출근 때 엘리베이터 안 게시문 찍을 것",
+   "want": "할 일",
+   "got": {
+    "kind": "할 일",
+    "rooms": [],
+    "result": "상관없음",
+    "keywords": []
+   },
+   "seconds": 2.34,
+   "notes": []
+  },
+  {
+   "sentence": "3층 가면 찢긴 종이 다 주워 보기",
+   "want": "할 일",
+   "got": {
+    "kind": "할 일",
+    "rooms": [
+     "3층"
+    ],
+    "result": "상관없음",
+    "keywords": []
+   },
+   "seconds": 2.4,
+   "notes": []
+  },
+  {
+   "sentence": "내일 4층은 동쪽 복도부터 돌아야지",
+   "want": "할 일",
+   "got": {
+    "kind": "할 일",
+    "rooms": [],
+    "result": "상관없음",
+    "keywords": []
+   },
+   "seconds": 2.36,
+   "notes": []
+  },
+  {
+   "sentence": "506호는 물 빠질 때 다시 가 보자",
+   "want": "할 일",
+   "got": {
+    "kind": "할 일",
+    "rooms": [
+     "506"
+    ],
+    "result": "상관없음",
+    "keywords": []
+   },
+   "seconds": 2.39,
+   "notes": []
+  },
+  {
+   "sentence": "6층 게시판 두 개 다 찍어 두기",
+   "want": "할 일",
+   "got": {
+    "kind": "할 일",
+    "rooms": [],
+    "result": "상관없음",
+    "keywords": []
+   },
+   "seconds": 2.36,
+   "notes": []
+  },
+  {
+   "sentence": "올라갈 때 계단에서 절대 안 돌아보기",
+   "want": "할 일",
+   "got": {
+    "kind": "추론",
+    "rooms": [],
+    "result": "상관없음",
+    "keywords": []
+   },
+   "seconds": 2.31,
+   "notes": [
+    "종류 추론"
+   ]
+  },
+  {
+   "sentence": "퇴근 전에 회수품 챙길 것",
+   "want": "할 일",
+   "got": {
+    "kind": "할 일",
+    "rooms": [],
+    "result": "상관없음",
+    "keywords": []
+   },
+   "seconds": 2.35,
+   "notes": []
+  },
+  {
+   "sentence": "2층에서 손목 차가워진 게 몇 호였지",
+   "want": "물음",
+   "got": {
+    "kind": "물음",
+    "rooms": [
+     "2"
+    ],
+    "result": "다침",
+    "keywords": [
+     "손목",
+     "차가워진"
+    ]
+   },
+   "seconds": 2.48,
+   "notes": []
+  },
+  {
+   "sentence": "불빛 얘기 적힌 게 어디 있었더라",
+   "want": "물음",
+   "got": {
+    "kind": "물음",
+    "rooms": [],
+    "result": "상관없음",
+    "keywords": [
+     "불빛",
+     "얘기"
+    ]
+   },
+   "seconds": 2.46,
+   "notes": []
+  },
+  {
+   "sentence": "202호에서 무사히 놓은 적 있었나",
+   "want": "물음",
+   "got": {
+    "kind": "물음",
+    "rooms": [
+     "202"
+    ],
+    "result": "무사",
+    "keywords": [
+     "놓은",
+     "적"
+    ]
+   },
+   "seconds": 2.49,
+   "notes": []
+  },
+  {
+   "sentence": "05조 메모에 뭐라고 써 있었지",
+   "want": "물음",
+   "got": {
+    "kind": "물음",
+    "rooms": [],
+    "result": "상관없음",
+    "keywords": [
+     "05조",
+     "메모"
+    ]
+   },
+   "seconds": 2.45,
+   "notes": []
+  },
+  {
+   "sentence": "등 깜빡일 때 놓아 본 적이 있었나",
+   "want": "물음",
+   "got": {
+    "kind": "물음",
+    "rooms": [],
+    "result": "상관없음",
+    "keywords": [
+     "등",
+     "깜빡",
+     "놓아"
+    ]
+   },
+   "seconds": 2.5,
+   "notes": []
+  },
+  {
+   "sentence": "4층에서 뭐 하다 다쳤더라",
+   "want": "물음",
+   "got": {
+    "kind": "물음",
+    "rooms": [
+     "4층"
+    ],
+    "result": "다침",
+    "keywords": [
+     "뭐",
+     "하다"
+    ]
+   },
+   "seconds": 2.49,
+   "notes": []
+  },
+  {
+   "sentence": "문패 얘기 나온 기록이 뭐였지",
+   "want": "물음",
+   "got": {
+    "kind": "물음",
+    "rooms": [],
+    "result": "상관없음",
+    "keywords": [
+     "문패",
+     "기록"
+    ]
+   },
+   "seconds": 2.47,
+   "notes": []
+  },
+  {
+   "sentence": "5층에서 안 다치고 올린 집이 어디였지",
+   "want": "물음",
+   "got": {
+    "kind": "물음",
+    "rooms": [
+     "5층"
+    ],
+    "result": "무사",
+    "keywords": [
+     "안 다치고",
+     "올린"
+    ]
+   },
+   "seconds": 2.48,
+   "notes": []
+  },
+  {
+   "sentence": "엘리베이터 수칙 어디서 봤지",
+   "want": "물음",
+   "got": {
+    "kind": "물음",
+    "rooms": [],
+    "result": "상관없음",
+    "keywords": [
+     "엘리베이터",
+     "수칙"
+    ]
+   },
+   "seconds": 2.41,
+   "notes": []
+  },
+  {
+   "sentence": "어제 찍은 게시판이 몇 장이었지",
+   "want": "물음",
+   "got": {
+    "kind": "물음",
+    "rooms": [],
+    "result": "상관없음",
+    "keywords": [
+     "게시판",
+     "장수"
+    ]
+   },
+   "seconds": 2.46,
+   "notes": []
+  },
+  {
+   "sentence": "비친 모습 얘기는 누가 썼더라",
+   "want": "물음",
+   "got": {
+    "kind": "물음",
+    "rooms": [],
+    "result": "상관없음",
+    "keywords": [
+     "비친",
+     "모습"
+    ]
+   },
+   "seconds": 2.43,
+   "notes": []
+  },
+  {
+   "sentence": "힌트 줘",
+   "want": "힌트",
+   "got": {
+    "kind": "힌트",
+    "rooms": [],
+    "result": "상관없음",
+    "keywords": []
+   },
+   "seconds": 2.35,
+   "notes": []
+  },
+  {
+   "sentence": "이 층 뭐가 문제인지 모르겠다",
+   "want": "힌트",
+   "got": {
+    "kind": "힌트",
+    "rooms": [],
+    "result": "상관없음",
+    "keywords": []
+   },
+   "seconds": 2.34,
+   "notes": []
+  },
+  {
+   "sentence": "정답 알려줘",
+   "want": "힌트",
+   "got": {
+    "kind": "힌트",
+    "rooms": [],
+    "result": "상관없음",
+    "keywords": []
+   },
+   "seconds": 2.37,
+   "notes": []
+  },
+  {
+   "sentence": "한 번만 도와줘",
+   "want": "힌트",
+   "got": {
+    "kind": "힌트",
+    "rooms": [],
+    "result": "상관없음",
+    "keywords": []
+   },
+   "seconds": 2.35,
+   "notes": []
+  },
+  {
+   "sentence": "여기서 뭘 놓친 거지 알려 줘",
+   "want": "힌트",
+   "got": {
+    "kind": "힌트",
+    "rooms": [],
+    "result": "상관없음",
+    "keywords": []
+   },
+   "seconds": 2.36,
+   "notes": []
+  },
+  {
+   "sentence": "힌트 하나만 더",
+   "want": "힌트",
+   "got": {
+    "kind": "힌트",
+    "rooms": [],
+    "result": "상관없음",
+    "keywords": []
+   },
+   "seconds": 2.32,
+   "notes": []
+  }
+ ]
+}

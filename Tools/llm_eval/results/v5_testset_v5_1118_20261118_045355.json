@@ -1,0 +1,209 @@
+[
+ {
+  "seed": 1,
+  "id": "N09",
+  "floor": 4,
+  "group": "",
+  "hypothesis": "신발 코가 복도를 향한 집에 뒀더니 상자가 손에서 안 떨어졌다",
+  "ok": false,
+  "wrong": "extra",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "신발이 문 쪽을 향한 그대로임",
+   "keywords": [
+    "신발",
+    "상자",
+    "안 떨어졌다"
+   ]
+  },
+  "sec": 3.28,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "N10",
+  "floor": 4,
+  "group": "",
+  "hypothesis": "신발이 바깥으로 돌아가 있지 않으면 둬도 된다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "신발이 문 쪽을 향한 그대로임",
+   "keywords": [
+    "신발",
+    "바깥",
+    "돌아가"
+   ]
+  },
+  "sec": 3.27,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "N11",
+  "floor": 4,
+  "group": "",
+  "hypothesis": "신발이 두 짝 다 놓인 집은 괜찮다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "문 앞 신발이 두 짝 다 있음",
+   "keywords": [
+    "신발",
+    "두 짝"
+   ]
+  },
+  "sec": 3.07,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "N12",
+  "floor": 4,
+  "group": "",
+  "hypothesis": "신발이 한 짝밖에 없는 집 앞에 두면 발이 묶인다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "문 앞 신발이 한 짝뿐",
+   "keywords": [
+    "신발",
+    "한 짝",
+    "발이 묶인다"
+   ]
+  },
+  "sec": 3.23,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "N13",
+  "floor": 4,
+  "group": "",
+  "hypothesis": "등이 깜빡이는 동안 내려놓으면 상자가 바닥에 달라붙는다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "등이 깜빡이는 중",
+   "keywords": [
+    "등",
+    "깜빡",
+    "달라붙는다"
+   ]
+  },
+  "sec": 3.22,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "N14",
+  "floor": 4,
+  "group": "",
+  "hypothesis": "등이 깜빡일 때는 멈출 때까지 내려놓지 말고 기다려야 한다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "필수조건",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "등의 깜빡임이 멎음",
+   "keywords": [
+    "등",
+    "깜빡",
+    "기다려"
+   ]
+  },
+  "sec": 3.14,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "N15",
+  "floor": 4,
+  "group": "",
+  "hypothesis": "안내도에 없는 문으로 들어가면 같은 복도가 또 나온다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "안내도에 없는 문",
+   "keywords": [
+    "안내도",
+    "복도",
+    "문"
+   ]
+  },
+  "sec": 3.12,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "N16",
+  "floor": 4,
+  "group": "",
+  "hypothesis": "송장의 호수가 지워진 상자를 두면 꽃이 한 송이 진다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "송장이 이상한 화물(호수가 지워졌거나 옆면에 붙음)",
+   "keywords": [
+    "송장",
+    "지워진",
+    "꽃"
+   ]
+  },
+  "sec": 3.18,
+  "error": ""
+ }
+]

@@ -1,0 +1,1075 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>7·8층 맵 설계</title>
+<link rel="stylesheet" href="문서.css">
+<style>
+:root{--solid:#b9b19c;--path:#fdfcf8}
+@media (prefers-color-scheme: dark){:root{--solid:#46504b;--path:#141816}}
+svg{width:100%;height:auto;display:block;background:var(--panel)}
+.shell{fill:var(--solid);stroke:var(--dim);stroke-width:1.5}
+.walk{fill:var(--path);shape-rendering:crispEdges}
+.well{fill:none;stroke:var(--dim);stroke-width:1.2;stroke-dasharray:4 3}
+.shaft{fill:var(--ink);opacity:.45}
+.void{stroke:none}
+.pile{fill:var(--ink);opacity:.4}
+.stair{stroke:var(--accent);stroke-width:1.2}
+.hatch{stroke:var(--accent);stroke-width:1.1}
+.hatch2{stroke:var(--warn);stroke-width:1.1}
+.door{fill:var(--accent)}
+.doorline{stroke:var(--accent);stroke-width:4.5}
+svg .num{font:700 11px sans-serif;fill:var(--ink)}
+svg .lbl{font:11px sans-serif;fill:var(--dim)}
+svg .lbl.s{font-size:10px;font-weight:700;fill:var(--accent)}
+svg .note{font:600 10.5px sans-serif;fill:var(--warn)}
+.block{stroke:var(--warn);stroke-width:4;fill:none}
+.route{fill:none;stroke:var(--warn);stroke-width:1.8;stroke-dasharray:5 3;opacity:.85}
+.big figure{max-width:860px;margin:16px auto}
+.small{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:760px}
+@media (max-width:720px){.small{grid-template-columns:1fr}}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--dim);margin:8px 0}
+.legend i{display:inline-block;width:14px;height:14px;vertical-align:-2px;margin-right:5px;border:1px solid var(--line)}
+.view{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--idea);border-radius:6px;padding:8px 20px 12px;margin:14px 0}
+pre.grid{font:12px/1.05 "D2Coding","Consolas",monospace;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px;overflow-x:auto;letter-spacing:1px}
+details{margin:10px 0}
+summary{cursor:pointer;color:var(--accent);font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>7·8층 맵 설계</h1>
+  <p>ProjectUnchanged · 2026-11-16 · 둘째 판 · 제안 · 아직 아무것도 만들지 않았다 · <a href="7-8층_기획서.html">7·8층 기획서</a></p>
+</header>
+
+<p class="lede">7층과 8층의 평면을 다시 그렸다. 바깥 크기는 건물 그대로 32m × 32m다. <b>곧게 뻗은 길을 8m 아래로 끊어 꺾었다.</b> 한 자리에서 보이는 거리가 평균 17.8~20.8m에서 4.6~4.7m로 줄었다. 모퉁이를 돌기 전에는 그 너머가 보이지 않고, 돌아봤을 때 보이는 것도 방금 돌아 나온 모퉁이까지다. 골목은 층마다 30m쯤 늘었다.</p>
+
+<p class="note">첫 판(2026-11-13)과 다른 점은 셋이다. 넓고 꺾이는 길로 다시 뽑아 달라는 말씀(2026-11-16)에 따라 꺾임을 넣었다. 첫 판은 계단실과 문의 자리를 어림으로 그렸는데 이번에는 게임 코드의 치수를 썼다 (중앙 계단실 6m × 9m, 승강기 둘, 문 아홉의 실제 자리). 두 층을 사흘 동안 한 번에 다니는 것으로 바뀌었다 (기획서). 고리가 맞물린 한 덩어리, 막다른 길 없음, 7층을 둘로 나눔, 가운데를 뚫음은 첫 판 그대로다.</p>
+
+<nav>
+  <a href="#numbers">숫자로 본 차이</a>
+  <a href="#plans">평면</a>
+  <a href="#first">첫 판</a>
+  <a href="#walk">걸어 보면</a>
+  <a href="#kept">남긴 것과 바꾼 것</a>
+  <a href="#view">제 생각</a>
+  <a href="#how">만드는 방법</a>
+  <a href="#ask">정해 주실 것</a>
+</nav>
+
+<h2 id="numbers">숫자로 본 차이</h2>
+<div class="scroll"><table>
+<tr><th>항목</th><th>7층 첫 판</th><th>7층 둘째 판</th><th>8층 첫 판</th><th>8층 둘째 판</th></tr>
+<tr><td class="k">걸을 수 있는 바닥</td><td>335㎡</td><td>389㎡</td><td>338㎡</td><td>379㎡</td></tr>
+<tr><td class="k">그 가운데 폭 1m 골목</td><td>303m</td><td>333m</td><td>338m</td><td>367m</td></tr>
+<tr><td class="k">돌 수 있는 고리</td><td>17개</td><td>21개</td><td>23개</td><td>20개</td></tr>
+<tr><td class="k">가장 긴 곧은 길 (가운데 빼고)</td><td>32m</td><td>8m</td><td>32m</td><td>8m</td></tr>
+<tr><td class="k">가운데까지 넣으면</td><td>32m</td><td>20m</td><td>32m</td><td>16m</td></tr>
+<tr><td class="k">꺾이는 모퉁이</td><td>8곳</td><td>61곳</td><td>4곳</td><td>71곳</td></tr>
+<tr><td class="k">갈림목</td><td>43곳</td><td>35곳</td><td>34곳</td><td>38곳</td></tr>
+<tr><td class="k">한 자리에서 가장 멀리 보이는 거리 (평균)</td><td>17.8m</td><td>4.6m</td><td>20.8m</td><td>4.7m</td></tr>
+</table></div>
+<ul>
+  <li><b>넓이.</b> 폭 1m 골목이 7층 303m → 333m, 8층 338m → 367m다. 두 층을 합쳐 700m이고 아래층 복도(138m)의 다섯 배다. 바깥벽은 그대로다.</li>
+  <li><b>꺾임.</b> 모퉁이가 7층 8곳 → 61곳, 8층 4곳 → 71곳이다. 첫 판은 네거리가 많고 모퉁이가 거의 없었다. 길이 전부 곧았기 때문이다.</li>
+  <li><b>보이는 거리.</b> 첫 판은 어디에 서든 평균 18~21m가 보였다. 끝에서 끝까지 32m가 보이는 길이 7층에 다섯, 8층에 아홉이었다. 이번 판은 평균 4~5m다.</li>
+  <li><b>긴 길은 가운데에만 남겼다.</b> 7층은 홀에서 서쪽으로 뻗은 길 (20m, 끝에 703호), 8층은 막힌 중앙 계단 문에서 다리를 건너 남쪽으로 가는 길 (16m)이다. 돌아봤을 때 발자국이 길게 이어진 것이 보이는 자리다.</li>
+  <li><b>고리 수는 비슷하다.</b> 꺾느라 길이 길어진 만큼 고리 하나가 길을 더 쓴다.</li>
+</ul>
+
+<h2 id="plans">평면</h2>
+<div class="legend">
+  <span><i style="background:var(--path)"></i>걸을 수 있는 길</span>
+  <span><i style="background:var(--solid)"></i>막힌 곳 (벽, 들어갈 수 없는 집)</span>
+  <span><i style="background:repeating-linear-gradient(0deg,var(--accent) 0 1px,transparent 1px 5px)"></i>안쪽 계단 (7층 ↔ 8층)</span>
+  <span><i style="background:repeating-linear-gradient(45deg,var(--warn) 0 1px,transparent 1px 5px)"></i>뚫린 곳</span>
+  <span><i style="background:var(--accent)"></i>배송할 문 (관리실 것, 아래층과 같은 자리)</span>
+  <span><i style="background:#e0457b;border-radius:50%"></i>간판 셋</span>
+  <span><i style="border:0;border-top:2px dashed var(--warn);height:0;vertical-align:4px"></i>중앙 계단에서 706호까지 가장 짧은 길</span>
+</div>
+<div class="big">
+<figure>
+<svg viewBox="0 0 667 524" role="img" aria-label="7층 평면, 둘째 판">
+<defs><pattern id="sta" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 3h6" class="hatch"/></pattern><pattern id="pita" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 3.5h7" class="hatch2"/></pattern></defs>
+<rect class="shell" x="44.0" y="22.0" width="480.0" height="480.0"/>
+<rect class="walk" x="44.0" y="22.0" width="120.0" height="15.0"/>
+<rect class="walk" x="404.0" y="22.0" width="120.0" height="15.0"/>
+<rect class="walk" x="44.0" y="37.0" width="15.0" height="15.0"/>
+<rect class="walk" x="149.0" y="37.0" width="15.0" height="15.0"/>
+<rect class="walk" x="404.0" y="37.0" width="15.0" height="15.0"/>
+<rect class="walk" x="509.0" y="37.0" width="15.0" height="15.0"/>
+<rect class="walk" x="44.0" y="52.0" width="15.0" height="15.0"/>
+<rect class="walk" x="149.0" y="52.0" width="105.0" height="15.0"/>
+<rect class="walk" x="404.0" y="52.0" width="15.0" height="15.0"/>
+<rect class="walk" x="509.0" y="52.0" width="15.0" height="15.0"/>
+<rect class="walk" x="44.0" y="67.0" width="15.0" height="15.0"/>
+<rect class="walk" x="104.0" y="67.0" width="60.0" height="15.0"/>
+<rect class="walk" x="239.0" y="67.0" width="15.0" height="15.0"/>
+<rect class="walk" x="404.0" y="67.0" width="15.0" height="15.0"/>
+<rect class="walk" x="509.0" y="67.0" width="15.0" height="15.0"/>
+<rect class="walk" x="44.0" y="82.0" width="45.0" height="15.0"/>
+<rect class="walk" x="104.0" y="82.0" width="15.0" height="15.0"/>
+<rect class="walk" x="149.0" y="82.0" width="15.0" height="15.0"/>
+<rect class="walk" x="209.0" y="82.0" width="45.0" height="15.0"/>
+<rect class="walk" x="404.0" y="82.0" width="15.0" height="15.0"/>
+<rect class="walk" x="479.0" y="82.0" width="45.0" height="15.0"/>
+<rect class="walk" x="74.0" y="97.0" width="45.0" height="15.0"/>
+<rect class="walk" x="149.0" y="97.0" width="45.0" height="15.0"/>
+<rect class="walk" x="209.0" y="97.0" width="15.0" height="15.0"/>
+<rect class="walk" x="239.0" y="97.0" width="15.0" height="15.0"/>
+<rect class="walk" x="404.0" y="97.0" width="90.0" height="15.0"/>
+<rect class="walk" x="74.0" y="112.0" width="15.0" height="15.0"/>
+<rect class="walk" x="179.0" y="112.0" width="45.0" height="15.0"/>
+<rect class="walk" x="239.0" y="112.0" width="15.0" height="15.0"/>
+<rect class="walk" x="434.0" y="112.0" width="15.0" height="15.0"/>
+<rect class="walk" x="479.0" y="112.0" width="15.0" height="15.0"/>
+<rect class="walk" x="74.0" y="127.0" width="15.0" height="15.0"/>
+<rect class="walk" x="179.0" y="127.0" width="15.0" height="15.0"/>
+<rect class="walk" x="239.0" y="127.0" width="15.0" height="15.0"/>
+<rect class="walk" x="434.0" y="127.0" width="15.0" height="15.0"/>
+<rect class="walk" x="479.0" y="127.0" width="15.0" height="15.0"/>
+<rect class="walk" x="74.0" y="142.0" width="15.0" height="15.0"/>
+<rect class="walk" x="179.0" y="142.0" width="15.0" height="15.0"/>
+<rect class="walk" x="239.0" y="142.0" width="15.0" height="15.0"/>
+<rect class="walk" x="434.0" y="142.0" width="15.0" height="15.0"/>
+<rect class="walk" x="479.0" y="142.0" width="15.0" height="15.0"/>
+<rect class="walk" x="74.0" y="157.0" width="15.0" height="15.0"/>
+<rect class="walk" x="179.0" y="157.0" width="75.0" height="15.0"/>
+<rect class="walk" x="434.0" y="157.0" width="15.0" height="15.0"/>
+<rect class="walk" x="479.0" y="157.0" width="15.0" height="15.0"/>
+<rect class="walk" x="74.0" y="172.0" width="15.0" height="15.0"/>
+<rect class="walk" x="179.0" y="172.0" width="15.0" height="15.0"/>
+<rect class="walk" x="209.0" y="172.0" width="15.0" height="15.0"/>
+<rect class="walk" x="434.0" y="172.0" width="15.0" height="15.0"/>
+<rect class="walk" x="479.0" y="172.0" width="15.0" height="15.0"/>
+<rect class="walk" x="44.0" y="187.0" width="90.0" height="15.0"/>
+<rect class="walk" x="179.0" y="187.0" width="15.0" height="15.0"/>
+<rect class="walk" x="209.0" y="187.0" width="15.0" height="15.0"/>
+<rect class="walk" x="434.0" y="187.0" width="90.0" height="15.0"/>
+<rect class="walk" x="44.0" y="202.0" width="15.0" height="15.0"/>
+<rect class="walk" x="119.0" y="202.0" width="75.0" height="15.0"/>
+<rect class="walk" x="209.0" y="202.0" width="15.0" height="15.0"/>
+<rect class="walk" x="254.0" y="202.0" width="60.0" height="15.0"/>
+<rect class="walk" x="449.0" y="202.0" width="15.0" height="15.0"/>
+<rect class="walk" x="509.0" y="202.0" width="15.0" height="15.0"/>
+<rect class="walk" x="44.0" y="217.0" width="15.0" height="15.0"/>
+<rect class="walk" x="119.0" y="217.0" width="15.0" height="15.0"/>
+<rect class="walk" x="209.0" y="217.0" width="105.0" height="15.0"/>
+<rect class="walk" x="449.0" y="217.0" width="15.0" height="15.0"/>
+<rect class="walk" x="509.0" y="217.0" width="15.0" height="15.0"/>
+<rect class="walk" x="44.0" y="232.0" width="15.0" height="15.0"/>
+<rect class="walk" x="119.0" y="232.0" width="15.0" height="15.0"/>
+<rect class="walk" x="254.0" y="232.0" width="60.0" height="15.0"/>
+<rect class="walk" x="419.0" y="232.0" width="45.0" height="15.0"/>
+<rect class="walk" x="509.0" y="232.0" width="15.0" height="15.0"/>
+<rect class="walk" x="44.0" y="247.0" width="15.0" height="15.0"/>
+<rect class="walk" x="119.0" y="247.0" width="15.0" height="15.0"/>
+<rect class="walk" x="224.0" y="247.0" width="120.0" height="15.0"/>
+<rect class="walk" x="419.0" y="247.0" width="15.0" height="15.0"/>
+<rect class="walk" x="449.0" y="247.0" width="75.0" height="15.0"/>
+<rect class="walk" x="44.0" y="262.0" width="300.0" height="15.0"/>
+<rect class="walk" x="419.0" y="262.0" width="15.0" height="15.0"/>
+<rect class="walk" x="509.0" y="262.0" width="15.0" height="15.0"/>
+<rect class="walk" x="44.0" y="277.0" width="15.0" height="15.0"/>
+<rect class="walk" x="149.0" y="277.0" width="15.0" height="15.0"/>
+<rect class="walk" x="194.0" y="277.0" width="15.0" height="15.0"/>
+<rect class="walk" x="224.0" y="277.0" width="45.0" height="15.0"/>
+<rect class="walk" x="299.0" y="277.0" width="45.0" height="15.0"/>
+<rect class="walk" x="419.0" y="277.0" width="45.0" height="15.0"/>
+<rect class="walk" x="509.0" y="277.0" width="15.0" height="15.0"/>
+<rect class="walk" x="44.0" y="292.0" width="45.0" height="15.0"/>
+<rect class="walk" x="104.0" y="292.0" width="60.0" height="15.0"/>
+<rect class="walk" x="194.0" y="292.0" width="15.0" height="15.0"/>
+<rect class="walk" x="224.0" y="292.0" width="45.0" height="15.0"/>
+<rect class="walk" x="299.0" y="292.0" width="45.0" height="15.0"/>
+<rect class="walk" x="449.0" y="292.0" width="15.0" height="15.0"/>
+<rect class="walk" x="479.0" y="292.0" width="45.0" height="15.0"/>
+<rect class="walk" x="74.0" y="307.0" width="15.0" height="15.0"/>
+<rect class="walk" x="104.0" y="307.0" width="15.0" height="15.0"/>
+<rect class="walk" x="194.0" y="307.0" width="15.0" height="15.0"/>
+<rect class="walk" x="224.0" y="307.0" width="150.0" height="15.0"/>
+<rect class="walk" x="449.0" y="307.0" width="15.0" height="15.0"/>
+<rect class="walk" x="479.0" y="307.0" width="15.0" height="15.0"/>
+<rect class="walk" x="74.0" y="322.0" width="105.0" height="15.0"/>
+<rect class="walk" x="194.0" y="322.0" width="15.0" height="15.0"/>
+<rect class="walk" x="224.0" y="322.0" width="120.0" height="15.0"/>
+<rect class="walk" x="359.0" y="322.0" width="15.0" height="15.0"/>
+<rect class="walk" x="434.0" y="322.0" width="60.0" height="15.0"/>
+<rect class="walk" x="74.0" y="337.0" width="15.0" height="15.0"/>
+<rect class="walk" x="164.0" y="337.0" width="45.0" height="15.0"/>
+<rect class="walk" x="224.0" y="337.0" width="15.0" height="15.0"/>
+<rect class="walk" x="284.0" y="337.0" width="15.0" height="15.0"/>
+<rect class="walk" x="359.0" y="337.0" width="15.0" height="15.0"/>
+<rect class="walk" x="434.0" y="337.0" width="15.0" height="15.0"/>
+<rect class="walk" x="479.0" y="337.0" width="15.0" height="15.0"/>
+<rect class="walk" x="74.0" y="352.0" width="15.0" height="15.0"/>
+<rect class="walk" x="164.0" y="352.0" width="15.0" height="15.0"/>
+<rect class="walk" x="224.0" y="352.0" width="15.0" height="15.0"/>
+<rect class="walk" x="284.0" y="352.0" width="15.0" height="15.0"/>
+<rect class="walk" x="359.0" y="352.0" width="15.0" height="15.0"/>
+<rect class="walk" x="434.0" y="352.0" width="15.0" height="15.0"/>
+<rect class="walk" x="479.0" y="352.0" width="15.0" height="15.0"/>
+<rect class="walk" x="74.0" y="367.0" width="15.0" height="15.0"/>
+<rect class="walk" x="119.0" y="367.0" width="120.0" height="15.0"/>
+<rect class="walk" x="284.0" y="367.0" width="90.0" height="15.0"/>
+<rect class="walk" x="434.0" y="367.0" width="15.0" height="15.0"/>
+<rect class="walk" x="479.0" y="367.0" width="15.0" height="15.0"/>
+<rect class="walk" x="74.0" y="382.0" width="15.0" height="15.0"/>
+<rect class="walk" x="119.0" y="382.0" width="15.0" height="15.0"/>
+<rect class="walk" x="194.0" y="382.0" width="15.0" height="15.0"/>
+<rect class="walk" x="284.0" y="382.0" width="15.0" height="15.0"/>
+<rect class="walk" x="434.0" y="382.0" width="15.0" height="15.0"/>
+<rect class="walk" x="479.0" y="382.0" width="15.0" height="15.0"/>
+<rect class="walk" x="44.0" y="397.0" width="45.0" height="15.0"/>
+<rect class="walk" x="119.0" y="397.0" width="15.0" height="15.0"/>
+<rect class="walk" x="194.0" y="397.0" width="15.0" height="15.0"/>
+<rect class="walk" x="284.0" y="397.0" width="90.0" height="15.0"/>
+<rect class="walk" x="434.0" y="397.0" width="15.0" height="15.0"/>
+<rect class="walk" x="479.0" y="397.0" width="45.0" height="15.0"/>
+<rect class="walk" x="44.0" y="412.0" width="15.0" height="15.0"/>
+<rect class="walk" x="119.0" y="412.0" width="15.0" height="15.0"/>
+<rect class="walk" x="149.0" y="412.0" width="105.0" height="15.0"/>
+<rect class="walk" x="359.0" y="412.0" width="15.0" height="15.0"/>
+<rect class="walk" x="404.0" y="412.0" width="45.0" height="15.0"/>
+<rect class="walk" x="509.0" y="412.0" width="15.0" height="15.0"/>
+<rect class="walk" x="44.0" y="427.0" width="15.0" height="15.0"/>
+<rect class="walk" x="119.0" y="427.0" width="15.0" height="15.0"/>
+<rect class="walk" x="149.0" y="427.0" width="15.0" height="15.0"/>
+<rect class="walk" x="179.0" y="427.0" width="15.0" height="15.0"/>
+<rect class="walk" x="239.0" y="427.0" width="15.0" height="15.0"/>
+<rect class="walk" x="359.0" y="427.0" width="15.0" height="15.0"/>
+<rect class="walk" x="404.0" y="427.0" width="15.0" height="15.0"/>
+<rect class="walk" x="509.0" y="427.0" width="15.0" height="15.0"/>
+<rect class="walk" x="44.0" y="442.0" width="120.0" height="15.0"/>
+<rect class="walk" x="179.0" y="442.0" width="15.0" height="15.0"/>
+<rect class="walk" x="239.0" y="442.0" width="90.0" height="15.0"/>
+<rect class="walk" x="359.0" y="442.0" width="15.0" height="15.0"/>
+<rect class="walk" x="404.0" y="442.0" width="15.0" height="15.0"/>
+<rect class="walk" x="434.0" y="442.0" width="90.0" height="15.0"/>
+<rect class="walk" x="44.0" y="457.0" width="15.0" height="15.0"/>
+<rect class="walk" x="149.0" y="457.0" width="15.0" height="15.0"/>
+<rect class="walk" x="179.0" y="457.0" width="15.0" height="15.0"/>
+<rect class="walk" x="269.0" y="457.0" width="15.0" height="15.0"/>
+<rect class="walk" x="314.0" y="457.0" width="15.0" height="15.0"/>
+<rect class="walk" x="359.0" y="457.0" width="15.0" height="15.0"/>
+<rect class="walk" x="404.0" y="457.0" width="15.0" height="15.0"/>
+<rect class="walk" x="434.0" y="457.0" width="15.0" height="15.0"/>
+<rect class="walk" x="509.0" y="457.0" width="15.0" height="15.0"/>
+<rect class="walk" x="44.0" y="472.0" width="15.0" height="15.0"/>
+<rect class="walk" x="149.0" y="472.0" width="15.0" height="15.0"/>
+<rect class="walk" x="179.0" y="472.0" width="105.0" height="15.0"/>
+<rect class="walk" x="314.0" y="472.0" width="15.0" height="15.0"/>
+<rect class="walk" x="359.0" y="472.0" width="15.0" height="15.0"/>
+<rect class="walk" x="404.0" y="472.0" width="15.0" height="15.0"/>
+<rect class="walk" x="434.0" y="472.0" width="15.0" height="15.0"/>
+<rect class="walk" x="509.0" y="472.0" width="15.0" height="15.0"/>
+<rect class="walk" x="44.0" y="487.0" width="120.0" height="15.0"/>
+<rect class="walk" x="314.0" y="487.0" width="60.0" height="15.0"/>
+<rect class="walk" x="404.0" y="487.0" width="120.0" height="15.0"/>
+<rect class="pile" x="269.0" y="277.0" width="30.0" height="30.0"/>
+<rect class="well" x="254.0" y="67.0" width="90.0" height="135.0"/>
+<text class="lbl" x="299.0" y="138.5" text-anchor="middle">중앙 계단</text>
+<rect class="well" x="524.0" y="217.0" width="135.0" height="90.0"/>
+<text class="lbl" x="591.5" y="266.0" text-anchor="middle">동쪽 계단</text>
+<rect class="shaft" x="239.0" y="337.0" width="30.0" height="30.0"/>
+<rect class="shaft" x="299.0" y="337.0" width="30.0" height="30.0"/>
+<rect class="stair" x="89.0" y="112.0" width="30.0" height="75.0" fill="url(#sta)"/>
+<text class="lbl s" x="104.0" y="153.5" text-anchor="middle">NW</text>
+<rect class="stair" x="89.0" y="337.0" width="30.0" height="75.0" fill="url(#sta)"/>
+<text class="lbl s" x="104.0" y="378.5" text-anchor="middle">SW</text>
+<rect class="stair" x="449.0" y="112.0" width="30.0" height="75.0" fill="url(#sta)"/>
+<text class="lbl s" x="464.0" y="153.5" text-anchor="middle">NE</text>
+<rect class="stair" x="449.0" y="337.0" width="30.0" height="75.0" fill="url(#sta)"/>
+<text class="lbl s" x="464.0" y="378.5" text-anchor="middle">SE</text>
+<polyline class="route" points="276.5,209.5 276.5,224.5 276.5,239.5 276.5,254.5 276.5,269.5 261.5,269.5 246.5,269.5 231.5,269.5 216.5,269.5 201.5,269.5 186.5,269.5 171.5,269.5 156.5,269.5 141.5,269.5 126.5,269.5 126.5,254.5 126.5,239.5 126.5,224.5 126.5,209.5 126.5,194.5 111.5,194.5"/>
+<polyline class="route" points="471.5,194.5 486.5,194.5 486.5,179.5 486.5,164.5 486.5,149.5 486.5,134.5 486.5,119.5 486.5,104.5 486.5,89.5 501.5,89.5 516.5,89.5 516.5,74.5 516.5,59.5 516.5,44.5 516.5,29.5"/>
+<line class="doorline" x1="51.5" y1="22.0" x2="66.5" y2="22.0"/>
+<text class="num" x="59.0" y="16.8" text-anchor="middle">701</text>
+<line class="doorline" x1="164.0" y1="29.5" x2="164.0" y2="44.5"/>
+<text class="num" x="170.0" y="41.5" text-anchor="start">702</text>
+<line class="doorline" x1="44.0" y1="254.5" x2="44.0" y2="269.5"/>
+<text class="num" x="38.0" y="266.5" text-anchor="end">703</text>
+<line class="doorline" x1="164.0" y1="479.5" x2="164.0" y2="494.5"/>
+<text class="num" x="170.0" y="491.5" text-anchor="start">704</text>
+<line class="doorline" x1="51.5" y1="502.0" x2="66.5" y2="502.0"/>
+<text class="num" x="59.0" y="516.2" text-anchor="middle">705</text>
+<line class="doorline" x1="501.5" y1="22.0" x2="516.5" y2="22.0"/>
+<text class="num" x="509.0" y="16.8" text-anchor="middle">706</text>
+<line class="doorline" x1="404.0" y1="29.5" x2="404.0" y2="44.5"/>
+<text class="num" x="398.0" y="41.5" text-anchor="end">707</text>
+<line class="doorline" x1="404.0" y1="479.5" x2="404.0" y2="494.5"/>
+<text class="num" x="398.0" y="491.5" text-anchor="end">708</text>
+<line class="doorline" x1="501.5" y1="502.0" x2="516.5" y2="502.0"/>
+<text class="num" x="509.0" y="516.2" text-anchor="middle">709</text>
+<circle cx="284.0" cy="262.0" r="5" fill="#e0457b" opacity=".95"/><circle cx="284.0" cy="262.0" r="12" fill="#e0457b" opacity=".2"/>
+<circle cx="186.5" cy="164.5" r="5" fill="#35b7c9" opacity=".95"/><circle cx="186.5" cy="164.5" r="12" fill="#35b7c9" opacity=".2"/>
+<circle cx="456.5" cy="329.5" r="5" fill="#d9a441" opacity=".95"/><circle cx="456.5" cy="329.5" r="12" fill="#d9a441" opacity=".2"/>
+<path class="block" d="M524.0 247.0 v30.0"/>
+<text class="note" x="591.5" y="208.0" text-anchor="middle">7층 문은 열면 벽</text>
+<text class="note" x="291.5" y="160.0" text-anchor="middle">여기로 들어온다</text>
+<text class="lbl" x="246.5" y="318.5" text-anchor="middle">홀</text>
+</svg>
+<figcaption><b>7층.</b> 중앙 계단으로 들어오면 가운데 홀이다. 승강기 앞 자리와 계단 앞이 그대로 남은 자리이고 쓰지 않은 자재가 쌓여 있다. 홀에서 서쪽으로 곧게 뻗은 길 끝에 703호가 보인다. 서쪽 묶음(701~705호)과 동쪽 묶음(706~709호)은 2m 두께의 막힌 띠로 갈라져 있다. 동쪽은 8층으로 올라가 NE나 SE 계단으로 내려와야 닿는다. 점선이 그 길이다. 동쪽 묶음은 폭 8m의 좁은 띠라 고리가 적다.</figcaption>
+</figure>
+<figure>
+<svg viewBox="0 0 667 524" role="img" aria-label="8층 평면, 둘째 판">
+<defs><pattern id="stb" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 3h6" class="hatch"/></pattern><pattern id="pitb" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 3.5h7" class="hatch2"/></pattern></defs>
+<rect class="shell" x="44.0" y="22.0" width="480.0" height="480.0"/>
+<rect class="walk" x="44.0" y="22.0" width="120.0" height="15.0"/>
+<rect class="walk" x="224.0" y="22.0" width="105.0" height="15.0"/>
+<rect class="walk" x="404.0" y="22.0" width="120.0" height="15.0"/>
+<rect class="walk" x="44.0" y="37.0" width="15.0" height="15.0"/>
+<rect class="walk" x="149.0" y="37.0" width="15.0" height="15.0"/>
+<rect class="walk" x="224.0" y="37.0" width="15.0" height="15.0"/>
+<rect class="walk" x="314.0" y="37.0" width="15.0" height="15.0"/>
+<rect class="walk" x="404.0" y="37.0" width="15.0" height="15.0"/>
+<rect class="walk" x="509.0" y="37.0" width="15.0" height="15.0"/>
+<rect class="walk" x="44.0" y="52.0" width="15.0" height="15.0"/>
+<rect class="walk" x="149.0" y="52.0" width="60.0" height="15.0"/>
+<rect class="walk" x="224.0" y="52.0" width="15.0" height="15.0"/>
+<rect class="walk" x="314.0" y="52.0" width="105.0" height="15.0"/>
+<rect class="walk" x="509.0" y="52.0" width="15.0" height="15.0"/>
+<rect class="walk" x="44.0" y="67.0" width="15.0" height="15.0"/>
+<rect class="walk" x="194.0" y="67.0" width="15.0" height="15.0"/>
+<rect class="walk" x="224.0" y="67.0" width="15.0" height="15.0"/>
+<rect class="walk" x="359.0" y="67.0" width="15.0" height="15.0"/>
+<rect class="walk" x="509.0" y="67.0" width="15.0" height="15.0"/>
+<rect class="walk" x="44.0" y="82.0" width="15.0" height="15.0"/>
+<rect class="walk" x="164.0" y="82.0" width="90.0" height="15.0"/>
+<rect class="walk" x="359.0" y="82.0" width="15.0" height="15.0"/>
+<rect class="walk" x="509.0" y="82.0" width="15.0" height="15.0"/>
+<rect class="walk" x="44.0" y="97.0" width="90.0" height="15.0"/>
+<rect class="walk" x="164.0" y="97.0" width="15.0" height="15.0"/>
+<rect class="walk" x="239.0" y="97.0" width="15.0" height="15.0"/>
+<rect class="walk" x="359.0" y="97.0" width="15.0" height="15.0"/>
+<rect class="walk" x="434.0" y="97.0" width="90.0" height="15.0"/>
+<rect class="walk" x="74.0" y="112.0" width="15.0" height="15.0"/>
+<rect class="walk" x="119.0" y="112.0" width="60.0" height="15.0"/>
+<rect class="walk" x="239.0" y="112.0" width="15.0" height="15.0"/>
+<rect class="walk" x="359.0" y="112.0" width="15.0" height="15.0"/>
+<rect class="walk" x="434.0" y="112.0" width="15.0" height="15.0"/>
+<rect class="walk" x="479.0" y="112.0" width="15.0" height="15.0"/>
+<rect class="walk" x="74.0" y="127.0" width="15.0" height="15.0"/>
+<rect class="walk" x="119.0" y="127.0" width="15.0" height="15.0"/>
+<rect class="walk" x="209.0" y="127.0" width="45.0" height="15.0"/>
+<rect class="walk" x="359.0" y="127.0" width="15.0" height="15.0"/>
+<rect class="walk" x="434.0" y="127.0" width="15.0" height="15.0"/>
+<rect class="walk" x="479.0" y="127.0" width="15.0" height="15.0"/>
+<rect class="walk" x="74.0" y="142.0" width="15.0" height="15.0"/>
+<rect class="walk" x="119.0" y="142.0" width="60.0" height="15.0"/>
+<rect class="walk" x="209.0" y="142.0" width="15.0" height="15.0"/>
+<rect class="walk" x="359.0" y="142.0" width="90.0" height="15.0"/>
+<rect class="walk" x="479.0" y="142.0" width="15.0" height="15.0"/>
+<rect class="walk" x="74.0" y="157.0" width="15.0" height="15.0"/>
+<rect class="walk" x="164.0" y="157.0" width="15.0" height="15.0"/>
+<rect class="walk" x="209.0" y="157.0" width="15.0" height="15.0"/>
+<rect class="walk" x="404.0" y="157.0" width="15.0" height="15.0"/>
+<rect class="walk" x="479.0" y="157.0" width="15.0" height="15.0"/>
+<rect class="walk" x="74.0" y="172.0" width="15.0" height="15.0"/>
+<rect class="walk" x="164.0" y="172.0" width="60.0" height="15.0"/>
+<rect class="walk" x="344.0" y="172.0" width="45.0" height="15.0"/>
+<rect class="walk" x="404.0" y="172.0" width="15.0" height="15.0"/>
+<rect class="walk" x="479.0" y="172.0" width="15.0" height="15.0"/>
+<rect class="walk" x="74.0" y="187.0" width="60.0" height="15.0"/>
+<rect class="walk" x="164.0" y="187.0" width="15.0" height="15.0"/>
+<rect class="walk" x="209.0" y="187.0" width="15.0" height="15.0"/>
+<rect class="walk" x="344.0" y="187.0" width="15.0" height="15.0"/>
+<rect class="walk" x="374.0" y="187.0" width="15.0" height="15.0"/>
+<rect class="walk" x="404.0" y="187.0" width="15.0" height="15.0"/>
+<rect class="walk" x="479.0" y="187.0" width="15.0" height="15.0"/>
+<rect class="walk" x="44.0" y="202.0" width="45.0" height="15.0"/>
+<rect class="walk" x="119.0" y="202.0" width="15.0" height="15.0"/>
+<rect class="walk" x="164.0" y="202.0" width="15.0" height="15.0"/>
+<rect class="walk" x="209.0" y="202.0" width="105.0" height="15.0"/>
+<rect class="walk" x="344.0" y="202.0" width="15.0" height="15.0"/>
+<rect class="walk" x="374.0" y="202.0" width="45.0" height="15.0"/>
+<rect class="walk" x="479.0" y="202.0" width="45.0" height="15.0"/>
+<rect class="walk" x="44.0" y="217.0" width="15.0" height="15.0"/>
+<rect class="walk" x="119.0" y="217.0" width="60.0" height="15.0"/>
+<rect class="walk" x="254.0" y="217.0" width="60.0" height="15.0"/>
+<rect class="walk" x="344.0" y="217.0" width="15.0" height="15.0"/>
+<rect class="walk" x="404.0" y="217.0" width="15.0" height="15.0"/>
+<rect class="walk" x="509.0" y="217.0" width="15.0" height="15.0"/>
+<rect class="walk" x="44.0" y="232.0" width="15.0" height="15.0"/>
+<rect class="walk" x="119.0" y="232.0" width="15.0" height="15.0"/>
+<rect class="walk" x="254.0" y="232.0" width="60.0" height="15.0"/>
+<rect class="walk" x="344.0" y="232.0" width="15.0" height="15.0"/>
+<rect class="walk" x="404.0" y="232.0" width="45.0" height="15.0"/>
+<rect class="walk" x="509.0" y="232.0" width="15.0" height="15.0"/>
+<rect class="walk" x="44.0" y="247.0" width="90.0" height="15.0"/>
+<rect class="walk" x="224.0" y="247.0" width="195.0" height="15.0"/>
+<rect class="walk" x="434.0" y="247.0" width="15.0" height="15.0"/>
+<rect class="walk" x="509.0" y="247.0" width="15.0" height="15.0"/>
+<rect class="walk" x="44.0" y="262.0" width="15.0" height="15.0"/>
+<rect class="walk" x="119.0" y="262.0" width="15.0" height="15.0"/>
+<rect class="walk" x="179.0" y="262.0" width="60.0" height="15.0"/>
+<rect class="walk" x="284.0" y="262.0" width="15.0" height="15.0"/>
+<rect class="walk" x="344.0" y="262.0" width="15.0" height="15.0"/>
+<rect class="walk" x="389.0" y="262.0" width="15.0" height="15.0"/>
+<rect class="walk" x="434.0" y="262.0" width="90.0" height="15.0"/>
+<rect class="walk" x="44.0" y="277.0" width="15.0" height="15.0"/>
+<rect class="walk" x="119.0" y="277.0" width="45.0" height="15.0"/>
+<rect class="walk" x="179.0" y="277.0" width="15.0" height="15.0"/>
+<rect class="walk" x="224.0" y="277.0" width="15.0" height="15.0"/>
+<rect class="walk" x="284.0" y="277.0" width="15.0" height="15.0"/>
+<rect class="walk" x="344.0" y="277.0" width="15.0" height="15.0"/>
+<rect class="walk" x="389.0" y="277.0" width="15.0" height="15.0"/>
+<rect class="walk" x="449.0" y="277.0" width="15.0" height="15.0"/>
+<rect class="walk" x="509.0" y="277.0" width="15.0" height="15.0"/>
+<rect class="walk" x="44.0" y="292.0" width="15.0" height="15.0"/>
+<rect class="walk" x="149.0" y="292.0" width="15.0" height="15.0"/>
+<rect class="walk" x="179.0" y="292.0" width="15.0" height="15.0"/>
+<rect class="walk" x="224.0" y="292.0" width="15.0" height="15.0"/>
+<rect class="walk" x="284.0" y="292.0" width="15.0" height="15.0"/>
+<rect class="walk" x="344.0" y="292.0" width="15.0" height="15.0"/>
+<rect class="walk" x="389.0" y="292.0" width="15.0" height="15.0"/>
+<rect class="walk" x="449.0" y="292.0" width="15.0" height="15.0"/>
+<rect class="walk" x="509.0" y="292.0" width="15.0" height="15.0"/>
+<rect class="walk" x="44.0" y="307.0" width="45.0" height="15.0"/>
+<rect class="walk" x="149.0" y="307.0" width="15.0" height="15.0"/>
+<rect class="walk" x="179.0" y="307.0" width="15.0" height="15.0"/>
+<rect class="walk" x="224.0" y="307.0" width="15.0" height="15.0"/>
+<rect class="walk" x="284.0" y="307.0" width="15.0" height="15.0"/>
+<rect class="walk" x="344.0" y="307.0" width="15.0" height="15.0"/>
+<rect class="walk" x="389.0" y="307.0" width="75.0" height="15.0"/>
+<rect class="walk" x="479.0" y="307.0" width="45.0" height="15.0"/>
+<rect class="walk" x="74.0" y="322.0" width="15.0" height="15.0"/>
+<rect class="walk" x="149.0" y="322.0" width="15.0" height="15.0"/>
+<rect class="walk" x="179.0" y="322.0" width="15.0" height="15.0"/>
+<rect class="walk" x="224.0" y="322.0" width="15.0" height="15.0"/>
+<rect class="walk" x="284.0" y="322.0" width="15.0" height="15.0"/>
+<rect class="walk" x="344.0" y="322.0" width="15.0" height="15.0"/>
+<rect class="walk" x="389.0" y="322.0" width="15.0" height="15.0"/>
+<rect class="walk" x="479.0" y="322.0" width="15.0" height="15.0"/>
+<rect class="walk" x="74.0" y="337.0" width="15.0" height="15.0"/>
+<rect class="walk" x="149.0" y="337.0" width="45.0" height="15.0"/>
+<rect class="walk" x="224.0" y="337.0" width="15.0" height="15.0"/>
+<rect class="walk" x="284.0" y="337.0" width="15.0" height="15.0"/>
+<rect class="walk" x="344.0" y="337.0" width="75.0" height="15.0"/>
+<rect class="walk" x="479.0" y="337.0" width="15.0" height="15.0"/>
+<rect class="walk" x="74.0" y="352.0" width="15.0" height="15.0"/>
+<rect class="walk" x="149.0" y="352.0" width="15.0" height="15.0"/>
+<rect class="walk" x="224.0" y="352.0" width="15.0" height="15.0"/>
+<rect class="walk" x="284.0" y="352.0" width="15.0" height="15.0"/>
+<rect class="walk" x="344.0" y="352.0" width="15.0" height="15.0"/>
+<rect class="walk" x="404.0" y="352.0" width="15.0" height="15.0"/>
+<rect class="walk" x="479.0" y="352.0" width="15.0" height="15.0"/>
+<rect class="walk" x="74.0" y="367.0" width="15.0" height="15.0"/>
+<rect class="walk" x="119.0" y="367.0" width="60.0" height="15.0"/>
+<rect class="walk" x="224.0" y="367.0" width="135.0" height="15.0"/>
+<rect class="walk" x="404.0" y="367.0" width="45.0" height="15.0"/>
+<rect class="walk" x="479.0" y="367.0" width="15.0" height="15.0"/>
+<rect class="walk" x="74.0" y="382.0" width="15.0" height="15.0"/>
+<rect class="walk" x="119.0" y="382.0" width="15.0" height="15.0"/>
+<rect class="walk" x="164.0" y="382.0" width="15.0" height="15.0"/>
+<rect class="walk" x="284.0" y="382.0" width="15.0" height="15.0"/>
+<rect class="walk" x="329.0" y="382.0" width="15.0" height="15.0"/>
+<rect class="walk" x="434.0" y="382.0" width="15.0" height="15.0"/>
+<rect class="walk" x="479.0" y="382.0" width="15.0" height="15.0"/>
+<rect class="walk" x="74.0" y="397.0" width="15.0" height="15.0"/>
+<rect class="walk" x="119.0" y="397.0" width="15.0" height="15.0"/>
+<rect class="walk" x="164.0" y="397.0" width="15.0" height="15.0"/>
+<rect class="walk" x="284.0" y="397.0" width="15.0" height="15.0"/>
+<rect class="walk" x="329.0" y="397.0" width="15.0" height="15.0"/>
+<rect class="walk" x="389.0" y="397.0" width="60.0" height="15.0"/>
+<rect class="walk" x="479.0" y="397.0" width="15.0" height="15.0"/>
+<rect class="walk" x="44.0" y="412.0" width="90.0" height="15.0"/>
+<rect class="walk" x="164.0" y="412.0" width="15.0" height="15.0"/>
+<rect class="walk" x="284.0" y="412.0" width="15.0" height="15.0"/>
+<rect class="walk" x="329.0" y="412.0" width="15.0" height="15.0"/>
+<rect class="walk" x="389.0" y="412.0" width="15.0" height="15.0"/>
+<rect class="walk" x="434.0" y="412.0" width="90.0" height="15.0"/>
+<rect class="walk" x="44.0" y="427.0" width="15.0" height="15.0"/>
+<rect class="walk" x="164.0" y="427.0" width="15.0" height="15.0"/>
+<rect class="walk" x="209.0" y="427.0" width="90.0" height="15.0"/>
+<rect class="walk" x="329.0" y="427.0" width="75.0" height="15.0"/>
+<rect class="walk" x="509.0" y="427.0" width="15.0" height="15.0"/>
+<rect class="walk" x="44.0" y="442.0" width="15.0" height="15.0"/>
+<rect class="walk" x="164.0" y="442.0" width="15.0" height="15.0"/>
+<rect class="walk" x="209.0" y="442.0" width="15.0" height="15.0"/>
+<rect class="walk" x="254.0" y="442.0" width="15.0" height="15.0"/>
+<rect class="walk" x="329.0" y="442.0" width="15.0" height="15.0"/>
+<rect class="walk" x="359.0" y="442.0" width="15.0" height="15.0"/>
+<rect class="walk" x="509.0" y="442.0" width="15.0" height="15.0"/>
+<rect class="walk" x="44.0" y="457.0" width="15.0" height="15.0"/>
+<rect class="walk" x="149.0" y="457.0" width="75.0" height="15.0"/>
+<rect class="walk" x="254.0" y="457.0" width="15.0" height="15.0"/>
+<rect class="walk" x="329.0" y="457.0" width="15.0" height="15.0"/>
+<rect class="walk" x="359.0" y="457.0" width="60.0" height="15.0"/>
+<rect class="walk" x="509.0" y="457.0" width="15.0" height="15.0"/>
+<rect class="walk" x="44.0" y="472.0" width="15.0" height="15.0"/>
+<rect class="walk" x="149.0" y="472.0" width="15.0" height="15.0"/>
+<rect class="walk" x="254.0" y="472.0" width="90.0" height="15.0"/>
+<rect class="walk" x="404.0" y="472.0" width="15.0" height="15.0"/>
+<rect class="walk" x="509.0" y="472.0" width="15.0" height="15.0"/>
+<rect class="walk" x="44.0" y="487.0" width="120.0" height="15.0"/>
+<rect class="walk" x="404.0" y="487.0" width="120.0" height="15.0"/>
+<rect class="void" x="239.0" y="262.0" width="45.0" height="15.0" fill="url(#pitb)"/>
+<rect class="void" x="299.0" y="262.0" width="45.0" height="15.0" fill="url(#pitb)"/>
+<rect class="void" x="239.0" y="277.0" width="45.0" height="15.0" fill="url(#pitb)"/>
+<rect class="void" x="299.0" y="277.0" width="45.0" height="15.0" fill="url(#pitb)"/>
+<rect class="void" x="239.0" y="292.0" width="45.0" height="15.0" fill="url(#pitb)"/>
+<rect class="void" x="299.0" y="292.0" width="45.0" height="15.0" fill="url(#pitb)"/>
+<rect class="void" x="239.0" y="307.0" width="45.0" height="15.0" fill="url(#pitb)"/>
+<rect class="void" x="299.0" y="307.0" width="45.0" height="15.0" fill="url(#pitb)"/>
+<rect class="void" x="239.0" y="322.0" width="45.0" height="15.0" fill="url(#pitb)"/>
+<rect class="void" x="299.0" y="322.0" width="45.0" height="15.0" fill="url(#pitb)"/>
+<rect class="well" x="254.0" y="67.0" width="90.0" height="135.0"/>
+<text class="lbl" x="299.0" y="138.5" text-anchor="middle">중앙 계단</text>
+<rect class="well" x="524.0" y="217.0" width="135.0" height="90.0"/>
+<text class="lbl" x="591.5" y="266.0" text-anchor="middle">동쪽 계단</text>
+<rect class="shaft" x="239.0" y="337.0" width="30.0" height="30.0"/>
+<rect class="shaft" x="299.0" y="337.0" width="30.0" height="30.0"/>
+<rect class="stair" x="89.0" y="112.0" width="30.0" height="75.0" fill="url(#stb)"/>
+<text class="lbl s" x="104.0" y="153.5" text-anchor="middle">NW</text>
+<rect class="stair" x="89.0" y="337.0" width="30.0" height="75.0" fill="url(#stb)"/>
+<text class="lbl s" x="104.0" y="378.5" text-anchor="middle">SW</text>
+<rect class="stair" x="449.0" y="112.0" width="30.0" height="75.0" fill="url(#stb)"/>
+<text class="lbl s" x="464.0" y="153.5" text-anchor="middle">NE</text>
+<rect class="stair" x="449.0" y="337.0" width="30.0" height="75.0" fill="url(#stb)"/>
+<text class="lbl s" x="464.0" y="378.5" text-anchor="middle">SE</text>
+<polyline class="route" points="111.5,104.5 126.5,104.5 126.5,119.5 141.5,119.5 156.5,119.5 171.5,119.5 171.5,104.5 171.5,89.5 186.5,89.5 201.5,89.5 216.5,89.5 231.5,89.5 231.5,74.5 231.5,59.5 231.5,44.5 231.5,29.5 246.5,29.5 261.5,29.5 276.5,29.5 291.5,29.5 306.5,29.5 321.5,29.5 321.5,44.5 321.5,59.5 336.5,59.5 351.5,59.5 366.5,59.5 366.5,74.5 366.5,89.5 366.5,104.5 366.5,119.5 366.5,134.5 366.5,149.5 381.5,149.5 396.5,149.5 411.5,149.5 426.5,149.5 441.5,149.5 441.5,134.5 441.5,119.5 441.5,104.5 456.5,104.5 471.5,104.5"/>
+<line class="doorline" x1="51.5" y1="22.0" x2="66.5" y2="22.0"/>
+<text class="num" x="59.0" y="16.8" text-anchor="middle">801</text>
+<line class="doorline" x1="164.0" y1="29.5" x2="164.0" y2="44.5"/>
+<text class="num" x="170.0" y="41.5" text-anchor="start">802</text>
+<line class="doorline" x1="44.0" y1="254.5" x2="44.0" y2="269.5"/>
+<text class="num" x="38.0" y="266.5" text-anchor="end">803</text>
+<line class="doorline" x1="164.0" y1="479.5" x2="164.0" y2="494.5"/>
+<text class="num" x="170.0" y="491.5" text-anchor="start">804</text>
+<line class="doorline" x1="51.5" y1="502.0" x2="66.5" y2="502.0"/>
+<text class="num" x="59.0" y="516.2" text-anchor="middle">805</text>
+<line class="doorline" x1="501.5" y1="22.0" x2="516.5" y2="22.0"/>
+<text class="num" x="509.0" y="16.8" text-anchor="middle">806</text>
+<line class="doorline" x1="404.0" y1="29.5" x2="404.0" y2="44.5"/>
+<text class="num" x="398.0" y="41.5" text-anchor="end">807</text>
+<line class="doorline" x1="404.0" y1="479.5" x2="404.0" y2="494.5"/>
+<text class="num" x="398.0" y="491.5" text-anchor="end">808</text>
+<line class="doorline" x1="501.5" y1="502.0" x2="516.5" y2="502.0"/>
+<text class="num" x="509.0" y="516.2" text-anchor="middle">809</text>
+<circle cx="291.5" cy="299.5" r="5" fill="#e0457b" opacity=".95"/><circle cx="291.5" cy="299.5" r="12" fill="#e0457b" opacity=".2"/>
+<circle cx="171.5" cy="179.5" r="5" fill="#35b7c9" opacity=".95"/><circle cx="171.5" cy="179.5" r="12" fill="#35b7c9" opacity=".2"/>
+<circle cx="441.5" cy="404.5" r="5" fill="#d9a441" opacity=".95"/><circle cx="441.5" cy="404.5" r="12" fill="#d9a441" opacity=".2"/>
+<path class="block" d="M269.0 202.0 h30.0"/>
+<text class="note" x="291.5" y="160.0" text-anchor="middle">8층 문은 벽돌로 막힘</text>
+<text class="note" x="591.5" y="208.0" text-anchor="middle">여기로 들어온다</text>
+</svg>
+<figcaption><b>8층.</b> 동쪽 계단으로 들어온다. 한 덩어리가 층 전체를 덮는다. 가운데는 바닥이 없고 다리 하나가 남북으로 건넌다. 중앙 계단 문은 벽돌로 막혀 있고, 그 앞에 서면 다리 너머 남쪽까지 16m가 곧게 보인다. 두 층에서 이렇게 멀리 보이는 자리는 가운데뿐이다. 점선은 7층에서 올라와 동쪽으로 건너가는 구간이다.</figcaption>
+</figure>
+</div>
+<p class="note">칸 하나가 1m이고 게임의 층을 짓는 단위와 같다. 정해지면 맨 아래의 격자를 그대로 게임에 넣는다. 지어낸 문(같은 호수의 둘째 문, 710·810호), 보관함, 기록의 자리는 이 평면이 정해진 뒤에 얹는다.</p>
+
+<h2 id="first">첫 판 (견주어 보기)</h2>
+<div class="small">
+<figure>
+<svg viewBox="0 0 667 524" role="img" aria-label="7층 평면, 첫 판">
+<defs><pattern id="stc" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 3h6" class="hatch"/></pattern><pattern id="pitc" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 3.5h7" class="hatch2"/></pattern></defs>
+<rect class="shell" x="44.0" y="22.0" width="480.0" height="480.0"/>
+<rect class="walk" x="44.0" y="22.0" width="300.0" height="15.0"/>
+<rect class="walk" x="419.0" y="22.0" width="105.0" height="15.0"/>
+<rect class="walk" x="44.0" y="37.0" width="15.0" height="15.0"/>
+<rect class="walk" x="134.0" y="37.0" width="15.0" height="15.0"/>
+<rect class="walk" x="224.0" y="37.0" width="15.0" height="15.0"/>
+<rect class="walk" x="329.0" y="37.0" width="15.0" height="15.0"/>
+<rect class="walk" x="419.0" y="37.0" width="15.0" height="15.0"/>
+<rect class="walk" x="509.0" y="37.0" width="15.0" height="15.0"/>
+<rect class="walk" x="44.0" y="52.0" width="15.0" height="15.0"/>
+<rect class="walk" x="134.0" y="52.0" width="15.0" height="15.0"/>
+<rect class="walk" x="224.0" y="52.0" width="15.0" height="15.0"/>
+<rect class="walk" x="329.0" y="52.0" width="15.0" height="15.0"/>
+<rect class="walk" x="419.0" y="52.0" width="15.0" height="15.0"/>
+<rect class="walk" x="509.0" y="52.0" width="15.0" height="15.0"/>
+<rect class="walk" x="44.0" y="67.0" width="15.0" height="15.0"/>
+<rect class="walk" x="134.0" y="67.0" width="15.0" height="15.0"/>
+<rect class="walk" x="224.0" y="67.0" width="15.0" height="15.0"/>
+<rect class="walk" x="329.0" y="67.0" width="15.0" height="15.0"/>
+<rect class="walk" x="419.0" y="67.0" width="15.0" height="15.0"/>
+<rect class="walk" x="509.0" y="67.0" width="15.0" height="15.0"/>
+<rect class="walk" x="44.0" y="82.0" width="15.0" height="15.0"/>
+<rect class="walk" x="134.0" y="82.0" width="15.0" height="15.0"/>
+<rect class="walk" x="224.0" y="82.0" width="15.0" height="15.0"/>
+<rect class="walk" x="329.0" y="82.0" width="15.0" height="15.0"/>
+<rect class="walk" x="419.0" y="82.0" width="15.0" height="15.0"/>
+<rect class="walk" x="509.0" y="82.0" width="15.0" height="15.0"/>
+<rect class="walk" x="44.0" y="97.0" width="15.0" height="15.0"/>
+<rect class="walk" x="134.0" y="97.0" width="15.0" height="15.0"/>
+<rect class="walk" x="224.0" y="97.0" width="15.0" height="15.0"/>
+<rect class="walk" x="329.0" y="97.0" width="15.0" height="15.0"/>
+<rect class="walk" x="419.0" y="97.0" width="15.0" height="15.0"/>
+<rect class="walk" x="509.0" y="97.0" width="15.0" height="15.0"/>
+<rect class="walk" x="44.0" y="112.0" width="195.0" height="15.0"/>
+<rect class="walk" x="329.0" y="112.0" width="15.0" height="15.0"/>
+<rect class="walk" x="419.0" y="112.0" width="105.0" height="15.0"/>
+<rect class="walk" x="44.0" y="127.0" width="15.0" height="15.0"/>
+<rect class="walk" x="134.0" y="127.0" width="15.0" height="15.0"/>
+<rect class="walk" x="224.0" y="127.0" width="15.0" height="15.0"/>
+<rect class="walk" x="329.0" y="127.0" width="15.0" height="15.0"/>
+<rect class="walk" x="419.0" y="127.0" width="15.0" height="15.0"/>
+<rect class="walk" x="509.0" y="127.0" width="15.0" height="15.0"/>
+<rect class="walk" x="44.0" y="142.0" width="15.0" height="15.0"/>
+<rect class="walk" x="134.0" y="142.0" width="15.0" height="15.0"/>
+<rect class="walk" x="224.0" y="142.0" width="15.0" height="15.0"/>
+<rect class="walk" x="329.0" y="142.0" width="15.0" height="15.0"/>
+<rect class="walk" x="419.0" y="142.0" width="15.0" height="15.0"/>
+<rect class="walk" x="509.0" y="142.0" width="15.0" height="15.0"/>
+<rect class="walk" x="44.0" y="157.0" width="15.0" height="15.0"/>
+<rect class="walk" x="134.0" y="157.0" width="15.0" height="15.0"/>
+<rect class="walk" x="224.0" y="157.0" width="15.0" height="15.0"/>
+<rect class="walk" x="329.0" y="157.0" width="15.0" height="15.0"/>
+<rect class="walk" x="419.0" y="157.0" width="15.0" height="15.0"/>
+<rect class="walk" x="509.0" y="157.0" width="15.0" height="15.0"/>
+<rect class="walk" x="44.0" y="172.0" width="15.0" height="15.0"/>
+<rect class="walk" x="134.0" y="172.0" width="15.0" height="15.0"/>
+<rect class="walk" x="224.0" y="172.0" width="15.0" height="15.0"/>
+<rect class="walk" x="329.0" y="172.0" width="15.0" height="15.0"/>
+<rect class="walk" x="419.0" y="172.0" width="15.0" height="15.0"/>
+<rect class="walk" x="509.0" y="172.0" width="15.0" height="15.0"/>
+<rect class="walk" x="44.0" y="187.0" width="15.0" height="15.0"/>
+<rect class="walk" x="134.0" y="187.0" width="15.0" height="15.0"/>
+<rect class="walk" x="224.0" y="187.0" width="15.0" height="15.0"/>
+<rect class="walk" x="329.0" y="187.0" width="15.0" height="15.0"/>
+<rect class="walk" x="419.0" y="187.0" width="15.0" height="15.0"/>
+<rect class="walk" x="509.0" y="187.0" width="15.0" height="15.0"/>
+<rect class="walk" x="44.0" y="202.0" width="15.0" height="15.0"/>
+<rect class="walk" x="134.0" y="202.0" width="15.0" height="15.0"/>
+<rect class="walk" x="224.0" y="202.0" width="15.0" height="15.0"/>
+<rect class="walk" x="254.0" y="202.0" width="60.0" height="15.0"/>
+<rect class="walk" x="329.0" y="202.0" width="15.0" height="15.0"/>
+<rect class="walk" x="419.0" y="202.0" width="15.0" height="15.0"/>
+<rect class="walk" x="509.0" y="202.0" width="15.0" height="15.0"/>
+<rect class="walk" x="44.0" y="217.0" width="15.0" height="15.0"/>
+<rect class="walk" x="134.0" y="217.0" width="15.0" height="15.0"/>
+<rect class="walk" x="224.0" y="217.0" width="15.0" height="15.0"/>
+<rect class="walk" x="254.0" y="217.0" width="60.0" height="15.0"/>
+<rect class="walk" x="329.0" y="217.0" width="15.0" height="15.0"/>
+<rect class="walk" x="419.0" y="217.0" width="15.0" height="15.0"/>
+<rect class="walk" x="509.0" y="217.0" width="15.0" height="15.0"/>
+<rect class="walk" x="44.0" y="232.0" width="300.0" height="15.0"/>
+<rect class="walk" x="419.0" y="232.0" width="105.0" height="15.0"/>
+<rect class="walk" x="44.0" y="247.0" width="15.0" height="15.0"/>
+<rect class="walk" x="134.0" y="247.0" width="15.0" height="15.0"/>
+<rect class="walk" x="224.0" y="247.0" width="120.0" height="15.0"/>
+<rect class="walk" x="419.0" y="247.0" width="15.0" height="15.0"/>
+<rect class="walk" x="509.0" y="247.0" width="15.0" height="15.0"/>
+<rect class="walk" x="44.0" y="262.0" width="15.0" height="15.0"/>
+<rect class="walk" x="134.0" y="262.0" width="15.0" height="15.0"/>
+<rect class="walk" x="224.0" y="262.0" width="45.0" height="15.0"/>
+<rect class="walk" x="299.0" y="262.0" width="45.0" height="15.0"/>
+<rect class="walk" x="419.0" y="262.0" width="15.0" height="15.0"/>
+<rect class="walk" x="509.0" y="262.0" width="15.0" height="15.0"/>
+<rect class="walk" x="44.0" y="277.0" width="15.0" height="15.0"/>
+<rect class="walk" x="134.0" y="277.0" width="15.0" height="15.0"/>
+<rect class="walk" x="224.0" y="277.0" width="45.0" height="15.0"/>
+<rect class="walk" x="299.0" y="277.0" width="45.0" height="15.0"/>
+<rect class="walk" x="419.0" y="277.0" width="15.0" height="15.0"/>
+<rect class="walk" x="509.0" y="277.0" width="15.0" height="15.0"/>
+<rect class="walk" x="44.0" y="292.0" width="15.0" height="15.0"/>
+<rect class="walk" x="134.0" y="292.0" width="15.0" height="15.0"/>
+<rect class="walk" x="224.0" y="292.0" width="120.0" height="15.0"/>
+<rect class="walk" x="419.0" y="292.0" width="15.0" height="15.0"/>
+<rect class="walk" x="509.0" y="292.0" width="15.0" height="15.0"/>
+<rect class="walk" x="44.0" y="307.0" width="300.0" height="15.0"/>
+<rect class="walk" x="419.0" y="307.0" width="105.0" height="15.0"/>
+<rect class="walk" x="44.0" y="322.0" width="15.0" height="15.0"/>
+<rect class="walk" x="224.0" y="322.0" width="15.0" height="15.0"/>
+<rect class="walk" x="329.0" y="322.0" width="15.0" height="15.0"/>
+<rect class="walk" x="419.0" y="322.0" width="15.0" height="15.0"/>
+<rect class="walk" x="509.0" y="322.0" width="15.0" height="15.0"/>
+<rect class="walk" x="44.0" y="337.0" width="15.0" height="15.0"/>
+<rect class="walk" x="224.0" y="337.0" width="15.0" height="15.0"/>
+<rect class="walk" x="329.0" y="337.0" width="15.0" height="15.0"/>
+<rect class="walk" x="419.0" y="337.0" width="15.0" height="15.0"/>
+<rect class="walk" x="509.0" y="337.0" width="15.0" height="15.0"/>
+<rect class="walk" x="44.0" y="352.0" width="15.0" height="15.0"/>
+<rect class="walk" x="224.0" y="352.0" width="15.0" height="15.0"/>
+<rect class="walk" x="329.0" y="352.0" width="15.0" height="15.0"/>
+<rect class="walk" x="419.0" y="352.0" width="15.0" height="15.0"/>
+<rect class="walk" x="509.0" y="352.0" width="15.0" height="15.0"/>
+<rect class="walk" x="44.0" y="367.0" width="15.0" height="15.0"/>
+<rect class="walk" x="224.0" y="367.0" width="15.0" height="15.0"/>
+<rect class="walk" x="329.0" y="367.0" width="15.0" height="15.0"/>
+<rect class="walk" x="419.0" y="367.0" width="15.0" height="15.0"/>
+<rect class="walk" x="509.0" y="367.0" width="15.0" height="15.0"/>
+<rect class="walk" x="44.0" y="382.0" width="15.0" height="15.0"/>
+<rect class="walk" x="224.0" y="382.0" width="15.0" height="15.0"/>
+<rect class="walk" x="329.0" y="382.0" width="15.0" height="15.0"/>
+<rect class="walk" x="419.0" y="382.0" width="15.0" height="15.0"/>
+<rect class="walk" x="509.0" y="382.0" width="15.0" height="15.0"/>
+<rect class="walk" x="44.0" y="397.0" width="300.0" height="15.0"/>
+<rect class="walk" x="419.0" y="397.0" width="105.0" height="15.0"/>
+<rect class="walk" x="44.0" y="412.0" width="15.0" height="15.0"/>
+<rect class="walk" x="134.0" y="412.0" width="15.0" height="15.0"/>
+<rect class="walk" x="224.0" y="412.0" width="15.0" height="15.0"/>
+<rect class="walk" x="329.0" y="412.0" width="15.0" height="15.0"/>
+<rect class="walk" x="419.0" y="412.0" width="15.0" height="15.0"/>
+<rect class="walk" x="509.0" y="412.0" width="15.0" height="15.0"/>
+<rect class="walk" x="44.0" y="427.0" width="15.0" height="15.0"/>
+<rect class="walk" x="134.0" y="427.0" width="15.0" height="15.0"/>
+<rect class="walk" x="224.0" y="427.0" width="15.0" height="15.0"/>
+<rect class="walk" x="329.0" y="427.0" width="15.0" height="15.0"/>
+<rect class="walk" x="419.0" y="427.0" width="15.0" height="15.0"/>
+<rect class="walk" x="509.0" y="427.0" width="15.0" height="15.0"/>
+<rect class="walk" x="44.0" y="442.0" width="15.0" height="15.0"/>
+<rect class="walk" x="134.0" y="442.0" width="15.0" height="15.0"/>
+<rect class="walk" x="224.0" y="442.0" width="15.0" height="15.0"/>
+<rect class="walk" x="329.0" y="442.0" width="15.0" height="15.0"/>
+<rect class="walk" x="419.0" y="442.0" width="15.0" height="15.0"/>
+<rect class="walk" x="509.0" y="442.0" width="15.0" height="15.0"/>
+<rect class="walk" x="44.0" y="457.0" width="15.0" height="15.0"/>
+<rect class="walk" x="134.0" y="457.0" width="15.0" height="15.0"/>
+<rect class="walk" x="224.0" y="457.0" width="15.0" height="15.0"/>
+<rect class="walk" x="329.0" y="457.0" width="15.0" height="15.0"/>
+<rect class="walk" x="419.0" y="457.0" width="15.0" height="15.0"/>
+<rect class="walk" x="509.0" y="457.0" width="15.0" height="15.0"/>
+<rect class="walk" x="44.0" y="472.0" width="15.0" height="15.0"/>
+<rect class="walk" x="134.0" y="472.0" width="15.0" height="15.0"/>
+<rect class="walk" x="224.0" y="472.0" width="15.0" height="15.0"/>
+<rect class="walk" x="329.0" y="472.0" width="15.0" height="15.0"/>
+<rect class="walk" x="419.0" y="472.0" width="15.0" height="15.0"/>
+<rect class="walk" x="509.0" y="472.0" width="15.0" height="15.0"/>
+<rect class="walk" x="44.0" y="487.0" width="300.0" height="15.0"/>
+<rect class="walk" x="419.0" y="487.0" width="105.0" height="15.0"/>
+<rect class="pile" x="269.0" y="262.0" width="30.0" height="30.0"/>
+<rect class="well" x="254.0" y="112.0" width="60.0" height="90.0"/>
+<text class="lbl" x="284.0" y="161.0" text-anchor="middle">중앙 계단</text>
+<rect class="well" x="524.0" y="232.0" width="90.0" height="60.0"/>
+<rect class="stair" x="59.0" y="37.0" width="30.0" height="75.0" fill="url(#stc)"/>
+<rect class="stair" x="479.0" y="37.0" width="30.0" height="75.0" fill="url(#stc)"/>
+<rect class="stair" x="59.0" y="412.0" width="30.0" height="75.0" fill="url(#stc)"/>
+<rect class="stair" x="479.0" y="412.0" width="30.0" height="75.0" fill="url(#stc)"/>
+<circle class="door" cx="50.8" cy="82.0" r="3.6"/>
+<circle class="door" cx="179.0" cy="28.8" r="3.6"/>
+<circle class="door" cx="50.8" cy="202.0" r="3.6"/>
+<circle class="door" cx="179.0" cy="403.8" r="3.6"/>
+<circle class="door" cx="50.8" cy="367.0" r="3.6"/>
+<circle class="door" cx="517.2" cy="82.0" r="3.6"/>
+<circle class="door" cx="517.2" cy="187.0" r="3.6"/>
+<circle class="door" cx="284.0" cy="403.8" r="3.6"/>
+<circle class="door" cx="517.2" cy="367.0" r="3.6"/>
+</svg>
+<figcaption><b>7층 첫 판.</b> 32m를 곧게 뻗은 길이 남북으로 다섯.</figcaption>
+</figure>
+<figure>
+<svg viewBox="0 0 667 524" role="img" aria-label="8층 평면, 첫 판">
+<defs><pattern id="std" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 3h6" class="hatch"/></pattern><pattern id="pitd" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 3.5h7" class="hatch2"/></pattern></defs>
+<rect class="shell" x="44.0" y="22.0" width="480.0" height="480.0"/>
+<rect class="walk" x="44.0" y="22.0" width="480.0" height="15.0"/>
+<rect class="walk" x="44.0" y="37.0" width="15.0" height="15.0"/>
+<rect class="walk" x="104.0" y="37.0" width="15.0" height="15.0"/>
+<rect class="walk" x="224.0" y="37.0" width="15.0" height="15.0"/>
+<rect class="walk" x="329.0" y="37.0" width="15.0" height="15.0"/>
+<rect class="walk" x="449.0" y="37.0" width="15.0" height="15.0"/>
+<rect class="walk" x="509.0" y="37.0" width="15.0" height="15.0"/>
+<rect class="walk" x="44.0" y="52.0" width="15.0" height="15.0"/>
+<rect class="walk" x="104.0" y="52.0" width="15.0" height="15.0"/>
+<rect class="walk" x="224.0" y="52.0" width="15.0" height="15.0"/>
+<rect class="walk" x="329.0" y="52.0" width="15.0" height="15.0"/>
+<rect class="walk" x="449.0" y="52.0" width="15.0" height="15.0"/>
+<rect class="walk" x="509.0" y="52.0" width="15.0" height="15.0"/>
+<rect class="walk" x="44.0" y="67.0" width="15.0" height="15.0"/>
+<rect class="walk" x="104.0" y="67.0" width="15.0" height="15.0"/>
+<rect class="walk" x="224.0" y="67.0" width="15.0" height="15.0"/>
+<rect class="walk" x="329.0" y="67.0" width="15.0" height="15.0"/>
+<rect class="walk" x="449.0" y="67.0" width="15.0" height="15.0"/>
+<rect class="walk" x="509.0" y="67.0" width="15.0" height="15.0"/>
+<rect class="walk" x="44.0" y="82.0" width="15.0" height="15.0"/>
+<rect class="walk" x="104.0" y="82.0" width="15.0" height="15.0"/>
+<rect class="walk" x="224.0" y="82.0" width="15.0" height="15.0"/>
+<rect class="walk" x="329.0" y="82.0" width="15.0" height="15.0"/>
+<rect class="walk" x="449.0" y="82.0" width="15.0" height="15.0"/>
+<rect class="walk" x="509.0" y="82.0" width="15.0" height="15.0"/>
+<rect class="walk" x="44.0" y="97.0" width="15.0" height="15.0"/>
+<rect class="walk" x="104.0" y="97.0" width="15.0" height="15.0"/>
+<rect class="walk" x="224.0" y="97.0" width="15.0" height="15.0"/>
+<rect class="walk" x="329.0" y="97.0" width="15.0" height="15.0"/>
+<rect class="walk" x="449.0" y="97.0" width="15.0" height="15.0"/>
+<rect class="walk" x="509.0" y="97.0" width="15.0" height="15.0"/>
+<rect class="walk" x="44.0" y="112.0" width="15.0" height="15.0"/>
+<rect class="walk" x="104.0" y="112.0" width="15.0" height="15.0"/>
+<rect class="walk" x="224.0" y="112.0" width="15.0" height="15.0"/>
+<rect class="walk" x="329.0" y="112.0" width="15.0" height="15.0"/>
+<rect class="walk" x="449.0" y="112.0" width="15.0" height="15.0"/>
+<rect class="walk" x="509.0" y="112.0" width="15.0" height="15.0"/>
+<rect class="walk" x="44.0" y="127.0" width="15.0" height="15.0"/>
+<rect class="walk" x="104.0" y="127.0" width="15.0" height="15.0"/>
+<rect class="walk" x="224.0" y="127.0" width="15.0" height="15.0"/>
+<rect class="walk" x="329.0" y="127.0" width="15.0" height="15.0"/>
+<rect class="walk" x="449.0" y="127.0" width="15.0" height="15.0"/>
+<rect class="walk" x="509.0" y="127.0" width="15.0" height="15.0"/>
+<rect class="walk" x="44.0" y="142.0" width="15.0" height="15.0"/>
+<rect class="walk" x="104.0" y="142.0" width="15.0" height="15.0"/>
+<rect class="walk" x="224.0" y="142.0" width="15.0" height="15.0"/>
+<rect class="walk" x="329.0" y="142.0" width="15.0" height="15.0"/>
+<rect class="walk" x="449.0" y="142.0" width="15.0" height="15.0"/>
+<rect class="walk" x="509.0" y="142.0" width="15.0" height="15.0"/>
+<rect class="walk" x="44.0" y="157.0" width="195.0" height="15.0"/>
+<rect class="walk" x="329.0" y="157.0" width="195.0" height="15.0"/>
+<rect class="walk" x="44.0" y="172.0" width="15.0" height="15.0"/>
+<rect class="walk" x="224.0" y="172.0" width="15.0" height="15.0"/>
+<rect class="walk" x="329.0" y="172.0" width="15.0" height="15.0"/>
+<rect class="walk" x="449.0" y="172.0" width="15.0" height="15.0"/>
+<rect class="walk" x="509.0" y="172.0" width="15.0" height="15.0"/>
+<rect class="walk" x="44.0" y="187.0" width="15.0" height="15.0"/>
+<rect class="walk" x="224.0" y="187.0" width="15.0" height="15.0"/>
+<rect class="walk" x="329.0" y="187.0" width="15.0" height="15.0"/>
+<rect class="walk" x="449.0" y="187.0" width="15.0" height="15.0"/>
+<rect class="walk" x="509.0" y="187.0" width="15.0" height="15.0"/>
+<rect class="walk" x="44.0" y="202.0" width="15.0" height="15.0"/>
+<rect class="walk" x="224.0" y="202.0" width="15.0" height="15.0"/>
+<rect class="walk" x="329.0" y="202.0" width="15.0" height="15.0"/>
+<rect class="walk" x="449.0" y="202.0" width="15.0" height="15.0"/>
+<rect class="walk" x="509.0" y="202.0" width="15.0" height="15.0"/>
+<rect class="walk" x="44.0" y="217.0" width="15.0" height="15.0"/>
+<rect class="walk" x="224.0" y="217.0" width="15.0" height="15.0"/>
+<rect class="walk" x="329.0" y="217.0" width="15.0" height="15.0"/>
+<rect class="walk" x="449.0" y="217.0" width="15.0" height="15.0"/>
+<rect class="walk" x="509.0" y="217.0" width="15.0" height="15.0"/>
+<rect class="walk" x="44.0" y="232.0" width="480.0" height="15.0"/>
+<rect class="walk" x="44.0" y="247.0" width="15.0" height="15.0"/>
+<rect class="walk" x="104.0" y="247.0" width="15.0" height="15.0"/>
+<rect class="walk" x="224.0" y="247.0" width="15.0" height="15.0"/>
+<rect class="walk" x="284.0" y="247.0" width="15.0" height="15.0"/>
+<rect class="walk" x="329.0" y="247.0" width="15.0" height="15.0"/>
+<rect class="walk" x="449.0" y="247.0" width="15.0" height="15.0"/>
+<rect class="walk" x="509.0" y="247.0" width="15.0" height="15.0"/>
+<rect class="walk" x="44.0" y="262.0" width="15.0" height="15.0"/>
+<rect class="walk" x="104.0" y="262.0" width="15.0" height="15.0"/>
+<rect class="walk" x="224.0" y="262.0" width="15.0" height="15.0"/>
+<rect class="walk" x="284.0" y="262.0" width="15.0" height="15.0"/>
+<rect class="walk" x="329.0" y="262.0" width="15.0" height="15.0"/>
+<rect class="walk" x="449.0" y="262.0" width="15.0" height="15.0"/>
+<rect class="walk" x="509.0" y="262.0" width="15.0" height="15.0"/>
+<rect class="walk" x="44.0" y="277.0" width="15.0" height="15.0"/>
+<rect class="walk" x="104.0" y="277.0" width="15.0" height="15.0"/>
+<rect class="walk" x="224.0" y="277.0" width="15.0" height="15.0"/>
+<rect class="walk" x="284.0" y="277.0" width="15.0" height="15.0"/>
+<rect class="walk" x="329.0" y="277.0" width="15.0" height="15.0"/>
+<rect class="walk" x="449.0" y="277.0" width="15.0" height="15.0"/>
+<rect class="walk" x="509.0" y="277.0" width="15.0" height="15.0"/>
+<rect class="walk" x="44.0" y="292.0" width="15.0" height="15.0"/>
+<rect class="walk" x="104.0" y="292.0" width="15.0" height="15.0"/>
+<rect class="walk" x="224.0" y="292.0" width="15.0" height="15.0"/>
+<rect class="walk" x="284.0" y="292.0" width="15.0" height="15.0"/>
+<rect class="walk" x="329.0" y="292.0" width="15.0" height="15.0"/>
+<rect class="walk" x="449.0" y="292.0" width="15.0" height="15.0"/>
+<rect class="walk" x="509.0" y="292.0" width="15.0" height="15.0"/>
+<rect class="walk" x="44.0" y="307.0" width="480.0" height="15.0"/>
+<rect class="walk" x="44.0" y="322.0" width="15.0" height="15.0"/>
+<rect class="walk" x="104.0" y="322.0" width="15.0" height="15.0"/>
+<rect class="walk" x="224.0" y="322.0" width="15.0" height="15.0"/>
+<rect class="walk" x="329.0" y="322.0" width="15.0" height="15.0"/>
+<rect class="walk" x="509.0" y="322.0" width="15.0" height="15.0"/>
+<rect class="walk" x="44.0" y="337.0" width="15.0" height="15.0"/>
+<rect class="walk" x="104.0" y="337.0" width="15.0" height="15.0"/>
+<rect class="walk" x="224.0" y="337.0" width="15.0" height="15.0"/>
+<rect class="walk" x="329.0" y="337.0" width="15.0" height="15.0"/>
+<rect class="walk" x="509.0" y="337.0" width="15.0" height="15.0"/>
+<rect class="walk" x="44.0" y="352.0" width="15.0" height="15.0"/>
+<rect class="walk" x="104.0" y="352.0" width="15.0" height="15.0"/>
+<rect class="walk" x="224.0" y="352.0" width="15.0" height="15.0"/>
+<rect class="walk" x="329.0" y="352.0" width="15.0" height="15.0"/>
+<rect class="walk" x="509.0" y="352.0" width="15.0" height="15.0"/>
+<rect class="walk" x="44.0" y="367.0" width="15.0" height="15.0"/>
+<rect class="walk" x="104.0" y="367.0" width="15.0" height="15.0"/>
+<rect class="walk" x="224.0" y="367.0" width="15.0" height="15.0"/>
+<rect class="walk" x="329.0" y="367.0" width="15.0" height="15.0"/>
+<rect class="walk" x="509.0" y="367.0" width="15.0" height="15.0"/>
+<rect class="walk" x="44.0" y="382.0" width="480.0" height="15.0"/>
+<rect class="walk" x="44.0" y="397.0" width="15.0" height="15.0"/>
+<rect class="walk" x="104.0" y="397.0" width="15.0" height="15.0"/>
+<rect class="walk" x="224.0" y="397.0" width="15.0" height="15.0"/>
+<rect class="walk" x="329.0" y="397.0" width="15.0" height="15.0"/>
+<rect class="walk" x="449.0" y="397.0" width="15.0" height="15.0"/>
+<rect class="walk" x="509.0" y="397.0" width="15.0" height="15.0"/>
+<rect class="walk" x="44.0" y="412.0" width="15.0" height="15.0"/>
+<rect class="walk" x="104.0" y="412.0" width="15.0" height="15.0"/>
+<rect class="walk" x="224.0" y="412.0" width="15.0" height="15.0"/>
+<rect class="walk" x="329.0" y="412.0" width="15.0" height="15.0"/>
+<rect class="walk" x="449.0" y="412.0" width="15.0" height="15.0"/>
+<rect class="walk" x="509.0" y="412.0" width="15.0" height="15.0"/>
+<rect class="walk" x="44.0" y="427.0" width="15.0" height="15.0"/>
+<rect class="walk" x="104.0" y="427.0" width="15.0" height="15.0"/>
+<rect class="walk" x="224.0" y="427.0" width="15.0" height="15.0"/>
+<rect class="walk" x="329.0" y="427.0" width="15.0" height="15.0"/>
+<rect class="walk" x="449.0" y="427.0" width="15.0" height="15.0"/>
+<rect class="walk" x="509.0" y="427.0" width="15.0" height="15.0"/>
+<rect class="walk" x="44.0" y="442.0" width="15.0" height="15.0"/>
+<rect class="walk" x="104.0" y="442.0" width="15.0" height="15.0"/>
+<rect class="walk" x="224.0" y="442.0" width="15.0" height="15.0"/>
+<rect class="walk" x="329.0" y="442.0" width="15.0" height="15.0"/>
+<rect class="walk" x="449.0" y="442.0" width="15.0" height="15.0"/>
+<rect class="walk" x="509.0" y="442.0" width="15.0" height="15.0"/>
+<rect class="walk" x="44.0" y="457.0" width="15.0" height="15.0"/>
+<rect class="walk" x="104.0" y="457.0" width="15.0" height="15.0"/>
+<rect class="walk" x="224.0" y="457.0" width="15.0" height="15.0"/>
+<rect class="walk" x="329.0" y="457.0" width="15.0" height="15.0"/>
+<rect class="walk" x="449.0" y="457.0" width="15.0" height="15.0"/>
+<rect class="walk" x="509.0" y="457.0" width="15.0" height="15.0"/>
+<rect class="walk" x="44.0" y="472.0" width="15.0" height="15.0"/>
+<rect class="walk" x="104.0" y="472.0" width="15.0" height="15.0"/>
+<rect class="walk" x="224.0" y="472.0" width="15.0" height="15.0"/>
+<rect class="walk" x="329.0" y="472.0" width="15.0" height="15.0"/>
+<rect class="walk" x="449.0" y="472.0" width="15.0" height="15.0"/>
+<rect class="walk" x="509.0" y="472.0" width="15.0" height="15.0"/>
+<rect class="walk" x="44.0" y="487.0" width="480.0" height="15.0"/>
+<rect class="void" x="239.0" y="247.0" width="45.0" height="15.0" fill="url(#pitd)"/>
+<rect class="void" x="299.0" y="247.0" width="30.0" height="15.0" fill="url(#pitd)"/>
+<rect class="void" x="239.0" y="262.0" width="45.0" height="15.0" fill="url(#pitd)"/>
+<rect class="void" x="299.0" y="262.0" width="30.0" height="15.0" fill="url(#pitd)"/>
+<rect class="void" x="239.0" y="277.0" width="45.0" height="15.0" fill="url(#pitd)"/>
+<rect class="void" x="299.0" y="277.0" width="30.0" height="15.0" fill="url(#pitd)"/>
+<rect class="void" x="239.0" y="292.0" width="45.0" height="15.0" fill="url(#pitd)"/>
+<rect class="void" x="299.0" y="292.0" width="30.0" height="15.0" fill="url(#pitd)"/>
+<rect class="well" x="254.0" y="112.0" width="60.0" height="90.0"/>
+<text class="lbl" x="284.0" y="161.0" text-anchor="middle">중앙 계단</text>
+<rect class="well" x="524.0" y="232.0" width="90.0" height="60.0"/>
+<rect class="stair" x="59.0" y="37.0" width="30.0" height="75.0" fill="url(#std)"/>
+<rect class="stair" x="479.0" y="37.0" width="30.0" height="75.0" fill="url(#std)"/>
+<rect class="stair" x="59.0" y="412.0" width="30.0" height="75.0" fill="url(#std)"/>
+<rect class="stair" x="479.0" y="412.0" width="30.0" height="75.0" fill="url(#std)"/>
+<circle class="door" cx="50.8" cy="97.0" r="3.6"/>
+<circle class="door" cx="164.0" cy="28.8" r="3.6"/>
+<circle class="door" cx="50.8" cy="217.0" r="3.6"/>
+<circle class="door" cx="164.0" cy="388.8" r="3.6"/>
+<circle class="door" cx="50.8" cy="442.0" r="3.6"/>
+<circle class="door" cx="517.2" cy="97.0" r="3.6"/>
+<circle class="door" cx="389.0" cy="388.8" r="3.6"/>
+<circle class="door" cx="389.0" cy="163.8" r="3.6"/>
+<circle class="door" cx="517.2" cy="442.0" r="3.6"/>
+</svg>
+<figcaption><b>8층 첫 판.</b> 32m를 곧게 뻗은 길이 아홉. 어디에 서든 층의 끝이 보인다.</figcaption>
+</figure>
+</div>
+
+<h2 id="walk">걸어 보면</h2>
+<div class="scroll"><table>
+<tr><th>길</th><th>첫 판</th><th>둘째 판</th></tr>
+<tr><td class="k">7층 중앙 계단 → 703호</td><td>19m · 2번 꺾음</td><td>20m · 2번 꺾음</td></tr>
+<tr><td class="k">7층 중앙 계단 → 706호 (8층을 거쳐서)</td><td>66m · 4번 꺾음</td><td>88m · 18번 꺾음</td></tr>
+<tr><td class="k">8층 동쪽 계단 → 801호</td><td>41m · 2번 꺾음</td><td>50m · 14번 꺾음</td></tr>
+</table></div>
+<ul>
+  <li><b>706호까지.</b> 첫 판은 66m를 4번 꺾어 갔다. 이번 판은 88m를 18번 꺾는다. 5m마다 한 번꼴이다.</li>
+  <li><b>이 길은 길이가 3할 늘고 꺾는 횟수는 네 배가 넘는다.</b> 걷는 시간은 길이만큼만 늘어난다. 늘어나는 것은 "지금 어느 쪽을 보고 있는가"를 잃는 일이다.</li>
+  <li><b>703호는 그대로다.</b> 홀에서 보이는 길 끝에 있다. 층에 들어서서 처음 가는 문은 헤매지 않게 두었다.</li>
+  <li><b>발소리가 났을 때.</b> 돌아보면 보이는 길이 평균 4~5m다. 발자국은 방금 돌아 나온 모퉁이에서 나타나 내 뒤에서 끊긴다. 어디서부터 따라왔는지는 보이지 않는다. 가운데의 긴 길에서만 발자국이 멀리까지 이어진 것이 보인다.</li>
+</ul>
+
+<h2 id="kept">남긴 것과 바꾼 것</h2>
+<div class="scroll"><table>
+<tr><th>무엇</th><th>이 판에서</th></tr>
+<tr><td class="k">문 아홉의 자리</td><td>아래층과 같다. 벽의 안내도(원래 평면)가 가리키는 자리 그대로다. 네 귀퉁이에 둘씩, 그리고 가운데 복도의 서쪽 끝에 하나(703·803호).</td></tr>
+<tr><td class="k">네 귀퉁이의 복도 토막</td><td>원래 H자 복도의 네 끝 8m가 폭만 1m로 좁아진 채 남아 있다. 두 층에서 똑같다. 문 둘이 그 양 끝에 있다 (701·702, 704·705, 706·707, 708·709). 관리실이 지은 것이 남은 자리다.</td></tr>
+<tr><td class="k">가운데</td><td>7층은 가운데 홀 (승강기 앞 자리와 계단 앞, 8m × 6m 남짓). 8층은 같은 자리가 뚫려 있고 다리가 건넌다. 두 층에서 하나뿐인 트인 자리이고 붉은 간판이 여기 있다.</td></tr>
+<tr><td class="k">긴 길 둘</td><td>7층은 가운데 복도의 서쪽 토막 12m와 홀. 8층은 막힌 중앙 계단 문에서 다리를 건너 남쪽까지 16m.</td></tr>
+<tr><td class="k">안쪽 계단 넷</td><td>서쪽 벽 가까이 둘(NW, SW), 동쪽 벽 가까이 둘(NE, SE). 폭 2m, 길이 5m. 7층에서는 한쪽 끝으로 들어가고 8층에서는 반대쪽 끝으로 나온다. 생김새는 넷이 같다.</td></tr>
+<tr><td class="k">막다른 길</td><td>없다. 모든 길이 고리로 닫힌다. 할 일이 달아나기가 아니라 돌아보기라서 몰릴 곳을 만들지 않았다.</td></tr>
+<tr><td class="k">벽 두께</td><td>골목 사이의 벽은 대부분 2m가 넘는다. 깊은 덩어리를 쪼갠 몇 곳만 1m다.</td></tr>
+<tr><td class="k">바뀐 것: 닮은 고리</td><td>첫 판은 한 변 5~6m의 네모가 되풀이됐다. 이번 판은 고리의 모양이 제각각이다. 아래 "제 생각"에 적었다.</td></tr>
+</table></div>
+
+<h2 id="view">제 생각</h2>
+<div class="view">
+<p><b>쫓기는 느낌에는 이 판이 첫 판보다 맞다. 넓이는 여기가 윗선이라고 본다.</b></p>
+</div>
+<ul>
+  <li><b>넓이.</b> 바깥벽 안에서 골목을 1할 늘렸다. 더 늘리려면 벽을 1m로 얇게 한 곳을 늘려야 하고, 그러면 골목이 빗살처럼 나란히 붙어 답답해진다. 넓다는 느낌은 넓이보다 "끝이 안 보인다"에서 온다. 그것은 꺾임이 한다.</li>
+  <li><b>잃은 것이 하나 있다.</b> 첫 판의 노림수는 "똑같은 네모가 되풀이돼서 같은 곳을 도는 것 같다"였다. 꺾임을 넣으면서 고리가 서로 닮지 않게 됐다. 이 판에서 헷갈리는 것은 "여기 아까 왔나"가 아니라 "어느 쪽으로 꺾어 왔더라"다. 쫓기는 층에는 뒤쪽이 맞다고 보지만 바꾼 것은 사실이다. 둘 다 원하시면 꺾인 고리 모양 서너 가지를 되풀이해 까는 판을 따로 뽑을 수 있다.</li>
+  <li><b>길 찾기 부담이 커진다.</b> 꺾는 횟수가 네 배다. 간판 셋, 가운데의 긴 길, 남은 발자국, 13조의 지도, 힌트 창이 그만큼 일을 해야 한다. 걸어 보는 판에서 무서움보다 길 잃은 짜증이 먼저 오면 곧은 길의 한도를 8m에서 10m로 늘려 다시 뽑는다. 숫자 하나를 바꾸는 일이다.</li>
+  <li><b>7층 동쪽 묶음.</b> 폭 8m의 좁은 띠라 돌아갈 길이 적다. 네 집(706~709호)이 여기 있다. 층에서 가장 조이는 자리가 된다. 다치는 일은 자리와 무관하다.</li>
+</ul>
+
+<h2 id="how">만드는 방법</h2>
+<ul>
+  <li><b>고리로만 자란다.</b> 스크립트가 고정된 것(바깥벽, 계단실, 승강기, 문 앞, 네 귀퉁이의 토막, 가운데, 안쪽 계단)을 먼저 놓고 골목을 하나씩 보탠다. 새 골목은 있던 길에서 나와서 있던 길로 들어가야 한다. 그래서 막다른 길이 생기지 않는다.</li>
+  <li><b>지키는 것.</b> 가운데를 뺀 곧은 길은 8m를 넘지 않는다. 골목끼리 나란히 붙지 않는다. 폭은 언제나 1m다. 꺾은 뒤에는 2m 넘게 가서 다시 꺾는다.</li>
+  <li><b>다시 뽑기.</b> 한도, 고리 수, 벽 두께를 바꿔 몇 분이면 다른 판이 나온다. 평면에서 어색한 구석만 손으로 고칠 수도 있다. 스크립트는 <code>Tools/map/</code>에 두었다.</li>
+  <li><b>게임 쪽에서 할 일</b>(층마다 다른 평면, 안쪽 계단, 뚫린 바닥과 다리, 간판 불빛)은 기획서의 "만드는 순서"에 있다. 벽·바닥·천장은 지금처럼 칸에서 자동으로 선다.</li>
+</ul>
+<details>
+<summary>격자 원문 (게임에 넣을 것)</summary>
+<p class="note">. 골목 · o 홀 · # 막힘 · s 안쪽 계단 · S 중앙 계단실 · E 승강기 · ~ 뚫린 곳. 왼쪽 위가 북서쪽이고 한 글자가 1m다.</p>
+<p class="cap"><b>7층</b></p>
+<pre class="grid">........################........
+.######.################.######.
+.######.......##########.######.
+.###....#####.SSSSSS####.######.
+...#.##.###...SSSSSS####.####...
+##...##...#.#.SSSSSS####......##
+##.ss####...#.SSSSSS######.ss.##
+##.ss####.###.SSSSSS######.ss.##
+##.ss####.###.SSSSSS######.ss.##
+##.ss####.....SSSSSS######.ss.##
+##.ss####.#.##SSSSSS######.ss.##
+......###.#.##SSSSSS######......
+.####.....#.##oooo#########.###.
+.####.#####...oooo#########.###.
+.####.########oooo#######...###.
+.####.######oooooooo#####.#.....
+............oooooooo#####.#####.
+.######.##.#ooo##ooo#####...###.
+...#....##.#ooo##ooo#######.#...
+##.#.#####.#oooooooo..#####.#.##
+##.......#.#oooooooo#.####....##
+##.ss###...#.EE#.EE##.####.ss.##
+##.ss###.###.EE#.EE##.####.ss.##
+##.ss........###......####.ss.##
+##.ss.####.#####.#########.ss.##
+...ss.####.#####......####.ss...
+.####.#.......#######.##...####.
+.####.#.#.###.#######.##.######.
+........#.###......##.##.#......
+.######.#.#####.##.##.##.#.####.
+.######.#.......##.##.##.#.####.
+........##########....##........</pre>
+<p class="cap"><b>8층</b></p>
+<pre class="grid">........####.......#####........
+.######.####.#####.#####.######.
+.######....#.#####.......######.
+.#########.#.#SSSSSS#.#########.
+.#######......SSSSSS#.#########.
+......##.####.SSSSSS#.####......
+##.ss....####.SSSSSS#.####.ss.##
+##.ss.#####...SSSSSS#.####.ss.##
+##.ss....##.##SSSSSS#......ss.##
+##.ss###.##.##SSSSSS####.##ss.##
+##.ss###....##SSSSSS...#.##ss.##
+##....##.##.##SSSSSS.#.#.####.##
+...##.##.##...oooo##.#...####...
+.####....#####oooo##.###.######.
+.####.########oooo##.###...####.
+......######.............#.####.
+.####.###....~~~.~~~.##.##......
+.####...#.##.~~~.~~~.##.###.###.
+.######.#.##.~~~.~~~.##.###.###.
+...####.#.##.~~~.~~~.##.....#...
+##.####.#.##.~~~.~~~.##.#####.##
+##.ss##...##.EE#.EE#.....##ss.##
+##.ss##.####.EE#.EE#.###.##ss.##
+##.ss....###.........###...ss.##
+##.ss.##.#######.##.######.ss.##
+##.ss.##.#######.##.###....ss.##
+......##.#######.##.###.##......
+.#######.##......##.....#######.
+.#######.##.##.####.#.#########.
+.######.....##.####.#....######.
+.######.######......####.######.
+........################........</pre>
+</details>
+
+<h2 id="ask">정해 주실 것</h2>
+<div class="scroll"><table>
+<tr><th>번호</th><th>물음</th><th>제 안</th></tr>
+<tr><td class="k">1</td><td>꺾임의 정도: 곧은 길 8m 한도</td><td>이대로 걸어 보는 판을 만든다. 6m면 더 잘게 꺾이고 10m면 덜 꺾인다.</td></tr>
+<tr><td class="k">2</td><td>넓이: 골목이 층마다 333m, 367m (첫 판보다 1할 길다)</td><td>이대로. 더 촘촘한 판도 뽑을 수 있지만 권하지 않는다.</td></tr>
+<tr><td class="k">3</td><td>고리가 제각각인 것</td><td>이대로. 닮은 고리가 되풀이되는 느낌도 원하시면 따로 뽑는다.</td></tr>
+<tr><td class="k">4</td><td>가운데의 긴 길 둘을 남긴 것</td><td>남긴다. 발자국이 길게 보이는 자리이고 길을 잃었을 때의 기준이다.</td></tr>
+<tr><td class="k">5</td><td>7층을 둘로 나누고 동쪽을 8층을 거쳐 가게 한 것</td><td>그대로. 두 층을 한 번에 다니는 이유가 여기서 나온다.</td></tr>
+<tr><td class="k">6</td><td>어색한 구석</td><td>평면에서 짚어 주시면 그 부분만 고친다.</td></tr>
+</table></div>
+
+</div>
+</body>
+</html>

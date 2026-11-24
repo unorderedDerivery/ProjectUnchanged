@@ -1,0 +1,93 @@
+{
+  "assets": [
+    {
+      "name": "SM_LobbySkirting_E",
+      "bounds_cm": [
+        1400.0,
+        1000.0,
+        12.23
+      ],
+      "triangles": 23876,
+      "materials": [
+        "M_Lobby_Skirting_E",
+        "M_Lobby_Joint_E"
+      ],
+      "collision": false
+    },
+    {
+      "name": "SM_LobbyCeilingTrim_E",
+      "bounds_cm": [
+        1400.0,
+        1000.0,
+        3.2
+      ],
+      "triangles": 4136,
+      "materials": [
+        "M_Lobby_CeilingTrim_E"
+      ],
+      "collision": false
+    },
+    {
+      "name": "SM_LobbyFluorescent_E",
+      "bounds_cm": [
+        124.0,
+        18.0,
+        6.4
+      ],
+      "triangles": 2932,
+      "materials": [
+        "M_Lobby_Ivory_E",
+        "M_Lobby_Tube_E",
+        "M_Lobby_Steel_E"
+      ],
+      "collision": false
+    },
+    {
+      "name": "SM_OfficeCleaningCupboard_E",
+      "bounds_cm": [
+        38.241,
+        65.0,
+        174.0
+      ],
+      "triangles": 45324,
+      "materials": [
+        "M_Lobby_Enamel_E",
+        "M_Lobby_Rubber_E",
+        "M_Lobby_Steel_E",
+        "M_Lobby_Blue_E",
+        "M_Lobby_Cotton_E",
+        "M_Lobby_Bristle_E",
+        "M_Lobby_Cloth_E"
+      ],
+      "collision": true
+    },
+    {
+      "name": "SM_OfficePedalBin_E",
+      "bounds_cm": [
+        32.8,
+        29.0,
+        35.7
+      ],
+      "triangles": 5548,
+      "materials": [
+        "M_Lobby_Enamel_E",
+        "M_Lobby_Rubber_E",
+        "M_Lobby_Steel_E"
+      ],
+      "collision": true
+    },
+    {
+      "name": "SM_LobbyLiftReturns_E",
+      "bounds_cm": [
+        1.3,
+        240.0,
+        235.0
+      ],
+      "triangles": 376,
+      "materials": [
+        "M_Lobby_CeilingTrim_E"
+      ],
+      "collision": false
+    }
+  ]
+}

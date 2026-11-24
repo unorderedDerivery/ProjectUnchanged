@@ -1,0 +1,1039 @@
+[
+ {
+  "seed": 1,
+  "id": "Y01",
+  "floor": 3,
+  "group": "",
+  "hypothesis": "종이 넘어가는 소리가 날 때는 그 소리가 그칠 때까지 상자를 들고 서 있어야 한다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "종이 넘기는 소리가 그침",
+   "keywords": [
+    "종이",
+    "소리",
+    "그침"
+   ]
+  },
+  "sec": 3.5,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "Y02",
+  "floor": 3,
+  "group": "",
+  "hypothesis": "안에서 책장 넘기는 소리가 나는데 그냥 놓았다가 손목을 잡혔다",
+  "ok": false,
+  "wrong": "extra",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "종이 넘기는 소리가 그침",
+   "keywords": [
+    "책장",
+    "소리",
+    "손목"
+   ]
+  },
+  "sec": 3.43,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "Y03",
+  "floor": 3,
+  "group": "",
+  "hypothesis": "매트가 축축한 집은 매트를 밟고 서면 다친다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "매트가 젖어 있음",
+   "keywords": [
+    "축축",
+    "매트"
+   ]
+  },
+  "sec": 3.28,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "Y04",
+  "floor": 3,
+  "group": "",
+  "hypothesis": "마른 매트는 밟아도 아무 일 없다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "매트가 말라 있음",
+   "keywords": [
+    "매트",
+    "밟다"
+   ]
+  },
+  "sec": 3.29,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "Y05",
+  "floor": 3,
+  "group": "",
+  "hypothesis": "정전이 끝나고 불이 돌아온 다음에 움직이면 괜찮다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "복도 불이 켜져 있음",
+   "keywords": [
+    "정전",
+    "불",
+    "움직임"
+   ]
+  },
+  "sec": 3.31,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "Y06",
+  "floor": 3,
+  "group": "",
+  "hypothesis": "복도 불이 꺼진 동안 걸으면 꽃이 시든다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "복도 불이 나감(정전)",
+   "keywords": [
+    "복도 불",
+    "꺼짐",
+    "꽃"
+   ]
+  },
+  "sec": 3.45,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "Y07",
+  "floor": 3,
+  "group": "",
+  "hypothesis": "306호는 종이 소리가 안 날 때 놓으면 무사하다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [
+    "306"
+   ],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "종이 넘기는 소리가 그침",
+   "keywords": [
+    "종이",
+    "소리",
+    "무사"
+   ]
+  },
+  "sec": 3.49,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "Y08",
+  "floor": 3,
+  "group": "",
+  "hypothesis": "불이 나가 있을 때는 다시 켜질 때까지 멈춰서 기다려야 한다",
+  "ok": false,
+  "wrong": "extra",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "복도 불이 나감(정전)",
+   "keywords": [
+    "불",
+    "나감",
+    "기다림"
+   ]
+  },
+  "sec": 3.46,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "Y09",
+  "floor": 3,
+  "group": "",
+  "hypothesis": "매트가 젖었는지 보고 젖었으면 밟지 말아야 한다",
+  "ok": false,
+  "wrong": "predicted",
+  "got": {
+   "type": "필수조건",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "매트가 젖어 있음",
+   "keywords": [
+    "매트",
+    "젖음"
+   ]
+  },
+  "sec": 3.36,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "Y10",
+  "floor": 3,
+  "group": "",
+  "hypothesis": "어두워진 복도에서 사진을 찍었더니 꽃 한 송이가 졌다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "복도 불이 나감(정전)",
+   "keywords": [
+    "어둠",
+    "사진",
+    "꽃"
+   ]
+  },
+  "sec": 3.48,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "Y11",
+  "floor": 4,
+  "group": "",
+  "hypothesis": "신발이 문 쪽을 보고 있는 집에는 놓아도 된다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "신발 코가 문 쪽",
+   "keywords": [
+    "신발",
+    "문",
+    "보고"
+   ]
+  },
+  "sec": 3.55,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "Y12",
+  "floor": 4,
+  "group": "",
+  "hypothesis": "신발 코가 이쪽 복도를 보고 있으면 놓지 말아야 한다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "필수조건",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "신발 코가 복도 쪽",
+   "keywords": [
+    "신발",
+    "코",
+    "복도"
+   ]
+  },
+  "sec": 3.31,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "Y13",
+  "floor": 4,
+  "group": "",
+  "hypothesis": "대피 안내도에 안 그려진 문 앞에 서면 다친다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "안내도에 없는 문",
+   "keywords": [
+    "대피",
+    "안내도",
+    "문"
+   ]
+  },
+  "sec": 3.36,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "Y14",
+  "floor": 4,
+  "group": "",
+  "hypothesis": "신발이 한 짝만 남은 집에 놓았다가 발목을 잡혔다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "문 앞 신발이 한 짝뿐",
+   "keywords": [
+    "신발",
+    "발목",
+    "잡히다"
+   ]
+  },
+  "sec": 3.4,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "Y15",
+  "floor": 4,
+  "group": "",
+  "hypothesis": "떨어진 신발을 맞춰 놓은 뒤에 놓으면 아무 일 없다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "문 앞 신발이 두 짝 다 있음",
+   "keywords": [
+    "신발",
+    "맞춰 놓다",
+    "아무 일"
+   ]
+  },
+  "sec": 3.57,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "Y16",
+  "floor": 4,
+  "group": "",
+  "hypothesis": "복도 등이 깜빡이면 깜빡임이 끝나기를 기다렸다가 내려놓아야 한다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "등의 깜빡임이 멎음",
+   "keywords": [
+    "등",
+    "깜빡임"
+   ]
+  },
+  "sec": 3.44,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "Y17",
+  "floor": 4,
+  "group": "",
+  "hypothesis": "등이 깜빡거리는 사이에 상자를 놓으면 손이 붙는다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "등이 깜빡이는 중",
+   "keywords": [
+    "등",
+    "깜빡임",
+    "손이 붙는다"
+   ]
+  },
+  "sec": 3.39,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "Y18",
+  "floor": 4,
+  "group": "",
+  "hypothesis": "송장이 옆면에 붙은 상자는 놓으면 안 된다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "송장이 이상한 화물(호수가 지워졌거나 옆면에 붙음)",
+   "keywords": [
+    "송장",
+    "옆면",
+    "붙음"
+   ]
+  },
+  "sec": 3.47,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "Y19",
+  "floor": 4,
+  "group": "",
+  "hypothesis": "송장이 제대로 붙은 화물은 적힌 호수에 두면 된다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "송장이 멀쩡한 화물",
+   "keywords": [
+    "송장",
+    "호수"
+   ]
+  },
+  "sec": 3.41,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "Y20",
+  "floor": 4,
+  "group": "",
+  "hypothesis": "안내도에 나온 문에만 놓으면 다치지 않는다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "안내도에 있는 문",
+   "keywords": [
+    "안내도",
+    "문"
+   ]
+  },
+  "sec": 3.21,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "Y21",
+  "floor": 5,
+  "group": "",
+  "hypothesis": "문 밑 물결이 잦아든 다음에 올리면 괜찮다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "문 아래 물결이 멎음",
+   "keywords": [
+    "물결",
+    "잦아들다",
+    "올리다"
+   ]
+  },
+  "sec": 3.55,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "Y22",
+  "floor": 5,
+  "group": "",
+  "hypothesis": "503호는 문 아래에서 물결이 나오는 중에 올렸다가 발목을 잡혔다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [
+    "503"
+   ],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "문 아래에서 물결이 일어 번져 나옴",
+   "keywords": [
+    "물결",
+    "발목",
+    "잡힘"
+   ]
+  },
+  "sec": 3.62,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "Y23",
+  "floor": 5,
+  "group": "",
+  "hypothesis": "받침이 물 위로 드러나 있을 때 올리면 젖지 않고 무사하다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "받침이 물 밖에 있음",
+   "keywords": [
+    "받침",
+    "물",
+    "물 위로"
+   ]
+  },
+  "sec": 3.35,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "Y24",
+  "floor": 5,
+  "group": "",
+  "hypothesis": "받침이 물속에 가라앉아 있으면 올리면 안 된다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "받침이 물에 잠김",
+   "keywords": [
+    "받침",
+    "물속",
+    "가라앉다"
+   ]
+  },
+  "sec": 3.44,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "Y25",
+  "floor": 5,
+  "group": "",
+  "hypothesis": "받침에 다른 상자가 없을 때만 올려야 한다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "필수조건",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "받침에 다른 상자가 없음",
+   "keywords": [
+    "받침",
+    "상자"
+   ]
+  },
+  "sec": 3.28,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "Y26",
+  "floor": 5,
+  "group": "",
+  "hypothesis": "솟아오른 물이 지나가는 동안 막다른 곳 안에 있으면 안전하다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "솟은 물이 지나갈 때 복도 끝 막다른 곳에 들어가 있음",
+   "keywords": [
+    "물",
+    "막다른 곳",
+    "안전"
+   ]
+  },
+  "sec": 3.59,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "Y27",
+  "floor": 5,
+  "group": "",
+  "hypothesis": "복도에서 물이 밀려올 때는 막다른 곳으로 들어가 있어야 한다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "솟은 물이 지나갈 때 복도 끝 막다른 곳에 들어가 있음",
+   "keywords": [
+    "물",
+    "밀려오다",
+    "막다른 곳"
+   ]
+  },
+  "sec": 3.56,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "Y28",
+  "floor": 5,
+  "group": "",
+  "hypothesis": "벽에 붙은 문패와 물에 비친 문패가 서로 다른 집에 두면 다친다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "벽과 물의 문패가 다름",
+   "keywords": [
+    "문패",
+    "물",
+    "다치다"
+   ]
+  },
+  "sec": 3.48,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "Y29",
+  "floor": 5,
+  "group": "",
+  "hypothesis": "노란 선이 안 그어진 받침에 올리면 다친다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "선이 없는 받침",
+   "keywords": [
+    "노란",
+    "선",
+    "받침"
+   ]
+  },
+  "sec": 3.36,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "Y30",
+  "floor": 5,
+  "group": "",
+  "hypothesis": "물에 떠다니는 걸 건져 올리면 손을 다친다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "물에 떠 있는 것을 주움",
+   "keywords": [
+    "물",
+    "떠다니다",
+    "건져",
+    "올리다",
+    "손"
+   ]
+  },
+  "sec": 3.54,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "Y31",
+  "floor": 6,
+  "group": "",
+  "hypothesis": "높이 달린 선반에 올리면 상자가 젖지 않고 무사하다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "가슴 높이에 달린 높은 선반",
+   "keywords": [
+    "높이",
+    "선반",
+    "젖지"
+   ]
+  },
+  "sec": 3.55,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "Y32",
+  "floor": 6,
+  "group": "",
+  "hypothesis": "물에 잠길 듯 낮은 선반에 올리면 안 된다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "물에 닿을 만큼 낮게 달린 선반",
+   "keywords": [
+    "물",
+    "선반",
+    "낮음"
+   ]
+  },
+  "sec": 3.42,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "Y33",
+  "floor": 6,
+  "group": "",
+  "hypothesis": "화물을 물 위에 그냥 내려놓으면 떠내려가고 다친다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "화물을 물에 내려놓음",
+   "keywords": [
+    "물",
+    "떠내려감",
+    "다치다"
+   ]
+  },
+  "sec": 3.36,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "Y34",
+  "floor": 6,
+  "group": "",
+  "hypothesis": "물에 비친 내가 발밑에서 사라졌을 때 올리면 다친다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "물에 비친 내 모습이 발밑에 없고 딴 데 가 있음",
+   "keywords": [
+    "물",
+    "비친",
+    "발밑"
+   ]
+  },
+  "sec": 3.54,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "Y35",
+  "floor": 6,
+  "group": "",
+  "hypothesis": "물속 내 모습이 제자리로 올 때까지 기다렸다가 올려야 한다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "물에 비친 내 모습이 발밑에 있음",
+   "keywords": [
+    "물",
+    "모습",
+    "제자리"
+   ]
+  },
+  "sec": 3.39,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "Y36",
+  "floor": 6,
+  "group": "",
+  "hypothesis": "물이 빨간 줄에 못 미칠 때는 복도에 있어도 괜찮다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "물이 빨간 줄 아래에 있음",
+   "keywords": [
+    "물",
+    "빨간 줄"
+   ]
+  },
+  "sec": 3.39,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "Y37",
+  "floor": 6,
+  "group": "",
+  "hypothesis": "빨간 줄 위로 물이 차오르면 복도에 있으면 안 된다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "물이 빨간 줄을 넘음",
+   "keywords": [
+    "빨간",
+    "물",
+    "차오름"
+   ]
+  },
+  "sec": 3.44,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "Y38",
+  "floor": 6,
+  "group": "",
+  "hypothesis": "비상구 등이 문 위에 제대로 달린 문으로 나가면 무사하다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "비상구 등이 문 위에 달린 문",
+   "keywords": [
+    "비상구",
+    "문",
+    "위"
+   ]
+  },
+  "sec": 3.38,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "Y39",
+  "floor": 6,
+  "group": "",
+  "hypothesis": "안내도에 없는 문에 놓았다가 손을 잡혔다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "안내도에 없는 문",
+   "keywords": [
+    "문",
+    "잡히다"
+   ]
+  },
+  "sec": 3.27,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "Y40",
+  "floor": 6,
+  "group": "",
+  "hypothesis": "호수가 지워진 송장이 붙은 상자는 6층 어디에 놓아도 다친다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "송장이 이상한 화물(호수가 지워졌거나 옆면에 붙음)",
+   "keywords": [
+    "호수",
+    "지워진",
+    "송장"
+   ]
+  },
+  "sec": 3.6,
+  "error": ""
+ }
+]

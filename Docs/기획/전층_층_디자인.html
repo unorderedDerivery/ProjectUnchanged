@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>전 층 층 디자인</title>
+<link rel="stylesheet" href="문서.css">
+<style>
+.floor{border:1px solid var(--line);border-radius:8px;padding:2px 22px 16px;margin:22px 0;background:var(--panel)}
+.floor h3{margin-top:18px;font-size:20px}
+.floor h3 small{font-weight:400;color:var(--dim);font-size:14px;margin-left:8px}
+.floor dl{display:grid;grid-template-columns:120px 1fr;gap:6px 14px;margin:10px 0}
+.floor dt{font-weight:700;font-size:14px;color:var(--dim)}
+.floor dd{margin:0}
+.sw{display:inline-block;width:14px;height:14px;border-radius:3px;border:1px solid var(--line);vertical-align:-2px;margin:0 4px 0 2px}
+pre.prompt{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px 12px;font:12.5px/1.55 Consolas,"D2Coding",monospace;white-space:pre-wrap;margin:8px 0 4px}
+.arc{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;margin:16px 0;min-width:760px}
+.arc div{border-radius:5px;padding:9px 6px 8px;font-size:12.5px;line-height:1.35;text-align:center;border:1px solid var(--line)}
+.arc b{display:block;font-size:15px}
+table.rules td.k{white-space:normal;min-width:170px}
+@media (max-width:640px){.floor dl{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>전 층 층 디자인</h1>
+  <p>ProjectUnchanged · 2026-11-21 · 첫째 판 (제안) · 보이는 것만 바꾼다. 평면, 수칙, 판정은 그대로 · <a href="전층_에셋_발주.md">아스트라 발주 목록</a> · <a href="10층_층_디자인.html">10층 층 디자인</a></p>
+</header>
+
+<p class="lede">지금 건물은 1층 로비와 엘리베이터 칸을 빼면 전부 색칠한 상자다. 벽과 바닥은 2층부터 9층까지 같은 재질 한 벌이고, 등은 빛만 있고 등기구가 없다. 층마다 그것이 하는 일은 다른데 눈에 보이는 층은 밝기와 물, 골목으로만 갈린다. 이 문서는 <b>공통 부품 한 벌</b>과 <b>층마다의 얼굴</b>을 정한다.</p>
+
+<nav>
+  <a href="#now">지금 상태</a><a href="#way">만드는 방식</a><a href="#arc">아홉 층의 흐름</a><a href="#kit">공통 부품</a><a href="#f1">1층</a><a href="#f2">2층</a><a href="#f3">3층</a><a href="#f4">4층</a><a href="#f5">5층</a><a href="#f6">6층</a><a href="#f78">7·8층</a><a href="#f9">9층</a><a href="#f10">10층</a><a href="#stair">계단·엘리베이터</a><a href="#found">조사하다 본 것</a><a href="#ask">정해 주실 것</a>
+</nav>
+
+<h2 id="now">지금 상태 (코드 전수 조사, 11-21)</h2>
+<div class="scroll"><table>
+<tr><th>무엇</th><th>지금</th></tr>
+<tr><td class="k">진짜 모델</td><td>19종뿐: 로비의 우편함·벤치·책상·서류함·카운터·현관문, 네온 둘, 비상구 표지, 층수 표지 아홉, 엘리베이터 칸·홀 틀·문짝. 전단지·포스터 다섯 종은 있지만 붙이지 않는다(아무도 살지 않는다)</td></tr>
+<tr><td class="k">색칠한 상자</td><td>세대 문, 계단 문, 게시판, 안내도, 메모, 찢긴 종이, 장부, 책, 발판, 신발, 화물, 받침, 선반, 꽃, 문 위 전구, 초록 등, 발자국, 못, 소화전·경종 자리, 자재 더미, 벽돌로 막은 문, 테이프, 엘리베이터 버튼과 패널</td></tr>
+<tr><td class="k">아예 없는 것</td><td>모든 등기구, 문틀, 문 손잡이, 초인종, 우편 투입구, 호수판(글자만 떠 있다), <b>계단 난간</b>, 8층 다리의 상판, 엘리베이터 호출 버튼</td></tr>
+<tr><td class="k">화면에 뜬 영어 글자</td><td>NOTICE, EXIT MAP, MEMO, LEDGER, CARGO, EXIT, ELEVATOR가 물건 위에 떠 있다. 모델이 오면 지운다</td></tr>
+<tr><td class="k">재질</td><td>벽과 <b>천장</b>이 같은 재질 하나(벗겨진 페인트), 바닥 하나(더러운 타일). 2~10층이 전부 같다. 7·8층 골목도 같다</td></tr>
+<tr><td class="k">빛</td><td>2층만 밝고 3·4·5·6·9층은 숫자까지 똑같은 어두운 조명이다</td></tr>
+</table></div>
+
+<h2 id="way">만드는 방식</h2>
+<ul>
+  <li><b>벽·바닥·천장은 모델로 받지 않는다.</b> 지금처럼 코드가 1m 칸으로 짓고 재질만 입힌다. 재질은 월드 좌표로 입혀져서 이음매가 없고, 평면이 바뀌어도 다시 만들 것이 없다. 받는 것은 층마다의 <b>재질(텍스처) 세 장</b>: 벽, 바닥, 천장.</li>
+  <li><b>층의 상처는 데칼로 얹는다.</b> 긁힌 자국, 뗀 자리, 물때는 재질에 굽지 않고 따로 받아 코드가 정한 자리에 붙인다. 수칙이 가리키는 자리와 어긋나지 않게 하려는 것이다.</li>
+  <li><b>부품은 벽 앞에 붙는다.</b> 문틀, 게시판, 등기구는 벽을 뚫지 않고 벽면에 닿는 꼴로 받는다. 지금 상자의 크기와 원점을 그대로 따르므로 판정과 봇은 손대지 않는다.</li>
+  <li><b>모델 하나, 재질 여럿.</b> 세대 문은 한 가지이고 층마다 재질만 갈아 끼운다.</li>
+</ul>
+
+<h2 id="arc">아홉 층의 흐름</h2>
+<p>아래에서 위로 건물이 망가지다가, 9층에서 멀쩡해지고, 10층에서 끝난다. 그것이 글을 다루는 솜씨가 늘어나는 차례(긁는다 → 지운다 → 베낀다 → 쓴다 → 흉내 낸다)와 같은 차례로 공간이 바뀐다.</p>
+<div class="scroll" style="padding:4px 12px">
+<div class="arc">
+  <div style="background:#e9dcc0;color:#2a2418"><b>2층</b>멀쩡하다<br>밝고 따뜻함</div>
+  <div style="background:#b9b4a2;color:#22201a"><b>3층</b>긁혔다<br>불이 나간다</div>
+  <div style="background:#8d9088;color:#16171a"><b>4층</b>비어 간다<br>등이 준다</div>
+  <div style="background:#5f7c78;color:#f0efe8"><b>5층</b>젖었다<br>발목 물</div>
+  <div style="background:#35545a;color:#f0efe8"><b>6층</b>잠겼다<br>허벅지 물</div>
+  <div style="background:#4a3a2c;color:#f0e6d4"><b>7층</b>덧지었다<br>좁은 골목</div>
+  <div style="background:#3a2a24;color:#f0e6d4"><b>8층</b>뚫렸다<br>다리</div>
+  <div style="background:#d9dcd6;color:#1c1f1e"><b>9층</b>멀쩡하다<br>반듯함</div>
+  <div style="background:linear-gradient(90deg,#f3f4f2 50%,#55585a 50%);color:#1c1f1e"><b>10층</b>끊긴다<br>새것 | 콘크리트</div>
+</div>
+</div>
+
+<h2 id="kit">공통 부품 (전 층) <span class="tag done">11-21: 전 층 공용으로 받기로 함</span></h2>
+<div class="scroll"><table>
+<tr><th>부품</th><th>모습</th><th>층마다 달라지는 것</th></tr>
+<tr><td class="k">세대 문 + 문틀</td><td>1990년대 빌라의 강판 현관문. 레버 손잡이, 문짝 아래쪽의 우편 투입구, 문틀 옆 벽의 초인종. 문 설명 글에 손잡이, 초인종, 우편함, 문 아래 틈이 나오므로 모두 있어야 한다. 움직이는 부품은 없다</td><td>재질 여섯: 멀쩡(2·9층), 긁힘(3층), 바램(4층), 물때(5·6층), 녹(7·8층), 새것·필름(10층 후보)</td></tr>
+<tr><td class="k">호수판</td><td>문 위의 작은 판. 숫자는 게임이 쓴다. 따로 떨어지는 부품이라 뒤집거나(3층) 비울(4층) 수 있다</td><td>없음</td></tr>
+<tr><td class="k">비상계단 문</td><td>짙은 녹색 방화문과 문틀. 원점이 경첩</td><td>없음</td></tr>
+<tr><td class="k">게시판 · 안내도</td><td>알루미늄 테의 게시판, 아크릴 액자의 안내도. 글과 그림은 게임이 올린다</td><td>3·4층은 판 위에 긁힌 데칼</td></tr>
+<tr><td class="k">앞 조의 메모 · 찢긴 종이</td><td>테이프로 붙인 A5 종이 한 장, 바닥의 찢긴 종이 세 조각. 7·8층은 못 박힌 것</td><td>글은 게임이 쓴다</td></tr>
+<tr><td class="k">택배 상자</td><td>골판지 세 크기, 송장 딱지는 빈 흰 딱지</td><td>5·6층에 젖은 것 하나</td></tr>
+<tr><td class="k">등기구</td><td>세 가지: 직관 형광등(2~6층), 갓 없는 전구(4층 문 위, 계단실, 7·8층), 평판등(9·10층)</td><td>켜진 것, 꺼진 것은 재질로</td></tr>
+<tr><td class="k">발판 · 신발</td><td>코코넛 섬유 발판(마른 것, 젖은 것), 낡은 운동화 한 켤레와 한 짝</td><td>없음</td></tr>
+</table></div>
+
+<h2>층마다</h2>
+
+<div class="floor" id="f1"><h3>1층 로비 <small>관리실이 비운 그대로</small></h3>
+<dl>
+<dt>지금</dt><dd>건물에서 유일하게 모델이 있는 곳. 따뜻한 등 둘, 분홍 "입주를 환영합니다" 네온.</dd>
+<dt>바꿀 것</dt><dd>얼굴은 그대로 둔다. 남은 상자만 바꾼다: 책 탁자, 장부, 회수할 책, 카운터 위 화물, 게시판 둘, 엘리베이터 버튼. 등기구 둘(로비 천장등, 관리실 등).</dd>
+<dt>빛</dt><dd>그대로. 건물에서 유일하게 따뜻한 곳으로 남긴다.</dd>
+</dl></div>
+
+<div class="floor" id="f2"><h3>2층 <small>1·2일차 · 튜토리얼 · 멀쩡하다</small></h3>
+<dl>
+<dt>그것</dt><dd>없다.</dd>
+<dt>얼굴</dt><dd>오래됐지만 관리가 된 빌라 복도. 이 건물의 "원래 모습"이고 나머지 층이 여기서 얼마나 멀어졌는지를 재는 기준이다.</dd>
+<dt>면</dt><dd>벽 <span class="sw" style="background:#e4dfd0"></span>미색 수성 페인트, 아래 105cm는 <span class="sw" style="background:#9fb3a4"></span>연녹색 유성 페인트 띠. 바닥 <span class="sw" style="background:#b7b2a4"></span>인조석(테라초) 물갈기. 천장 <span class="sw" style="background:#efede6"></span>흰 뿜칠.</dd>
+<dt>빛</dt><dd>직관 형광등, 따뜻한 백색, 고르게 밝다. 지금 밝기 그대로.</dd>
+<dt>이 층의 것</dt><dd>발판 하나(205호), 신발 한 켤레(203호), 문 아래 불빛.</dd>
+</dl>
+<pre class="prompt">Corridor of an old but well-kept 1990s Korean low-rise villa, 2 m wide, 2.35 m ceiling. Cream painted walls with a glossy pale green band on the lower 105 cm, polished terrazzo floor, white sprayed ceiling with bare fluorescent tube fixtures, warm and evenly lit. Dark grey steel apartment doors with lever handles, mail slots and small number plates. Clean and empty: nobody lives here, no shoes, no flyers, no plants, no people, no text. Photorealistic, eye level, 35mm.</pre></div>
+
+<div class="floor" id="f3"><h3>3층 <small>3·4일차 · 마구 긁고 찢는다</small></h3>
+<dl>
+<dt>얼굴</dt><dd>2층과 같은 복도인데 누가 손톱으로 훑고 지나갔다. 글이 있던 자리마다 상처가 있다.</dd>
+<dt>면</dt><dd>2층과 같은 벽·바닥에 <b>데칼</b>: 벽을 가로로 길게 긁은 자국(허리 높이, 여러 줄), 종이를 뜯어내고 남은 테이프 네 귀, 게시판 유리 위의 긁힘. 페인트가 긁힌 자리로 회색 미장이 보인다.</dd>
+<dt>빛</dt><dd>어둡다. 형광등 절반은 꺼져 있고(꺼진 등기구가 보인다), 켜진 것은 창백한 녹색 기. 정전 때 전부 나간다.</dd>
+<dt>이 층의 것</dt><dd>젖은 발판과 마른 발판, 바닥의 찢긴 종이, 문 아래 불빛, 뒤집혀 달린 호수판.</dd>
+</dl>
+<pre class="prompt">Same 1990s Korean villa corridor, dim. Long horizontal claw-like scratches gouged through the cream and pale green paint at waist height exposing grey plaster, patches where taped paper was ripped off leaving only four tape corners, torn paper scraps on the terrazzo floor. Half of the fluorescent tubes are dead, the rest give a sickly pale green light. A wet dark doormat in front of one door. No people, no readable text. Photorealistic.</pre></div>
+
+<div class="floor" id="f4"><h3>4층 <small>5·6일차 · 골라서 하나를 지운다</small></h3>
+<dl>
+<dt>얼굴</dt><dd>3층의 난폭함이 없다. 대신 <b>있어야 할 것이 깨끗하게 없다.</b> 벽에 네모나게 덜 바랜 자리, 호수판이 붙어 있던 나사 구멍 둘, 등기구가 달려 있던 천장의 자국.</dd>
+<dt>면</dt><dd>2층 벽이 누렇게 바랜 것. 데칼: 무언가 걸려 있던 네모난 밝은 자리(여러 크기), 나사 구멍, 바닥에 가구 다리 자국. 긁힘은 없다.</dd>
+<dt>빛</dt><dd>복도 등 열 개가 하나씩 꺼지는 층이라 <b>등기구가 보여야 한다</b>(지금은 빛만 줄어든다). 꺼진 형광등은 검게 남는다. 문마다 위에 갓 없는 전구(누런빛).</dd>
+<dt>이 층의 것</dt><dd>문 앞 신발 여섯 켤레, 복도에 떨어진 한 짝 둘, 안내도에 없는 문 410호(다른 문보다 조금 크다), 빈 호수판(406호).</dd>
+</dl>
+<pre class="prompt">Same villa corridor, yellowed with age, dim. On the walls clean pale rectangles where things used to hang, pairs of empty screw holes above a door where a number plate was removed, a faint outline on the ceiling where a light fixture is missing. Bare warm bulbs above each apartment door, some dead black fluorescent tubes on the ceiling. One pair of worn sneakers neatly placed beside a door, a single sneaker lying in the corridor. Nothing is damaged, things are just absent. No people, no text. Photorealistic.</pre></div>
+
+<div class="floor" id="f5"><h3>5층 <small>7·8일차 · 모양만 베낀다 · 발목까지 물</small></h3>
+<dl>
+<dt>얼굴</dt><dd>복도가 한 단 내려앉아 물이 고여 있다(16cm). 건물이 이때부터 정상이 아니다. 벽에는 뜻 없이 똑같은 종이가 줄지어 붙어 있다.</dd>
+<dt>면</dt><dd>벽 아래 40cm가 젖어 짙고, 그 위로 물때 띠와 곰팡이 점. 페인트가 부풀어 일어났다. 바닥은 물 밑의 미끄러운 타일(지금 물 재질은 그대로 쓴다). 천장에 누수 얼룩.</dd>
+<dt>빛</dt><dd>어둡고 푸르다. 물이 등을 되비춘다. 형광등은 습기로 뿌옇다.</dd>
+<dt>이 층의 것</dt><dd>문 옆 화물 받침(시멘트 블록 두 장 높이와 한 장 높이), 받침 앞 노란 선, 뜬 상자 둘, 뜬 종이 일곱, 문 아래에서 번지는 물결.</dd>
+</dl>
+<pre class="prompt">Same villa corridor but the floor is sunk one step and flooded ankle deep with still dark water reflecting the lights. Lower 40 cm of the walls soaked dark, a tide line and black mould spots above it, paint blistering, water stains on the ceiling. Dim cold blue-green fluorescent light, humid haze. Beside each apartment door a small stand made of grey cement blocks with a yellow painted line. A cardboard box and sheets of paper floating. A row of identical blank papers taped crookedly on one wall. No people, no readable text. Photorealistic.</pre></div>
+
+<div class="floor" id="f6"><h3>6층 <small>9·10일차 · 제자리를 모르고 베낀다 · 허벅지까지 물</small></h3>
+<dl>
+<dt>얼굴</dt><dd>네 단을 내려간다. 물이 무릎에서 허벅지까지 오른다. 천장이 높아(3m) 수조 안에 선 것 같다. 모든 것이 둘씩 있고, 물에 비치는 것만 진짜다.</dd>
+<dt>면</dt><dd>물에 잠기는 높이까지 벽이 <span class="sw" style="background:#7d9a94"></span>옥색 타일(수조처럼)이고 그 위는 5층과 같은 젖은 벽. 타일 줄눈에 검은 때. 수위를 재는 빨간 선.</dd>
+<dt>빛</dt><dd>5층보다 어둡다. 빛은 물 위에서 일렁여 천장에 무늬를 그린다.</dd>
+<dt>이 층의 것</dt><dd>문 옆 벽 선반(ㄴ자 까치발 선반), 물에 잠긴 옛 받침, 빨간 선(문마다, 게시판 옆), 선반 위의 꽃 한 송이, 둘째 게시판, 같은 호수의 둘째 문(605).</dd>
+</dl>
+<pre class="prompt">A villa corridor sunk four steps and flooded thigh deep, 3 m ceiling. Walls clad in pale jade-green ceramic tile up to 1 m like a water tank, wet stained plaster above, a thin red painted water-level line on the tile beside each door. Small steel bracket shelves on the wall beside each apartment door, well above the water. Very dim, caustic light ripples on the ceiling, perfect mirror reflection of doors and lights in the black water. A single dark red flower lying on one shelf. No people, no text. Photorealistic.</pre></div>
+
+<div class="floor" id="f78"><h3>7·8층 <small>11~13일차 · 글을 쓴다 · 구룡성채 골목</small></h3>
+<dl>
+<dt>얼굴</dt><dd>복도가 없다. 관리실이 지은 복도 안에 누군가 벽을 덧지어 폭 1m 골목 700m를 만들었다. 재료가 제각각이고 이음매가 다 보인다. 8층은 가운데 바닥이 뚫려 다리 하나가 건넌다.</dd>
+<dt>면</dt><dd>벽은 <b>세 가지를 섞는다</b>: 맨 시멘트 블록, 녹슨 골함석, 덧댄 합판. 원래 복도가 남은 네 귀퉁이 토막만 2층의 벽이다(관리실이 지은 자리와 덧지은 자리가 눈으로 갈린다). 바닥은 맨 콘크리트에 먼지. 천장은 낮고(2.2m) 배관과 전선 다발이 지나간다.</dd>
+<dt>빛</dt><dd>갓 없는 전구가 드문드문, 창백한 흰빛. 길잡이 셋은 색으로: 붉은 소화전함, 푸른 경종, 주황 나트륨등. 초록 등은 전구 색만 바뀐 같은 등이다.</dd>
+<dt>이 층의 것</dt><dd>먼지에 찍히는 발자국, 못으로 박힌 종이의 은색 못, 분필 글씨, 13조의 손 지도, 7층 홀의 자재 더미와 테이프 붙은 엘리베이터 문, 8층의 벽돌로 막은 문·다리 상판·난간, 안쪽 계단 넷, 벽에 박힌 상자.</dd>
+</dl>
+<pre class="prompt">A 1 meter wide alley built inside a building, like Kowloon Walled City, 2.2 m ceiling. Walls patched together from bare cement blocks, rusty corrugated metal sheets and plywood boards with visible seams. Bundles of cables and old pipes run along the low concrete ceiling. Dusty bare concrete floor with a line of footprints. A single bare bulb giving pale white light, darkness beyond the next corner 4 meters ahead, a red fire-hose cabinet glowing at the turn. A sheet of paper nailed to the plywood with one silver nail. No people, no readable text. Photorealistic, claustrophobic.</pre></div>
+
+<div class="floor" id="f9"><h3>9층 <small>14·15일차 · 회사를 흉내 낸다 · 멀쩡하다</small></h3>
+<dl>
+<dt>얼굴</dt><dd>2층과 같은 평면이 골목 위에 멀쩡히 있다. 2층보다 <b>더 반듯하다</b>: 회사가 관리하는 건물처럼 보이려는 층. 지금은 3층과 같은 벗겨진 벽이라 이 뜻이 화면에 없다.</dd>
+<dt>면</dt><dd>2층의 벽을 새로 칠한 것. 띠 색만 <span class="sw" style="background:#8fa3b5"></span>회청색(회사의 색)으로. 바닥은 2층 인조석에 왁스 광. 천장은 흰 텍스.</dd>
+<dt>빛</dt><dd>평판등, 중성 백색, 밤이라 한 칸 걸러 켜져 있다("늦은 시간입니다"). 2층보다 어둡고 3층보다 훨씬 밝다. 깜빡임 없음.</dd>
+<dt>이 층의 것</dt><dd>없다. 발판도 신발도 없다. 벽의 보고 두 장뿐.</dd>
+</dl>
+<pre class="prompt">The same villa corridor layout, freshly repainted and orderly like a company-managed building at night. Clean cream walls with a neat grey-blue band on the lower 105 cm, waxed terrazzo floor, white ceiling tiles with flat LED panels, every other panel switched off for night mode, neutral white light, calm. Dark grey steel apartment doors, all closed. Two sheets of paper taped neatly on a wall. Too tidy, nobody here, no shoes, no mats, no people, no readable text. Photorealistic.</pre></div>
+
+<div class="floor" id="f10"><h3>10층 <small>16·17일차 · 나를 흉내 낸다 · 한 줄</small></h3>
+<dl>
+<dt>평면</dt><dd>엘리베이터 한 대에서 홀 없이 바로 20m 복도, 문 아홉, 끝에 잠긴 비상구. 게시판과 안내도는 오른쪽 벽에 나란히. 블록아웃이 들어가 있다.</dd>
+<dt>분위기</dt><dd><b>마감이 끊기는 층</b> (11-21 결정). 엘리베이터 쪽은 새것(흰 벽, 보양 비닐, 문 필름, 찬 평판등)이고, 어느 문부터는 맨 콘크리트와 작업등이다. 16일차에는 1005호 뒤에서, 17일차에는 1003호 뒤에서 끊긴다: 마감 없는 곳이 엘리베이터 쪽으로 늘어난다. <a href="10층_층_디자인.html#line">10층 층 디자인</a>.</dd>
+</dl></div>
+
+<h2 id="stair">계단실과 엘리베이터</h2>
+<div class="scroll"><table>
+<tr><th>곳</th><th>지금</th><th>바꿀 것</th></tr>
+<tr><td class="k">계단실 둘 (중앙, 동쪽)</td><td>디딤판과 벽이 상자. <b>난간이 없다.</b> 전구 둘은 빛만</td><td>벽 손스침(둥근 강관, 벽에 붙는 것)과 가운데 벽의 난간. 디딤판 끝의 미끄럼막이 띠. 갓 없는 전구와 소켓. 벽은 2층 재질에서 띠만 없앤 것. 치수(높이 17, 디딤 28, 폭 135)는 그대로</td></tr>
+<tr><td class="k">7·8층 안쪽 계단 넷</td><td>상자 스무 단</td><td>덧지은 계단: 각목 틀에 합판 디딤판. 난간은 한쪽에 각목</td></tr>
+<tr><td class="k">엘리베이터</td><td>칸·문짝·홀 틀은 모델. 버튼과 패널, 봉인 테이프는 상자, 화살표는 글자("&lt; &gt;")</td><td>버튼 한 종(불 들어온 것, 꺼진 것), 패널 판, 홀 쪽 호출 버튼, 노란 경고 테이프(4~8층)</td></tr>
+</table></div>
+
+<h2 id="found">조사하다 본 것 (아트가 아닌 것)</h2>
+<ul>
+  <li><b>7층 분필 글자</b>("어두울때뒤돌지마")는 엔진 기본 글꼴로 띄우는데, 코드 주석에 그 글꼴에는 한글이 없다고 적혀 있다. 화면에서 글자가 보이는지 확인이 필요하다. 아스트라에게 분필 글자를 그림(데칼)으로 받으면 이 문제가 같이 없어진다.</li>
+  <li><b>8층 다리</b>는 따로 지은 것이 없다. 골목 바닥과 난간뿐인데, 건널 때 문구는 "발밑 판자가 내려앉는다"고 한다. 상판 모델을 발주에 넣었다.</li>
+  <li><b>7층 "벽에 박힌 상자"</b>(EV-7-W1)는 종이만 있고 상자가 없다.</li>
+  <li><b>3·4·5·6·9층 조명</b>이 한 벌이라, 층별 빛을 넣으려면 코드에 층마다의 색·밝기 표를 만들어야 한다(제 일).</li>
+</ul>
+
+<h2 id="ask">정해 주실 것</h2>
+<div class="scroll"><table class="rules">
+<tr><th>번호</th><th>물음</th><th>제 안</th></tr>
+<tr><td class="k">1</td><td>아홉 층의 흐름: 멀쩡 → 긁힘 → 비어 감 → 젖음 → 잠김 → 덧지음 → 뚫림 → 멀쩡 → 끊김(10층, 정해짐)</td><td>이대로</td></tr>
+<tr><td class="k">2</td><td>2층을 건물의 기준 얼굴로(미색 벽, 연녹색 띠, 인조석 바닥). 지금의 벗겨진 페인트와 더러운 타일은 3층 위로 보낸다</td><td>이대로. 2층은 튜토리얼이라 평면과 수칙은 건드리지 않고 얼굴만 바꾼다</td></tr>
+<tr><td class="k">3</td><td>6층 벽 아래를 옥색 타일로(수조 느낌)</td><td>넣는다. 5층과 6층이 물 높이 말고도 갈린다</td></tr>
+<tr><td class="k">4</td><td>7·8층 벽을 블록·함석·합판 세 가지로 섞는 것. 어느 칸에 어느 재질인지는 코드가 평면에서 정한다</td><td>이대로. 원래 복도 토막만 2층 벽</td></tr>
+<tr><td class="k">5</td><td>9층 띠 색을 회청색으로(회사의 색)</td><td>이대로</td></tr>
+<tr><td class="k">6</td><td>세대 문에 우편 투입구와 초인종을 넣는 것(움직이지 않는 장식). 문 설명 글에 이미 나온다</td><td>넣는다</td></tr>
+<tr><td class="k">7</td><td>발주 순서: 공통 부품 → 2층 재질 → 9층 → 3·4층 데칼 → 5·6층 → 7·8층 → 10층</td><td>이대로. 10층 분위기는 정해짐(마감이 끊기는 층)</td></tr>
+</table></div>
+<p class="note">이 문서는 코드를 바꾸지 않았다. 층마다 프롬프트 한 장씩으로 그림을 먼저 뽑아 흐름을 눈으로 확인한 뒤 모델링에 들어가기를 권한다.</p>
+</div>
+</body>
+</html>

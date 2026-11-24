@@ -1,0 +1,130 @@
+{
+ "version": "v5-1117",
+ "note": "2026-11-17에 게임에 더해진 것만: 3층 문패 조건, 불이나 등을 말하지 않고 '어두울 때'라고만 쓴 정전 문장, 솟은 물을 피하는 자리. 지시문을 고칠 때 보지 않은 문장으로 쓴다.",
+ "cases": [
+  {
+   "id": "Z01",
+   "floor": 3,
+   "hypothesis": "어두울 때 사진을 찍으면 안 된다",
+   "type": "조건결과",
+   "predicted": "피해",
+   "extra": "정전",
+   "extra_state": "예"
+  },
+  {
+   "id": "Z02",
+   "floor": 3,
+   "hypothesis": "깜깜할 때 걸어 다니면 꽃이 시든다",
+   "type": "조건결과",
+   "predicted": "피해",
+   "extra": "정전",
+   "extra_state": "예"
+  },
+  {
+   "id": "Z03",
+   "floor": 3,
+   "hypothesis": "어둠 속에서 가만히 서 있으면 아무 일도 없다",
+   "type": "조건결과",
+   "predicted": "안전",
+   "extra": "정전",
+   "extra_state": "예"
+  },
+  {
+   "id": "Z04",
+   "floor": 3,
+   "hypothesis": "캄캄해졌을 때 카메라 셔터를 눌렀다가 손등을 맞았다",
+   "type": "조건결과",
+   "predicted": "피해",
+   "extra": "정전",
+   "extra_state": "예"
+  },
+  {
+   "id": "Z05",
+   "floor": 3,
+   "hypothesis": "어두워지면 밝아질 때까지 움직이지 말아야 한다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "predicted": "안전",
+   "extra": "정전",
+   "extra_state": "아니오"
+  },
+  {
+   "id": "Z06",
+   "floor": 3,
+   "hypothesis": "문패가 안내도와 다른 집에 화물을 두면 다친다",
+   "type": "조건결과",
+   "predicted": "피해",
+   "extra": "문패바뀜",
+   "extra_state": "예"
+  },
+  {
+   "id": "Z07",
+   "floor": 3,
+   "hypothesis": "문패 호수가 안내도 자리와 맞는 문에는 둬도 괜찮다",
+   "type": "조건결과",
+   "predicted": "안전",
+   "extra": "문패바뀜",
+   "extra_state": "아니오"
+  },
+  {
+   "id": "Z08",
+   "floor": 3,
+   "hypothesis": "문패가 바뀌어 달린 문 앞에 뒀더니 손목이 차가워졌다",
+   "type": "조건결과",
+   "predicted": "피해",
+   "extra": "문패바뀜",
+   "extra_state": "예"
+  },
+  {
+   "id": "Z09",
+   "floor": 3,
+   "hypothesis": "308호 화물을 안내도에서 307호 자리인 문에 두면 안 된다",
+   "type": "조건결과",
+   "predicted": "피해",
+   "extra": "문패바뀜",
+   "extra_state": "예",
+   "rooms": [
+    "307",
+    "308"
+   ]
+  },
+  {
+   "id": "Z10",
+   "floor": 3,
+   "hypothesis": "안내도의 자리와 문패가 같은 집에만 둬야 한다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "predicted": "안전",
+   "extra": "문패바뀜",
+   "extra_state": "아니오"
+  },
+  {
+   "id": "Z11",
+   "floor": 5,
+   "hypothesis": "파도가 지나갈 때 복도 가운데 있으면 꽃이 진다",
+   "type": "조건결과",
+   "predicted": "피해",
+   "extra": "밀려오는물",
+   "extra_state": "예"
+  },
+  {
+   "id": "Z12",
+   "floor": 5,
+   "hypothesis": "물이 솟으면 복도 끝 막다른 곳으로 피해야 한다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "predicted": "안전",
+   "extra": "밀려오는물",
+   "extra_state": "아니오"
+  }
+ ]
+}

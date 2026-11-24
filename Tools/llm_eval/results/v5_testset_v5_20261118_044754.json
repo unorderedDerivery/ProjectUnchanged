@@ -1,0 +1,393 @@
+[
+ {
+  "seed": 1,
+  "id": "B01",
+  "floor": 4,
+  "group": "",
+  "hypothesis": "신발 코가 복도 쪽을 향한 문에 두면 다친다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "신발이 돌아가 코가 복도 쪽을 봄",
+   "keywords": [
+    "신발",
+    "복도",
+    "다친다"
+   ]
+  },
+  "sec": 2.59,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "B02",
+  "floor": 4,
+  "group": "",
+  "hypothesis": "신발이 문 쪽을 보고 있으면 둬도 된다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "신발이 돌아가 있지 않고 코가 문 쪽을 봄",
+   "keywords": [
+    "신발",
+    "문"
+   ]
+  },
+  "sec": 2.61,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "B03",
+  "floor": 4,
+  "group": "",
+  "hypothesis": "안내도에 없는 문에 화물을 두면 다친다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "안내도에 없는 문",
+   "keywords": [
+    "안내도",
+    "문",
+    "다친다"
+   ]
+  },
+  "sec": 2.61,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "B04",
+  "floor": 4,
+  "group": "",
+  "hypothesis": "안내도에 있는 문에 두면 안전하다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "안내도에 있는 문",
+   "keywords": [
+    "안내도",
+    "문"
+   ]
+  },
+  "sec": 2.57,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "B05",
+  "floor": 4,
+  "group": "",
+  "hypothesis": "문 앞 신발이 한 짝뿐인 집에 두면 다친다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "문 앞 신발이 한 짝뿐",
+   "keywords": [
+    "신발",
+    "한 짝뿐",
+    "다친다"
+   ]
+  },
+  "sec": 2.64,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "B06",
+  "floor": 4,
+  "group": "",
+  "hypothesis": "신발이 두 짝 다 있는 문에는 둬도 괜찮다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "문 앞 신발이 두 짝 다 있음",
+   "keywords": [
+    "신발",
+    "문"
+   ]
+  },
+  "sec": 2.58,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "B07",
+  "floor": 4,
+  "group": "",
+  "hypothesis": "등이 깜빡이는 동안 내려놓으면 다친다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "등이 깜빡이는 중",
+   "keywords": [
+    "깜빡이는",
+    "내려놓으면",
+    "다친다"
+   ]
+  },
+  "sec": 2.57,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "B08",
+  "floor": 4,
+  "group": "",
+  "hypothesis": "깜빡임이 멎은 뒤에 내려놓으면 무사하다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "등의 깜빡임이 멎음",
+   "keywords": [
+    "깜빡임",
+    "멎음"
+   ]
+  },
+  "sec": 2.59,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "B09",
+  "floor": 4,
+  "group": "",
+  "hypothesis": "송장의 호수가 지워진 화물을 문에 두면 다친다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [
+    "4"
+   ],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "송장이 이상한 화물(호수가 지워졌거나 옆면에 붙음)",
+   "keywords": [
+    "송장",
+    "호수",
+    "지워진"
+   ]
+  },
+  "sec": 2.73,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "B10",
+  "floor": 4,
+  "group": "",
+  "hypothesis": "401호는 신발이 한 짝뿐일 때 두면 안 된다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [
+    "401"
+   ],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "문 앞 신발이 한 짝뿐",
+   "keywords": [
+    "401",
+    "신발",
+    "한 짝뿐"
+   ]
+  },
+  "sec": 2.6,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "B11",
+  "floor": 4,
+  "group": "",
+  "hypothesis": "403호 신발이 바깥을 향해 있을 때 뒀다가 다쳤다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [
+    "403"
+   ],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "신발이 돌아가 코가 복도 쪽을 봄",
+   "keywords": [
+    "신발",
+    "바깥",
+    "다쳤다"
+   ]
+  },
+  "sec": 2.75,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "B12",
+  "floor": 4,
+  "group": "",
+  "hypothesis": "등이 깜빡일 때는 멎을 때까지 들고 있어야 한다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "등의 깜빡임이 멎음",
+   "keywords": [
+    "깜빡임",
+    "들고"
+   ]
+  },
+  "sec": 2.56,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "B13",
+  "floor": 4,
+  "group": "",
+  "hypothesis": "410호는 안내도에 없어서 건드리면 다친다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [
+    "410"
+   ],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "안내도에 없는 문",
+   "keywords": [
+    "410",
+    "안내도",
+    "다친다"
+   ]
+  },
+  "sec": 2.63,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "B14",
+  "floor": 4,
+  "group": "",
+  "hypothesis": "4층은 뭔가 하나 더 있는 것 같다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "불분명",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "모름",
+   "extra": "없음",
+   "keywords": [
+    "4층",
+    "뭔가"
+   ]
+  },
+  "sec": 2.48,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "B15",
+  "floor": 4,
+  "group": "",
+  "hypothesis": "신발이 돌아가 있지 않은 집은 안전하게 둘 수 있다",
+  "ok": false,
+  "wrong": "extra",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "문 앞 신발이 한 짝뿐",
+   "keywords": [
+    "신발",
+    "안전"
+   ]
+  },
+  "sec": 2.64,
+  "error": ""
+ }
+]

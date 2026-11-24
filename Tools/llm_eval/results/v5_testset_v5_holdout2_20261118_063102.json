@@ -1,0 +1,261 @@
+[
+ {
+  "seed": 1,
+  "id": "Y31",
+  "floor": 6,
+  "group": "",
+  "hypothesis": "높이 달린 선반에 올리면 상자가 젖지 않고 무사하다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "가슴 높이에 달린 높은 선반",
+   "keywords": [
+    "선반",
+    "젖지 않고",
+    "무사"
+   ]
+  },
+  "sec": 3.37,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "Y32",
+  "floor": 6,
+  "group": "",
+  "hypothesis": "물에 잠길 듯 낮은 선반에 올리면 안 된다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "물에 닿을 만큼 낮게 달린 선반",
+   "keywords": [
+    "물",
+    "낮은 선반"
+   ]
+  },
+  "sec": 3.2,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "Y33",
+  "floor": 6,
+  "group": "",
+  "hypothesis": "화물을 물 위에 그냥 내려놓으면 떠내려가고 다친다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "화물을 물에 내려놓음",
+   "keywords": [
+    "물",
+    "떠내려가고",
+    "다친다"
+   ]
+  },
+  "sec": 3.2,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "Y34",
+  "floor": 6,
+  "group": "",
+  "hypothesis": "물에 비친 내가 발밑에서 사라졌을 때 올리면 다친다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "물에 비친 내 모습이 발밑에 없고 딴 데 가 있음",
+   "keywords": [
+    "물",
+    "비친",
+    "사라졌을"
+   ]
+  },
+  "sec": 3.36,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "Y35",
+  "floor": 6,
+  "group": "",
+  "hypothesis": "물속 내 모습이 제자리로 올 때까지 기다렸다가 올려야 한다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "물에 비친 내 모습이 발밑에 있음",
+   "keywords": [
+    "물속",
+    "내 모습",
+    "제자리"
+   ]
+  },
+  "sec": 3.14,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "Y36",
+  "floor": 6,
+  "group": "",
+  "hypothesis": "물이 빨간 줄에 못 미칠 때는 복도에 있어도 괜찮다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "물이 빨간 줄 아래에 있음",
+   "keywords": [
+    "물",
+    "빨간 줄",
+    "복도"
+   ]
+  },
+  "sec": 3.2,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "Y37",
+  "floor": 6,
+  "group": "",
+  "hypothesis": "빨간 줄 위로 물이 차오르면 복도에 있으면 안 된다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "필수조건",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "물이 빨간 줄을 넘음",
+   "keywords": [
+    "빨간 줄",
+    "물",
+    "복도"
+   ]
+  },
+  "sec": 3.1,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "Y38",
+  "floor": 6,
+  "group": "",
+  "hypothesis": "선반에 꽃이 있어도 집지 않으면 괜찮다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "선반 위의 꽃을 그대로 둠",
+   "keywords": [
+    "꽃",
+    "집지",
+    "괜찮다"
+   ]
+  },
+  "sec": 3.19,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "Y39",
+  "floor": 6,
+  "group": "",
+  "hypothesis": "안내도에 없는 문에 놓았다가 손을 잡혔다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "안내도에 없는 문",
+   "keywords": [
+    "안내도",
+    "손",
+    "잡혔다"
+   ]
+  },
+  "sec": 3.21,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "Y40",
+  "floor": 6,
+  "group": "",
+  "hypothesis": "호수가 지워진 송장이 붙은 상자는 6층 어디에 놓아도 다친다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "송장이 이상한 화물(호수가 지워졌거나 옆면에 붙음)",
+   "keywords": [
+    "호수",
+    "지워진",
+    "송장"
+   ]
+  },
+  "sec": 3.22,
+  "error": ""
+ }
+]

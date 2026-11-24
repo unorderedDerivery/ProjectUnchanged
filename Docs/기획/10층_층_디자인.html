@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>10층 층 디자인</title>
+<link rel="stylesheet" href="문서.css">
+<style>
+svg.plan{display:block;width:100%;height:auto;min-width:720px}
+svg.plan text{font:11px "Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;fill:var(--ink)}
+svg.plan .dim{fill:var(--dim)}
+svg.plan .room{fill:var(--panel);stroke:var(--ink);stroke-width:2}
+svg.plan .car{fill:var(--chip);stroke:var(--ink);stroke-width:2}
+svg.plan .door{stroke:var(--accent);stroke-width:6}
+svg.plan .lock{stroke:var(--warn);stroke-width:6}
+svg.plan .ghost{fill:none;stroke:var(--dim);stroke-width:1.2;stroke-dasharray:5 4}
+svg.plan .lamp{fill:#e8d27a;stroke:none}
+svg.plan .pin{fill:var(--idea)}
+.sw{display:inline-block;width:14px;height:14px;border-radius:3px;border:1px solid var(--line);vertical-align:-2px;margin-right:6px}
+pre.prompt{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;font:13px/1.6 Consolas,"D2Coding",monospace;white-space:pre-wrap;margin:8px 0 16px}
+table.rules td.k{white-space:normal;min-width:180px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>10층 층 디자인</h1>
+  <p>ProjectUnchanged · 2026-11-21 · 셋째 판 (평면과 분위기 "라"는 정해짐, 나머지는 제안) · 수칙은 이 문서에서 정하지 않는다 · <a href="10층_에셋_발주.md">아스트라 발주 목록</a> · <a href="10층_설계서.html">10층 설계서 첫째 판(수칙, 퇴짜)</a> · <a href="9-10층_기획서.html">9·10층 기획서</a></p>
+</header>
+
+<p class="lede">엘리베이터는 한 대뿐이고, 문이 열리면 바로 복도다. 칸과 같은 폭으로 정면에 20m 곧게 뻗는다. 문 아홉, 끝 벽에 초록 비상구 표지와 잠긴 문 하나. 엘리베이터 쪽은 건물에서 가장 밝고 깨끗한 새것이고, 안으로 가다 마감이 뚝 끊겨 맨 콘크리트가 된다. 다음 날에는 맨 콘크리트가 엘리베이터 쪽으로 더 와 있다.</p>
+
+<nav>
+  <a href="#order">순서</a><a href="#plan">평면</a><a href="#line">마감이 끊기는 층</a><a href="#mood">마감된 쪽</a><a href="#toy">가지고 노는 자리</a><a href="#kit">에셋</a><a href="#prompt">컨셉 프롬프트</a><a href="#moods">분위기 후보</a><a href="#block">블록아웃</a><a href="#below">2~9층에서 바꿀 만한 것</a><a href="#ask">정해 주실 것</a>
+</nav>
+
+<h2 id="order">순서</h2>
+<p>수칙은 시간이 걸리니 공간을 먼저 굳혀 아스트라에게 넘기고, 모델링이 도는 동안 수칙을 다시 짠다. 그래서 이 문서는 <b>수칙이 어떻게 바뀌어도 남는 것</b>만 정한다: 평면, 치수, 재질, 조명, 에셋. 설계서 첫째 판의 "4초 늦게 짝의 문에서 따라 한다"와 수칙 열둘, 끝 벽의 둘째 엘리베이터는 가져오지 않았다.</p>
+
+<h2 id="plan">평면 <span class="tag done">블록아웃에 들어감</span></h2>
+<div class="scroll" style="padding:10px 12px">
+<svg class="plan" viewBox="-12 -40 700 250" role="img" aria-label="10층 평면">
+  <!-- what stands here on the floors below -->
+  <rect class="ghost" x="60" y="-30" width="120" height="210"/>
+  <text class="dim" x="64" y="194">아래층의 엘리베이터 홀</text>
+  <rect class="ghost" x="180" y="-30" width="60" height="210"/>
+  <rect class="ghost" x="0" y="120" width="60" height="60"/>
+  <text class="dim" x="4" y="154">EV 2 없음</text>
+  <rect class="ghost" x="330" y="30" width="270" height="150"/>
+  <text class="dim" x="336" y="172">아래층의 중앙 계단실 자리 (계단은 8층까지)</text>
+  <line class="ghost" x1="690" y1="-30" x2="690" y2="200"/>
+  <text class="dim" x="596" y="-32">건물 북쪽 면 (16m)</text>
+  <!-- the one car and the corridor -->
+  <rect class="car" x="0" y="0" width="60" height="60"/><text x="18" y="34">EV</text>
+  <rect class="room" x="60" y="0" width="600" height="60"/>
+  <g class="lamp">
+    <rect x="82" y="24" width="16" height="12"/>
+    <rect x="142" y="24" width="16" height="12"/><rect x="202" y="24" width="16" height="12"/><rect x="262" y="24" width="16" height="12"/>
+    <rect x="322" y="24" width="16" height="12"/><rect x="382" y="24" width="16" height="12"/><rect x="442" y="24" width="16" height="12"/>
+    <rect x="502" y="24" width="16" height="12"/><rect x="562" y="24" width="16" height="12"/><rect x="622" y="24" width="16" height="12"/>
+  </g>
+  <!-- doors: odd on the west wall (top), even on the east wall (bottom) -->
+  <g class="door">
+    <line x1="134" y1="0" x2="166" y2="0"/><line x1="254" y1="0" x2="286" y2="0"/><line x1="374" y1="0" x2="406" y2="0"/><line x1="494" y1="0" x2="526" y2="0"/><line x1="614" y1="0" x2="646" y2="0"/>
+    <line x1="194" y1="60" x2="226" y2="60"/><line x1="314" y1="60" x2="346" y2="60"/><line x1="434" y1="60" x2="466" y2="60"/><line x1="554" y1="60" x2="586" y2="60"/>
+  </g>
+  <text x="136" y="-8">1001</text><text x="256" y="-8">1003</text><text x="376" y="-8">1005</text><text x="496" y="-8">1007</text><text x="616" y="-8">1009</text>
+  <text x="196" y="78">1002</text><text x="316" y="78">1004</text><text x="436" y="78">1006</text><text x="556" y="78">1008</text>
+  <!-- the end wall -->
+  <line class="lock" x1="660" y1="14" x2="660" y2="46"/>
+  <text x="664" y="26" style="fill:var(--warn)">비상구</text>
+  <text class="dim" x="664" y="42">잠김</text>
+  <!-- board and plan -->
+  <rect class="pin" x="72" y="54" width="36" height="6"/><text x="70" y="78">게시판</text>
+  <rect class="pin" x="118" y="54" width="22" height="6"/><text x="116" y="92">안내도</text>
+  <text class="dim" x="250" y="110">복도 20m × 2m, 천장 2.35m. 문 사이 2m (한쪽 벽에서는 4m)</text>
+  <text class="dim" x="250" y="126">내려서 보는 쪽 →</text>
+</svg>
+</div>
+<div class="scroll"><table>
+<tr><th>항목</th><th>값</th><th>까닭</th></tr>
+<tr><td class="k">복도</td><td>길이 20m, 폭 2m, 천장 2.35m</td><td>20m는 처음 v0.1.0 한 줄 빌라의 길이 그대로다. 폭과 천장은 2~9층 복도와 같다</td></tr>
+<tr><td class="k">문</td><td>아홉. 엘리베이터에서 3m 떨어진 1001부터 2m씩, 홀수는 왼쪽 벽, 짝수는 오른쪽 벽. 서로 마주 보는 문이 없다</td><td>한쪽 벽에서 보면 4m 간격이라 원룸 한 칸 폭이다. 엘리베이터에서 멀수록 호수가 커서 한 번 걸으면 외운다</td></tr>
+<tr><td class="k">엘리베이터</td><td><b>한 대</b> (11-21 말씀: 이 구조면 한 대여야 맞다). 아래층 두 대 가운데 서쪽 칸, 1층 로비의 칸이 올라오는 그 승강로다. 동쪽 칸은 이 층에 없다</td><td>승강로는 건물을 곧게 올라오므로 자리는 아래층 서쪽 칸 그대로다. 로비에서 타면 늘 이 칸으로 온다</td></tr>
+<tr><td class="k">홀</td><td>없다. 칸의 문이 복도의 한쪽 끝이다. 복도 폭(2m)이 칸 폭과 같다</td><td>처음 v0.1.0 한 줄 빌라와 같은 꼴이다. 문이 닫히면 등 뒤가 벽이다</td></tr>
+<tr><td class="k">가운데 복도와 양 날개</td><td>없다</td><td>아래층은 내리면 좌우로 갈리는 H자다. 여기는 고를 길이 없다</td></tr>
+<tr><td class="k">끝 벽</td><td>비상계단 문(110 × 210)과 그 위 비상구 표지, 초록 등. 문은 끝까지 잠겨 있고 뒤는 벽이다</td><td>9층 위에는 계단이 없다(11-21 결정). 엘리베이터에서 내리는 순간 20m 앞에 "나가는 곳"이 보이고, 가 보면 열리지 않는다</td></tr>
+<tr><td class="k">등</td><td>문마다 위에 하나씩 아홉, 엘리베이터 앞에 하나. 하나씩 따로 켜고 끌 수 있다</td><td>코드에 문 순서대로 모아 뒀다(<code>LineLamps</code>)</td></tr>
+<tr><td class="k">게시판과 안내도</td><td>같은 벽에 나란히 (11-21 말씀). 엘리베이터에서 내려 오른쪽 벽, 1002호 앞까지의 4.5m에 게시판 다음 안내도. 층수 네온은 맞은편 왼쪽 벽</td><td>아래층도 게시판과 안내도가 한 벽에 나란히 있다</td></tr>
+</table></div>
+<p class="note">홀을 없애면서 복도가 건물 안에 다 들어왔다(끝 벽이 북쪽 면보다 1m 안쪽). 첫째 판의 "건물보다 3m 길다"는 없어졌다. <b>현실과 어긋나는 것은 하나</b>다: 복도 한쪽 가장자리가 아래층 중앙 계단실이 있던 자리 위를 1m 걸쳐 지나간다. 계단은 8층에서 끝나므로 그 위는 비어 있고, 안에서는 보이지 않는다.</p>
+
+<h2 id="line">마감이 끊기는 층 <span class="tag done">11-21 결정: "10층은 라로 가자" · 블록아웃에 들어감 · 화면 확인 전</span></h2>
+<p>복도 앞쪽은 아래 "새것인 층"의 마감이고, 어느 문부터는 마감이 없다. <b>마감 없는 곳이 날이 가며 늘어난다</b>(말씀: "마감없는 곳이 늘어나는 방향으로"). 지어지고 있는 층이 아니라 <b>벗겨지고 있는 층</b>이다. 돌아갈 엘리베이터 쪽으로 맨 콘크리트가 다가온다.</p>
+<div class="scroll"><table>
+<tr><th></th><th>16일차</th><th>17일차</th></tr>
+<tr><td class="k">마감된 곳 (밝다)</td><td>엘리베이터부터 1005호까지 (11m)</td><td>엘리베이터부터 1003호까지 (7m)</td></tr>
+<tr><td class="k">마감 없는 곳 (어둡다)</td><td>1006 ~ 1009호 (8m)</td><td>1004 ~ 1009호 (12m)</td></tr>
+<tr><td class="k">끊기는 자리</td><td>1005호와 1006호 사이</td><td>1003호와 1004호 사이</td></tr>
+</table></div>
+<ul>
+  <li><b>끊기는 자리</b>: 2m 칸의 경계에서 벽지, 바닥재, 천장재가 한 줄로 끊긴다. 보양 비닐의 잘린 끝과 벽지 끝단이 그 줄에 걸쳐 있다. 연장이나 자재는 없다. 누가 하다 만 것인지 걷어 간 것인지 알 수 없게 둔다.</li>
+  <li><b>문</b>: 아홉 모두 끝까지 완성돼 달려 있다. 마감된 쪽의 문은 보호 필름이 붙어 있고, 마감 없는 쪽의 문은 필름이 벗겨진 채 맨 콘크리트 벽에 박혀 있다.</li>
+  <li><b>빛</b>: 마감된 쪽은 문마다 찬 평판등이다. 마감 없는 쪽은 작업등이 세 칸에 하나 걸려 있고 그 사이는 어둡다. 17일차에는 어제 평판등이 있던 1004·1005호 위가 어둡다.</li>
+  <li><b>코드</b>: 칸마다 벽·바닥·천장의 재질과 등을 따로 바꾼다(<code>RefreshLineFinish</code>). 어느 문까지 마감인지는 숫자 둘이다(16일차 다섯, 17일차 셋). 지금 블록아웃에서는 마감 없는 쪽이 짙은 회색 단색이다. 재질이 오면 바꾼다.</li>
+  <li><b>수칙과의 여지</b>: 경계를 날마다가 아니라 내가 한 일에 따라(문 하나를 마칠 때마다 한 칸) 움직이게 할 수도 있다. 수칙을 다시 낼 때 정한다.</li>
+</ul>
+
+<h2 id="mood">마감된 쪽: 새것인 층</h2>
+<p>아래층은 위로 갈수록 망가졌다: 벗겨진 페인트, 꺼지는 등, 물, 덧지은 골목. 9층에서 멀쩡해지고, 10층은 <b>한 번도 쓰이지 않은 채</b>다. "준공 이후 입주 세대 없음"이 눈에 보이는 층이다. 공포는 어둠이 아니라 밝음과 똑같음에서 온다.</p>
+<div class="scroll"><table>
+<tr><th>면</th><th>재질과 색</th><th>상태</th></tr>
+<tr><td class="k">벽</td><td><span class="sw" style="background:#ecebe6"></span>무광 백색 수성 페인트. 아래 105cm는 <span class="sw" style="background:#cfd6d2"></span>옅은 회녹색 띠(아래층과 같은 높이의 띠, 색만 새것)</td><td>얼룩, 벗겨짐, 손자국 없음</td></tr>
+<tr><td class="k">바닥</td><td><span class="sw" style="background:#b9bcb8"></span>밝은 회색 데코타일(60cm). 그 위에 반투명 보양 비닐이 전체에 깔려 있다</td><td>비닐에 발자국이 없다. 테이프로 이은 자리가 2m마다 보인다</td></tr>
+<tr><td class="k">천장</td><td><span class="sw" style="background:#f4f4f1"></span>흰 천장재(30 × 60cm 텍스), 매입 평판등</td><td>처짐, 얼룩 없음</td></tr>
+<tr><td class="k">세대 문</td><td><span class="sw" style="background:#4b5a66"></span>청회색 방화문, 스테인리스 레버 손잡이. 문짝 전체에 <span class="sw" style="background:#6fa0c8"></span>푸른 보호 필름이 그대로 붙어 있다</td><td>아홉이 완전히 같다. 필름이 한 장도 벗겨지지 않았다</td></tr>
+<tr><td class="k">문틀·걸레받이</td><td><span class="sw" style="background:#8c9094"></span>회색 분체 도장 강판 문틀, <span class="sw" style="background:#3d4144"></span>짙은 회색 걸레받이 8cm</td><td>모서리에 흰 보호대가 남아 있다</td></tr>
+<tr><td class="k">끝의 문</td><td><span class="sw" style="background:#2f4a36"></span>짙은 녹색 방화문(아래층 계단 문과 같은 것), 그 위 초록 비상구 표지</td><td>이 층에서 색이 있는 것은 이 문과 표지, 층수 네온뿐이다</td></tr>
+</table></div>
+<div class="scroll"><table>
+<tr><th>빛</th><th>정한 것</th></tr>
+<tr><td class="k">밝기</td><td>건물에서 가장 밝다. 2층(튜토리얼)보다 조금 밝게, 고르게. 그림자가 거의 없다</td></tr>
+<tr><td class="k">색온도</td><td>찬 백색(6000K 쯤). 아래층의 누런 등, 병든 초록빛과 갈린다. 화면 전체의 청록 그늘·따뜻한 하이라이트 보정은 그대로 둔다</td></tr>
+<tr><td class="k">깜빡임</td><td>평소에는 없다. 층수 네온과 비상구 표지도 떨지 않는다 (4층부터 떨던 것이 여기서 멎는다)</td></tr>
+<tr><td class="k">소리</td><td>등 안정기의 낮은 울림 하나. 보양 비닐을 밟는 내 발소리(다른 층과 다른 소리). 그 밖에는 없다</td></tr>
+</table></div>
+
+<h2 id="toy">"가지고 논다"를 받쳐 주는 자리 <span class="tag idea">수칙 전, 공간이 주는 것만</span></h2>
+<p>수칙은 나중에 다시 낸다. 다만 그때 그것이 나를 가지고 놀 수 있으려면 공간에 손잡이가 있어야 한다. 아래는 지금 평면과 에셋이 <b>이미 주는 것</b>이고, 쓸지는 수칙 때 정한다.</p>
+<div class="scroll"><table class="rules">
+<tr><th>공간의 것</th><th>그것이 할 수 있는 장난 (예)</th><th>만드는 데 드는 것</th></tr>
+<tr><td class="k">다 보인다</td><td>20m가 한눈이라 숨을 데도, 못 본 척할 데도 없다. 내가 보고 있는 동안에는 아무 일도 없고, 고개를 돌렸다 다시 보면 하나가 달라져 있다</td><td>없음 (시선 판정은 7층 것이 있다)</td></tr>
+<tr><td class="k">똑같은 문 아홉</td><td>문을 가르는 것은 호수판뿐이다. 호수판이 바뀌면 문이 바뀐 것이다</td><td>호수판을 따로 뗄 수 있는 부품으로 (발주 목록 3번)</td></tr>
+<tr><td class="k">문마다 등 하나</td><td>내가 갈 집의 등만 켜 둔다. 내가 방금 둔 집의 등을 끈다. 내 걸음을 따라 하나씩 켠다</td><td>없음 (코드에 있음)</td></tr>
+<tr><td class="k">끝의 비상구</td><td>늘 보이는 나가는 곳. 잠겨 있다. 초록 표지가 가리키는 쪽이 바뀐다</td><td>표지 화살표를 좌·우·없음 세 가지로 (발주 목록 9번)</td></tr>
+<tr><td class="k">2m 단위로 지은 복도</td><td>복도는 2m 칸 열 개를 이어 붙인 것이다. 코드로 칸을 더하거나 빼거나 순서를 바꿀 수 있다: 돌아오는 길이 한 칸 길다, 1005가 두 번 나온다</td><td>코드만. 에셋은 그대로</td></tr>
+<tr><td class="k">밟지 않은 보양 비닐</td><td>발자국이 남는 유일한 층이다. 내 것만 남아야 하는데 한 줄이 더 있다. 내가 아직 안 간 문 앞까지 가 있다</td><td>발자국 데칼 (7층 것을 색만 바꿔 다시 쓴다)</td></tr>
+<tr><td class="k">벗기지 않은 문 필름</td><td>내가 두드리거나 화물을 둔 문만 필름이 벗겨진다. 내가 안 간 문의 필름이 벗겨져 있다</td><td>문 재질 둘 (필름 있음, 없음)</td></tr>
+<tr><td class="k">엘리베이터 한 대, 홀 없음</td><td>돌아갈 곳이 20m 뒤의 문 하나뿐이다. 그 문이 닫혀 있다, 열려 있다, 층 표시가 다른 층에 가 있다</td><td>없음</td></tr>
+</table></div>
+<p class="note">공통점: 전부 <b>내가 한 일에 반응한다</b>. 설계서 첫째 판의 그것은 정해진 박자로 되울리는 장치였다. 여기 것들은 내가 무엇을 봤고 어디로 가려는지를 보고 골라서 한다. 모델링이 드는 것은 호수판, 표지 화살표, 문 필름 재질 셋뿐이고 모두 발주 목록에 넣었다.</p>
+
+<h2 id="kit">에셋 <span class="tag idea">아스트라 발주</span></h2>
+<p>규격과 프롬프트를 붙인 넘길 문서는 <a href="10층_에셋_발주.md">10층_에셋_발주.md</a>다. 여기는 한눈 표.</p>
+<div class="scroll"><table>
+<tr><th>#</th><th>이름</th><th>무엇</th><th>크기 (cm)</th><th>지금 게임에서</th><th>쓰이는 층</th></tr>
+<tr><td>1</td><td class="k">SM_UnitDoor</td><td>세대 현관문 문짝</td><td>4.5 × 100 × 210</td><td>회색 상자 8 × 100 × 210</td><td>전 층</td></tr>
+<tr><td>2</td><td class="k">SM_UnitDoorFrame</td><td>문틀</td><td>20 × 112 × 216, 안 100 × 210</td><td>없음 (벽에 붙은 판)</td><td>전 층</td></tr>
+<tr><td>3</td><td class="k">SM_UnitPlate</td><td>호수판 (숫자는 코드가 쓴다)</td><td>1 × 16 × 8</td><td>문 위 글자뿐</td><td>전 층</td></tr>
+<tr><td>4</td><td class="k">SM_CeilingPanelLight</td><td>천장 매입 평판등</td><td>30 × 120 × 4</td><td>점 광원뿐, 등기구 없음</td><td>9·10층 (2층도 가능)</td></tr>
+<tr><td>5</td><td class="k">SM_NoticeBoard</td><td>게시판 (알루미늄 테, 펠트)</td><td>4 × 120 × 80</td><td>베이지색 상자</td><td>전 층</td></tr>
+<tr><td>6</td><td class="k">SM_FloorMapFrame</td><td>대피 안내도 액자</td><td>4 × 70 × 50</td><td>녹색 상자</td><td>전 층</td></tr>
+<tr><td>7</td><td class="k">SM_StairDoor</td><td>비상계단 방화문 (원점이 경첩)</td><td>4.5 × 110 × 210</td><td>녹색 상자</td><td>전 층</td></tr>
+<tr><td>8</td><td class="k">SM_Parcel_A/B/C</td><td>택배 상자 세 크기</td><td>34 × 26 × 20 등</td><td>갈색 상자</td><td>전 층</td></tr>
+<tr><td>9</td><td class="k">SM_ExitSign_L/R</td><td>화살표가 있는 비상구 표지</td><td>지금 표지와 같은 크기</td><td>화살표 없는 것 하나</td><td>10층 (전 층 가능)</td></tr>
+<tr><td>10</td><td class="k">SM_Baseboard200</td><td>걸레받이 2m 한 토막</td><td>1.2 × 200 × 8</td><td>없음</td><td>9·10층</td></tr>
+<tr><td>11</td><td class="k">SM_CornerGuard</td><td>문틀 모서리 흰 보호대</td><td>3 × 3 × 100</td><td>없음</td><td>10층</td></tr>
+<tr><td>12</td><td class="k">재질 일곱</td><td>마감된 쪽 넷: 새 벽, 새 바닥(보양 비닐), 새 천장, 문 보호 필름. 마감 없는 쪽 셋: 거푸집 자국이 난 콘크리트 벽, 콘크리트 바닥, 맨 슬래브 천장</td><td>타일링 2m</td><td>전 층이 벽·바닥 재질 하나씩</td><td>10층</td></tr>
+<tr><td>14</td><td class="k">SM_WorkLamp, SM_Conduit200, SM_FinishEdge</td><td>줄에 걸린 작업등, 드러난 전선관 2m 한 토막, 마감이 끊긴 자리에 놓이는 벽지 끝단과 잘린 보양 비닐</td><td>표는 발주 목록</td><td>없음</td><td>10층</td></tr>
+<tr><td>13</td><td class="k">소리 둘</td><td>비닐 위 발소리, 등 안정기 울림</td><td>-</td><td>없음</td><td>10층</td></tr>
+</table></div>
+<p class="note">벽, 바닥, 천장은 모델로 받지 않는다. 지금처럼 코드가 상자로 짓고 재질만 입힌다(재질이 월드 좌표로 입혀져서 이음매가 없다). 그래서 평면이 바뀌어도 에셋은 다시 만들지 않는다. 1~8번은 2층부터 9층까지 지금 전부 상자라서, 10층 것으로 만들면 건물 전체가 한 번에 바뀐다.</p>
+
+<h2 id="prompt">컨셉 이미지 프롬프트 (아스트라용)</h2>
+<p>모델링 전에 분위기 그림 세 장을 먼저 뽑아 맞춰 보는 용도. 사람, 글자, 가구는 넣지 않는다.</p>
+<p><b>1. 엘리베이터에서 내려서 본 복도</b></p>
+<pre class="prompt">First-person view from an elevator hall into a single straight apartment corridor, 20 meters long, 2 meters wide, 2.35 m ceiling. Brand new, never occupied Korean low-rise apartment building, just after construction cleaning. Matte white painted walls with a pale grey-green lower band, light grey vinyl tile floor covered wall to wall with translucent protective plastic sheeting taped in seams, white ceiling tiles with recessed cold-white LED panel lights evenly spaced, very bright and even, almost no shadows. Nine identical steel-blue apartment doors still wrapped in blue protective film, staggered on both walls so no two face each other. At the far end a dark green fire door under a glowing green emergency exit sign. No people, no furniture, no text, no windows. Photorealistic, uncanny cleanliness, liminal space, slight teal tint in the shadows, 35mm, eye level 160 cm.</pre>
+<p><b>2. 세대 문 하나 (모델링 기준)</b></p>
+<pre class="prompt">Front orthographic view of a single Korean apartment entrance fire door, 100 cm wide, 210 cm tall, steel-blue painted steel leaf, stainless lever handle on the left with a plain cylinder lock, no digital keypad, no mail slot, no peephole, grey powder-coated steel frame 6 cm wide, small blank brushed-aluminium number plate above the door at 190 cm. The whole leaf is covered in slightly wrinkled blue protective film with tape at the corners. White wall around it, dark grey 8 cm baseboard, white plastic corner guards on the frame edges. Flat even lighting, neutral background, product reference sheet, photorealistic.</pre>
+<p><b>3. 끝 벽</b></p>
+<pre class="prompt">End wall of a narrow brand new apartment corridor, 2 meters wide. A single dark green steel fire door centered on the wall, closed, with a horizontal bar handle. Above it a small illuminated green emergency exit sign casting green light onto the white wall and the plastic-covered floor. Cold white LED ceiling panel just in front. Protective plastic sheeting on the floor with no footprints. No people, no text other than the pictogram, no windows. Photorealistic, quiet, slightly too bright.</pre>
+
+<h2 id="moods">분위기 후보 (견준 기록) <span class="tag done">라로 결정 (11-21)</span></h2>
+<p>글로는 고르기 어려우니 아스트라에게 세 장을 같은 구도로 뽑아 달라고 해서 나란히 놓고 고른다. 가는 위의 프롬프트 1번이다. 평면과 공용 부품(문, 문틀, 호수판, 게시판, 등기구)은 셋 다 같아서, 고르기 전에도 그 발주는 시작할 수 있다. 갈리는 것은 재질 넷과 조명뿐이다.</p>
+<div class="scroll"><table class="rules">
+<tr><th></th><th>분위기</th><th>무엇이 무서운가</th><th>더 만들 것</th></tr>
+<tr><td class="k">가. 새것인 층</td><td>가장 밝고 깨끗하다. 보양 비닐과 문 필름이 그대로</td><td>밝아서 숨을 데가 없다. 전부 똑같다. 내 발자국만 남는다</td><td>재질 넷, 발소리</td></tr>
+<tr><td class="k">나. 맨 처음 그대로</td><td>첫날의 2층과 같은 벽, 같은 바닥, 같은 밝기. 처음 만들었던 한 줄 복도가 2층의 얼굴을 하고 맨 위에 있다</td><td>열일곱 날을 올라왔는데 첫날로 돌아와 있다. 낯익은데 길이 하나뿐이다</td><td>없음 (2층 것을 다시 쓴다)</td></tr>
+<tr><td class="k">다. 짓다 만 층</td><td>도배도 타일도 없다. 맨 콘크리트 벽과 바닥, 드러난 전선관, 천장 없이 슬래브. 문 아홉만 완성돼 달려 있다. 작업등 몇 개</td><td>건물이 여기까지만 지어졌다. 문 뒤에 집이 있을 리 없는데 문패가 있고 화물이 온다</td><td>콘크리트 재질 둘, 작업등, 전선관</td></tr>
+</table></div>
+<p class="note"><b>11-21 말씀</b>: 나는 뺀다. 가는 압박감, 다는 무서움을 주지만 각각 그것이 전부일 것 같다. 그래서 둘을 한 복도에 두는 <b>라</b>를 더했다.</p>
+<div class="scroll"><table class="rules">
+<tr><th></th><th>분위기</th><th>무엇이 불안한가</th><th>더 만들 것</th></tr>
+<tr><td class="k">라. 마감이 끊기는 층 (권함)</td><td>엘리베이터 쪽은 가(새 도배, 보양 비닐, 문 필름)다. 안으로 가다 1005호쯤에서 벽지와 타일과 천장재가 뚝 끊기고, 그 뒤는 다(맨 콘크리트, 작업등)다. 문 아홉은 끝까지 완성돼 달려 있다. 17일차에는 끊긴 자리가 두 집쯤 더 안쪽에 가 있다</td><td>상태가 아니라 <b>경계</b>가 무섭다. 밝은 쪽에서는 내가 다 보이고, 일은 어두운 쪽에 있다. 누가 지금도 짓고 있다. 밤사이 더 지었다. 무엇이 지었는지는 말하지 않는다. 층이 나를 위해 만들어지고 있다는 쪽으로 읽힌다</td><td>가와 다의 재질 두 벌. 새 모델은 없다. 끊기는 자리는 코드가 2m 칸으로 정한다</td></tr>
+</table></div>
+<p><b>라</b></p>
+<pre class="prompt">First-person view from inside an open elevator into a single straight apartment corridor, 20 meters long, 2 meters wide. The first half is brand new and finished: matte white walls, light grey vinyl floor under translucent protective plastic sheeting, white ceiling tiles with cold bright LED panels, steel-blue doors wrapped in blue protective film. Halfway down, the finish stops in a clean straight line: beyond it bare grey concrete walls, floor and slab ceiling, exposed conduits, two harsh bare work lamps with darkness between them. The apartment doors continue into the unfinished half, fully installed. Rolls of wallpaper edge and the cut end of the plastic sheeting lie exactly at the line, no tools, no people. At the far dark end a dark green fire door under a glowing green emergency exit sign. No text, no windows. Photorealistic, 35mm, eye level 160 cm.</pre>
+<p><b>나 (뺌)</b></p>
+<pre class="prompt">First-person view from inside an open elevator into a single straight apartment corridor, 20 meters long, 2 meters wide, 2.35 m ceiling, in an old Korean low-rise villa. Plastered walls with slightly peeling pale green paint on the lower half, worn grey floor tiles, warm white ceiling lights evenly spaced, well lit and ordinary. Nine identical dark grey steel apartment doors staggered on both walls so no two face each other. At the far end a dark green fire door under a glowing green emergency exit sign. Clean, nobody lives here: no shoes, no flyers, no furniture, no people, no text, no windows. Photorealistic, mundane, slight teal tint in the shadows, 35mm, eye level 160 cm.</pre>
+<p><b>다</b></p>
+<pre class="prompt">First-person view from inside an open elevator into a single straight apartment corridor, 20 meters long, 2 meters wide, in an unfinished Korean low-rise building. Bare grey concrete walls and floor with formwork marks, exposed concrete slab ceiling with grey electrical conduits, a few bare work lamps hanging on a cable giving harsh white pools of light with dark gaps between. Nine fully finished, clean steel-blue apartment doors with frames installed in the raw concrete, staggered on both walls so no two face each other, each with a blank number plate. At the far end a dark green fire door under a glowing green emergency exit sign. No tools, no debris, no people, no text, no windows. Photorealistic, cold, 35mm, eye level 160 cm.</pre>
+
+<h2 id="block">블록아웃과 진행 <span class="tag done">코드에 들어감 · 빌드 통과 · 화면 확인 전</span></h2>
+<ul>
+  <li><code>AUnchangedVilla::BuildLineFloor(10)</code>: 복도, 엘리베이터 한 대(서쪽 칸), 문 아홉(1001 ~ 1009), 끝 벽의 잠긴 비상계단 문과 표지, 등 열, 게시판, 안내도, 층수 네온. 벽과 바닥은 지금 재질 그대로다(새 재질이 오면 바꾼다).</li>
+  <li><b>보는 법</b>: 에디터에서 <code>UV_Villa</code> 맵을 열면 건물 맨 위에 천장 없이 보인다. 걸어 보려면 게임 중 콘솔에 <code>Unchanged.Line</code>(10층 엘리베이터 앞으로 옮겨 준다).</li>
+  <li><b>진행에 이었다 (11-21 "10층 추가하자").</b> 16·17일차가 10층이다. 층 정의 <code>F10</code>, 문 아홉, 화물 아홉(16일차 1002·1004·1007·1009, 17일차 1001·1003·1005·1006·1008), 게시판 <code>EV-10-01</code>, 안내도 <code>EV-10-MAP</code>. 7~9층처럼 정식 진행에는 아직 들어가지 않고 <code>-UnchangedLastDay=17</code>로 켠다. 그 상태에서 콘솔 <code>Unchanged.Day 16</code>으로 건너뛰면 1층에서 화물을 받아 엘리베이터로 10층에 간다.</li>
+  <li><b>수칙은 아직 없다.</b> 게시판에는 "화물은 문 앞에 두십시오"와 끝줄만 있고, 문 앞에 두면 끝난다. 9층의 [회사] 메시지는 10층에 오지 않는다. 태블릿은 9층처럼 "서비스 없음"이다.</li>
+  <li><b>안내도</b>: 10층 것은 복도 하나와 엘리베이터 한 대, 문 아홉으로 그려진다. 계단은 그리지 않는다.</li>
+  <li><b>에디터</b>: 따로 놓을 것이 없다. <code>UV_Villa</code> 맵의 건물 액터가 스스로 짓기 때문에 맵을 열면 10층이 맨 위에 보인다.</li>
+  <li><b>같이 고친 것</b>: 10층 복도가 아래층 계단실 자리 위를 지나가서, 10층에서는 계단 판정(돌아보기)이 걸리지 않게 했다.</li>
+  <li><b>안 한 것</b>: 게임을 띄워 화면으로 보는 것, 테스트, 10층을 걷는 봇, 문 앞 발판·신발 자리(수칙이 정해지면).</li>
+</ul>
+
+<h2 id="below">2~9층에서 바꿀 만한 것 (같이 고민)</h2>
+<p>10층을 그리면서 코드에서 본 것들이다. 정한 것은 없다.</p>
+<div class="scroll"><table class="rules">
+<tr><th>#</th><th>본 것</th><th>생각</th></tr>
+<tr><td>1</td><td class="k">문, 게시판, 안내도, 메모, 택배 상자가 전 층에서 색칠한 상자다</td><td>발주 1~8번이 오면 전 층에 한 번에 들어간다. 다만 층의 상태가 다르니 문 재질을 층마다 달리할지(2층 깨끗, 3·4층 벗겨짐, 5·6층 물때, 9층 멀쩡, 10층 필름)를 정해야 한다. 모델은 하나, 재질만 다섯</td></tr>
+<tr><td>2</td><td class="k">벽과 바닥 재질이 2층부터 9층까지 한 벌이다 (벗겨진 페인트, 더러운 타일)</td><td>지금은 층이 밝기와 물, 골목으로만 갈린다. 9층은 "7·8층 뒤라 멀쩡한 것이 이상한 층"인데 벽은 3층과 같은 벗겨진 페인트다. 9층만이라도 멀쩡한 재질로 바꾸면 기획과 맞는다</td></tr>
+<tr><td>3</td><td class="k">복도 등이 전부 점 광원이고 등기구가 없다</td><td>천장을 올려다보면 빛만 있고 등이 없다. 4번 평판등을 2·9층에 같이 쓰고, 3~6층은 갓 없는 형광등 한 종을 더 받으면 된다. 4층은 등이 하나씩 꺼지는 층이라 등기구가 보여야 수칙이 읽힌다</td></tr>
+<tr><td>4</td><td class="k">문에 문틀이 없다 (벽면에 판이 붙어 있다)</td><td>2번 문틀이 오면 해결. 벽을 뚫지 않고 벽 앞에 붙이는 꼴로 받는다</td></tr>
+<tr><td>5</td><td class="k">7·8층의 임시 물건들</td><td>이미 아스트라 몫으로 적혀 있다(13조 지도, 분필, 초록 등, 발자국, 은색 못, 벨 소리). 이번 발주와 묶을지</td></tr>
+<tr><td>6</td><td class="k">1층 로비와 엘리베이터만 모델이 있다</td><td>그 모델들은 Blender 스크립트로 만든 것이다. 이번에 아스트라 것으로 바꿀지, 그대로 둘지</td></tr>
+</table></div>
+
+<h2 id="ask">정해 주실 것</h2>
+<div class="scroll"><table class="rules">
+<tr><th>번호</th><th>물음</th><th>제 안</th></tr>
+<tr><td class="k">1</td><td>평면: 엘리베이터 한 대에서 바로 20m, 문은 양쪽에 엇갈려 아홉, 끝에 잠긴 비상구</td><td>이대로</td></tr>
+<tr><td class="k">2</td><td>끊기는 자리: 16일차 1005호 뒤, 17일차 1003호 뒤</td><td>이대로. 숫자 둘이라 걸어 보신 뒤 바꾸기 쉽다</td></tr>
+<tr><td class="k">3</td><td>발주 범위: 1~8번은 전 층 공용으로 받는다</td><td>그렇게. 10층 하나를 만들면서 건물 전체의 상자가 없어진다</td></tr>
+<tr><td class="k">4</td><td>2~9층 표의 1·2·3번 (층별 문 재질, 9층 벽 재질, 등기구)</td><td>이번 발주에 같이 넣는다</td></tr>
+</table></div>
+</div>
+</body>
+</html>

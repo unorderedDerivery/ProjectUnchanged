@@ -1,0 +1,39 @@
+{
+  "assets": [
+    {
+      "name": "SM_F2_NoticeBoard",
+      "bounds_cm": [
+        3.105,
+        125.6,
+        85.6
+      ],
+      "triangles": 6564,
+      "materials": [
+        "M_F2_BoardFelt",
+        "M_F2_FrameSatin",
+        "M_F2_UtilityGasket",
+        "M_F2_PostingService",
+        "M_F2_PaperEdge",
+        "M_F2_PostingRules",
+        "M_F2_PostingManagement"
+      ],
+      "collision": false
+    },
+    {
+      "name": "SM_F2_MapApproved",
+      "bounds_cm": [
+        3.105,
+        77.6,
+        62.229
+      ],
+      "triangles": 3892,
+      "materials": [
+        "M_F2_UtilityGasket",
+        "M_F2_FrameSatin",
+        "M_F2_Directory",
+        "M_F2_PaperEdge"
+      ],
+      "collision": false
+    }
+  ]
+}

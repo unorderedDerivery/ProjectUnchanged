@@ -1,0 +1,90 @@
+[
+  {
+    "name": "M_F2_FrameSatin",
+    "color": [
+      0.43,
+      0.45,
+      0.435
+    ],
+    "roughness": 0.44,
+    "metallic": 0.82,
+    "reuse": false
+  },
+  {
+    "name": "M_F2_BoardFelt",
+    "color": [
+      0.065,
+      0.085,
+      0.066
+    ],
+    "roughness": 0.95,
+    "metallic": 0,
+    "reuse": false
+  },
+  {
+    "name": "M_F2_PaperEdge",
+    "color": [
+      0.7,
+      0.68,
+      0.6
+    ],
+    "roughness": 0.92,
+    "metallic": 0,
+    "reuse": false
+  },
+  {
+    "name": "M_F2_UtilityGasket",
+    "color": [
+      0.045,
+      0.046,
+      0.039
+    ],
+    "roughness": 0.8,
+    "metallic": 0,
+    "reuse": true
+  },
+  {
+    "name": "M_F2_Directory",
+    "color": [
+      0.8,
+      0.8,
+      0.8
+    ],
+    "roughness": 0.76,
+    "metallic": 0,
+    "reuse": true
+  },
+  {
+    "name": "M_F2_PostingRules",
+    "color": [
+      0.75,
+      0.72,
+      0.65
+    ],
+    "roughness": 0.9,
+    "metallic": 0,
+    "reuse": false
+  },
+  {
+    "name": "M_F2_PostingService",
+    "color": [
+      0.75,
+      0.72,
+      0.65
+    ],
+    "roughness": 0.9,
+    "metallic": 0,
+    "reuse": false
+  },
+  {
+    "name": "M_F2_PostingManagement",
+    "color": [
+      0.75,
+      0.72,
+      0.65
+    ],
+    "roughness": 0.9,
+    "metallic": 0,
+    "reuse": false
+  }
+]

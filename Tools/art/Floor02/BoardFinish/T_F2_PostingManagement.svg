@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1450" viewBox="0 0 1024 1450">
+<rect width="1024" height="1450" fill="#e7e4d7"/>
+<text x="90" y="95" dominant-baseline="text-before-edge" font-family="Malgun Gothic" font-size="62" font-weight="700" fill="#232620" stroke="#232620" stroke-width="1" paint-order="stroke fill">관리 안내</text>
+<path d="M90,205 L934,205" stroke="#56594d" stroke-width="3"/>
+<text x="90" y="285" dominant-baseline="text-before-edge" font-family="Malgun Gothic" font-size="37" font-weight="400" fill="#232620" stroke="#232620" stroke-width="1" paint-order="stroke fill">공용 공간의 원활한 관리를 위해 아래와 같이</text>
+<text x="90" y="342.35" dominant-baseline="text-before-edge" font-family="Malgun Gothic" font-size="37" font-weight="400" fill="#232620" stroke="#232620" stroke-width="1" paint-order="stroke fill">안내합니다.</text>
+<path d="M90,580 L934,580" stroke="#56594d" stroke-width="4"/>
+<text x="108" y="612" dominant-baseline="text-before-edge" font-family="Malgun Gothic" font-size="34" font-weight="700" fill="#232620" stroke="#232620" stroke-width="1" paint-order="stroke fill">관리 항목</text>
+<text x="508" y="612" dominant-baseline="text-before-edge" font-family="Malgun Gothic" font-size="34" font-weight="700" fill="#232620" stroke="#232620" stroke-width="1" paint-order="stroke fill">주기</text>
+<text x="753" y="612" dominant-baseline="text-before-edge" font-family="Malgun Gothic" font-size="34" font-weight="700" fill="#232620" stroke="#232620" stroke-width="1" paint-order="stroke fill">비고</text>
+<path d="M90,680 L934,680" stroke="#56594d" stroke-width="4"/>
+<text x="108" y="712" dominant-baseline="text-before-edge" font-family="Malgun Gothic" font-size="34" font-weight="400" fill="#232620" stroke="#232620" stroke-width="1" paint-order="stroke fill">공용부 청소</text>
+<text x="508" y="712" dominant-baseline="text-before-edge" font-family="Malgun Gothic" font-size="34" font-weight="400" fill="#232620" stroke="#232620" stroke-width="1" paint-order="stroke fill">정기</text>
+<text x="753" y="712" dominant-baseline="text-before-edge" font-family="Malgun Gothic" font-size="34" font-weight="400" fill="#232620" stroke="#232620" stroke-width="1" paint-order="stroke fill">점검</text>
+<path d="M90,780 L934,780" stroke="#56594d" stroke-width="4"/>
+<text x="108" y="812" dominant-baseline="text-before-edge" font-family="Malgun Gothic" font-size="34" font-weight="400" fill="#232620" stroke="#232620" stroke-width="1" paint-order="stroke fill">소모품 교체</text>
+<text x="508" y="812" dominant-baseline="text-before-edge" font-family="Malgun Gothic" font-size="34" font-weight="400" fill="#232620" stroke="#232620" stroke-width="1" paint-order="stroke fill">수시</text>
+<text x="753" y="812" dominant-baseline="text-before-edge" font-family="Malgun Gothic" font-size="34" font-weight="400" fill="#232620" stroke="#232620" stroke-width="1" paint-order="stroke fill">점검</text>
+<path d="M90,880 L934,880" stroke="#56594d" stroke-width="4"/>
+<text x="108" y="912" dominant-baseline="text-before-edge" font-family="Malgun Gothic" font-size="34" font-weight="400" fill="#232620" stroke="#232620" stroke-width="1" paint-order="stroke fill">공용 조명</text>
+<text x="508" y="912" dominant-baseline="text-before-edge" font-family="Malgun Gothic" font-size="34" font-weight="400" fill="#232620" stroke="#232620" stroke-width="1" paint-order="stroke fill">정기</text>
+<text x="753" y="912" dominant-baseline="text-before-edge" font-family="Malgun Gothic" font-size="34" font-weight="400" fill="#232620" stroke="#232620" stroke-width="1" paint-order="stroke fill">점검</text>
+<path d="M90,980 L934,980" stroke="#56594d" stroke-width="4"/>
+<text x="108" y="1012" dominant-baseline="text-before-edge" font-family="Malgun Gothic" font-size="34" font-weight="400" fill="#232620" stroke="#232620" stroke-width="1" paint-order="stroke fill">시설물 정비</text>
+<text x="508" y="1012" dominant-baseline="text-before-edge" font-family="Malgun Gothic" font-size="34" font-weight="400" fill="#232620" stroke="#232620" stroke-width="1" paint-order="stroke fill">수시</text>
+<text x="753" y="1012" dominant-baseline="text-before-edge" font-family="Malgun Gothic" font-size="34" font-weight="400" fill="#232620" stroke="#232620" stroke-width="1" paint-order="stroke fill">점검</text>
+<path d="M90,1080 L934,1080" stroke="#56594d" stroke-width="4"/>
+<path d="M90,580 L90,1080" stroke="#56594d" stroke-width="4"/>
+<path d="M490,580 L490,1080" stroke="#56594d" stroke-width="4"/>
+<path d="M735,580 L735,1080" stroke="#56594d" stroke-width="4"/>
+<path d="M934,580 L934,1080" stroke="#56594d" stroke-width="4"/>
+<path d="M90,1240 L934,1240" stroke="#56594d" stroke-width="4"/>
+<text x="90" y="1300" dominant-baseline="text-before-edge" font-family="Malgun Gothic" font-size="35" font-weight="400" fill="#232620" stroke="#232620" stroke-width="1" paint-order="stroke fill">관리실</text>
+</svg>

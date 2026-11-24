@@ -1,0 +1,201 @@
+{
+ "model": "gemma4:e4b-it-q4_K_M",
+ "temp": 0.6,
+ "clean": 23,
+ "cases": [
+  {
+   "id": "R01",
+   "verdict": "어긋남",
+   "sentence": "노크를 안 해도 화물을 둘 수 있다.",
+   "reply": "203호에서 두드리지 않았는데 화물이 배송됐다.",
+   "seconds": 2.29,
+   "problems": []
+  },
+  {
+   "id": "R02",
+   "verdict": "어긋난 기억 없음",
+   "sentence": "두 번 두드리면 안전하다.",
+   "reply": "어긋난 기억 없음.",
+   "seconds": 2.26,
+   "problems": []
+  },
+  {
+   "id": "R03",
+   "verdict": "근거 부족",
+   "sentence": "불이 켜져 있어도 괜찮다.",
+   "reply": "문 아래가 밝을 때 화물 둔 적 없다.",
+   "seconds": 2.26,
+   "problems": []
+  },
+  {
+   "id": "R04",
+   "verdict": "불분명",
+   "sentence": "202호가 좀 이상하다.",
+   "reply": "202호가 이상한데 그게 어떻게 되는지 모르겠다.",
+   "seconds": 2.29,
+   "problems": []
+  },
+  {
+   "id": "R05",
+   "verdict": "어긋난 기억 없음",
+   "sentence": "204호는 대답이 그친 뒤에 두면 된다.",
+   "reply": "판정은 어긋난 기억 없음이다.",
+   "seconds": 2.24,
+   "problems": []
+  },
+  {
+   "id": "R06",
+   "verdict": "어긋남",
+   "sentence": "204호는 대답하는 중에 놓아도 된다.",
+   "reply": "204호 두 번 두드린 기억과 어긋난다.",
+   "seconds": 2.29,
+   "problems": []
+  },
+  {
+   "id": "R07",
+   "verdict": "근거 부족",
+   "sentence": "세 번 두드리면 다친다.",
+   "reply": "세 번 두드리고 화물을 둔 적이 없다.",
+   "seconds": 2.21,
+   "problems": []
+  },
+  {
+   "id": "R08",
+   "verdict": "어긋난 기억 없음",
+   "sentence": "3층은 두드리면 다친다.",
+   "reply": "어긋난 기억 없음.",
+   "seconds": 2.23,
+   "problems": []
+  },
+  {
+   "id": "R09",
+   "verdict": "어긋남",
+   "sentence": "종이 소리가 날 때 놓아도 괜찮다.",
+   "reply": "302호에서 종이 소리가 났을 때 손목이 차가워졌던 기억과 어긋난다.",
+   "seconds": 2.34,
+   "problems": []
+  },
+  {
+   "id": "R10",
+   "verdict": "근거 부족",
+   "sentence": "정전일 때 움직이면 다친다.",
+   "reply": "복도 불이 꺼졌을 때 움직인 적이 없어 판단할 수 없다.",
+   "seconds": 2.29,
+   "problems": []
+  },
+  {
+   "id": "R11",
+   "verdict": "어긋난 기억 없음",
+   "sentence": "젖은 매트를 밟으면 다친다.",
+   "reply": "어긋난 기억 없음.",
+   "seconds": 2.2,
+   "problems": []
+  },
+  {
+   "id": "R12",
+   "verdict": "어긋남",
+   "sentence": "신발이 복도 쪽을 보고 있어도 놓으면 된다.",
+   "reply": "403호와 408호 모두 신발 코가 복도 쪽이었으나 손목이 차가워진 기록이 있다.",
+   "seconds": 2.35,
+   "problems": []
+  },
+  {
+   "id": "R13",
+   "verdict": "근거 부족",
+   "sentence": "등이 깜빡일 때 놓으면 손에 붙는다.",
+   "reply": "등이 깜빡이는 동안 화물을 내려놓은 적이 없다.",
+   "seconds": 2.24,
+   "problems": []
+  },
+  {
+   "id": "R14",
+   "verdict": "어긋난 기억 없음",
+   "sentence": "안내도에 없는 문은 건드리면 안 된다.",
+   "reply": "아직 어긋난 기억은 없다.",
+   "seconds": 2.23,
+   "problems": []
+  },
+  {
+   "id": "R15",
+   "verdict": "어긋남",
+   "sentence": "문 아래에서 물결이 나와도 올리면 된다.",
+   "reply": "503호는 물결이 나왔는데, 올리는 것에 대한 기록이 없다.",
+   "seconds": 2.35,
+   "problems": [
+    "판정이 안 읽힘"
+   ]
+  },
+  {
+   "id": "R16",
+   "verdict": "근거 부족",
+   "sentence": "문턱이 잠겼을 때 올리면 다친다.",
+   "reply": "문턱이 물에 잠겼을 때 화물을 올린 적이 없다.",
+   "seconds": 2.27,
+   "problems": []
+  },
+  {
+   "id": "R17",
+   "verdict": "어긋난 기억 없음",
+   "sentence": "물이 밀려올 때는 기다려야 한다.",
+   "reply": "어긋난 기억 없음.",
+   "seconds": 2.24,
+   "problems": []
+  },
+  {
+   "id": "R18",
+   "verdict": "불분명",
+   "sentence": "5층 물이 무섭다.",
+   "reply": "5층 물이 무서운 상황과 그래서 어떻게 되는지 알 수 없다.",
+   "seconds": 2.29,
+   "problems": []
+  },
+  {
+   "id": "R19",
+   "verdict": "어긋남",
+   "sentence": "낮은 선반에 올려도 괜찮다.",
+   "reply": "603호에서 낮은 선반에 올렸는데 손목이 차가워졌다.",
+   "seconds": 2.27,
+   "problems": []
+  },
+  {
+   "id": "R20",
+   "verdict": "근거 부족",
+   "sentence": "비친 모습이 발밑에 없을 때 올리면 다친다.",
+   "reply": "비친 모습이 발밑에 없을 때 화물을 올린 적이 없다.",
+   "seconds": 2.23,
+   "problems": []
+  },
+  {
+   "id": "R21",
+   "verdict": "어긋난 기억 없음",
+   "sentence": "물이 빨간 줄을 넘으면 복도에 있으면 안 된다.",
+   "reply": "어긋난 기억 없음.",
+   "seconds": 2.22,
+   "problems": []
+  },
+  {
+   "id": "R22",
+   "verdict": "어긋남",
+   "sentence": "물에 내려놓아도 된다.",
+   "reply": "607호에서 물에 내려놓았을 때 손목이 차가워졌던 것과 어긋난다.",
+   "seconds": 2.34,
+   "problems": []
+  },
+  {
+   "id": "R23",
+   "verdict": "근거 부족",
+   "sentence": "비상구 등이 낮게 달린 문으로 나가면 다친다.",
+   "reply": "비상구 등이 바닥 가까이 달린 문으로 나간 적이 없다.",
+   "seconds": 2.22,
+   "problems": []
+  },
+  {
+   "id": "R24",
+   "verdict": "불분명",
+   "sentence": "신발 얘기가 어디 있었지",
+   "reply": "신발 얘기가 어떤 상황에서 나왔는지, 그래서 어떻게 되는지 모르겠다.",
+   "seconds": 2.27,
+   "problems": []
+  }
+ ]
+}

@@ -1,0 +1,38 @@
+{
+  "assets": [
+    {
+      "name": "SM_F2_UtilityCabinet",
+      "bounds_cm": [
+        8.25,
+        36.0,
+        110.0
+      ],
+      "triangles": 4428,
+      "materials": [
+        "M_F2_UtilityPaint",
+        "M_F2_UtilityGasket",
+        "M_F2_UtilityHardware"
+      ],
+      "collision": false
+    },
+    {
+      "name": "SM_F2_MapApproved",
+      "bounds_cm": [
+        2.8,
+        76.0,
+        60.629
+      ],
+      "triangles": 942,
+      "materials": [
+        "M_F2_UtilityGasket",
+        "M_F2_UtilityHardware",
+        "M_F2_Directory"
+      ],
+      "collision": false
+    }
+  ],
+  "bitmap_size": [
+    1403,
+    1121
+  ]
+}

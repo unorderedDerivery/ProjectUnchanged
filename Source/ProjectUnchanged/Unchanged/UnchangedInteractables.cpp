@@ -1,0 +1,2528 @@
+// ProjectUnchanged - interactable greybox actors
+
+#include "UnchangedInteractables.h"
+#include "UnchangedWaybill.h"
+#include "Components/WidgetComponent.h"
+#include "Kismet/GameplayStatics.h"
+#include "Sound/SoundBase.h"
+#include "UnchangedDeliverySubsystem.h"
+#include "UnchangedPlayerController.h"
+#include "UnchangedPhotoFraming.h"
+#include "Components/StaticMeshComponent.h"
+#include "Components/TextRenderComponent.h"
+#include "Components/PointLightComponent.h"
+#include "Components/BoxComponent.h"
+#include "Engine/StaticMesh.h"
+#include "Engine/World.h"
+#include "HAL/IConsoleManager.h"
+#include "EngineUtils.h"
+#include "TimerManager.h"
+#include "GameFramework/Controller.h"
+#include "GameFramework/Pawn.h"
+#include "GameFramework/PlayerController.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "Materials/MaterialInterface.h"
+#include "UObject/ConstructorHelpers.h"
+
+#define LOCTEXT_NAMESPACE "Unchanged"
+
+namespace
+{
+	// Existing paid parcel art uses the engine cube's 100cm centred bounds.
+	// This keeps each delivery's size, photo bounds and authored label positions intact.
+	void ApplyExistingParcelArt(UStaticMeshComponent* Part, bool bWet)
+	{
+		UStaticMesh* Model = LoadObject<UStaticMesh>(nullptr, bWet
+			? TEXT("/Game/Unchanged/Art/LobbyTripoReview/Meshes/SM_Tripo_18_parcel_wet")
+			: TEXT("/Game/Unchanged/Art/LobbyTripoReview/Meshes/SM_Tripo_17_parcel_standard"));
+		if (!Part || !Model || Part->GetStaticMesh() == Model) return;
+		Part->SetStaticMesh(Model);
+		Part->EmptyOverrideMaterials();
+		Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	}
+}
+
+
+AUnchangedInteractable::AUnchangedInteractable()
+{
+	PrimaryActorTick.bCanEverTick = false;
+
+	Root = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
+	RootComponent = Root;
+
+	Mesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Mesh"));
+	Mesh->SetupAttachment(Root);
+	Mesh->SetCollisionProfileName(UCollisionProfile::BlockAll_ProfileName);
+
+	static ConstructorHelpers::FObjectFinder<UStaticMesh> CubeMesh(TEXT("/Engine/BasicShapes/Cube.Cube"));
+	if (CubeMesh.Succeeded())
+	{
+		Mesh->SetStaticMesh(CubeMesh.Object);
+	}
+
+	Label = CreateDefaultSubobject<UTextRenderComponent>(TEXT("Label"));
+	Label->SetupAttachment(Root);
+	Label->SetHorizontalAlignment(EHTA_Center);
+	Label->SetVerticalAlignment(EVRTA_TextCenter);
+	Label->SetTextRenderColor(FColor(220, 210, 190));
+	Label->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+}
+
+void AUnchangedInteractable::SetVisualArt(const TCHAR* MeshPath, const FVector& Offset, bool bHideDebugLabel)
+{
+ if (UStaticMesh* Visual = LoadObject<UStaticMesh>(nullptr, MeshPath))
+ {
+  if (!Art)
+  {
+   Art = NewObject<UStaticMeshComponent>(this);
+   Art->SetupAttachment(Root);
+   Art->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+   Art->RegisterComponent();
+  }
+  Art->SetStaticMesh(Visual);
+  Art->SetRelativeLocation(Offset);
+  Mesh->SetVisibility(false);
+  if (bHideDebugLabel) Label->SetText(FText::GetEmpty());
+ }
+}
+
+void AUnchangedDeliveryDoor::ConfigureFloorTwoDoor(bool bDigital)
+{
+ SetVisualArt(bDigital ? TEXT("/Game/Unchanged/Art/Floor02/Meshes/SM_F2_Door_Digital") : TEXT("/Game/Unchanged/Art/Floor02/Meshes/SM_F2_Door_Mechanical"), FVector::ZeroVector, false);
+ if (!Art) return;
+ const auto Detail = [this](const TCHAR* Name, FVector At)
+ {
+  if (auto* Visual = LoadObject<UStaticMesh>(nullptr, *FString::Printf(TEXT("/Game/Unchanged/Art/Floor02/Meshes/%s"), Name)))
+  {
+   auto* Part = NewObject<UStaticMeshComponent>(this);
+   Part->SetupAttachment(Root); Part->SetStaticMesh(Visual); Part->SetRelativeLocation(At);
+   Part->SetCollisionEnabled(ECollisionEnabled::NoCollision); Part->RegisterComponent();
+  }
+ };
+ Detail(TEXT("SM_F2_DoorFrame"), FVector::ZeroVector);
+ Detail(TEXT("SM_F2_NumberPlate"), FVector(5.1f,0,180));
+ Detail(TEXT("SM_F2_Doorbell"), FVector(-1.0f,-65,135));
+ PlaceLabel(180.0f, 6.2f, 6.5f);
+}
+
+void AUnchangedInteractable::SetLabel(const FString& Text)
+{
+	Label->SetText(FText::FromString(Text));
+	// Hiding a floating debug label must keep the interaction's authored display name.
+	if (Text.IsEmpty()) return;
+	DisplayName = FText::Format(LOCTEXT("RoomName", "{0}호"), FText::FromString(Text));
+}
+
+void AUnchangedInteractable::SetBox(const FVector& SizeCm, const FLinearColor& Color)
+{
+	// the engine cube is 100cm and centered on its pivot
+	Mesh->SetRelativeScale3D(SizeCm / 100.0f);
+	Mesh->SetRelativeLocation(FVector(0.0f, 0.0f, SizeCm.Z * 0.5f));
+
+	static ConstructorHelpers::FObjectFinder<UMaterialInterface> BaseMaterial(TEXT("/Game/Unchanged/Art/Materials/M_RealSurface.M_RealSurface"));
+	if (BaseMaterial.Succeeded())
+	{
+		Mesh->SetMaterial(0, BaseMaterial.Object);
+	}
+
+	// tinted in BeginPlay since dynamic material instances can't be made in the constructor
+	Tint = Color;
+}
+
+void AUnchangedInteractable::UsePaintedMetal()
+{
+	static ConstructorHelpers::FObjectFinder<UMaterialInterface> Painted(TEXT("/Game/Unchanged/Art/Materials/MI_PaintedMetal.MI_PaintedMetal"));
+	if (Painted.Succeeded())
+	{
+		Mesh->SetMaterial(0, Painted.Object);
+	}
+}
+
+void AUnchangedInteractable::PlaceLabel(float Height, float FrontOffset, float WorldSize)
+{
+	Label->SetRelativeLocation(FVector(FrontOffset, 0.0f, Height));
+	Label->SetWorldSize(WorldSize);
+}
+
+void AUnchangedInteractable::BeginPlay()
+{
+	Super::BeginPlay();
+	if (const AUnchangedNoticeBoard* Board = Cast<AUnchangedNoticeBoard>(this); Board && Board->BoardId == TEXT("STAIR_NOTICE"))
+	{
+		ArtPath = TEXT("/Game/Unchanged/Art/LobbyTripoReview/Meshes/SM_StairNoticeSticker");
+		Label->SetText(FText::GetEmpty());
+	}
+
+	if (IsA<AUnchangedExitDoor>())
+	{
+		ArtPath = TEXT("/Game/Unchanged/Art/LobbyTripoReview/Meshes/SM_LobbyEntrance_Approved");
+		Label->SetText(FText::GetEmpty());
+		// Resize the existing aim/blocking box, keeping the same exit gameplay actor.
+		Mesh->SetRelativeScale3D(FVector(0.10f, 1.80f, 2.25f));
+		Mesh->SetRelativeLocation(FVector(0.0f, 0.0f, 112.5f));
+	}
+
+	if (!ArtPath.IsEmpty())
+	{
+		if (UStaticMesh* ArtMesh = LoadObject<UStaticMesh>(nullptr, *ArtPath))
+		{
+			Art = NewObject<UStaticMeshComponent>(this, TEXT("Art"));
+			Art->SetupAttachment(Root);
+			Art->SetStaticMesh(ArtMesh);
+			Art->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+			Art->RegisterComponent();
+			// Only the ledger's visible art changes; its evidence, aim box and photo point stay authored.
+			if (IsA<AUnchangedLedger>())
+			{
+				if (UStaticMesh* LedgerArt = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Unchanged/Art/LobbyTripoReview/Meshes/SM_Tripo_14_ledger_open")))
+				{
+					Art->SetStaticMesh(LedgerArt);
+					Art->SetRelativeLocation(FVector(0.0f, 0.0f, -0.8f));
+					Art->SetRelativeScale3D(FVector(1.0f, 1.0f, 0.4f));
+				}
+			}
+			// hidden, the box still blocks and still takes the aim
+			Mesh->SetVisibility(false);
+		}
+	}
+
+	if (UMaterialInstanceDynamic* MID = Mesh->CreateDynamicMaterialInstance(0))
+	{
+		MID->SetVectorParameterValue(TEXT("Color"), Tint);
+	}
+}
+
+FVector AUnchangedInteractable::GetPhotoPoint() const
+{
+	return Mesh->Bounds.Origin;
+}
+
+UUnchangedDeliverySubsystem* AUnchangedInteractable::GetDelivery() const
+{
+	return GetWorld() ? GetWorld()->GetSubsystem<UUnchangedDeliverySubsystem>() : nullptr;
+}
+
+// ---------------------------------------------------------------------------
+
+AUnchangedCargoCounter::AUnchangedCargoCounter()
+{
+	SetBox(FVector(80.0f, 260.0f, 100.0f), FLinearColor(0.25f, 0.2f, 0.15f));
+	PlaceLabel(60.0f, 41.0f, 24.0f);
+	Label->SetText(FText::FromString(TEXT("CARGO")));
+	ArtPath = TEXT("/Game/Unchanged/Art/LobbyC/Meshes/SM_LobbyCounter_C");
+	DisplayName = LOCTEXT("CounterName", "관리실 카운터");
+
+	PrimaryActorTick.bCanEverTick = true;
+	PrimaryActorTick.TickInterval = 0.25f;
+
+	for (int32 i = 0; i < MaxBoxes; ++i)
+	{
+		UStaticMeshComponent* Box = CreateDefaultSubobject<UStaticMeshComponent>(*FString::Printf(TEXT("CargoBox%d"), i));
+		UStaticMeshComponent* Plate = CreateDefaultSubobject<UStaticMeshComponent>(*FString::Printf(TEXT("CargoLabel%d"), i));
+		for (UStaticMeshComponent* Part : { Box, Plate })
+		{
+			Part->SetupAttachment(Root);
+			Part->SetStaticMesh(Mesh->GetStaticMesh());
+			Part->SetMaterial(0, Mesh->GetMaterial(0));
+			Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+			Part->SetVisibility(false);
+		}
+		Plate->SetCastShadow(false);
+
+		UTextRenderComponent* Number = CreateDefaultSubobject<UTextRenderComponent>(*FString::Printf(TEXT("CargoNumber%d"), i));
+		Number->SetupAttachment(Root);
+		Number->SetHorizontalAlignment(EHTA_Center);
+		Number->SetVerticalAlignment(EVRTA_TextCenter);
+		Number->SetWorldSize(6.5f);
+		Number->SetTextRenderColor(FColor(18, 18, 18));
+		Number->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Number->SetVisibility(false);
+
+		Boxes.Add(Box);
+		BoxLabels.Add(Plate);
+		BoxNumbers.Add(Number);
+	}
+}
+
+void AUnchangedCargoCounter::BeginPlay()
+{
+	Super::BeginPlay();
+
+	for(int32 I=0;I<MaxBoxes;++I)
+ 	{
+ 		auto* W=NewObject<UWidgetComponent>(this,*FString::Printf(TEXT("PhysicalWaybill%d"),I));
+ 		W->SetupAttachment(Root);W->SetWidgetSpace(EWidgetSpace::World);
+ 		W->SetDrawSize(FVector2D(768,512));W->SetPivot(FVector2D(.5,.5));
+ 		W->SetBackgroundColor(FLinearColor::Transparent);W->SetTwoSided(false);
+ 		W->SetCollisionEnabled(ECollisionEnabled::NoCollision);W->SetCastShadow(false);
+ 		W->SetManuallyRedraw(true);W->RegisterComponent();WaybillLabels.Add(W);
+ 	}
+ 	for (UStaticMeshComponent* Box : Boxes)
+	{
+		ApplyExistingParcelArt(Box, false);
+		if (UMaterialInstanceDynamic* MID = Box->CreateDynamicMaterialInstance(0))
+		{
+			MID->SetVectorParameterValue(TEXT("Color"), FLinearColor(0.36f, 0.25f, 0.14f));
+		}
+	}
+	for (UStaticMeshComponent* Plate : BoxLabels)
+	{
+		if (UMaterialInstanceDynamic* MID = Plate->CreateDynamicMaterialInstance(0))
+		{
+			MID->SetVectorParameterValue(TEXT("Color"), FLinearColor(0.82f, 0.8f, 0.74f));
+		}
+	}
+}
+
+void AUnchangedCargoCounter::Tick(float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+
+	const UUnchangedDeliverySubsystem* Delivery = GetDelivery();
+	if (!Delivery)
+	{
+		return;
+	}
+
+	// what waits on the counter: today's cargo nobody has collected yet
+	TArray<const FUnchangedDelivery*> Waiting;
+	FString Signature;
+	for (const FUnchangedDelivery& D : Delivery->GetDeliveries())
+	{
+		if (D.Day == Delivery->GetCurrentDay() && D.Status == EUnchangedDeliveryStatus::Pending && Waiting.Num() < MaxBoxes)
+		{
+			Waiting.Add(&D);
+			Signature += D.DeliveryId.ToString() + TEXT("|");
+		}
+	}
+	if (Signature == ShownBoxes)
+	{
+		return;
+	}
+	ShownBoxes = Signature;
+	WaitingDeliveryIds.Reset();
+	for(const auto* Item:Waiting)WaitingDeliveryIds.Add(Item->DeliveryId);
+
+	// the counter's top is 100 up; the side that faces whoever collects is local +X
+	const float Top = 101.0f;
+	for (int32 i = 0; i < MaxBoxes; ++i)
+	{
+		const bool bShown = i < Waiting.Num();
+		Boxes[i]->SetVisibility(bShown);
+		BoxLabels[i]->SetVisibility(bShown);
+		BoxNumbers[i]->SetVisibility(bShown);
+		if(WaybillLabels.IsValidIndex(i))WaybillLabels[i]->SetVisibility(bShown);
+		if (!bShown)
+		{
+			continue;
+		}
+
+		const FUnchangedDelivery& D = *Waiting[i];
+		// Different deliveries, but someone has squared every front edge to the same line.
+		const FVector Size(26.0f + (i * 7) % 9, 30.0f + (i * 5) % 8, 18.0f + (i * 11) % 9);
+		const FVector Spot(24.0f - Size.X * 0.5f, (i - (Waiting.Num() - 1) * 0.5f) * 41.0f, Top);
+		const FRotator Facing = FRotator::ZeroRotator;
+
+		Boxes[i]->SetRelativeLocation(Spot + FVector(0.0f, 0.0f, Size.Z * 0.5f));
+		Boxes[i]->SetRelativeRotation(Facing);
+		Boxes[i]->SetRelativeScale3D(Size / 100.0f);
+
+		// The label is on top with the room number. The box floor 4 hands out has a label with nothing where the number goes;
+		// the one floor 6 copied looks like the box it copies, number and all: what is wrong with it is in the waybill's boxes
+		const bool bCopy = D.bLabelErased && D.CargoDescription.Contains(TEXT("똑같은 상자"));
+		const bool bOnSide = bCopy && D.LabelNote.Contains(TEXT("옆면"));
+		FString Number = D.bLabelErased ? FString() : Delivery->GetDoorLabel(D.DoorId);
+		if (bCopy)
+		{
+			// it is the copy of another box, number and all: the cargo it copies is named in its description ("C-606과 똑같은 상자")
+			int32 At = D.CargoDescription.Find(TEXT("C-"));
+			Number = At != INDEX_NONE ? D.CargoDescription.Mid(At + 2, 3) : FString();
+		}
+
+		if (bOnSide)
+		{
+			const FVector Face = Spot + Facing.RotateVector(FVector(Size.X * 0.5f + 0.2f, 0.0f, Size.Z * 0.5f));
+			BoxLabels[i]->SetRelativeLocation(Face);
+			BoxLabels[i]->SetRelativeRotation(Facing);
+			BoxLabels[i]->SetRelativeScale3D(FVector(0.4f, 16.0f, 11.0f) / 100.0f);
+			BoxNumbers[i]->SetRelativeLocation(Face + Facing.RotateVector(FVector(0.5f, 0.0f, 0.0f)));
+			BoxNumbers[i]->SetRelativeRotation(Facing);
+		}
+		else
+		{
+			const FVector Lid = Spot + FVector(0.0f, 0.0f, Size.Z + 0.2f);
+			BoxLabels[i]->SetRelativeLocation(Lid);
+			BoxLabels[i]->SetRelativeRotation(Facing);
+			BoxLabels[i]->SetRelativeScale3D(FVector(11.0f, 16.0f, 0.4f) / 100.0f);
+			// lying flat, its top edge away from whoever stands at the counter
+			BoxNumbers[i]->SetRelativeLocation(Lid + FVector(0.0f, 0.0f, 0.5f));
+			BoxNumbers[i]->SetRelativeRotation(FRotator(90.0f, 0.0f, 0.0f));
+		}
+		// The imported box already carries one blank paper waybill. Print on that surface;
+		// a second floating plate would wrongly look like another clue. The centroid was
+		// measured from source UV colours, in the normalized 100cm mesh coordinates.
+		if (Boxes[i]->GetStaticMesh() && Boxes[i]->GetStaticMesh()->GetName() == TEXT("SM_Tripo_17_parcel_standard"))
+		{
+			BoxLabels[i]->SetVisibility(false);
+			BoxNumbers[i]->SetWorldSize(FMath::Min(Size.X, Size.Y) * 0.105f);
+			if (bOnSide)
+			{
+				// Turn the whole parcel so its sole waybill lies on the front side, as the rule requires.
+				Boxes[i]->SetRelativeRotation(FRotator(-90.0f, 0.0f, 0.0f));
+				Boxes[i]->SetRelativeScale3D(FVector(Size.Z, Size.Y, Size.X) / 100.0f);
+				BoxNumbers[i]->SetRelativeLocation(Spot + FVector(0.0f, 0.0f, Size.Z * 0.5f) + Facing.RotateVector(FVector(Size.X * 0.495f, Size.Y * 0.268f, -Size.Z * 0.261f)));
+				BoxNumbers[i]->SetRelativeRotation(Facing);
+			}
+			else
+			{
+				BoxNumbers[i]->SetRelativeLocation(Spot + Facing.RotateVector(FVector(Size.X * 0.261f, Size.Y * 0.268f, Size.Z * 0.995f)));
+				BoxNumbers[i]->SetRelativeRotation(FRotator(90.0f, 0.0f, 0.0f));
+			}
+		}
+		BoxNumbers[i]->SetText(FText::FromString(Number));
+ 		if(WaybillLabels.IsValidIndex(i))
+ 		{
+ 			auto* W=WaybillLabels[i].Get();
+ 			W->SetRelativeLocationAndRotation(BoxNumbers[i]->GetRelativeLocation(),BoxNumbers[i]->GetRelativeRotation());
+ 			const float Width=Size.Y*.278f,Height=Size.X*.325f;
+ 			W->SetRelativeScale3D(FVector(1.f,Width/768.f,Height/512.f));
+ 			W->SetSlateWidget(UnchangedWaybill::Label(Delivery,D));W->RequestRedraw();
+ 			BoxNumbers[i]->SetVisibility(false);
+ 		}
+	}
+}
+
+FName AUnchangedCargoCounter::GetAimedCargo(const APlayerController* PC) const
+{
+ if(!PC)return NAME_None;
+ FVector Start;FRotator Aim;PC->GetPlayerViewPoint(Start,Aim);
+ const FVector End=Start+Aim.Vector()*250.f;
+ for(int32 I=0;I<WaitingDeliveryIds.Num()&&I<Boxes.Num();++I)
+ {
+  const auto* B=Boxes[I].Get();if(!B||!B->IsVisible())continue;
+  const FTransform T=B->GetComponentTransform();
+  const FVector A=T.InverseTransformPosition(Start),Z=T.InverseTransformPosition(End);
+  if(FMath::LineBoxIntersection(FBox(FVector(-50,-50,-50),FVector(50,50,50)),A,Z,Z-A))return WaitingDeliveryIds[I];
+ }
+ return NAME_None;
+}
+FText AUnchangedCargoCounter::GetPrompt(const APlayerController* PC) const
+{
+ if(!GetAimedCargo(PC).IsNone())return LOCTEXT("CounterWaybillPrompt","E 송장 보기 · F 화물 수령");
+	const UUnchangedDeliverySubsystem* Delivery = GetDelivery();
+	return Delivery && Delivery->HasErasedCargo(UUnchangedDeliverySubsystem::GetPlayerId(PC))
+		? LOCTEXT("CounterReturnPrompt", "E 문에 둘 수 없는 화물 되돌려 놓기")
+		: LOCTEXT("CounterPrompt", "E 화물 수령");
+}
+
+void AUnchangedCargoCounter::Interact(EUnchangedInput Input, APlayerController* PC)
+{
+ if(Input==EUnchangedInput::Primary)
+ {
+  const FName Id=GetAimedCargo(PC);
+  if(!Id.IsNone())if(auto* C=Cast<AUnchangedPlayerController>(PC)){C->OpenWaybill(Id);return;}
+ }
+ 	if (Input == EUnchangedInput::Primary || Input == EUnchangedInput::Place)
+	{
+		if (UUnchangedDeliverySubsystem* Delivery = GetDelivery())
+		{
+			const FString PlayerId = UUnchangedDeliverySubsystem::GetPlayerId(PC);
+			if (Delivery->HasErasedCargo(PlayerId))
+			{
+				Delivery->ReturnCargo(PlayerId);
+			}
+			else
+			{
+				Delivery->PickupCargo(PlayerId);
+			}
+		}
+	}
+}
+
+// ---------------------------------------------------------------------------
+
+AUnchangedNoticeBoard::AUnchangedNoticeBoard()
+{
+	SetBox(FVector(4.0f, 120.0f, 80.0f), FLinearColor(0.8f, 0.78f, 0.7f));
+	Mesh->SetRelativeLocation(FVector(0.0f, 0.0f, 160.0f));
+	PlaceLabel(215.0f, 3.0f, 18.0f);
+	Label->SetText(FText::FromString(TEXT("NOTICE")));
+	Mesh->SetCollisionResponseToChannel(ECC_Pawn, ECR_Ignore);
+	DisplayName = LOCTEXT("NoticeName", "게시판");
+}
+
+FText AUnchangedNoticeBoard::GetPrompt(const APlayerController* PC) const
+{
+	return LOCTEXT("NoticePrompt", "E 읽기  ·  C 카메라로 촬영해야 태블릿에 남음");
+}
+
+void AUnchangedNoticeBoard::Interact(EUnchangedInput Input, APlayerController* PC)
+{
+	const UUnchangedDeliverySubsystem* Delivery = GetDelivery();
+	AUnchangedPlayerController* Player = Cast<AUnchangedPlayerController>(PC);
+	if (Input == EUnchangedInput::Primary && Delivery && Player)
+	{
+		Player->OpenDocument(Delivery->ResolveBoard(BoardId));
+	}
+}
+
+void AUnchangedNoticeBoard::OnPhotographed(APlayerController* PC)
+{
+	if (UUnchangedDeliverySubsystem* Delivery = GetDelivery())
+	{
+		Delivery->PhotographBoard(UUnchangedDeliverySubsystem::GetPlayerId(PC), BoardId);
+	}
+}
+
+// ---------------------------------------------------------------------------
+
+AUnchangedFloorMapBoard::AUnchangedFloorMapBoard()
+{
+	SetBox(FVector(4.0f, 70.0f, 50.0f), FLinearColor(0.35f, 0.62f, 0.45f));
+	Mesh->SetRelativeLocation(FVector(0.0f, 0.0f, 160.0f));
+	PlaceLabel(198.0f, 3.0f, 12.0f);
+	Label->SetText(FText::FromString(TEXT("EXIT MAP")));
+	Mesh->SetCollisionResponseToChannel(ECC_Pawn, ECR_Ignore);
+	DisplayName = LOCTEXT("FloorMapName", "대피 안내도");
+}
+
+// ---------------------------------------------------------------------------
+
+AUnchangedDeliveryDoor::AUnchangedDeliveryDoor()
+{
+	SetBox(FVector(8.0f, 100.0f, 210.0f), FLinearColor(0.18f, 0.2f, 0.22f));
+	UsePaintedMetal();
+	PlaceLabel(180.0f, 5.0f, 20.0f);
+
+	PrimaryActorTick.bCanEverTick = true;
+	PrimaryActorTick.TickInterval = 0.1f;
+
+	GapLight = CreateDefaultSubobject<UPointLightComponent>(TEXT("GapLight"));
+	GapLight->SetupAttachment(Root);
+	GapLight->SetRelativeLocation(FVector(14.0f, 0.0f, 3.0f));
+	GapLight->SetIntensityUnits(ELightUnits::Candelas);
+	GapLight->SetIntensity(6.0f);
+	GapLight->SetLightColor(FLinearColor(1.0f, 0.75f, 0.45f));
+	GapLight->SetAttenuationRadius(160.0f);
+	GapLight->SetCastShadows(false);
+	GapLight->SetVisibility(false);
+
+	// a cardboard box a little off square, beside the middle of the door; it blocks nothing
+	Parcel = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Parcel"));
+	Parcel->SetupAttachment(Root);
+	Parcel->SetStaticMesh(Mesh->GetStaticMesh());
+	static ConstructorHelpers::FObjectFinder<UMaterialInterface> Cardboard(TEXT("/Game/Unchanged/Art/Materials/M_RealSurface.M_RealSurface"));
+	if (Cardboard.Succeeded())
+	{
+		Parcel->SetMaterial(0, Cardboard.Object);
+	}
+	Parcel->SetRelativeScale3D(FVector(0.34f, 0.26f, 0.2f));
+	Parcel->SetRelativeLocation(FVector(22.0f, 18.0f, 10.0f));
+	Parcel->SetRelativeRotation(FRotator(0.0f, 11.0f, 0.0f));
+	Parcel->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	Parcel->SetVisibility(false);
+
+	// a bare bulb over the lintel; only floors whose doors have lamps show it
+	DoorLamp = CreateDefaultSubobject<UPointLightComponent>(TEXT("DoorLamp"));
+	DoorLamp->SetupAttachment(Root);
+	DoorLamp->SetRelativeLocation(FVector(26.0f, 0.0f, 218.0f));
+	DoorLamp->SetIntensityUnits(ELightUnits::Candelas);
+	DoorLamp->SetIntensity(2.2f);
+	DoorLamp->SetLightColor(FLinearColor(1.0f, 0.86f, 0.62f));
+	DoorLamp->SetAttenuationRadius(230.0f);
+	DoorLamp->SetCastShadows(false);
+	DoorLamp->SetVisibility(false);
+
+	DoorLampBulb = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("DoorLampBulb"));
+	DoorLampBulb->SetupAttachment(Root);
+	DoorLampBulb->SetStaticMesh(Mesh->GetStaticMesh());
+	if (Cardboard.Succeeded())
+	{
+		DoorLampBulb->SetMaterial(0, Cardboard.Object);
+	}
+	DoorLampBulb->SetRelativeScale3D(FVector(0.07f, 0.16f, 0.07f));
+	DoorLampBulb->SetRelativeLocation(FVector(8.0f, 0.0f, 224.0f));
+	DoorLampBulb->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	DoorLampBulb->SetVisibility(false);
+
+	SillBox = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("SillBox"));
+	SillBox->SetupAttachment(Root);
+	SillBox->SetStaticMesh(Mesh->GetStaticMesh());
+	if (Cardboard.Succeeded())
+	{
+		SillBox->SetMaterial(0, Cardboard.Object);
+	}
+	SillBox->SetRelativeScale3D(FVector(0.3f, 0.3f, 0.18f));
+	SillBox->SetRelativeLocation(FVector(22.0f, -24.0f, 31.0f));
+	SillBox->SetRelativeRotation(FRotator(0.0f, -7.0f, 0.0f));
+	SillBox->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	SillBox->SetVisibility(false);
+
+	// The door's own number, hung exactly where the plate is and seen by the water's mirror camera alone
+	// (UnchangedWaterMirror): on a flooded floor the plate on the wall is kept out of that camera's picture, so what the
+	// water shows under a plate is this one. It is a real reflection, upside down and bent by every ripple
+	MirrorLabel = CreateDefaultSubobject<UTextRenderComponent>(TEXT("MirrorLabel"));
+	MirrorLabel->SetupAttachment(Root);
+	MirrorLabel->SetHorizontalAlignment(EHTA_Center);
+	MirrorLabel->SetVerticalAlignment(EVRTA_TextCenter);
+	MirrorLabel->SetTextRenderColor(FColor(235, 230, 215));
+	// A lit plate in these corridors is a dim grey, and what the water gives back of it is dimmer still: the number could
+	// not be read. This one does not take the corridor's light, so it is the plainest thing in the water under the door
+	static ConstructorHelpers::FObjectFinder<UMaterialInterface> PlainText(TEXT("/Engine/EngineMaterials/UnlitText.UnlitText"));
+	if (PlainText.Succeeded())
+	{
+		MirrorLabel->SetTextMaterial(PlainText.Object);
+	}
+	MirrorLabel->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	MirrorLabel->SetVisibility(false);
+	MirrorLabel->bVisibleInSceneCaptureOnly = true;
+}
+
+FText AUnchangedDeliveryDoor::GetPrompt(const APlayerController* PC) const
+{
+	const UUnchangedDeliverySubsystem* Delivery = GetDelivery();
+	const bool bCarrying = Delivery && Delivery->IsCarryingFor(UUnchangedDeliverySubsystem::GetPlayerId(PC), DoorId);
+
+	// the shoe picked up on this floor belongs here
+	if (Delivery && Delivery->IsOneShoe(DoorId) && Delivery->GetCarriedShoe(UUnchangedDeliverySubsystem::GetPlayerId(PC)) == DoorId)
+	{
+		return bCarrying
+			? LOCTEXT("DoorPromptShoeCargo", "E 신발 맞춰 놓기  ·  R 노크  ·  F 화물 두기")
+			: LOCTEXT("DoorPromptShoe", "E 신발 맞춰 놓기  ·  R 노크");
+	}
+
+	if (Delivery && Delivery->HasShelf(DoorId))
+	{
+		// R still sets the box down into the water, and still harms: it is what the copied board tells the player to do.
+		// The prompt no longer offers it, so nobody presses it only because the screen listed it
+		return bCarrying
+			? LOCTEXT("DoorPromptShelf", "E 조사  ·  F 선반에 올리기")
+			: LOCTEXT("DoorPromptShelfEmpty", "E 조사");
+	}
+	if (Delivery && Delivery->HasStand(DoorId))
+	{
+		// cargo goes on the stand beside the door, and the stand is what is aimed at: the door offers no placing at all,
+		// so nobody sets a box down in the water by aiming a hand's width off
+		return LOCTEXT("DoorPromptStand", "E 조사  ·  R 노크");
+	}
+	return bCarrying
+		? LOCTEXT("DoorPromptCargo", "E 조사  ·  R 노크  ·  F 화물 두기")
+		: LOCTEXT("DoorPrompt", "E 조사  ·  R 노크");
+}
+
+void AUnchangedDeliveryDoor::Interact(EUnchangedInput Input, APlayerController* PC)
+{
+	UUnchangedDeliverySubsystem* Delivery = GetDelivery();
+	if (!Delivery)
+	{
+		return;
+	}
+
+	const FString PlayerId = UUnchangedDeliverySubsystem::GetPlayerId(PC);
+
+	switch (Input)
+	{
+	case EUnchangedInput::Primary:
+		if (!Delivery->ReturnShoe(PlayerId, DoorId))
+		{
+			Delivery->InvestigateDoor(PlayerId, DoorId);
+		}
+		break;
+	case EUnchangedInput::Knock:
+		Delivery->KnockDoor(PlayerId, DoorId);
+		break;
+	case EUnchangedInput::Place:
+		if (Delivery->HasStand(DoorId))
+		{
+			if (Delivery->IsCarryingFor(PlayerId, DoorId))
+			{
+				Delivery->ShowFieldNote(PlayerId, LOCTEXT("DoorPlaceOnStand", "문 앞 바닥은 물에 잠겨 있다. 화물은 문 옆 받침에 올린다."));
+			}
+			break;
+		}
+		Delivery->DeliverToDoor(PlayerId, DoorId);
+		break;
+	}
+}
+
+void AUnchangedDeliveryDoor::OnPhotographed(APlayerController* PC)
+{
+	if (UUnchangedDeliverySubsystem* Delivery = GetDelivery())
+	{
+		Delivery->PhotographDoor(UUnchangedDeliverySubsystem::GetPlayerId(PC), DoorId);
+	}
+}
+
+bool AUnchangedDeliveryDoor::IsDeliveryPhotoFramed(const APlayerController* PC) const
+{
+	if (!PC || !Label || !Parcel || !Label->IsVisible() || !Parcel->IsVisible()) return false;
+	int32 Width = 0, Height = 0;
+	PC->GetViewportSize(Width, Height);
+	if (Width <= 0 || Height <= 0 || !PC->PlayerCameraManager) return false;
+
+	FVector Eye;
+	FRotator Rotation;
+	PC->GetPlayerViewPoint(Eye, Rotation);
+	// The whole picture counts, not only what is inside the drawn viewfinder: a box at the foot of a door and a number
+	// above it are a tall thing to get into one photo from a corridor's width away
+	const FTransform View(Rotation, Eye);
+	const double TanWide = FMath::Tan(FMath::DegreesToRadians(PC->PlayerCameraManager->GetFOVAngle() * 0.5f));
+	const double TanHigh = TanWide * Height / Width;
+	const auto InPicture = [&](const FVector& Point, double Slack)
+	{
+		return FVector::DistSquared(Eye, Point) <= FMath::Square(700.0f)
+			&& UnchangedPhotoFraming::Roughly(View.InverseTransformPosition(Point), TanWide, TanHigh, Slack);
+	};
+	const auto Visible = [&](const FVector& Point)
+	{
+		FCollisionQueryParams Params(SCENE_QUERY_STAT(DeliveryPhoto), false, PC->GetPawn());
+		FHitResult Hit;
+		return !GetWorld()->LineTraceSingleByChannel(Hit, Eye, Point, ECC_Visibility, Params) || Hit.GetActor() == this;
+	};
+
+	const FVector Number = Label->Bounds.Origin;
+	const FVector Box = Parcel->Bounds.Origin;
+	if (!Visible(Number) || !Visible(Box)) return false;
+	// The number: its middle in the picture. The box: its middle in or a little past the edge, or any corner of it in
+	if (!InPicture(Number, 0.0)) return false;
+	if (InPicture(Box, UnchangedPhotoFraming::ParcelSlack)) return true;
+	const FBox Bounds = Parcel->Bounds.GetBox();
+	for (int32 Corner = 0; Corner < 8; ++Corner)
+	{
+		if (InPicture(FVector(Corner & 1 ? Bounds.Max.X : Bounds.Min.X, Corner & 2 ? Bounds.Max.Y : Bounds.Min.Y, Corner & 4 ? Bounds.Max.Z : Bounds.Min.Z), 0.0))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+void AUnchangedDeliveryDoor::Tick(float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+
+	UUnchangedDeliverySubsystem* Delivery = GetDelivery();
+	GapLight->SetVisibility(Delivery && Delivery->IsDoorLit(DoorId));
+	if (!Delivery)
+	{
+		return;
+	}
+
+	// what was delivered here today stays in front of the door, on the sill where the floor has sills
+	if (const bool bCargo = Delivery->IsCargoAtDoor(DoorId); bCargo != bParcelShown)
+	{
+		bParcelShown = bCargo;
+		if (bCargo) ApplyExistingParcelArt(Parcel, false);
+		Parcel->SetVisibility(bCargo);
+		if (bCargo)
+		{
+			// on the shelf, on the stand beside the door, or on the floor in front of it
+			Parcel->SetRelativeLocation(Delivery->HasShelf(DoorId) ? FVector(16.0f, 78.0f, 117.0f)
+				: Delivery->HasStand(DoorId) ? FVector(16.0f, 78.0f, Delivery->GetSillHeight(DoorId) + 10.0f)
+				: FVector(22.0f, 18.0f, 10.0f));
+			if (!ParcelMaterial)
+			{
+				ParcelMaterial = Parcel->CreateDynamicMaterialInstance(0);
+			}
+			if (ParcelMaterial)
+			{
+				ParcelMaterial->SetVectorParameterValue(TEXT("Color"), FLinearColor(0.42f, 0.31f, 0.2f));
+			}
+		}
+	}
+
+	// a door that mimics another wears that number from its day on
+	const FString Shown = Delivery->GetDoorLabel(DoorId);
+	if ((!Shown.IsEmpty() || Delivery->IsPlateBlank(DoorId)) && Shown != ShownLabel)
+	{
+		ShownLabel = Shown;
+		SetLabel(Shown);
+	}
+	// flooded floors: a box that was on the sill before anyone came, and the door's own number on the water
+	if (const float Sill = Delivery->GetSillHeight(DoorId); Sill > 0.0f)
+	{
+		if (const bool bTaken = Delivery->IsSillTaken(DoorId); bTaken != SillBox->IsVisible())
+		{
+			if (bTaken) ApplyExistingParcelArt(SillBox, true);
+			SillBox->SetRelativeLocation(FVector(16.0f, 78.0f, Sill + 9.0f));
+			SillBox->SetVisibility(bTaken);
+			if (UMaterialInstanceDynamic* BoxMaterial = bTaken ? SillBox->CreateDynamicMaterialInstance(0) : nullptr)
+			{
+				// the same cardboard as the cargo, a shade darker where the water has been at it
+				BoxMaterial->SetVectorParameterValue(TEXT("Color"), FLinearColor(0.34f, 0.25f, 0.16f));
+			}
+		}
+		if (Delivery->FindDoor(DoorId))
+		{
+			if (const FString True = Delivery->GetMirrorLabel(DoorId); MirrorShown != True)
+			{
+				MirrorShown = True;
+				MirrorLabel->SetText(FText::FromString(MirrorShown));
+			}
+			if (!MirrorLabel->IsVisible())
+			{
+				MirrorLabel->SetRelativeLocation(Label->GetRelativeLocation());
+				// half as large again as the plate: what the water gives back is further off than the wall and broken by every
+				// ripple, and at the plate's own size the number was a smear
+				MirrorLabel->SetWorldSize(Label->WorldSize * 1.5f);
+				MirrorLabel->SetVisibility(true);
+				Label->bHiddenInSceneCapture = true;
+				Label->MarkRenderStateDirty();
+			}
+		}
+	}
+
+	// the lamp over the door, on floors that have them: out when its turn has come, and blinking with the corridor's
+	if (const bool bHasLamp = Delivery->HasDoorLamp(DoorId); bHasLamp || DoorLamp->IsVisible())
+	{
+		bool bOn = bHasLamp && !Delivery->IsDoorLampOut(DoorId);
+		if (const FUnchangedDoorDefinition* Def = bOn ? Delivery->FindDoor(DoorId) : nullptr; Def && Delivery->AreLampsBlinking(Def->FloorId))
+		{
+			bOn = FMath::Fmod(GetWorld()->GetTimeSeconds(), 0.6) > 0.25;
+		}
+		DoorLamp->SetVisibility(bHasLamp);
+		DoorLamp->SetIntensity(bOn ? 2.2f : 0.0f);
+		DoorLampBulb->SetVisibility(bHasLamp);
+		if (bOn != bDoorLampShownOn || !DoorLampMaterial)
+		{
+			bDoorLampShownOn = bOn;
+			if (!DoorLampMaterial)
+			{
+				DoorLampMaterial = DoorLampBulb->CreateDynamicMaterialInstance(0);
+			}
+			if (DoorLampMaterial)
+			{
+				DoorLampMaterial->SetVectorParameterValue(TEXT("Color"), bOn ? FLinearColor(6.0f, 5.2f, 3.6f) : FLinearColor(0.03f, 0.03f, 0.03f));
+			}
+		}
+	}
+
+	// floor 9 keeps count of how far the worker is from each door: the photo owed, the door left, what is said near it
+	if (Delivery->IsFloor9Door(DoorId))
+	{
+		if (const APlayerController* PC = GetWorld()->GetFirstPlayerController(); PC && PC->GetPawn())
+		{
+			const FVector Offset = PC->GetPawn()->GetActorLocation() - GetActorLocation();
+			Delivery->NoteFloor9DoorDistance(UUnchangedDeliverySubsystem::GetPlayerId(PC), DoorId, FMath::Abs(Offset.Z) < 250.0f ? Offset.Size2D() : 1.0e6f);
+		}
+	}
+
+	if (!Delivery->IsDoorOffPlan(DoorId))
+	{
+		return;
+	}
+
+	// a little wider than the others and freshly painted: off by a hand, the way this floor is off
+	if (!bOffPlanLook)
+	{
+		bOffPlanLook = true;
+		Mesh->SetRelativeScale3D(FVector(0.08f, 1.04f, 2.12f));
+		Mesh->SetRelativeLocation(FVector(0.0f, 0.0f, 106.0f));
+		// a copy made by something that doesn't know where things go: the plate hangs beside the door, not over it
+		if (Delivery->HasShelf(DoorId))
+		{
+			Label->SetRelativeLocation(FVector(5.0f, -68.0f, 150.0f));
+		}
+		if (UMaterialInstanceDynamic* MID = Cast<UMaterialInstanceDynamic>(Mesh->GetMaterial(0)))
+		{
+			MID->SetVectorParameterValue(TEXT("Color"), FLinearColor(0.2f, 0.215f, 0.235f));
+		}
+	}
+
+	if (const APlayerController* PC = GetWorld()->GetFirstPlayerController(); PC && PC->GetPawn())
+	{
+		const FVector Offset = PC->GetPawn()->GetActorLocation() - GetActorLocation();
+		const bool bNear = Offset.Size2D() < OffPlanReach && FMath::Abs(Offset.Z) < 150.0f;
+		Delivery->NoteDoorProximity(UUnchangedDeliverySubsystem::GetPlayerId(PC), DoorId, bNear);
+	}
+}
+
+// ---------------------------------------------------------------------------
+
+AUnchangedExplorerNote::AUnchangedExplorerNote()
+{
+	SetBox(FVector(2.0f, 22.0f, 28.0f), FLinearColor(0.75f, 0.7f, 0.55f));
+	Mesh->SetRelativeLocation(FVector(0.0f, 0.0f, 140.0f));
+	// no word floats over the paper: the sheet is found by looking, and named by the prompt once it is aimed at
+	Label->SetText(FText::GetEmpty());
+	// paper on a wall is aimed at and photographed, never walked into: a sheet's edge used to stop whoever walked along the
+	// wall it hangs on (floor 7's alleys are a metre wide)
+	Mesh->SetCollisionResponseToChannel(ECC_Pawn, ECR_Ignore);
+	DisplayName = LOCTEXT("NoteName", "누군가의 메모");
+}
+
+void AUnchangedExplorerNote::SetEvidenceId(FName Id)
+{
+	EvidenceId = Id;
+	RefreshVisibility();
+}
+
+void AUnchangedExplorerNote::BeginPlay()
+{
+	Super::BeginPlay();
+
+	if (UUnchangedDeliverySubsystem* Delivery = GetDelivery())
+	{
+		StateHandle = Delivery->OnStateChanged.AddUObject(this, &AUnchangedExplorerNote::RefreshVisibility);
+	}
+	RefreshVisibility();
+}
+
+void AUnchangedExplorerNote::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	if (UUnchangedDeliverySubsystem* Delivery = GetDelivery())
+	{
+		Delivery->OnStateChanged.Remove(StateHandle);
+	}
+	Super::EndPlay(EndPlayReason);
+}
+
+bool AUnchangedExplorerNote::IsInteractable() const
+{
+	const UUnchangedDeliverySubsystem* Delivery = GetDelivery();
+	return Delivery && Delivery->IsRecordAvailable(EvidenceId) && !Delivery->IsRecordTakenAway(EvidenceId);
+}
+
+void AUnchangedExplorerNote::RefreshVisibility()
+{
+	const bool bVisible = IsInteractable();
+	SetActorHiddenInGame(!bVisible);
+	SetActorEnableCollision(bVisible);
+}
+
+FText AUnchangedExplorerNote::GetPrompt(const APlayerController* PC) const
+{
+	const UUnchangedDeliverySubsystem* Delivery = GetDelivery();
+	return Delivery && Delivery->IsRecordCaptured(EvidenceId)
+		? LOCTEXT("NoteReread", "E 다시 읽기  ·  촬영함")
+		: LOCTEXT("NotePrompt", "E 읽기  ·  C 카메라로 촬영해 회수");
+}
+
+void AUnchangedExplorerNote::Interact(EUnchangedInput Input, APlayerController* PC)
+{
+	if (AUnchangedPlayerController* Player = Cast<AUnchangedPlayerController>(PC); Player && Input == EUnchangedInput::Primary)
+	{
+		Player->OpenDocument(EvidenceId);
+	}
+}
+
+void AUnchangedExplorerNote::OnPhotographed(APlayerController* PC)
+{
+	if (UUnchangedDeliverySubsystem* Delivery = GetDelivery())
+	{
+		Delivery->CaptureRecord(UUnchangedDeliverySubsystem::GetPlayerId(PC), EvidenceId);
+	}
+}
+
+// ---------------------------------------------------------------------------
+
+AUnchangedTornPage::AUnchangedTornPage()
+{
+	SetBox(FVector(18.0f, 24.0f, 1.0f), FLinearColor(0.8f, 0.76f, 0.62f));
+	Mesh->SetCollisionResponseToChannel(ECC_Pawn, ECR_Ignore);
+	Label->SetText(FText::GetEmpty());
+	DisplayName = LOCTEXT("TornPageName", "찢긴 종이");
+}
+
+// ---------------------------------------------------------------------------
+
+AUnchangedLedger::AUnchangedLedger()
+{
+	// lies open on the desk
+	SetBox(FVector(30.0f, 42.0f, 4.0f), FLinearColor(0.32f, 0.12f, 0.1f));
+	Mesh->SetRelativeLocation(FVector(0.0f, 0.0f, 2.0f));
+	PlaceLabel(30.0f, 0.0f, 8.0f);
+	Label->SetText(FText::FromString(TEXT("LEDGER")));
+	ArtPath = TEXT("/Game/Unchanged/Art/LobbyC/Meshes/SM_LobbyLedger_C");
+	DisplayName = LOCTEXT("LedgerName", "세대 대장");
+}
+
+FText AUnchangedLedger::GetPrompt(const APlayerController* PC) const
+{
+	// the office keeps its book; only the photo leaves
+	return LOCTEXT("LedgerPrompt", "E 읽기  ·  C 카메라로 촬영");
+}
+
+// ---------------------------------------------------------------------------
+
+AUnchangedDoorMat::AUnchangedDoorMat()
+{
+	PrimaryActorTick.bCanEverTick = false;
+
+	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
+
+	Mesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Mesh"));
+	Mesh->SetupAttachment(RootComponent);
+	Mesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+
+	static ConstructorHelpers::FObjectFinder<UStaticMesh> CubeMesh(TEXT("/Engine/BasicShapes/Cube.Cube"));
+	if (CubeMesh.Succeeded())
+	{
+		Mesh->SetStaticMesh(CubeMesh.Object);
+	}
+	static ConstructorHelpers::FObjectFinder<UMaterialInterface> BaseMaterial(TEXT("/Game/Unchanged/Art/Materials/M_RealSurface.M_RealSurface"));
+	if (BaseMaterial.Succeeded())
+	{
+		Mesh->SetMaterial(0, BaseMaterial.Object);
+	}
+	// 70 x 100 cm, a finger thick; front faces +X like the door it lies before
+	Mesh->SetRelativeScale3D(FVector(0.7f, 1.0f, 0.015f));
+	Mesh->SetRelativeLocation(FVector(0.0f, 0.0f, 0.75f));
+
+	Trigger = CreateDefaultSubobject<UBoxComponent>(TEXT("Trigger"));
+	Trigger->SetupAttachment(RootComponent);
+	// smaller than the mat: brushing its edge is not standing on it
+	Trigger->SetBoxExtent(FVector(15.0f, 25.0f, 40.0f));
+	Trigger->SetRelativeLocation(FVector(0.0f, 0.0f, 40.0f));
+	Trigger->SetCollisionProfileName(UCollisionProfile::NoCollision_ProfileName);
+	Trigger->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+	Trigger->SetCollisionResponseToAllChannels(ECR_Ignore);
+	Trigger->SetCollisionResponseToChannel(ECC_Pawn, ECR_Overlap);
+	Trigger->SetGenerateOverlapEvents(true);
+}
+
+void AUnchangedDoorMat::SetDoorId(FName Id)
+{
+	DoorId = Id;
+	Refresh();
+}
+
+void AUnchangedDoorMat::BeginPlay()
+{
+	Super::BeginPlay();
+
+	Material = Mesh->CreateDynamicMaterialInstance(0);
+	Trigger->OnComponentBeginOverlap.AddDynamic(this, &AUnchangedDoorMat::HandleOverlap);
+	if (UUnchangedDeliverySubsystem* Delivery = GetWorld()->GetSubsystem<UUnchangedDeliverySubsystem>())
+	{
+		StateHandle = Delivery->OnStateChanged.AddUObject(this, &AUnchangedDoorMat::Refresh);
+	}
+	Refresh();
+}
+
+void AUnchangedDoorMat::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	if (UUnchangedDeliverySubsystem* Delivery = GetWorld()->GetSubsystem<UUnchangedDeliverySubsystem>())
+	{
+		Delivery->OnStateChanged.Remove(StateHandle);
+	}
+	Super::EndPlay(EndPlayReason);
+}
+
+void AUnchangedDoorMat::Refresh()
+{
+	const UUnchangedDeliverySubsystem* Delivery = GetWorld() ? GetWorld()->GetSubsystem<UUnchangedDeliverySubsystem>() : nullptr;
+	const bool bHere = Delivery && Delivery->HasMat(DoorId);
+	SetActorHiddenInGame(!bHere);
+	Trigger->SetGenerateOverlapEvents(bHere);
+
+	// a wet mat reads darker, with no rain to explain it
+	if (Material)
+	{
+		const bool bWet = Delivery && Delivery->IsMatWet(DoorId);
+		Material->SetVectorParameterValue(TEXT("Color"), bWet ? FLinearColor(0.07f, 0.06f, 0.05f) : FLinearColor(0.32f, 0.26f, 0.2f));
+	}
+}
+
+void AUnchangedDoorMat::HandleOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
+{
+	const APawn* Pawn = Cast<APawn>(OtherActor);
+	const AController* Controller = Pawn ? Pawn->GetController() : nullptr;
+	UUnchangedDeliverySubsystem* Delivery = GetWorld()->GetSubsystem<UUnchangedDeliverySubsystem>();
+	if (Controller && Delivery)
+	{
+		Delivery->StepOnMat(UUnchangedDeliverySubsystem::GetPlayerId(Controller), DoorId);
+	}
+}
+
+// ---------------------------------------------------------------------------
+
+AUnchangedStrayShoe::AUnchangedStrayShoe()
+{
+	PrimaryActorTick.bCanEverTick = true;
+	PrimaryActorTick.TickInterval = 0.2f;
+
+	// the same sole and raised heel as the shoes by the doors, lying a little askew where nobody would have left it
+	SetBox(FVector(27.0f, 9.0f, 3.0f), FLinearColor(0.78f, 0.76f, 0.7f));
+	Mesh->SetRelativeLocation(FVector(0.0f, 0.0f, 1.5f));
+	Mesh->SetCollisionResponseToChannel(ECC_Pawn, ECR_Ignore);
+	Label->SetText(FText::GetEmpty());
+	DisplayName = LOCTEXT("StrayShoeName", "신발 한 짝");
+
+	Heel = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Heel"));
+	Heel->SetupAttachment(Root);
+	Heel->SetStaticMesh(Mesh->GetStaticMesh());
+	Heel->SetMaterial(0, Mesh->GetMaterial(0));
+	Heel->SetRelativeLocation(FVector(9.5f, 0.0f, 6.0f));
+	Heel->SetRelativeScale3D(FVector(8.0f, 9.0f, 9.0f) / 100.0f);
+	Heel->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+}
+
+bool AUnchangedStrayShoe::IsInteractable() const
+{
+	const UUnchangedDeliverySubsystem* Delivery = GetDelivery();
+	return Delivery && Delivery->IsStrayShoeOut(DoorId);
+}
+
+FText AUnchangedStrayShoe::GetPrompt(const APlayerController* PC) const
+{
+	return LOCTEXT("StrayShoePrompt", "E 신발 줍기");
+}
+
+void AUnchangedStrayShoe::Interact(EUnchangedInput Input, APlayerController* PC)
+{
+	UUnchangedDeliverySubsystem* Delivery = GetDelivery();
+	if (Input == EUnchangedInput::Primary && Delivery)
+	{
+		Delivery->TakeStrayShoe(UUnchangedDeliverySubsystem::GetPlayerId(PC), DoorId);
+	}
+}
+
+void AUnchangedStrayShoe::Tick(float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+
+	const bool bHere = IsInteractable();
+	if (bHere == IsHidden())
+	{
+		SetActorHiddenInGame(!bHere);
+		SetActorEnableCollision(bHere);
+	}
+}
+
+AUnchangedDoorShoes::AUnchangedDoorShoes()
+{
+	PrimaryActorTick.bCanEverTick = true;
+	PrimaryActorTick.TickInterval = 0.1f;
+
+	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
+	Pivot = CreateDefaultSubobject<USceneComponent>(TEXT("Pivot"));
+	Pivot->SetupAttachment(RootComponent);
+
+	static ConstructorHelpers::FObjectFinder<UStaticMesh> CubeMesh(TEXT("/Engine/BasicShapes/Cube.Cube"));
+	static ConstructorHelpers::FObjectFinder<UMaterialInterface> BaseMaterial(TEXT("/Game/Unchanged/Art/Materials/M_RealSurface.M_RealSurface"));
+
+	// two shoes side by side; each a flat sole with the heel raised at the corridor end (+X), so toes point at the door
+	const struct { const TCHAR* Name; FVector Center; FVector Size; } Pieces[] =
+	{
+		{ TEXT("LeftSole"), FVector(0.0f, -7.0f, 1.5f), FVector(27.0f, 9.0f, 3.0f) },
+		{ TEXT("LeftHeel"), FVector(9.5f, -7.0f, 6.0f), FVector(8.0f, 9.0f, 9.0f) },
+		{ TEXT("RightSole"), FVector(0.0f, 7.0f, 1.5f), FVector(27.0f, 9.0f, 3.0f) },
+		{ TEXT("RightHeel"), FVector(9.5f, 7.0f, 6.0f), FVector(8.0f, 9.0f, 9.0f) },
+	};
+	for (const auto& Piece : Pieces)
+	{
+		UStaticMeshComponent* Part = CreateDefaultSubobject<UStaticMeshComponent>(Piece.Name);
+		Part->SetupAttachment(Pivot);
+		Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		if (CubeMesh.Succeeded())
+		{
+			Part->SetStaticMesh(CubeMesh.Object);
+		}
+		if (BaseMaterial.Succeeded())
+		{
+			Part->SetMaterial(0, BaseMaterial.Object);
+		}
+		Part->SetRelativeLocation(Piece.Center);
+		Part->SetRelativeScale3D(Piece.Size / 100.0f);
+		Parts.Add(Part);
+	}
+}
+
+void AUnchangedDoorShoes::SetFloorTwoShoeArt()
+{
+	// Floor 2 introduces an intact, stationary pair. Keep the existing Tripo materials.
+	if (auto* Visual = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Unchanged/Art/LobbyTripoReview/Meshes/SM_Tripo_19_shoe_pair")))
+	{
+		for (UStaticMeshComponent* Part : Parts) Part->SetVisibility(false);
+		Parts.Empty();
+		auto* Pair = NewObject<UStaticMeshComponent>(this);
+		Pair->SetupAttachment(Pivot);
+		Pair->SetStaticMesh(Visual);
+		// the mesh's toes run along +X already: as it comes, the pair points at the door like the box shoes it replaces
+		// (turned the other way it would look like floor 4's shoes that turned to face out)
+		Pair->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Pair->RegisterComponent();
+		Parts.Add(Pair);
+	}
+}
+
+void AUnchangedDoorShoes::Tick(float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+
+	UUnchangedDeliverySubsystem* Delivery = GetWorld()->GetSubsystem<UUnchangedDeliverySubsystem>();
+	const bool bHere = Delivery && Delivery->HasShoes(DoorId);
+	SetActorHiddenInGame(!bHere);
+	if (!bHere)
+	{
+		return;
+	}
+
+	// looked at from close enough to tell which way they point
+	bool bWatched = false;
+	if (const APlayerController* PC = GetWorld()->GetFirstPlayerController())
+	{
+		FVector ViewLocation;
+		FRotator ViewRotation;
+		PC->GetPlayerViewPoint(ViewLocation, ViewRotation);
+		const FVector ToShoes = GetActorLocation() - ViewLocation;
+		const bool bInView = ToShoes.Size() < 1500.0f && FVector::DotProduct(ViewRotation.Vector(), ToShoes.GetSafeNormal()) > FMath::Cos(FMath::DegreesToRadians(40.0f));
+		// standing at the door looking at it, the shoes fall below the frame but are still in front of the player
+		const bool bAtDoor = ToShoes.Size2D() < 300.0f && FVector::DotProduct(ViewRotation.Vector().GetSafeNormal2D(), ToShoes.GetSafeNormal2D()) > FMath::Cos(FMath::DegreesToRadians(50.0f));
+		bWatched = bInView || bAtDoor;
+	}
+	if (bWatched != bWasWatched)
+	{
+		bWasWatched = bWatched;
+		Delivery->SetShoesWatched(DoorId, bWatched);
+	}
+
+	// the right shoe is the one that goes missing
+	const bool bOne = Delivery->IsOneShoe(DoorId);
+	if (bOne != bShownOne)
+	{
+		bShownOne = bOne;
+		// a pair modelled as one mesh (floor 2) has no shoe of its own to take away: it stays whole rather than vanish
+		for (int32 i = Parts.Num() / 2; Parts.Num() >= 2 && i < Parts.Num(); ++i)
+		{
+			Parts[i]->SetVisibility(!bOne);
+		}
+	}
+
+	const bool bOut = Delivery->IsShoesOut(DoorId);
+	if (bOut != bShownOut)
+	{
+		bShownOut = bOut;
+		Pivot->SetRelativeRotation(FRotator(0.0f, bOut ? 180.0f : 0.0f, 0.0f));
+	}
+}
+
+void AUnchangedDoorShoes::SetActorTickEnabled(bool bEnabled)
+{
+	Super::SetActorTickEnabled(bEnabled);
+
+	UUnchangedDeliverySubsystem* Delivery = GetWorld() ? GetWorld()->GetSubsystem<UUnchangedDeliverySubsystem>() : nullptr;
+	if (!bEnabled && bWasWatched && Delivery)
+	{
+		bWasWatched = false;
+		Delivery->SetShoesWatched(DoorId, false);
+	}
+}
+
+void AUnchangedDoorShoes::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	if (UUnchangedDeliverySubsystem* Delivery = GetWorld() ? GetWorld()->GetSubsystem<UUnchangedDeliverySubsystem>() : nullptr)
+	{
+		Delivery->SetShoesWatched(DoorId, false);
+	}
+	Super::EndPlay(EndPlayReason);
+}
+
+// ---------------------------------------------------------------------------
+
+namespace
+{
+	// car interior in its own frame: X from the back wall to the doors, Y across
+	constexpr float CarHalf = 100.0f;
+
+	// the leaves run just inside the door wall, which sits from 90 to 110
+	constexpr float LeafX = 86.0f;
+	constexpr float LeafWidth = 56.0f;
+	constexpr float LeafHeight = 212.0f;
+
+	// the panel is set back from the doors, so whoever presses a button doesn't stand in their way
+	constexpr float PanelX = 10.0f;
+
+	// TEMP: timings for the slice, tune in playtests
+	constexpr float DoorSeconds = 1.2f;
+	constexpr float SameFloorSeconds = 1.0f;
+	constexpr float TravelSeconds = 1.6f;
+	constexpr float TravelPerFloorSeconds = 0.6f;
+	constexpr float ChimeGapSeconds = 0.9f;
+	constexpr float HoldSeconds = 7.0f;
+
+	const FLinearColor ButtonDark(0.12f, 0.12f, 0.11f);
+	const FLinearColor ButtonLit(0.95f, 0.62f, 0.2f);
+}
+
+AUnchangedElevatorButton::AUnchangedElevatorButton()
+{
+	SetBox(FVector(0.8f, 4.9f, 4.9f), ButtonDark);
+	PlaceLabel(2.45f, 0.8f, 2.6f);
+	DisplayName = LOCTEXT("ElevatorButtonName", "엘리베이터 버튼");
+	// the panel behind takes the aim; the buttons only light up
+	Mesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+}
+
+void AUnchangedElevatorButton::MakePanel()
+{
+	bPanel = true;
+	Mesh->SetRelativeScale3D(FVector(0.02f, 0.30f, 0.52f));
+	Mesh->SetRelativeLocation(FVector(0.0f, 0.0f, 26.0f));
+	Mesh->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
+	Mesh->SetVisibility(false); // The modelled steel panel is visual; this box is the generous aim target.
+	Label->SetText(FText::GetEmpty());
+	DisplayName = LOCTEXT("ElevatorPanelName", "엘리베이터 패널");
+	if (UMaterialInstanceDynamic* MID = Mesh->CreateDynamicMaterialInstance(0))
+	{
+		MID->SetVectorParameterValue(TEXT("Color"), FLinearColor(0.2f, 0.2f, 0.19f));
+	}
+}
+
+void AUnchangedElevatorButton::MakeHallDoor(float Width, float Height)
+{
+	bHallDoor = true;
+	Mesh->SetRelativeScale3D(FVector(0.02f, Width / 100.0f, Height / 100.0f));
+	Mesh->SetRelativeLocation(FVector(0.0f, 0.0f, Height * 0.5f));
+	// seen through and walked through: the leaves behind it do the blocking, this only takes the aim
+	Mesh->SetVisibility(false);
+	Mesh->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+	Mesh->SetCollisionResponseToAllChannels(ECR_Ignore);
+	Mesh->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);
+	Label->SetText(FText::GetEmpty());
+	DisplayName = LOCTEXT("ElevatorHallDoorName", "엘리베이터");
+}
+
+void AUnchangedElevatorButton::MakeDoorButton(bool bOpen)
+{
+	bDoorOpen = bOpen;
+	bDoorClose = !bOpen;
+	Mesh->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
+	// the marks every car has; the label's font has no arrows
+	Label->SetText(FText::FromString(bOpen ? TEXT("< >") : TEXT("> <")));
+	const TCHAR* ButtonArtPath = bOpen ? TEXT("/Game/Unchanged/Art/LobbyC/Meshes/SM_LiftOpenButton_D") : TEXT("/Game/Unchanged/Art/LobbyC/Meshes/SM_LiftCloseButton_D");
+	if (UStaticMesh* ButtonMesh = LoadObject<UStaticMesh>(nullptr, ButtonArtPath))
+	{
+		Mesh->SetStaticMesh(ButtonMesh);
+		Mesh->SetRelativeScale3D(FVector::OneVector);
+		Mesh->SetRelativeLocation(FVector::ZeroVector);
+		Mesh->EmptyOverrideMaterials();
+		Label->SetText(FText::GetEmpty());
+	}
+	DisplayName = bOpen ? LOCTEXT("ElevatorOpenName", "열림 버튼") : LOCTEXT("ElevatorCloseName", "닫힘 버튼");
+}
+
+bool AUnchangedElevatorButton::IsInteractable() const
+{
+	return bPanel || bDoorOpen || bDoorClose || (bHallDoor && Cabin.IsValid() && Cabin->IsSealed());
+}
+
+void AUnchangedElevatorButton::SetFloor(int32 InFloor)
+{
+	FloorNumber = InFloor;
+	Label->SetText(FText::AsNumber(InFloor));
+	if (UStaticMesh* ButtonMesh = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Unchanged/Art/LobbyC/Meshes/SM_LiftButton_D")))
+	{
+		Mesh->SetStaticMesh(ButtonMesh);
+		Mesh->SetRelativeScale3D(FVector::OneVector);
+		Mesh->SetRelativeLocation(FVector::ZeroVector);
+		Mesh->EmptyOverrideMaterials();
+	}
+	DisplayName = FText::Format(LOCTEXT("ElevatorButtonFloor", "{0}층 버튼"), InFloor);
+}
+
+void AUnchangedElevatorButton::SetLit(bool bLit)
+{
+	if (UMaterialInstanceDynamic* MID = Mesh->CreateDynamicMaterialInstance(0))
+	{
+		MID->SetVectorParameterValue(TEXT("Color"), bLit ? ButtonLit : ButtonDark);
+	}
+	Label->SetTextRenderColor(bLit ? FColor(255, 214, 140) : FColor(220, 210, 190));
+}
+
+FVector AUnchangedElevatorButton::GetFaceLocation() const
+{
+	return GetActorTransform().TransformPosition(FVector(0.8f, 0.0f, 2.45f));
+}
+
+FText AUnchangedElevatorButton::GetPrompt(const APlayerController* PC) const
+{
+	if (bHallDoor)
+	{
+		return LOCTEXT("ElevatorHallDoorPrompt", "E 엘리베이터 살펴보기");
+	}
+	if (bDoorOpen || bDoorClose)
+	{
+		return bDoorOpen ? LOCTEXT("ElevatorOpenPrompt", "E 열림") : LOCTEXT("ElevatorClosePrompt", "E 닫힘");
+	}
+	if (!Cabin.IsValid() || !Cabin->IsIdle())
+	{
+		return FText::GetEmpty();
+	}
+	const int32 To = Cabin->GetPanelDestination();
+	return To == Cabin->GetFloorNumber()
+		? FText::Format(LOCTEXT("ElevatorPanelAgain", "E {0}층 다시 누르기"), To)
+		: FText::Format(LOCTEXT("ElevatorPanelPrompt", "E {0}층으로 이동"), To);
+}
+
+void AUnchangedElevatorButton::Interact(EUnchangedInput Input, APlayerController* PC)
+{
+	if (bHallDoor)
+	{
+		UUnchangedDeliverySubsystem* Delivery = GetDelivery();
+		if (Input == EUnchangedInput::Primary && Delivery && IsInteractable())
+		{
+			Delivery->InspectSealedElevator(UUnchangedDeliverySubsystem::GetPlayerId(PC));
+		}
+		return;
+	}
+	if (Input == EUnchangedInput::Primary && Cabin.IsValid() && (bDoorOpen || bDoorClose))
+	{
+		SetLit(true);
+		Cabin->PressDoorButton(bDoorOpen, PC);
+		return;
+	}
+	if (Input == EUnchangedInput::Primary && Cabin.IsValid() && bPanel)
+	{
+		Cabin->PressButton(Cabin->GetPanelDestination(), PC);
+	}
+}
+
+// ---------------------------------------------------------------------------
+
+AUnchangedElevatorCabin::AUnchangedElevatorCabin()
+{
+	PrimaryActorTick.bCanEverTick = true;
+
+	Root = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
+	RootComponent = Root;
+
+	static ConstructorHelpers::FObjectFinder<UStaticMesh> CubeMesh(TEXT("/Engine/BasicShapes/Cube.Cube"));
+	static ConstructorHelpers::FObjectFinder<UMaterialInterface> BaseMaterial(TEXT("/Game/Unchanged/Art/Materials/M_RealSurface.M_RealSurface"));
+
+	const auto MakeBox = [&](const TCHAR* Name, const FVector& Size, const FVector& Location)
+	{
+		UStaticMeshComponent* Box = CreateDefaultSubobject<UStaticMeshComponent>(Name);
+		Box->SetupAttachment(Root);
+		if (CubeMesh.Succeeded())
+		{
+			Box->SetStaticMesh(CubeMesh.Object);
+		}
+		if (BaseMaterial.Succeeded())
+		{
+			Box->SetMaterial(0, BaseMaterial.Object);
+		}
+		Box->SetRelativeScale3D(Size / 100.0f);
+		Box->SetRelativeLocation(Location);
+		Box->SetCollisionProfileName(UCollisionProfile::BlockAll_ProfileName);
+		return Box;
+	};
+
+	LeftDoor = MakeBox(TEXT("LeftDoor"), FVector(4.0f, LeafWidth, LeafHeight), FVector(LeafX, -LeafWidth * 0.5f, LeafHeight * 0.5f));
+	RightDoor = MakeBox(TEXT("RightDoor"), FVector(4.0f, LeafWidth, LeafHeight), FVector(LeafX, LeafWidth * 0.5f, LeafHeight * 0.5f));
+
+	// on the side wall; the buttons stand just in front of it
+	Panel = MakeBox(TEXT("Panel"), FVector(30.0f, 2.0f, 76.0f), FVector(PanelX, CarHalf - 1.0f, 122.0f));
+	Panel->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+
+	const auto MakeText = [&](const TCHAR* Name, const FVector& Location, float Yaw, float Size, const FColor& Color)
+	{
+		UTextRenderComponent* Text = CreateDefaultSubobject<UTextRenderComponent>(Name);
+		Text->SetupAttachment(Root);
+		Text->SetRelativeLocation(Location);
+		Text->SetRelativeRotation(FRotator(0.0f, Yaw, 0.0f));
+		Text->SetHorizontalAlignment(EHTA_Center);
+		Text->SetVerticalAlignment(EVRTA_TextCenter);
+		Text->SetWorldSize(Size);
+		Text->SetTextRenderColor(Color);
+		Text->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		return Text;
+	};
+
+	Indicator = MakeText(TEXT("Indicator"), FVector(79.3f, 0.0f, 222.0f), 180.0f, 9.0f, FColor(255, 170, 70));
+	HallSign = MakeText(TEXT("HallSign"), FVector(112.0f, 0.0f, 223.0f), 0.0f, 14.0f, FColor(220, 210, 190));
+	HallSign->SetText(FText::FromString(TEXT("ELEVATOR")));
+}
+
+void AUnchangedElevatorCabin::BeginPlay()
+{
+	Super::BeginPlay();
+
+	const auto Tint = [](UStaticMeshComponent* Box, const FLinearColor& Color)
+	{
+		if (UMaterialInstanceDynamic* MID = Box->CreateDynamicMaterialInstance(0))
+		{
+			MID->SetVectorParameterValue(TEXT("Color"), Color);
+		}
+	};
+	// modelled leaves keep the boxes' place and movement; without the art the boxes stay
+	if (UStaticMesh* Leaf = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Unchanged/Art/SM_ElevatorLeaf.SM_ElevatorLeaf")))
+	{
+		for (UStaticMeshComponent* Door : { LeftDoor.Get(), RightDoor.Get() })
+		{
+			Door->SetStaticMesh(Leaf);
+			Door->SetRelativeScale3D(FVector::OneVector);
+		}
+	}
+	else
+	{
+		Tint(LeftDoor, FLinearColor(0.5f, 0.5f, 0.47f));
+		Tint(RightDoor, FLinearColor(0.5f, 0.5f, 0.47f));
+	}
+
+	// the car's lining and the frame on the hall side; looks only, the villa's walls do the blocking
+	for (const TCHAR* Path : { TEXT("/Game/Unchanged/Art/SM_ElevatorCar.SM_ElevatorCar"), TEXT("/Game/Unchanged/Art/SM_ElevatorHall.SM_ElevatorHall") })
+	{
+		if (UStaticMesh* Shell = LoadObject<UStaticMesh>(nullptr, Path))
+		{
+			UStaticMeshComponent* Part = NewObject<UStaticMeshComponent>(this);
+			Part->SetupAttachment(Root);
+			Part->SetStaticMesh(Shell);
+			Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+			Part->RegisterComponent();
+		}
+	}
+	Tint(Panel, FLinearColor(0.2f, 0.2f, 0.19f));
+
+	// two columns read left to right from inside, lowest floors at the bottom
+	for (int32 Floor = 1; Floor <= ButtonCount; ++Floor)
+	{
+		const int32 Row = (Floor - 1) / 2;
+		const bool bLeft = Floor % 2 == 1;
+		const FVector Local(PanelX + (bLeft ? 7.0f : -7.0f), 94.0f, 109.0f + Row * 9.0f);
+
+		FActorSpawnParameters Params;
+		Params.Owner = this;
+		Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+		AUnchangedElevatorButton* Button = GetWorld()->SpawnActor<AUnchangedElevatorButton>(
+			GetActorTransform().TransformPosition(Local), GetActorRotation() + FRotator(0.0f, -90.0f, 0.0f), Params);
+		if (!Button)
+		{
+			continue;
+		}
+		Button->Cabin = this;
+		Button->SetFloor(Floor);
+		Button->AttachToActor(this, FAttachmentTransformRules::KeepWorldTransform);
+		Buttons.Add(Button);
+	}
+
+	// one target over the whole panel, so the player never has to aim at a single button
+	{
+		FActorSpawnParameters Params;
+		Params.Owner = this;
+		Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+
+		// Door open and door close, under the panel as on any car, on every day the elevator runs. These two are aimed at
+		// one by one: neither sends the car anywhere
+		for (const bool bOpen : { true, false })
+		{
+			const FVector Local(PanelX + (bOpen ? 7.0f : -7.0f), 94.0f, 92.0f);
+			AUnchangedElevatorButton* Button = GetWorld()->SpawnActor<AUnchangedElevatorButton>(
+				GetActorTransform().TransformPosition(Local), GetActorRotation() + FRotator(0.0f, -90.0f, 0.0f), Params);
+			if (Button)
+			{
+				Button->Cabin = this;
+				Button->MakeDoorButton(bOpen);
+				Button->AttachToActor(this, FAttachmentTransformRules::KeepWorldTransform);
+				(bOpen ? OpenButton : CloseButton) = Button;
+			}
+		}
+		PanelTarget = GetWorld()->SpawnActor<AUnchangedElevatorButton>(GetActorTransform().TransformPosition(FVector(PanelX, 96.5f, 104.0f)), GetActorRotation() + FRotator(0.0f, -90.0f, 0.0f), Params);
+		if (PanelTarget)
+		{
+			PanelTarget->Cabin = this;
+			PanelTarget->MakePanel();
+			PanelTarget->AttachToActor(this, FAttachmentTransformRules::KeepWorldTransform);
+			Panel->SetVisibility(false);
+		}
+
+		// the doors from the hall side, just in front of the tape: looked at while the car is sealed, they say why
+		HallDoorTarget = GetWorld()->SpawnActor<AUnchangedElevatorButton>(GetActorTransform().TransformPosition(FVector(114.0f, 0.0f, 0.0f)), GetActorRotation(), Params);
+		if (HallDoorTarget)
+		{
+			HallDoorTarget->Cabin = this;
+			HallDoorTarget->MakeHallDoor(LeafWidth * 2.0f, LeafHeight);
+			HallDoorTarget->AttachToActor(this, FAttachmentTransformRules::KeepWorldTransform);
+			// while the car runs it must not stand in the way of aiming or photographing through the open doorway
+			HallDoorTarget->SetActorEnableCollision(bSealed);
+		}
+
+		// the building's own notice for the car, on the back wall facing the doors
+		Notice = GetWorld()->SpawnActor<AUnchangedNoticeBoard>(GetActorTransform().TransformPosition(FVector(-CarHalf + 2.0f, 0.0f, 0.0f)), GetActorRotation(), Params);
+		if (Notice)
+		{
+			Notice->BoardId = TEXT("EV_NOTICE");
+			Notice->AttachToActor(this, FAttachmentTransformRules::KeepWorldTransform);
+		}
+	}
+
+	ApplyLobbyFinish();
+	ApplyDoors();
+	RefreshIndicator(false);
+}
+
+int32 AUnchangedElevatorCabin::GetPanelDestination() const
+{
+	if (ArrivalChimes >= 2)
+	{
+		return FloorNumber;
+	}
+	if (FloorNumber != 1)
+	{
+		return 1;
+	}
+	const UUnchangedDeliverySubsystem* Delivery = GetDelivery();
+	return Delivery ? Delivery->GetTodayFloorNumber() : 1;
+}
+
+void AUnchangedElevatorCabin::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	GetWorldTimerManager().ClearAllTimersForObject(this);
+	if (EndPlayReason == EEndPlayReason::Destroyed)
+	{
+		for (AUnchangedElevatorButton* Button : Buttons)
+		{
+			if (Button)
+			{
+				Button->Destroy();
+			}
+		}
+		if (PanelTarget)
+		{
+			PanelTarget->Destroy();
+		}
+		for (AUnchangedElevatorButton* Button : { OpenButton.Get(), CloseButton.Get() })
+		{
+			if (Button)
+			{
+				Button->Destroy();
+			}
+		}
+		if (HallDoorTarget)
+		{
+			HallDoorTarget->Destroy();
+		}
+		if (Notice)
+		{
+			Notice->Destroy();
+		}
+	}
+	Super::EndPlay(EndPlayReason);
+}
+
+void AUnchangedElevatorCabin::ApplyLobbyFinish()
+{
+	// Every stop is the same car inside. Hall finishes stay specific to the lobby.
+	TArray<UStaticMeshComponent*> InteriorParts;
+	GetComponents<UStaticMeshComponent>(InteriorParts);
+	for (UStaticMeshComponent* Part : InteriorParts)
+	{
+		const UStaticMesh* Art = Part->GetStaticMesh();
+		if (Art && Art->GetName() == TEXT("SM_ElevatorCar"))
+		{
+			if (UStaticMesh* Interior = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Unchanged/Art/LobbyC/Meshes/SM_LiftCar_D")))
+			{
+				Part->SetStaticMesh(Interior);
+				Part->SetRelativeScale3D(FVector::OneVector);
+				Part->EmptyOverrideMaterials();
+			}
+		}
+	}
+	if (Notice) Notice->SetLabel(TEXT(""));
+	if (bLobbyFinishRequested)
+	{
+		auto ReplaceMesh = [](UStaticMeshComponent* Part, const TCHAR* Path)
+		{
+			if (UStaticMesh* Art = LoadObject<UStaticMesh>(nullptr, Path))
+			{
+				Part->SetStaticMesh(Art);
+				Part->SetRelativeScale3D(FVector::OneVector);
+				Part->EmptyOverrideMaterials();
+			}
+		};
+		ReplaceMesh(LeftDoor, TEXT("/Game/Unchanged/Art/LobbyC/Meshes/SM_LobbyLiftLeaf_D"));
+		ReplaceMesh(RightDoor, TEXT("/Game/Unchanged/Art/LobbyC/Meshes/SM_LobbyLiftLeaf_D"));
+		TArray<UStaticMeshComponent*> Parts;
+		GetComponents<UStaticMeshComponent>(Parts);
+		for (UStaticMeshComponent* Part : Parts)
+		{
+			const UStaticMesh* Art = Part->GetStaticMesh();
+			if (Art && Art->GetName() == TEXT("SM_ElevatorCar")) ReplaceMesh(Part, TEXT("/Game/Unchanged/Art/LobbyC/Meshes/SM_LiftCar_D"));
+			else if (Art && Art->GetName() == TEXT("SM_ElevatorHall")) ReplaceMesh(Part, TEXT("/Game/Unchanged/Art/LobbyC/Meshes/SM_LobbyLiftHall_D"));
+		}
+		HallSign->SetVisibility(false);
+		if (Notice) Notice->SetLabel(TEXT(""));
+	}
+
+}
+
+void AUnchangedElevatorCabin::Setup(int32 InFloor, int32 InCarIndex)
+{
+	bLobbyFinishRequested = InFloor == 1;
+	if (HasActorBegunPlay()) ApplyLobbyFinish();
+	FloorNumber = InFloor;
+	CarIndex = InCarIndex;
+	FloorId = FName(*FString::Printf(TEXT("F%d"), InFloor));
+	RefreshIndicator(false);
+	if (InFloor >= SealedFromFloor && InFloor < ReopensFromFloor)
+	{
+		Seal();
+	}
+}
+
+bool AUnchangedElevatorCabin::ShouldBeSealed() const
+{
+	const UUnchangedDeliverySubsystem* Delivery = GetDelivery();
+	// floors 4 to 8 never get their cars back; floor 9 and up have theirs from the day the elevator runs again
+	if (FloorNumber >= ReopensFromFloor)
+	{
+		return !Delivery || !Delivery->IsElevatorBack();
+	}
+	return FloorNumber >= SealedFromFloor || (Delivery && Delivery->IsElevatorOutOfService());
+}
+
+void AUnchangedElevatorCabin::Unseal()
+{
+	bSealed = false;
+	if (HallDoorTarget)
+	{
+		HallDoorTarget->SetActorEnableCollision(false);
+	}
+	DoorOpen = DoorOpenBeforeSeal;
+	ApplyDoors();
+	for (UStaticMeshComponent* Tape : Tapes)
+	{
+		Tape->SetVisibility(false);
+	}
+}
+
+void AUnchangedElevatorCabin::Seal()
+{
+	bSealed = true;
+	if (HallDoorTarget)
+	{
+		HallDoorTarget->SetActorEnableCollision(true);
+	}
+	DoorOpenBeforeSeal = DoorOpen;
+	State = EState::Idle;
+	DoorOpen = 0.0f;
+	ApplyDoors();
+	if (Tapes.Num() > 0)
+	{
+		for (UStaticMeshComponent* Tape : Tapes)
+		{
+			Tape->SetVisibility(true);
+		}
+		return;
+	}
+
+	// two strips of warning tape across the doorway and one straight over them, a little crooked, on the hall side of the frame
+	UStaticMesh* Cube = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube"));
+	const struct { float Roll, Z, Length; } Strips[] = { { 34.0f, 112.0f, 150.0f }, { -31.0f, 108.0f, 150.0f }, { 3.0f, 96.0f, 128.0f } };
+	for (const auto& Strip : Strips)
+	{
+		UStaticMeshComponent* Tape = NewObject<UStaticMeshComponent>(this);
+		Tape->SetupAttachment(Root);
+		Tape->SetStaticMesh(Cube);
+		Tape->SetMaterial(0, Panel->GetMaterial(0));
+		Tape->SetRelativeLocation(FVector(111.5f, 0.0f, Strip.Z));
+		Tape->SetRelativeRotation(FRotator(0.0f, 0.0f, Strip.Roll));
+		Tape->SetRelativeScale3D(FVector(0.006f, Strip.Length / 100.0f, 0.07f));
+		Tape->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Tape->SetCastShadow(false);
+		Tape->RegisterComponent();
+		if (UMaterialInstanceDynamic* MID = Tape->CreateDynamicMaterialInstance(0))
+		{
+			MID->SetVectorParameterValue(TEXT("Color"), FLinearColor(0.85f, 0.62f, 0.04f));
+		}
+		Tapes.Add(Tape);
+	}
+}
+
+UUnchangedDeliverySubsystem* AUnchangedElevatorCabin::GetDelivery() const
+{
+	return GetWorld() ? GetWorld()->GetSubsystem<UUnchangedDeliverySubsystem>() : nullptr;
+}
+
+bool AUnchangedElevatorCabin::IsInside(const FVector& WorldLocation) const
+{
+	// the door plane is the middle of the door wall; a pawn's origin is about 90cm above its feet
+	const FVector Local = GetActorTransform().InverseTransformPosition(WorldLocation);
+	return Local.X > -CarHalf && Local.X < 100.0f && FMath::Abs(Local.Y) < CarHalf && Local.Z > -50.0f && Local.Z < 250.0f;
+}
+
+bool AUnchangedElevatorCabin::IsDoorwayBlocked() const
+{
+	// a capsule anywhere near the leaves would be shut in them
+	for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
+	{
+		const APawn* Pawn = It->IsValid() ? (*It)->GetPawn() : nullptr;
+		if (!Pawn)
+		{
+			continue;
+		}
+		const FVector Local = GetActorTransform().InverseTransformPosition(Pawn->GetActorLocation());
+		if (Local.X > 34.0f && Local.X < 140.0f && FMath::Abs(Local.Y) < CarHalf && Local.Z > -50.0f && Local.Z < 250.0f)
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+TArray<APawn*> AUnchangedElevatorCabin::GatherPawnsInside() const
+{
+	TArray<APawn*> Inside;
+	for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
+	{
+		APawn* Pawn = It->IsValid() ? (*It)->GetPawn() : nullptr;
+		if (Pawn && IsInside(Pawn->GetActorLocation()))
+		{
+			Inside.Add(Pawn);
+		}
+	}
+	return Inside;
+}
+
+AUnchangedElevatorButton* AUnchangedElevatorCabin::GetButton(int32 Floor) const
+{
+	for (AUnchangedElevatorButton* Button : Buttons)
+	{
+		if (Button && Button->FloorNumber == Floor)
+		{
+			return Button;
+		}
+	}
+	return nullptr;
+}
+
+AUnchangedElevatorCabin* AUnchangedElevatorCabin::FindCar(int32 Floor) const
+{
+	if (Floor == FloorNumber)
+	{
+		return const_cast<AUnchangedElevatorCabin*>(this);
+	}
+
+	// the same car of the target floor, or the only one there
+	AUnchangedElevatorCabin* Any = nullptr;
+	for (TActorIterator<AUnchangedElevatorCabin> It(GetWorld()); It; ++It)
+	{
+		if (It->FloorNumber != Floor)
+		{
+			continue;
+		}
+		if (It->CarIndex == CarIndex)
+		{
+			return *It;
+		}
+		if (!Any)
+		{
+			Any = *It;
+		}
+	}
+	return Any;
+}
+
+void AUnchangedElevatorCabin::PressDoorButton(bool bOpen, APlayerController* PC)
+{
+	GetWorldTimerManager().SetTimer(ButtonTimer, this, &AUnchangedElevatorCabin::UnlightButtons, 0.6f, false);
+	if (!bOpen || !PC || bSealed || bEscort || (State != EState::Idle && State != EState::Closing))
+	{
+		return;
+	}
+
+	// doors that were shutting open again, and the car stays where it is
+	if (State == EState::Closing)
+	{
+		Destination.Reset();
+		State = EState::Opening;
+		// the timer above was cleared when the doors began to shut
+		GetWorldTimerManager().SetTimer(ButtonTimer, this, &AUnchangedElevatorCabin::UnlightButtons, 0.6f, false);
+	}
+
+	// day 15 on floor 9, after the message that asks for this button
+	UUnchangedDeliverySubsystem* Delivery = GetDelivery();
+	if (FloorNumber == 9 && Delivery && Delivery->AcceptRide(UUnchangedDeliverySubsystem::GetPlayerId(PC)))
+	{
+		bEscort = true;
+		bEscortNoted = false;
+		EscortSeconds = 0.0f;
+	}
+}
+
+void AUnchangedElevatorCabin::PressButton(int32 Floor, APlayerController* PC)
+{
+	if (State != EState::Idle || !PC || bEscort)
+	{
+		return;
+	}
+
+	const FString PlayerId = UUnchangedDeliverySubsystem::GetPlayerId(PC);
+	UUnchangedDeliverySubsystem* Delivery = GetDelivery();
+
+	UnlightButtons();
+	if (AUnchangedElevatorButton* Button = GetButton(Floor))
+	{
+		Button->SetLit(true);
+	}
+
+	if (Delivery && !Delivery->PressElevatorButton(PlayerId, FloorNumber, Floor))
+	{
+		GetWorldTimerManager().SetTimer(ButtonTimer, this, &AUnchangedElevatorCabin::UnlightButtons, 0.4f, false);
+		return;
+	}
+
+	AUnchangedElevatorCabin* Car = FindCar(Floor);
+	if (!Car)
+	{
+		// a floor of the building that has no level: the car has nowhere to go
+		if (Delivery)
+		{
+			Delivery->ShowFieldNote(PlayerId, LOCTEXT("ElevatorNoFloor", "버튼에 불이 들어왔다가 꺼졌다. 엘리베이터는 움직이지 않는다."));
+		}
+		GetWorldTimerManager().SetTimer(ButtonTimer, this, &AUnchangedElevatorCabin::UnlightButtons, 1.0f, false);
+		return;
+	}
+
+	Destination = Car;
+	DestinationFloor = Floor;
+	BeginClosing();
+}
+
+void AUnchangedElevatorCabin::BeginClosing()
+{
+	GetWorldTimerManager().ClearTimer(HoldTimer);
+	GetWorldTimerManager().ClearTimer(ButtonTimer);
+	State = EState::Closing;
+}
+
+void AUnchangedElevatorCabin::Depart()
+{
+	State = EState::Travelling;
+
+	// whoever is still inside now has not got off at this stop
+	ArrivalChimes = 1;
+	Riders.Reset();
+	for (APawn* Pawn : GatherPawnsInside())
+	{
+		Riders.Add(Pawn);
+	}
+
+	AUnchangedElevatorCabin* Car = Destination.Get();
+	const bool bSameFloor = !Car || Car->FloorNumber == FloorNumber;
+	if (!bSameFloor)
+	{
+		if (UUnchangedDeliverySubsystem* Delivery = GetDelivery())
+		{
+			for (const TWeakObjectPtr<APawn>& Rider : Riders)
+			{
+				if (Rider.IsValid())
+				{
+					Delivery->LeaveFloor(UUnchangedDeliverySubsystem::GetPlayerId(Rider->GetController()), FloorId);
+				}
+			}
+		}
+	}
+
+	// floor 9, day 15: gone down without the button that was asked for
+	if (!bSameFloor && !bEscort)
+	{
+		if (UUnchangedDeliverySubsystem* Delivery = GetDelivery())
+		{
+			for (const TWeakObjectPtr<APawn>& Rider : Riders)
+			{
+				if (Rider.IsValid())
+				{
+					Delivery->RideDeparted(UUnchangedDeliverySubsystem::GetPlayerId(Rider->GetController()), FloorNumber);
+				}
+			}
+		}
+	}
+	bEscort = false;
+
+	RefreshIndicator(true);
+	const float Seconds = bSameFloor ? SameFloorSeconds : TravelSeconds + TravelPerFloorSeconds * FMath::Abs(Car->FloorNumber - FloorNumber);
+	GetWorldTimerManager().SetTimer(StepTimer, this, &AUnchangedElevatorCabin::FinishTravel, Seconds, false);
+}
+
+void AUnchangedElevatorCabin::FinishTravel()
+{
+	UnlightButtons();
+
+	AUnchangedElevatorCabin* Car = Destination.Get();
+	Destination.Reset();
+	TArray<TWeakObjectPtr<APawn>> Moving = MoveTemp(Riders);
+	Riders.Reset();
+
+	if (!Car || Car == this)
+	{
+		Arrive(Moving);
+		return;
+	}
+
+	// everyone keeps where they stood in the car and which way they faced
+	const FTransform From = GetActorTransform();
+	const FTransform To = Car->GetActorTransform();
+	const float YawDelta = Car->GetActorRotation().Yaw - GetActorRotation().Yaw;
+	for (const TWeakObjectPtr<APawn>& Rider : Moving)
+	{
+		APawn* Pawn = Rider.Get();
+		if (!Pawn)
+		{
+			continue;
+		}
+		const FVector Arrival = To.TransformPosition(From.InverseTransformPosition(Pawn->GetActorLocation()));
+		Pawn->TeleportTo(Arrival, Pawn->GetActorRotation() + FRotator(0.0f, YawDelta, 0.0f));
+		if (AController* Controller = Pawn->GetController())
+		{
+			Controller->SetControlRotation(Controller->GetControlRotation() + FRotator(0.0f, YawDelta, 0.0f));
+		}
+	}
+	Car->Arrive(Moving);
+
+	// left behind empty, it opens again without a sound
+	RefreshIndicator(false);
+	State = EState::Opening;
+}
+
+void AUnchangedElevatorCabin::Arrive(const TArray<TWeakObjectPtr<APawn>>& InRiders)
+{
+	GetWorldTimerManager().ClearTimer(StepTimer);
+	GetWorldTimerManager().ClearTimer(ChimeTimer);
+	GetWorldTimerManager().ClearTimer(HoldTimer);
+	Destination.Reset();
+
+	Riders = InRiders;
+	State = EState::Arriving;
+	DoorOpen = 0.0f;
+	ApplyDoors();
+	RefreshIndicator(false);
+
+	ArrivalChimes = 1;
+	if (Riders.IsEmpty())
+	{
+		BeginOpening();
+		return;
+	}
+
+	if (UUnchangedDeliverySubsystem* Delivery = GetDelivery())
+	{
+		ArrivalChimes = Delivery->ArriveByElevator(FloorNumber);
+	}
+	ChimesLeft = ArrivalChimes;
+	Chime();
+}
+
+void AUnchangedElevatorCabin::Chime()
+{
+	// only the riders hear it; the sound is the same one for every ring
+	if (UUnchangedDeliverySubsystem* Delivery = GetDelivery())
+	{
+		for (const TWeakObjectPtr<APawn>& Rider : Riders)
+		{
+			if (Rider.IsValid())
+			{
+				Delivery->OnReaction.Broadcast(UUnchangedDeliverySubsystem::GetPlayerId(Rider->GetController()), EUnchangedReaction::Elevator, NAME_None);
+			}
+		}
+	}
+
+	if (--ChimesLeft > 0)
+	{
+		GetWorldTimerManager().SetTimer(ChimeTimer, this, &AUnchangedElevatorCabin::Chime, ChimeGapSeconds, false);
+	}
+	else
+	{
+		GetWorldTimerManager().SetTimer(StepTimer, this, &AUnchangedElevatorCabin::BeginOpening, 0.5f, false);
+	}
+}
+
+void AUnchangedElevatorCabin::BeginOpening()
+{
+	State = EState::Opening;
+}
+
+void AUnchangedElevatorCabin::HoldExpired()
+{
+	// nobody pressed anything after the second chime: the doors shut and open again properly
+	if (!IsWarningPending() || GatherPawnsInside().IsEmpty())
+	{
+		return;
+	}
+	Destination = this;
+	DestinationFloor = FloorNumber;
+	BeginClosing();
+}
+
+void AUnchangedElevatorCabin::UnlightButtons()
+{
+	for (AUnchangedElevatorButton* Button : Buttons)
+	{
+		if (Button)
+		{
+			Button->SetLit(false);
+		}
+	}
+	for (AUnchangedElevatorButton* Button : { OpenButton.Get(), CloseButton.Get() })
+	{
+		if (Button)
+		{
+			Button->SetLit(false);
+		}
+	}
+}
+
+void AUnchangedElevatorCabin::WatchRiders()
+{
+	UUnchangedDeliverySubsystem* Delivery = GetDelivery();
+	for (int32 i = Riders.Num() - 1; i >= 0; --i)
+	{
+		APawn* Pawn = Riders[i].Get();
+		if (!Pawn)
+		{
+			Riders.RemoveAt(i);
+			continue;
+		}
+		if (IsInside(Pawn->GetActorLocation()))
+		{
+			continue;
+		}
+
+		Riders.RemoveAt(i);
+		if (Delivery)
+		{
+			Delivery->StepOutOfElevator(UUnchangedDeliverySubsystem::GetPlayerId(Pawn->GetController()), FloorNumber, ArrivalChimes);
+		}
+	}
+}
+
+void AUnchangedElevatorCabin::Tick(float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+
+	// from the day the elevator is out, every car is shut and taped, the lobby's too: the way up is the stairs.
+	// Never while it is moving or someone stands in it; the day changes with everyone in the lobby
+	if (const bool bShould = ShouldBeSealed(); bShould != bSealed)
+	{
+		bool bOccupied = Riders.Num() > 0;
+		for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It && !bOccupied; ++It)
+		{
+			const APawn* Pawn = It->IsValid() ? It->Get()->GetPawn() : nullptr;
+			bOccupied = Pawn && IsInside(Pawn->GetActorLocation());
+		}
+		if (!bShould)
+		{
+			Unseal();
+		}
+		else if (State == EState::Idle && !bOccupied)
+		{
+			Seal();
+		}
+	}
+
+	// a sealed car never moves and never opens
+	if (bSealed)
+	{
+		return;
+	}
+
+	const float Step = DeltaSeconds / DoorSeconds;
+	switch (State)
+	{
+	case EState::Closing:
+		// slipping out while the doors shut is still getting off here
+		WatchRiders();
+
+		// the ride that was asked for does not leave without the one who asked
+		if (bEscort && GatherPawnsInside().IsEmpty())
+		{
+			Destination.Reset();
+			State = EState::Opening;
+			break;
+		}
+
+		// like a real car, the doors give way to whoever stands in them
+		if (IsDoorwayBlocked())
+		{
+			DoorOpen = FMath::Min(1.0f, DoorOpen + Step);
+		}
+		else
+		{
+			DoorOpen = FMath::Max(0.0f, DoorOpen - Step);
+			if (DoorOpen <= 0.0f)
+			{
+				Depart();
+			}
+		}
+		ApplyDoors();
+		break;
+
+	case EState::Opening:
+		DoorOpen = FMath::Min(1.0f, DoorOpen + Step);
+		ApplyDoors();
+		if (DoorOpen >= 1.0f)
+		{
+			State = EState::Idle;
+			if (IsWarningPending())
+			{
+				GetWorldTimerManager().SetTimer(HoldTimer, this, &AUnchangedElevatorCabin::HoldExpired, HoldSeconds, false);
+			}
+		}
+		break;
+
+	case EState::Idle:
+	{
+		WatchRiders();
+
+		const TArray<APawn*> Inside = GatherPawnsInside();
+		InsideSeconds = Inside.IsEmpty() ? 0.0f : InsideSeconds + DeltaSeconds;
+		UUnchangedDeliverySubsystem* Delivery = GetDelivery();
+		if (bEscort)
+		{
+			// The doors stand open on the corridor with nobody in it. One line, and they shut by themselves. The count
+			// only runs while the player is in the car
+			EscortSeconds += Inside.IsEmpty() ? 0.0f : DeltaSeconds;
+			if (!bEscortNoted && EscortSeconds >= 1.5f && Delivery && !Inside.IsEmpty())
+			{
+				bEscortNoted = true;
+				Delivery->ShowFieldNote(UUnchangedDeliverySubsystem::GetPlayerId(Inside[0]->GetController()), LOCTEXT("ElevatorDipped", "칸이 한 번 내려앉았다."));
+			}
+			if (EscortSeconds >= 3.0f && !Inside.IsEmpty())
+			{
+				if (AUnchangedElevatorCabin* Lobby = FindCar(1))
+				{
+					Destination = Lobby;
+					DestinationFloor = 1;
+					BeginClosing();
+				}
+			}
+		}
+		else if (Delivery && InsideSeconds >= 1.5f)
+		{
+			for (const APawn* Pawn : Inside)
+			{
+				Delivery->NoteInElevator(UUnchangedDeliverySubsystem::GetPlayerId(Pawn->GetController()), FloorNumber);
+			}
+		}
+		break;
+	}
+
+	default:
+		break;
+	}
+}
+
+void AUnchangedElevatorCabin::ApplyDoors()
+{
+	const float Offset = LeafWidth * DoorOpen;
+	LeftDoor->SetRelativeLocation(FVector(LeafX, -LeafWidth * 0.5f - Offset, LeafHeight * 0.5f));
+	RightDoor->SetRelativeLocation(FVector(LeafX, LeafWidth * 0.5f + Offset, LeafHeight * 0.5f));
+}
+
+void AUnchangedElevatorCabin::RefreshIndicator(bool bMoving)
+{
+	Indicator->SetText(FText::FromString(bMoving ? TEXT("-") : FString::FromInt(FloorNumber)));
+}
+
+// ---------------------------------------------------------------------------
+
+AUnchangedRecoveredBook::AUnchangedRecoveredBook()
+{
+	SetBox(FVector(24.0f, 17.0f, 4.0f), FLinearColor(0.35f, 0.05f, 0.04f));
+	Label->SetText(FText::GetEmpty());
+	DisplayName = LOCTEXT("BookName", "책");
+}
+
+void AUnchangedRecoveredBook::BeginPlay()
+{
+	Super::BeginPlay();
+
+	if (UUnchangedDeliverySubsystem* Delivery = GetDelivery())
+	{
+		StateHandle = Delivery->OnStateChanged.AddUObject(this, &AUnchangedRecoveredBook::RefreshVisibility);
+	}
+	RefreshVisibility();
+}
+
+void AUnchangedRecoveredBook::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	if (UUnchangedDeliverySubsystem* Delivery = GetDelivery())
+	{
+		Delivery->OnStateChanged.Remove(StateHandle);
+	}
+	Super::EndPlay(EndPlayReason);
+}
+
+bool AUnchangedRecoveredBook::IsInteractable() const
+{
+	const UUnchangedDeliverySubsystem* Delivery = GetDelivery();
+	return Delivery && Delivery->GetBookState() == EUnchangedBookState::Placed;
+}
+
+void AUnchangedRecoveredBook::RefreshVisibility()
+{
+	const bool bVisible = IsInteractable();
+	SetActorHiddenInGame(!bVisible);
+	SetActorEnableCollision(bVisible);
+}
+
+FText AUnchangedRecoveredBook::GetPrompt(const APlayerController* PC) const
+{
+	return LOCTEXT("BookPrompt", "E 줍기");
+}
+
+void AUnchangedRecoveredBook::Interact(EUnchangedInput Input, APlayerController* PC)
+{
+	if (Input == EUnchangedInput::Primary)
+	{
+		if (UUnchangedDeliverySubsystem* Delivery = GetDelivery())
+		{
+			Delivery->CollectBook(UUnchangedDeliverySubsystem::GetPlayerId(PC));
+		}
+	}
+}
+
+// ---------------------------------------------------------------------------
+
+AUnchangedStairDoor::AUnchangedStairDoor()
+{
+	// the actor origin is the hinge, so the door swings from its edge
+	const float Width = 110.0f;
+	SetBox(FVector(8.0f, Width, 210.0f), FLinearColor(0.12f, 0.16f, 0.12f));
+	UsePaintedMetal();
+	Mesh->SetRelativeLocation(FVector(0.0f, Width * 0.5f, 105.0f));
+	DisplayName = LOCTEXT("StairDoorName", "비상구");
+
+	Handle = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Handle"));
+	Handle->SetupAttachment(Root);
+	Handle->SetStaticMesh(Mesh->GetStaticMesh());
+	Handle->SetRelativeLocation(FVector(0.0f, Width - 12.0f, 105.0f));
+	Handle->SetRelativeScale3D(FVector(16.0f, 12.0f, 3.0f) / 100.0f);
+	Handle->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+
+	PrimaryActorTick.bCanEverTick = true;
+	PrimaryActorTick.bStartWithTickEnabled = false;
+}
+
+void AUnchangedStairDoor::SetRepairedArt(UStaticMesh* Leaf, UStaticMesh* Arm)
+{
+	if (!Leaf || !Arm || Art) return;
+	Art = NewObject<UStaticMeshComponent>(this, TEXT("RepairedDoorLeaf"));
+	Art->SetupAttachment(Root);
+	Art->SetStaticMesh(Leaf);
+	Art->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	Art->RegisterComponent();
+	Mesh->SetVisibility(false);
+	Handle->SetVisibility(false);
+	Label->SetVisibility(false);
+	Tags.AddUnique(TEXT("RepairedLobbyDoor"));
+	// This anchor stays on the building while the actor rotates about its hinge.
+	USceneComponent* Anchor = NewObject<USceneComponent>(this, TEXT("CloserFixedAnchor"));
+	Anchor->SetupAttachment(Root);
+	Anchor->SetAbsolute(true, true, true);
+	Anchor->RegisterComponent();
+	Anchor->SetWorldLocation(GetActorTransform().TransformPosition(FVector(-15.0f, 5.5f, 207.5f)));
+	for (const FName Name : { FName(TEXT("CloserArmA")), FName(TEXT("CloserArmB")) })
+	{
+		UStaticMeshComponent* Link = NewObject<UStaticMeshComponent>(this, Name);
+		Link->SetupAttachment(Root);
+		Link->SetStaticMesh(Arm);
+		Link->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Link->RegisterComponent();
+	}
+	UpdateCloser();
+}
+
+void AUnchangedStairDoor::UpdateCloser()
+{
+	if (!Tags.Contains(TEXT("RepairedLobbyDoor"))) return;
+	USceneComponent* Anchor = nullptr;
+	UStaticMeshComponent* Links[2] = { nullptr, nullptr };
+	TInlineComponentArray<USceneComponent*> Parts(this);
+	for (USceneComponent* Part : Parts)
+	{
+		if (Part->GetFName() == TEXT("CloserFixedAnchor")) Anchor = Part;
+		else if (Part->GetFName() == TEXT("CloserArmA")) Links[0] = Cast<UStaticMeshComponent>(Part);
+		else if (Part->GetFName() == TEXT("CloserArmB")) Links[1] = Cast<UStaticMeshComponent>(Part);
+	}
+	if (!Anchor || !Links[0] || !Links[1]) return;
+	const FVector A = GetActorTransform().TransformPosition(FVector(-9.0f, 30.0f, 207.5f));
+	const FVector B = Anchor->GetComponentLocation();
+	const FVector Delta = B - A;
+	const float Distance = FMath::Max(Delta.Size(), 0.01f);
+	const FVector Along = Delta / Distance;
+	const float Reach = (28.0f * 28.0f - 30.0f * 30.0f + Distance * Distance) / (2.0f * Distance);
+	const float Offset = FMath::Sqrt(FMath::Max(0.0f, 28.0f * 28.0f - Reach * Reach));
+	const FVector Joint = A + Reach * Along - Offset * FVector(-Along.Y, Along.X, 0.0f);
+	const FVector Points[3] = { A, Joint, B };
+	for (int32 i = 0; i < 2; ++i)
+	{
+		const FVector Span = Points[i + 1] - Points[i];
+		Links[i]->SetWorldLocationAndRotation(Points[i], Span.Rotation());
+		Links[i]->SetWorldScale3D(FVector(Span.Size() / 100.0f, 1.0f, 1.0f));
+	}
+}
+
+#if WITH_EDITOR
+// Local asset regression check: operates only on the tagged test door and never
+// changes delivery/save state or unlocks any other door.
+static FAutoConsoleCommandWithWorldAndArgs GDoorRepairQA(
+	TEXT("Unchanged.DoorRepairQA"), TEXT("Unchanged.DoorRepairQA open|close: test the repaired lobby door without changing progress"),
+	FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* World)
+	{
+		if (!World || !World->IsGameWorld() || Args.Num() != 1) return;
+		for (TActorIterator<AUnchangedStairDoor> It(World); It; ++It)
+		{
+			if (!It->Tags.Contains(TEXT("RepairedLobbyDoor"))) continue;
+			if (Args[0] == TEXT("close")) It->Close();
+			else if (Args[0] == TEXT("open"))
+			{
+				if (APawn* Player = UGameplayStatics::GetPlayerPawn(World, 0))
+				{
+					const FVector From = Player->GetActorLocation();
+					It->Open(&From);
+				}
+			}
+		}
+	}));
+#endif
+
+FText AUnchangedStairDoor::GetPrompt(const APlayerController* PC) const
+{
+	return LOCTEXT("StairDoorPrompt", "E 문 열기");
+}
+
+void AUnchangedStairDoor::Interact(EUnchangedInput Input, APlayerController* PC)
+{
+	if (Input != EUnchangedInput::Primary)
+	{
+		return;
+	}
+
+	if (bUnlocked)
+	{
+		const APawn* Pusher = PC ? PC->GetPawn() : nullptr;
+		const FVector From = Pusher ? Pusher->GetActorLocation() : FVector::ZeroVector;
+		Open(Pusher ? &From : nullptr);
+	}
+	else if (const UUnchangedDeliverySubsystem* Delivery = GetDelivery())
+	{
+		Delivery->ShowFieldNote(UUnchangedDeliverySubsystem::GetPlayerId(PC), LOCTEXT("StairDoorLocked", "잠겨 있다."));
+	}
+}
+
+void AUnchangedStairDoor::Open(const FVector* From)
+{
+	if (bOpen)
+	{
+		return;
+	}
+	bOpen = true;
+	ClosedYaw = GetActorRotation().Yaw;
+	if (From)
+	{
+		// the leaf lies along the actor's Y from the hinge; a positive turn carries it toward -X, away from someone standing on +X
+		const float Side = FVector::DotProduct(*From - GetActorLocation(), GetActorForwardVector());
+		// The repaired fire door has a rebate and opens into the stair foyer from either side.
+		SwingYaw = Tags.Contains(TEXT("RepairedLobbyDoor")) ? -FMath::Abs(SwingYaw) : FMath::Abs(SwingYaw) * (Side >= 0.0f ? 1.0f : -1.0f);
+		if (USoundBase* Push = LoadObject<USoundBase>(nullptr, TEXT("/Game/Unchanged/Audio/SW_StairDoor.SW_StairDoor")))
+		{
+			UGameplayStatics::PlaySoundAtLocation(this, Push, GetActorLocation() + FVector(0.0f, 0.0f, 105.0f));
+		}
+	}
+	// Pushed by hand, the leaf stays solid as it swings and where it rests, and its closer shuts it once the way is clear.
+	// Opened with nobody pushing (the scripted run opens every door at once and walks through them all day), it is
+	// propped: out of the way and left open
+	bPropped = From == nullptr;
+	bClosing = false;
+	AwayTime = 0.0f;
+	if (bPropped)
+	{
+		SetActorEnableCollision(false);
+	}
+	SetActorTickEnabled(true);
+}
+
+void AUnchangedStairDoor::Close()
+{
+	if (!bOpen)
+	{
+		return;
+	}
+	// nobody is there to see it: the day changes with the player in the lobby, behind a black screen
+	bOpen = false;
+	bClosing = false;
+	Swung = 0.0f;
+	SetActorRotation(FRotator(0.0f, ClosedYaw, 0.0f));
+	UpdateCloser();
+	SetActorEnableCollision(true);
+	SetActorTickEnabled(false);
+}
+
+void AUnchangedStairDoor::Tick(float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+
+	if (bClosing)
+	{
+		Swung = FMath::Max(Swung - 1.2f * DeltaSeconds, 0.0f);
+		SetActorRotation(FRotator(0.0f, ClosedYaw + SwingYaw * Swung, 0.0f));
+	UpdateCloser();
+		if (Swung <= 0.0f)
+		{
+			bOpen = false;
+			bClosing = false;
+			SetActorTickEnabled(false);
+		}
+		return;
+	}
+
+	Swung = FMath::Min(Swung + 2.0f * DeltaSeconds, 1.0f);
+	SetActorRotation(FRotator(0.0f, ClosedYaw + SwingYaw * Swung, 0.0f));
+	UpdateCloser();
+	if (Swung < 1.0f)
+	{
+		return;
+	}
+	if (bPropped)
+	{
+		SetActorTickEnabled(false);
+		return;
+	}
+
+	// A door closer, as every stair door has: once whoever came through has gone a few steps, it swings shut by itself.
+	// Measured from the middle of the doorway, so standing in it holds the door
+	const FVector Doorway = GetActorLocation() + FRotator(0.0f, ClosedYaw, 0.0f).RotateVector(FVector(0.0f, 55.0f, 0.0f));
+	const APawn* Player = UGameplayStatics::GetPlayerPawn(this, 0);
+	const bool bAway = !Player || FVector::Dist2D(Player->GetActorLocation(), Doorway) > 220.0f || FMath::Abs(Player->GetActorLocation().Z - Doorway.Z) > 250.0f;
+	AwayTime = bAway ? AwayTime + DeltaSeconds : 0.0f;
+	if (AwayTime > 1.5f)
+	{
+		bClosing = true;
+		if (USoundBase* Push = LoadObject<USoundBase>(nullptr, TEXT("/Game/Unchanged/Audio/SW_StairDoor.SW_StairDoor")))
+		{
+			UGameplayStatics::PlaySoundAtLocation(this, Push, GetActorLocation() + FVector(0.0f, 0.0f, 105.0f), 0.6f);
+		}
+	}
+}
+
+AUnchangedExitDoor::AUnchangedExitDoor()
+{
+	SetBox(FVector(10.0f, 180.0f, 225.0f), FLinearColor(0.12f, 0.16f, 0.12f));
+	PlaceLabel(245.0f, 6.0f, 22.0f);
+	Label->SetText(FText::FromString(TEXT("EXIT")));
+	ArtPath = TEXT("/Game/Unchanged/Art/LobbyTripoReview/Meshes/SM_LobbyEntrance_Approved");
+	DisplayName = LOCTEXT("ExitName", "현관");
+}
+
+FText AUnchangedExitDoor::GetPrompt(const APlayerController* PC) const
+{
+	const UUnchangedDeliverySubsystem* Delivery = GetDelivery();
+	return Delivery && Delivery->GetStage() == EUnchangedStage::DayDone
+		? LOCTEXT("ExitPromptDay", "E 퇴근하기")
+		: LOCTEXT("ExitPrompt", "E 밖으로 나가기");
+}
+
+void AUnchangedExitDoor::Interact(EUnchangedInput Input, APlayerController* PC)
+{
+	if (Input == EUnchangedInput::Primary)
+	{
+		if (UUnchangedDeliverySubsystem* Delivery = GetDelivery())
+		{
+			Delivery->TryExit(UUnchangedDeliverySubsystem::GetPlayerId(PC));
+		}
+	}
+}
+
+#undef LOCTEXT_NAMESPACE
