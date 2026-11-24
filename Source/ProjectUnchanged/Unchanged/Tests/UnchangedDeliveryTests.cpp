@@ -1574,4 +1574,38 @@ bool FUnchangedStairsTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FUnchangedDoubleChimeRetryTest, "ProjectUnchanged.Delivery.DoubleChimeRetry",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FUnchangedDoubleChimeRetryTest::RunTest(const FString& Parameters)
+{
+	FTestWorld TestWorld;
+	UUnchangedDeliverySubsystem* D = TestWorld.Delivery();
+	if (!TestNotNull(TEXT("subsystem exists in game world"), D))
+	{
+		return false;
+	}
+
+	// from day 3 the car rings twice once a day, on the first or the second arrival at the day's floor. With the chance
+	// at nothing, it is always the second
+	FinishDay1(D);
+	FinishDay2(D);
+	TestEqual(TEXT("day 3 reached"), D->GetCurrentDay(), 3);
+	D->SetDoubleChimeChance(0.0f);
+	TestEqual(TEXT("first arrival rings once"), D->ArriveByElevator(3), 1);
+	TestEqual(TEXT("second arrival rings twice"), D->ArriveByElevator(3), 2);
+	TestEqual(TEXT("only once a day"), D->ArriveByElevator(3), 1);
+	TestNotEqual(TEXT("a save is the morning: today's ring is not in it"), D->MakeSave(P1).DoubleChimeDay, 3);
+
+	// the last flower goes, and the day is started over: it rings the way a fresh day does
+	D->DebugSetFlowers(1);
+	D->KnockDoor(P1, Door301);
+	TestTrue(TEXT("the last flower ends the day"), D->GetStage() == EUnchangedStage::Failed);
+	D->RetryDay(P1);
+	TestEqual(TEXT("still day 3"), D->GetCurrentDay(), 3);
+	TestEqual(TEXT("retried day: first arrival rings once"), D->ArriveByElevator(3), 1);
+	TestEqual(TEXT("retried day: second arrival rings twice again"), D->ArriveByElevator(3), 2);
+	return true;
+}
+
 #endif

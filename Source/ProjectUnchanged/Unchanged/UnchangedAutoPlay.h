@@ -59,6 +59,16 @@ protected:
 	void Goto(float X, float Y);
 	/** Up the central stairs one storey, from the door side to the next level's walkway */
 	void ClimbCentralFlight();
+	/** A console command run as a step of its own */
+	void Console(const FString& Command);
+	/** Presses and lets go of a real key */
+	void TapKey(const TCHAR* Key);
+	/** Moves the pawn straight to a point, no walking, then waits After seconds */
+	void Teleport(const FVector& At, float After = 0.0f);
+	/** Stands the pawn at (X, Y) on the deck at Deck */
+	void StandOn(float X, float Y, float Deck, float After = 0.5f);
+	/** Saves a still; see EStep::Shot */
+	void ShotStep(const FString& Name, int32 Floor = 0, FName Record = NAME_None, float After = 0.0f);
 	void Look(float X, float Y, float Z);
 	void Press(EUnchangedInput Input, float After = 0.7f);
 	void Wait(float Seconds);
@@ -277,6 +287,24 @@ protected:
 
 	/** How long the run has stood still for the current blackout */
 	float BlackoutWait = 0.0f;
+
+	/** Walking up and down before prints that cannot be got round (floors 7 and 8): since when, between which two
+	 *  points, which way now, and the step it was first logged and given up on */
+	double PaceHeldSince = -1.0;
+	FVector PaceNear = FVector::ZeroVector;
+	FVector PaceFar = FVector::ZeroVector;
+	bool bPaceToFar = false;
+	int32 PaceNowhereAt = -1;
+	bool bPaceGaveUp = false;
+
+	/** A press on a tablet row: the step its list was last turned for and when, and the step its picture was saved for */
+	int32 PressTurnedAt = -1;
+	float PressTurnedTime = 0.0f;
+	int32 PressShotAt = -1;
+
+	/** A record dragged in the tablet: when its list was turned, and the step its picture was saved for */
+	float DragTurnedTime = -1.0f;
+	int32 DragShotAt = -1;
 
 	TArray<float> FrameMs;
 	float FrameWindow = 0.0f;

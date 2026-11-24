@@ -613,6 +613,9 @@ protected:
 	void StartNextDay(const FString& PlayerId);
 
 	/** Everything that only lasts a day: knocks, lights, blackouts, stairs. Shared by a new day and a retried one */
+	/** Everyone standing on that floor now */
+	TArray<FString> GetPlayersOn(FName FloorId) const;
+
 	void ResetDayState();
 
 	/** Begins the current day in the lobby: the company's message, the fade and the move to the start */
@@ -899,7 +902,7 @@ protected:
 
 	/** Day the elevator already rang twice; it only does so once a day */
 	int32 DoubleChimeDay = 0;
-	/** arrivals at the day's floor so far today, for the double chime; not saved (a reload starts the day's count again) */
+	/** arrivals at the day's floor so far today, for the double chime; not saved, and cleared with the day's state */
 	int32 ChimeArrivalDay = 0;
 	int32 ChimeArrivals = 0;
 

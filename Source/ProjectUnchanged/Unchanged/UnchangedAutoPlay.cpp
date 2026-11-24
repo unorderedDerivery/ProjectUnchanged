@@ -120,6 +120,61 @@ AUnchangedPlayerController* UUnchangedAutoPlay::GetPlayer() const
 	return Cast<AUnchangedPlayerController>(GetOwner());
 }
 
+void UUnchangedAutoPlay::Teleport(const FVector& At, float After)
+{
+	FStep Step;
+	Step.Type = EStep::Teleport;
+	Step.Target = At;
+	Steps.Add(Step);
+	if (After > 0.0f)
+	{
+		Wait(After);
+	}
+}
+
+void UUnchangedAutoPlay::StandOn(float X, float Y, float Deck, float After)
+{
+	// the capsule's middle stands about 92 above the deck it is on
+	Teleport(FVector(X, Y, Deck + 92.0f), After);
+}
+
+void UUnchangedAutoPlay::ShotStep(const FString& Name, int32 Floor, FName Record, float After)
+{
+	// a still saved as Saved/Shots/<Name>.png; Floor other than 0 keeps the HUD in it, Record opens that record first
+	FStep Step;
+	Step.Type = EStep::Shot;
+	Step.Sentence = Name;
+	Step.Floor = Floor;
+	Step.DoorId = Record;
+	Steps.Add(Step);
+	if (After > 0.0f)
+	{
+		Wait(After);
+	}
+}
+
+void UUnchangedAutoPlay::TapKey(const TCHAR* Key)
+{
+	// a real key, down and up, through the player's own input
+	FStep Step;
+	Step.Type = EStep::Key;
+	Step.Sentence = Key;
+	Step.Floor = 1;
+	Steps.Add(Step);
+	Wait(0.15f);
+	Step.Floor = 0;
+	Steps.Add(Step);
+	Wait(0.6f);
+}
+
+void UUnchangedAutoPlay::Console(const FString& Command)
+{
+	FStep Step;
+	Step.Type = EStep::Console;
+	Step.Sentence = Command;
+	Steps.Add(Step);
+}
+
 void UUnchangedAutoPlay::ClimbCentralFlight()
 {
 	// the central flight of one storey, from the door side up to the next level's walkway
@@ -1013,13 +1068,6 @@ void UUnchangedAutoPlay::BuildClear()
 	// game's own judgement knows about the run; a day that is walked is judged as it always is
 	const TArray<FStep> Route = MoveTemp(Steps);
 	Steps.Reset();
-	const auto Run = [this](const FString& Command)
-	{
-		FStep Step;
-		Step.Type = EStep::Console;
-		Step.Sentence = Command;
-		Steps.Add(Step);
-	};
 	// the day the game is on when the route gets here
 	int32 Today = 1;
 	const auto SkipTo = [&](int32 Day)
@@ -1032,7 +1080,7 @@ void UUnchangedAutoPlay::BuildClear()
 		{
 			Wait(1.5f);
 		}
-		Run(FString::Printf(TEXT("Unchanged.Day %d"), Day));
+		Console(FString::Printf(TEXT("Unchanged.Day %d"), Day));
 		// the black screen between days, as after walking out of the front door
 		Wait(5.5f);
 		Today = Day;
@@ -1058,7 +1106,7 @@ void UUnchangedAutoPlay::BuildClear()
 	if (!Floors.Contains(ClearFloorOfDay(ClearLastDay)))
 	{
 		SkipTo(ClearLastDay);
-		Run(TEXT("Unchanged.FinishDay"));
+		Console(TEXT("Unchanged.FinishDay"));
 		Wait(2.0f);
 		Check(EUnchangedStage::AllDelivered);
 		Goto(300.0f, 250.0f);
@@ -1422,21 +1470,6 @@ void UUnchangedAutoPlay::BuildMirrorQa(bool bDeep, bool bWave)
 {
 	// not a route through the game: the water and what it shows, one thing after another, for a recording.
 	// Each floor is its own clip (qamirror: floor 5 on its second day, qamirror6: floor 6 on its second day)
-	const auto Run = [this](const TCHAR* Command)
-	{
-		FStep Step;
-		Step.Type = EStep::Console;
-		Step.Sentence = Command;
-		Steps.Add(Step);
-	};
-	const auto Jump = [this](float X, float Y, float Deck)
-	{
-		FStep Step;
-		Step.Type = EStep::Teleport;
-		Step.Target = FVector(X, Y, Deck + 92.0f);
-		Steps.Add(Step);
-		Wait(0.5f);
-	};
 	const float Deck5 = Floor5;
 	const float Deck6 = Floor6;
 
@@ -1445,10 +1478,10 @@ void UUnchangedAutoPlay::BuildMirrorQa(bool bDeep, bool bWave)
 		// Only the swell, seen from behind the walker and a little to one side, so the walker is not in front of it.
 		// The first is stood in: the water runs back 25 s after the floor is stepped onto, the crest sets off 5 s later
 		// from the west end and reaches the middle of the bar 6 s after that
-		Run(TEXT("Unchanged.Day 7"));
+		Console(TEXT("Unchanged.Day 7"));
 		Wait(4.0f);
 		// (the water gathers to the middle of the bar and the swell spreads from it both ways: stood in nine metres west of the middle)
-		Jump(700.0f, 40.0f, Deck5);
+		StandOn(700.0f, 40.0f, Deck5);
 		Look(1600.0f, -60.0f, Deck5 + 50.0f);
 		Wait(0.5f);
 		CycleView(20.0f);
@@ -1457,14 +1490,14 @@ void UUnchangedAutoPlay::BuildMirrorQa(bool bDeep, bool bWave)
 		// stepped out of: into the dead end at the north-west tip, looking back at the wing it comes down
 		CycleView(0.3f);
 		CycleView(0.3f);
-		Jump(1420.0f, -360.0f, Deck5);
+		StandOn(1420.0f, -360.0f, Deck5);
 		Look(1640.0f, 0.0f, Deck5 + 60.0f);
 		Wait(0.5f);
 		CycleView(20.0f);
 		Wait(22.5f);
 		CycleView(0.3f);
 		CycleView(0.3f);
-		Jump(520.0f, 1500.0f, Deck5);
+		StandOn(520.0f, 1500.0f, Deck5);
 		Look(100.0f, 1480.0f, Deck5 + 60.0f);
 		Wait(0.5f);
 		CycleView(20.0f);
@@ -1474,11 +1507,11 @@ void UUnchangedAutoPlay::BuildMirrorQa(bool bDeep, bool bWave)
 
 	if (!bDeep)
 	{
-		Run(TEXT("Unchanged.Day 8"));
+		Console(TEXT("Unchanged.Day 8"));
 		Wait(4.0f);
 
 		// the walker in the water, in first person and from behind, standing and wading
-		Jump(1900.0f, 0.0f, Deck5);
+		StandOn(1900.0f, 0.0f, Deck5);
 		Look(1760.0f, 0.0f, Deck5);
 		Wait(2.0f);
 		CycleView(3.0f);
@@ -1490,7 +1523,7 @@ void UUnchangedAutoPlay::BuildMirrorQa(bool bDeep, bool bWave)
 		CycleView(0.3f);
 
 		// the board on the wall, then the same board in the water under it: standing still, the water offers it to be read
-		Jump(1000.0f, -60.0f, Deck5);
+		StandOn(1000.0f, -60.0f, Deck5);
 		Look(1000.0f, 98.0f, Deck5 + 160.0f);
 		Wait(2.5f);
 		Look(1000.0f, 30.0f, Deck5 + 8.0f);
@@ -1502,37 +1535,37 @@ void UUnchangedAutoPlay::BuildMirrorQa(bool bDeep, bool bWave)
 		Wait(18.0f);
 
 		// water coming out from under a door
-		Jump(560.0f, 1500.0f, Deck5);
+		StandOn(560.0f, 1500.0f, Deck5);
 		Look(798.0f, 1500.0f, Deck5 + 10.0f);
 		Wait(13.0f);
 
 		// two flats have changed places: the plate on the wall, then the number the water shows under it
 		// from far enough back that the plate's place in the water is in front of the feet, not under the door
-		Jump(100.0f, -1230.0f, Deck5);
+		StandOn(100.0f, -1230.0f, Deck5);
 		Look(100.0f, -1598.0f, Deck5 + 180.0f);
 		Wait(3.0f);
 		Look(100.0f, -1400.0f, Deck5 + 8.0f);
 		Wait(5.0f);
 
 		// the second swell, from out of its way: the elevator hall, looking up the bar
-		Jump(1420.0f, -300.0f, Deck5);
+		StandOn(1420.0f, -300.0f, Deck5);
 		Look(1640.0f, 0.0f, Deck5 + 40.0f);
 		Wait(22.0f);
 		return;
 	}
 
-	Run(TEXT("Unchanged.Day 10"));
+	Console(TEXT("Unchanged.Day 10"));
 	Wait(4.0f);
 
 	// a pair of sheets side by side: both on the wall, one of them in the water
-	Jump(2330.0f, -40.0f, Deck6);
+	StandOn(2330.0f, -40.0f, Deck6);
 	Look(2330.0f, 98.0f, Deck6 + 140.0f);
 	Wait(2.5f);
 	Look(2330.0f, 40.0f, Deck6 + 40.0f);
 	Wait(4.5f);
 
 	// the two boards: only the office's own is in the water
-	Jump(890.0f, -50.0f, Deck6);
+	StandOn(890.0f, -50.0f, Deck6);
 	Look(890.0f, 98.0f, Deck6 + 160.0f);
 	Wait(2.5f);
 	Look(890.0f, 30.0f, Deck6 + 40.0f);
@@ -1540,7 +1573,7 @@ void UUnchangedAutoPlay::BuildMirrorQa(bool bDeep, bool bWave)
 
 	// The reflection leaves its place 35 s after the floor is stepped onto and is back 8 s later, then again every 45 s.
 	// First from in front, a little above; the front view turns the walker's own look over, so looking up puts the camera above
-	Jump(2000.0f, 0.0f, Deck6);
+	StandOn(2000.0f, 0.0f, Deck6);
 	Look(2600.0f, 0.0f, Deck6 + 330.0f);
 	Wait(0.5f);
 	CycleView(0.3f);
@@ -1558,24 +1591,6 @@ void UUnchangedAutoPlay::BuildFlowerQa()
 	// Floor 6 on its second day: the flower on 604's shelf from down the corridor and from beside it, the water under
 	// it, what the door and the flower each offer, taking it, and the two sheets by the stairs that tell of it.
 	// Stills in Saved/Shots/flower_*.png
-	const auto Jump = [this](float X, float Y)
-	{
-		FStep Step;
-		Step.Type = EStep::Teleport;
-		Step.Target = FVector(X, Y, Floor6 + 92.0f);
-		Steps.Add(Step);
-		Wait(0.5f);
-	};
-	const auto Shot = [this](const TCHAR* Name, const TCHAR* Record = nullptr)
-	{
-		FStep Step;
-		Step.Type = EStep::Shot;
-		Step.Sentence = Name;
-		Step.Floor = 1;
-		Step.DoorId = Record ? FName(Record) : FName();
-		Steps.Add(Step);
-		Wait(1.2f);
-	};
 
 	FStep Day;
 	Day.Type = EStep::Console;
@@ -1583,41 +1598,41 @@ void UUnchangedAutoPlay::BuildFlowerQa()
 	Steps.Add(Day);
 	Wait(4.0f);
 
-	Jump(480.0f, -1530.0f);
+	StandOn(480.0f, -1530.0f, Floor6);
 	Look(790.0f, -1545.0f, Floor6 + 105.0f);
 	Wait(2.0f);
-	Shot(TEXT("flower_1_from_corridor"));
+	ShotStep(TEXT("flower_1_from_corridor"), 1, NAME_None, 1.2f);
 
-	Jump(700.0f, -1560.0f);
+	StandOn(700.0f, -1560.0f, Floor6);
 	Look(782.0f, -1596.5f, Floor6 + 109.5f);
 	Wait(1.5f);
-	Shot(TEXT("flower_2_aimed_at_flower"));
+	ShotStep(TEXT("flower_2_aimed_at_flower"), 1, NAME_None, 1.2f);
 	Look(798.0f, -1500.0f, Floor6 + 110.0f);
 	Wait(1.0f);
-	Shot(TEXT("flower_3_aimed_at_door"));
+	ShotStep(TEXT("flower_3_aimed_at_door"), 1, NAME_None, 1.2f);
 	// the water under the shelf: the shelf is in it and the flower is not
-	Jump(640.0f, -1560.0f);
+	StandOn(640.0f, -1560.0f, Floor6);
 	Look(770.0f, -1585.0f, Floor6 + 5.0f);
 	Wait(4.0f);
-	Shot(TEXT("flower_4_water_under_shelf"));
+	ShotStep(TEXT("flower_4_water_under_shelf"), 1, NAME_None, 1.2f);
 
-	Jump(700.0f, -1560.0f);
+	StandOn(700.0f, -1560.0f, Floor6);
 	Look(782.0f, -1596.5f, Floor6 + 109.5f);
 	Wait(1.5f);
 	Press(EUnchangedInput::Primary, 2.5f);
-	Shot(TEXT("flower_5_taken"));
+	ShotStep(TEXT("flower_5_taken"), 1, NAME_None, 1.2f);
 
 	// (taken twice: the still asked for in the tick a sheet is first opened catches it before its lines are wrapped,
 	// one line short; the second, a moment later, is the one that is kept)
-	Shot(TEXT("flower_6_memo_real"), TEXT("EV-6-N5"));
-	Shot(TEXT("flower_6_memo_real"), TEXT("EV-6-N5"));
-	Shot(TEXT("flower_7_memo_copy"), TEXT("EV-6-N5B"));
+	ShotStep(TEXT("flower_6_memo_real"), 1, TEXT("EV-6-N5"), 1.2f);
+	ShotStep(TEXT("flower_6_memo_real"), 1, TEXT("EV-6-N5"), 1.2f);
+	ShotStep(TEXT("flower_7_memo_copy"), 1, TEXT("EV-6-N5B"), 1.2f);
 
 	// the four reports whose harm was reworded on 2026-11-18, read as the player reads them
-	Shot(TEXT("report_1_EV-4-N4"), TEXT("EV-4-N4"));
-	Shot(TEXT("report_2_EV-5-N2"), TEXT("EV-5-N2"));
-	Shot(TEXT("report_3_EV-5-C4"), TEXT("EV-5-C4"));
-	Shot(TEXT("report_4_EV-6-C1"), TEXT("EV-6-C1"));
+	ShotStep(TEXT("report_1_EV-4-N4"), 1, TEXT("EV-4-N4"), 1.2f);
+	ShotStep(TEXT("report_2_EV-5-N2"), 1, TEXT("EV-5-N2"), 1.2f);
+	ShotStep(TEXT("report_3_EV-5-C4"), 1, TEXT("EV-5-C4"), 1.2f);
+	ShotStep(TEXT("report_4_EV-6-C1"), 1, TEXT("EV-6-C1"), 1.2f);
 }
 
 void UUnchangedAutoPlay::BuildFloor2LookQa()
@@ -1625,24 +1640,6 @@ void UUnchangedAutoPlay::BuildFloor2LookQa()
 	// Floor 2 after its finish pass, on day 2: whether 202's light under the door still stands out in the brighter
 	// corridor (rule 3), the memo beside it on the wall and as it reads, and the pair of shoes at 203.
 	// Stills in Saved/Shots/f2_*.png
-	const auto Jump = [this](float X, float Y)
-	{
-		FStep Step;
-		Step.Type = EStep::Teleport;
-		Step.Target = FVector(X, Y, Floor2 + 92.0f);
-		Steps.Add(Step);
-		Wait(0.5f);
-	};
-	const auto Shot = [this](const TCHAR* Name, const TCHAR* Record = nullptr)
-	{
-		FStep Step;
-		Step.Type = EStep::Shot;
-		Step.Sentence = Name;
-		Step.Floor = 1;
-		Step.DoorId = Record ? FName(Record) : FName();
-		Steps.Add(Step);
-		Wait(1.2f);
-	};
 
 	FStep Day;
 	Day.Type = EStep::Console;
@@ -1651,24 +1648,24 @@ void UUnchangedAutoPlay::BuildFloor2LookQa()
 	Wait(4.0f);
 
 	// the corridors as a whole: the bar from the elevator hall, and the west wing end to end
-	Jump(1500.0f, -60.0f);
+	StandOn(1500.0f, -60.0f, Floor2);
 	Look(0.0f, -60.0f, Floor2 + 150.0f);
 	Wait(2.0f);
-	Shot(TEXT("f2_0a_bar"));
-	Jump(100.0f, -1350.0f);
+	ShotStep(TEXT("f2_0a_bar"), 1, NAME_None, 1.2f);
+	StandOn(100.0f, -1350.0f, Floor2);
 	Look(100.0f, 1500.0f, Floor2 + 150.0f);
 	Wait(2.0f);
-	Shot(TEXT("f2_0b_west_wing"));
+	ShotStep(TEXT("f2_0b_west_wing"), 1, NAME_None, 1.2f);
 
 	// 202 before the knock, from the turn of the corridor and from near
-	Jump(150.0f, 1500.0f);
+	StandOn(150.0f, 1500.0f, Floor2);
 	Look(798.0f, 1500.0f, Floor2 + 60.0f);
 	Wait(2.0f);
-	Shot(TEXT("f2_1_202_unlit_far"));
-	Jump(560.0f, 1500.0f);
+	ShotStep(TEXT("f2_1_202_unlit_far"), 1, NAME_None, 1.2f);
+	StandOn(560.0f, 1500.0f, Floor2);
 	Look(798.0f, 1500.0f, Floor2 + 40.0f);
 	Wait(1.0f);
-	Shot(TEXT("f2_2_202_unlit_near"));
+	ShotStep(TEXT("f2_2_202_unlit_near"), 1, NAME_None, 1.2f);
 
 	// two knocks light it. The light also comes and goes on its own rhythm, and knocks while it is already on light
 	// nothing new: wait for it to go out first
@@ -1684,30 +1681,62 @@ void UUnchangedAutoPlay::BuildFloor2LookQa()
 	Press(EUnchangedInput::Knock, 1.5f);
 	Look(798.0f, 1500.0f, Floor2 + 40.0f);
 	Wait(1.0f);
-	Shot(TEXT("f2_3_202_lit_near"));
-	Jump(150.0f, 1500.0f);
+	ShotStep(TEXT("f2_3_202_lit_near"), 1, NAME_None, 1.2f);
+	StandOn(150.0f, 1500.0f, Floor2);
 	Look(798.0f, 1500.0f, Floor2 + 60.0f);
 	Wait(1.5f);
-	Shot(TEXT("f2_4_202_lit_far"));
+	ShotStep(TEXT("f2_4_202_lit_far"), 1, NAME_None, 1.2f);
 
 	// the memo beside 202 on the wall, then opened
-	Jump(650.0f, 1430.0f);
+	StandOn(650.0f, 1430.0f, Floor2);
 	Look(650.0f, 1598.0f, Floor2 + 140.0f);
 	Wait(1.5f);
-	Shot(TEXT("f2_5_memo_wall"));
-	Shot(TEXT("f2_6_memo_read"), TEXT("EV-2-N2"));
-	Shot(TEXT("f2_6_memo_read"), TEXT("EV-2-N2"));
+	ShotStep(TEXT("f2_5_memo_wall"), 1, NAME_None, 1.2f);
+	ShotStep(TEXT("f2_6_memo_read"), 1, TEXT("EV-2-N2"), 1.2f);
+	ShotStep(TEXT("f2_6_memo_read"), 1, TEXT("EV-2-N2"), 1.2f);
 	Press(EUnchangedInput::Primary, 0.8f);
 
 	// 203's shoes from the wing and from above
-	Jump(160.0f, 120.0f);
+	StandOn(160.0f, 120.0f, Floor2);
 	Look(20.0f, -60.0f, Floor2 + 5.0f);
 	Wait(1.5f);
-	Shot(TEXT("f2_7_203_shoes"));
-	Jump(150.0f, -68.0f);
+	ShotStep(TEXT("f2_7_203_shoes"), 1, NAME_None, 1.2f);
+	StandOn(150.0f, -68.0f, Floor2);
 	Look(22.0f, -68.0f, Floor2 + 10.0f);
 	Wait(1.0f);
-	Shot(TEXT("f2_8_203_shoes_close"));
+	ShotStep(TEXT("f2_8_203_shoes_close"), 1, NAME_None, 1.2f);
+
+	// the central stair door, unlocked from day 3: opened and shut again by hand, then shut with the worker standing in
+	// its way, where it has to rest against them and only close once they step back
+	Console(TEXT("Unchanged.Day 3"));
+	Wait(4.0f);
+	StandOn(1700.0f, 230.0f, Floor2);
+	Look(1700.0f, 420.0f, Floor2 + 110.0f);
+	Wait(1.0f);
+	Press(EUnchangedInput::Primary, 1.5f);
+	ShotStep(TEXT("f2_9a_door_opened"), 1, NAME_None, 1.2f);
+	// the leaf stands open against the stairwell side, its hinge on the far jamb: aimed at, and pulled shut
+	Look(1752.0f, 455.0f, Floor2 + 110.0f);
+	Wait(0.5f);
+	Press(EUnchangedInput::Primary, 2.0f);
+	Look(1700.0f, 420.0f, Floor2 + 110.0f);
+	Wait(0.5f);
+	ShotStep(TEXT("f2_9b_door_shut_by_hand"), 1, NAME_None, 1.2f);
+	// opened again and left: once its closer starts, the worker steps back into the doorway
+	Press(EUnchangedInput::Primary, 1.5f);
+	// (a step back costs half a second, and the closer starts 1.5 s after the doorway is left: in at the moment it starts)
+	StandOn(1700.0f, 0.0f, Floor2);
+	Wait(1.15f);
+	Teleport(FVector(1700.0f, 400.0f, Floor2 + 92.0f));
+	Wait(0.5f);
+	Look(1700.0f, 600.0f, Floor2 + 110.0f);
+	Wait(2.0f);
+	// stepped straight back out, still facing the stairs: the leaf is where it stopped against the worker
+	Teleport(FVector(1700.0f, 150.0f, Floor2 + 92.0f));
+	ShotStep(TEXT("f2_9c_door_stopped_on_worker"), 1);
+	Wait(0.3f);
+	Wait(3.0f);
+	ShotStep(TEXT("f2_9d_door_closed_after_stepping_back"), 1, NAME_None, 1.2f);
 }
 
 void UUnchangedAutoPlay::BuildSettingsQa()
@@ -1717,27 +1746,6 @@ void UUnchangedAutoPlay::BuildSettingsQa()
 	// after "적용", and the screen the window comes back to when nobody answers.
 	// A bot run neither reads nor writes the settings file (UnchangedSettings::IsKept), so the player's own are as they were.
 	// Stills in Saved/Shots/settings_*.png
-	const auto Shot = [this](const TCHAR* Name)
-	{
-		FStep Step;
-		Step.Type = EStep::Shot;
-		Step.Sentence = Name;
-		Step.Floor = 1;
-		Steps.Add(Step);
-		Wait(1.0f);
-	};
-	const auto Tap = [this](const TCHAR* Key)
-	{
-		FStep Step;
-		Step.Type = EStep::Key;
-		Step.Sentence = Key;
-		Step.Floor = 1;
-		Steps.Add(Step);
-		Wait(0.15f);
-		Step.Floor = 0;
-		Steps.Add(Step);
-		Wait(0.6f);
-	};
 	const auto Settings = [this](int32 Action, int32 Value = 0)
 	{
 		FStep Step;
@@ -1749,37 +1757,37 @@ void UUnchangedAutoPlay::BuildSettingsQa()
 	};
 
 	Wait(3.0f);
-	Tap(TEXT("Escape"));
-	Shot(TEXT("settings_1_menu"));
+	TapKey(TEXT("Escape"));
+	ShotStep(TEXT("settings_1_menu"), 1, NAME_None, 1.0f);
 
 	Settings(0);
-	Shot(TEXT("settings_2_default"));
+	ShotStep(TEXT("settings_2_default"), 1, NAME_None, 1.0f);
 
 	Settings(1, 40);
 	Settings(2, 5);
 	Settings(3, 1);
-	Shot(TEXT("settings_3_changed"));
+	ShotStep(TEXT("settings_3_changed"), 1, NAME_None, 1.0f);
 
 	Settings(2, 1);
-	Shot(TEXT("settings_4_darkest"));
+	ShotStep(TEXT("settings_4_darkest"), 1, NAME_None, 1.0f);
 
 	// back to the picture as it was made, so the list can be read; by now the server has answered or been given up on
 	Settings(7);
 	Wait(3.0f);
-	Shot(TEXT("settings_5_models"));
+	ShotStep(TEXT("settings_5_models"), 1, NAME_None, 1.0f);
 
 	// 2 is a plain window. The run is one already, so nothing moves; the question is asked all the same
 	Settings(4, 2);
 	Settings(5);
-	Shot(TEXT("settings_6_keep_ask"));
+	ShotStep(TEXT("settings_6_keep_ask"), 1, NAME_None, 1.0f);
 
 	// nobody answers: ten real seconds, and the screen is back with its line saying so
 	Wait(11.0f);
-	Shot(TEXT("settings_7_reverted"));
+	ShotStep(TEXT("settings_7_reverted"), 1, NAME_None, 1.0f);
 
 	Settings(7);
 	Settings(6);
-	Tap(TEXT("M"));
+	TapKey(TEXT("M"));
 }
 
 void UUnchangedAutoPlay::BuildShorts13()
@@ -1794,18 +1802,6 @@ void UUnchangedAutoPlay::BuildShorts13()
 		Step.Sentence = FString::Printf(TEXT("Beat:%s"), Name);
 		Steps.Add(Step);
 		Wait(Hold);
-	};
-	const auto Tap = [this](const TCHAR* Key)
-	{
-		FStep Step;
-		Step.Type = EStep::Key;
-		Step.Sentence = Key;
-		Step.Floor = 1;
-		Steps.Add(Step);
-		Wait(0.15f);
-		Step.Floor = 0;
-		Steps.Add(Step);
-		Wait(0.6f);
 	};
 	const auto Hint = [this](int32 Action, const TCHAR* HintId = nullptr)
 	{
@@ -1825,22 +1821,14 @@ void UUnchangedAutoPlay::BuildShorts13()
 		Steps.Add(Step);
 		Wait(0.4f);
 	};
-	const auto Jump = [this](float X, float Y, float Deck)
-	{
-		FStep Step;
-		Step.Type = EStep::Teleport;
-		Step.Target = FVector(X, Y, Deck + 92.0f);
-		Steps.Add(Step);
-		Wait(0.6f);
-	};
 
 	Wait(3.0f);
-	Jump(1300.0f, 0.0f, Floor2);
+	StandOn(1300.0f, 0.0f, Floor2, 0.6f);
 	Look(300.0f, 0.0f, Floor2 + 150.0f);
 	Wait(2.0f);
 
 	// the hint window
-	Tap(TEXT("Escape"));
+	TapKey(TEXT("Escape"));
 	Beat(TEXT("menu"), 4.0f);
 	Hint(0);
 	Beat(TEXT("warning"), 6.0f);
@@ -1860,7 +1848,7 @@ void UUnchangedAutoPlay::BuildShorts13()
 	Beat(TEXT("lost2"), 6.5f);
 	Hint(4);
 	Hint(4);
-	Tap(TEXT("M"));
+	TapKey(TEXT("M"));
 
 	// what it leaves in the notebook
 	OpenTablet(AUnchangedPlayerController::ETabletPage::Notebook, 1.0f);
@@ -1871,7 +1859,7 @@ void UUnchangedAutoPlay::BuildShorts13()
 	Wait(0.8f);
 
 	// the settings screen
-	Tap(TEXT("Escape"));
+	TapKey(TEXT("Escape"));
 	Settings(0);
 	Beat(TEXT("settings"), 6.0f);
 	Settings(1, 70);
@@ -1889,7 +1877,7 @@ void UUnchangedAutoPlay::BuildShorts13()
 	Beat(TEXT("settings_models"), 6.0f);
 	Settings(7);
 	Settings(6);
-	Tap(TEXT("M"));
+	TapKey(TEXT("M"));
 
 	// floor 6, the tenth day: the flower, from down the corridor and from beside it. It is not taken
 	FStep Day;
@@ -1897,7 +1885,7 @@ void UUnchangedAutoPlay::BuildShorts13()
 	Day.Sentence = TEXT("Unchanged.Day 10");
 	Steps.Add(Day);
 	Wait(4.0f);
-	Jump(480.0f, -1530.0f, Floor6);
+	StandOn(480.0f, -1530.0f, Floor6, 0.6f);
 	Look(790.0f, -1545.0f, Floor6 + 105.0f);
 	Beat(TEXT("flower_far"), 7.0f);
 	Goto(660.0f, -1555.0f);
@@ -1916,27 +1904,6 @@ void UUnchangedAutoPlay::BuildHintQa()
 	// the flower up off 604's shelf) the list with that in it, its three steps, and the line it leaves in the notebook.
 	// At the end the line "어디서 막혔는지 모르겠다" a step at a time, and the whole list it opens.
 	// Stills in Saved/Shots/hint_*.png
-	const auto Shot = [this](const TCHAR* Name)
-	{
-		FStep Step;
-		Step.Type = EStep::Shot;
-		Step.Sentence = Name;
-		Step.Floor = 1;
-		Steps.Add(Step);
-		Wait(1.0f);
-	};
-	const auto Tap = [this](const TCHAR* Key)
-	{
-		FStep Step;
-		Step.Type = EStep::Key;
-		Step.Sentence = Key;
-		Step.Floor = 1;
-		Steps.Add(Step);
-		Wait(0.15f);
-		Step.Floor = 0;
-		Steps.Add(Step);
-		Wait(0.6f);
-	};
 	const auto Hint = [this](int32 Action, const TCHAR* HintId = nullptr)
 	{
 		FStep Step;
@@ -1955,62 +1922,59 @@ void UUnchangedAutoPlay::BuildHintQa()
 
 	// in 604's corner of the west wing, an arm's length from its shelf, aiming at the flower at the shelf's far end
 	// (the door at 798, -1500 faces west; AUnchangedShelfFlower::ShelfOffset puts the flower at 782, -1596.5, on the shelf's top)
-	FStep Jump;
-	Jump.Type = EStep::Teleport;
-	Jump.Target = FVector(700.0f, -1560.0f, Floor6 + 92.0f);
-	Steps.Add(Jump);
+	Teleport(FVector(700.0f, -1560.0f, Floor6 + 92.0f));
 	Wait(0.5f);
 	Look(782.0f, -1596.5f, Floor6 + 109.5f);
 	Wait(1.5f);
 
 	// Before anything has been done on this floor. The list is no longer bare (the still keeps its old name): walking in
 	// is enough to meet the rising water and the second red line, and the last line is always there
-	Tap(TEXT("Escape"));
-	Shot(TEXT("hint_1_menu"));
+	TapKey(TEXT("Escape"));
+	ShotStep(TEXT("hint_1_menu"), 1, NAME_None, 1.0f);
 	Hint(0);
-	Shot(TEXT("hint_2_warning"));
+	ShotStep(TEXT("hint_2_warning"), 1, NAME_None, 1.0f);
 	Hint(1);
-	Shot(TEXT("hint_3_list_empty"));
+	ShotStep(TEXT("hint_3_list_empty"), 1, NAME_None, 1.0f);
 	Hint(4);
-	Tap(TEXT("M"));
+	TapKey(TEXT("M"));
 
 	// the flower off the shelf, which costs one of the walker's own, and the window again
 	Press(EUnchangedInput::Primary, 2.5f);
-	Tap(TEXT("Escape"));
+	TapKey(TEXT("Escape"));
 	Hint(0);
 	Hint(1);
-	Shot(TEXT("hint_4_list"));
+	ShotStep(TEXT("hint_4_list"), 1, NAME_None, 1.0f);
 	Hint(2, TEXT("H6_FLOWER"));
-	Shot(TEXT("hint_5_step1"));
+	ShotStep(TEXT("hint_5_step1"), 1, NAME_None, 1.0f);
 	Hint(3);
-	Shot(TEXT("hint_6_step2"));
+	ShotStep(TEXT("hint_6_step2"), 1, NAME_None, 1.0f);
 	Hint(3);
-	Shot(TEXT("hint_7_step3"));
+	ShotStep(TEXT("hint_7_step3"), 1, NAME_None, 1.0f);
 	Hint(4);
-	Shot(TEXT("hint_8_list_after"));
+	ShotStep(TEXT("hint_8_list_after"), 1, NAME_None, 1.0f);
 	Hint(4);
-	Tap(TEXT("M"));
+	TapKey(TEXT("M"));
 
 	// Asking again and again. Every place not opened before asks its warning again; a place opened to its answer has
 	// nothing more to give. (The bot opens places a walker would only see after being hurt at them: the window's own
 	// list is what keeps those back, and the list keeps whatever was once opened)
-	Tap(TEXT("Escape"));
+	TapKey(TEXT("Escape"));
 	Hint(0);
-	Shot(TEXT("hint_10_reopen_no_warning"));
+	ShotStep(TEXT("hint_10_reopen_no_warning"), 1, NAME_None, 1.0f);
 	Hint(2, TEXT("H6_REFLECTION"));
-	Shot(TEXT("hint_11_second_place_warns_again"));
+	ShotStep(TEXT("hint_11_second_place_warns_again"), 1, NAME_None, 1.0f);
 	Hint(1);
-	Shot(TEXT("hint_12_second_step1"));
+	ShotStep(TEXT("hint_12_second_step1"), 1, NAME_None, 1.0f);
 	Hint(3);
 	Hint(4);
 	Hint(2, TEXT("H6_RISE"));
 	Hint(1);
 	Hint(3);
 	Hint(3);
-	Shot(TEXT("hint_13_long_answer"));
+	ShotStep(TEXT("hint_13_long_answer"), 1, NAME_None, 1.0f);
 	Hint(3);
 	Hint(3);
-	Shot(TEXT("hint_14_nothing_more"));
+	ShotStep(TEXT("hint_14_nothing_more"), 1, NAME_None, 1.0f);
 	Hint(4);
 	for (const TCHAR* More : { TEXT("H6_TWOSHELVES"), TEXT("H6_TWO605"), TEXT("H6_TWOLINES"), TEXT("H6_NOLABEL"), TEXT("H6_SHELF"), TEXT("H6_BOARDS"), TEXT("H6_TWINS") })
 	{
@@ -2018,75 +1982,70 @@ void UUnchangedAutoPlay::BuildHintQa()
 		Hint(1);
 		Hint(4);
 	}
-	Shot(TEXT("hint_15_list_full"));
+	ShotStep(TEXT("hint_15_list_full"), 1, NAME_None, 1.0f);
 	Hint(4);
-	Tap(TEXT("M"));
+	TapKey(TEXT("M"));
 
 	// what it all leaves in the notebook
 	OpenTablet(AUnchangedPlayerController::ETabletPage::Notebook, 1.5f);
-	Shot(TEXT("hint_16_notebook"));
+	ShotStep(TEXT("hint_16_notebook"), 1, NAME_None, 1.0f);
 	FStep Close;
 	Close.Type = EStep::CloseTablet;
 	Steps.Add(Close);
 	Wait(0.5f);
 
 	// floor 5, whose longest answer is the one to see the window's height by, and floor 2
-	FStep Down;
-	Down.Type = EStep::Teleport;
-	Down.Target = FVector(1500.0f, 0.0f, Floor5 + 92.0f);
-	Steps.Add(Down);
+	Teleport(FVector(1500.0f, 0.0f, Floor5 + 92.0f));
 	Wait(1.0f);
-	Tap(TEXT("Escape"));
+	TapKey(TEXT("Escape"));
 	Hint(0);
 	Hint(1);
 	Hint(2, TEXT("H5_SURGE"));
 	Hint(3);
 	Hint(3);
-	Shot(TEXT("hint_17_floor5_surge"));
+	ShotStep(TEXT("hint_17_floor5_surge"), 1, NAME_None, 1.0f);
 	Hint(4);
 	Hint(4);
-	Tap(TEXT("M"));
+	TapKey(TEXT("M"));
 
-	Down.Target = FVector(1500.0f, 0.0f, Floor2 + 92.0f);
-	Steps.Add(Down);
+	Teleport(FVector(1500.0f, 0.0f, Floor2 + 92.0f));
 	Wait(1.0f);
-	Tap(TEXT("Escape"));
+	TapKey(TEXT("Escape"));
 	Hint(0);
 	Hint(1);
-	Shot(TEXT("hint_18_floor2_empty"));
+	ShotStep(TEXT("hint_18_floor2_empty"), 1, NAME_None, 1.0f);
 	Hint(2, TEXT("H2_LIT"));
 	Hint(3);
 	Hint(3);
-	Shot(TEXT("hint_19_floor2_lit"));
+	ShotStep(TEXT("hint_19_floor2_lit"), 1, NAME_None, 1.0f);
 	Hint(4);
 	Hint(4);
-	Tap(TEXT("M"));
+	TapKey(TEXT("M"));
 
 	// Back on floor 6 for the line at the foot of the list, "어디서 막혔는지 모르겠다": in the list, then a step at a time
 	// (how many records are still on the walls, where they hang, everything named), then the whole list it leaves behind
-	Down.Target = FVector(700.0f, -1560.0f, Floor6 + 92.0f);
-	Steps.Add(Down);
+	Teleport(FVector(700.0f, -1560.0f, Floor6 + 92.0f));
 	Wait(1.0f);
 	const FString Lost = UnchangedHints::LostId(6).ToString();
-	Tap(TEXT("Escape"));
+	TapKey(TEXT("Escape"));
 	// places were opened here before, so the window comes up on its list; the line itself is new and asks like any new place
 	Hint(0);
-	Shot(TEXT("hint_20_lost_in_list"));
+	ShotStep(TEXT("hint_20_lost_in_list"), 1, NAME_None, 1.0f);
 	Hint(2, *Lost);
 	Hint(1);
-	Shot(TEXT("hint_21_lost_step1"));
+	ShotStep(TEXT("hint_21_lost_step1"), 1, NAME_None, 1.0f);
 	Hint(3);
-	Shot(TEXT("hint_22_lost_step2"));
+	ShotStep(TEXT("hint_22_lost_step2"), 1, NAME_None, 1.0f);
 	Hint(3);
-	Shot(TEXT("hint_23_lost_step3"));
+	ShotStep(TEXT("hint_23_lost_step3"), 1, NAME_None, 1.0f);
 	Hint(4);
-	Shot(TEXT("hint_24_list_all"));
+	ShotStep(TEXT("hint_24_list_all"), 1, NAME_None, 1.0f);
 	Hint(4);
-	Tap(TEXT("M"));
+	TapKey(TEXT("M"));
 
 	// and its own line in the notebook, floor by floor
 	OpenTablet(AUnchangedPlayerController::ETabletPage::Notebook, 1.5f);
-	Shot(TEXT("hint_25_notebook_lost"));
+	ShotStep(TEXT("hint_25_notebook_lost"), 1, NAME_None, 1.0f);
 	Steps.Add(Close);
 	Wait(0.5f);
 }
@@ -2241,18 +2200,11 @@ void UUnchangedAutoPlay::Review(int32 FloorNumber, const TCHAR* First, const TCH
 void UUnchangedAutoPlay::BuildEndingQa()
 {
 	// Not a route: the last day with its round already walked, for a look at how the game ends
-	const auto Run = [this](const TCHAR* Command)
-	{
-		FStep Step;
-		Step.Type = EStep::Console;
-		Step.Sentence = Command;
-		Steps.Add(Step);
-	};
 	// the first day's instructions are read before anything is skipped
 	Wait(5.0f);
-	Run(TEXT("Unchanged.Day 99"));
+	Console(TEXT("Unchanged.Day 99"));
 	Wait(7.0f);
-	Run(TEXT("Unchanged.FinishDay"));
+	Console(TEXT("Unchanged.FinishDay"));
 	Wait(2.0f);
 
 	// the office's notice, and under it the book
@@ -2452,13 +2404,6 @@ void UUnchangedAutoPlay::BuildAlleysQa()
 	// Not a route through the game: day 11 alone, begun at floor 7's stair door. The six doors of the day in the order
 	// the waybills list them, three on floor 7 and three on floor 8, with the north-west stairs between. The run needs
 	// -UnchangedLastDay=13 (Tools/Record-Clip.ps1 passes it for this mode)
-	const auto Run = [this](const TCHAR* Command)
-	{
-		FStep Step;
-		Step.Type = EStep::Console;
-		Step.Sentence = Command;
-		Steps.Add(Step);
-	};
 	const float Cell = 100.0f;
 	const auto CellOf = [Cell](float X, float Y) { return FIntPoint(FMath::FloorToInt32(X / Cell), UnchangedMaze::RowOf(FMath::FloorToInt32(Y / Cell))); };
 	const auto Middle = [Cell](FIntPoint At) { return FVector2D((At.X + 0.5f) * Cell, (UnchangedMaze::CellYOf(At.Y) + 0.5f) * Cell); };
@@ -2551,9 +2496,9 @@ void UUnchangedAutoPlay::BuildAlleysQa()
 	{
 		// the first day's instructions are read before anything is skipped
 		Wait(5.0f);
-		Run(TEXT("Unchanged.Day 10"));
+		Console(TEXT("Unchanged.Day 10"));
 		Wait(7.0f);
-		Run(TEXT("Unchanged.FinishDay"));
+		Console(TEXT("Unchanged.FinishDay"));
 		Wait(2.0f);
 		{
 			FStep Done;
@@ -2577,7 +2522,7 @@ void UUnchangedAutoPlay::BuildAlleysQa()
 	}
 	else
 	{
-		Run(*FString::Printf(TEXT("Unchanged.Day %d"), Day));
+		Console(*FString::Printf(TEXT("Unchanged.Day %d"), Day));
 		Wait(7.0f);
 	}
 	// the day's cargo from the counter
@@ -2591,7 +2536,7 @@ void UUnchangedAutoPlay::BuildAlleysQa()
 	const bool bFollower = FParse::Param(FCommandLine::Get(), TEXT("UnchangedAlleysFollower"));
 	if (FParse::Param(FCommandLine::Get(), TEXT("UnchangedAlleysQuiet")))
 	{
-		Run(TEXT("Unchanged.MazeWalk 100000"));
+		Console(TEXT("Unchanged.MazeWalk 100000"));
 	}
 
 	if (bWalk)
@@ -2632,10 +2577,7 @@ void UUnchangedAutoPlay::BuildAlleysQa()
 	}
 	else
 	{
-		FStep Jump;
-		Jump.Type = EStep::Teleport;
-		Jump.Target = FVector(1700.0f, 250.0f, Floor7 + 92.0f);
-		Steps.Add(Jump);
+		Teleport(FVector(1700.0f, 250.0f, Floor7 + 92.0f));
 		Wait(1.5f);
 	}
 
@@ -2730,7 +2672,7 @@ void UUnchangedAutoPlay::BuildAlleysQa()
 		if (FParse::Param(FCommandLine::Get(), TEXT("UnchangedAlleysCorner")))
 		{
 			WalkTo(8, FIntPoint(11, 27));
-			Run(TEXT("Unchanged.MazeStepsNow"));
+			Console(TEXT("Unchanged.MazeStepsNow"));
 		}
 		Deliver(8, 9, Floor8);
 		Deliver(8, 5, Floor8);
@@ -2765,13 +2707,6 @@ void UUnchangedAutoPlay::BuildFloor9Qa()
 {
 	// Not a route through the game: one of floor 9's two days (-UnchangedFloor9Day=14 or 15), kept by its manners. The
 	// run needs -UnchangedLastDay=15 (Tools/Record-Clip.ps1 passes it for this mode)
-	const auto Run = [this](const TCHAR* Command)
-	{
-		FStep Step;
-		Step.Type = EStep::Console;
-		Step.Sentence = Command;
-		Steps.Add(Step);
-	};
 	int32 Day = 14;
 	FParse::Value(FCommandLine::Get(), TEXT("UnchangedFloor9Day="), Day);
 	Day = FMath::Clamp(Day, 14, 15);
@@ -2826,9 +2761,9 @@ void UUnchangedAutoPlay::BuildFloor9Qa()
 	{
 		// the first day's instructions are read before anything is skipped
 		Wait(5.0f);
-		Run(TEXT("Unchanged.Day 13"));
+		Console(TEXT("Unchanged.Day 13"));
 		Wait(7.0f);
-		Run(TEXT("Unchanged.FinishDay"));
+		Console(TEXT("Unchanged.FinishDay"));
 		Wait(2.0f);
 		FStep Done;
 		Done.Type = EStep::Check;
@@ -2848,7 +2783,7 @@ void UUnchangedAutoPlay::BuildFloor9Qa()
 	}
 	else
 	{
-		Run(*FString::Printf(TEXT("Unchanged.Day %d"), Day));
+		Console(*FString::Printf(TEXT("Unchanged.Day %d"), Day));
 		Wait(7.0f);
 	}
 	Goto(700.0f, 230.0f);
@@ -2896,7 +2831,7 @@ void UUnchangedAutoPlay::BuildFloor9Qa()
 				{
 					Look(Door.X, Door.Y, Floor9 + Height);
 					Wait(0.5f);
-					Run(*FString::Printf(TEXT("Unchanged.PhotoFramed %.0f"), Height));
+					Console(*FString::Printf(TEXT("Unchanged.PhotoFramed %.0f"), Height));
 				}
 				Steps.Add(Camera);
 				Wait(0.4f);
@@ -2972,15 +2907,6 @@ static FAutoConsoleCommandWithWorldAndArgs GUnchangedPhotoFramedCommand(
 
 void UUnchangedAutoPlay::BuildReaderQa()
 {
-	const auto Shot = [this](const TCHAR* Name)
-	{
-		FStep Step;
-		Step.Type = EStep::Shot;
-		Step.Sentence = Name;
-		Step.Floor = 1;
-		Steps.Add(Step);
-		Wait(1.0f);
-	};
 	const auto Read = [this](int32 Kind)
 	{
 		FStep Step;
@@ -2995,7 +2921,7 @@ void UUnchangedAutoPlay::BuildReaderQa()
 	for (int32 Kind = 1; Kind <= 3; ++Kind)
 	{
 		Read(Kind);
-		Shot(*FString::Printf(TEXT("reader_%d_%s"), Kind, Names[Kind - 1]));
+		ShotStep(*FString::Printf(TEXT("reader_%d_%s"), Kind, Names[Kind - 1]), 1, NAME_None, 1.0f);
 		Read(0);
 	}
 
@@ -3009,7 +2935,7 @@ void UUnchangedAutoPlay::BuildReaderQa()
 	OpenTablet(AUnchangedPlayerController::ETabletPage::Records, 1.0f);
 	ShowTabletFloor(TEXT("F2"), 1.0f);
 	ClickUi(TEXT(""), TEXT("EV-2-N1"), 0, 1.0f);
-	Shot(TEXT("reader_4_tablet_note"));
+	ShotStep(TEXT("reader_4_tablet_note"), 1, NAME_None, 1.0f);
 	CloseTablet(0.5f);
 }
 
@@ -3018,15 +2944,6 @@ void UUnchangedAutoPlay::BuildSaveQa()
 	// The level is opened twice, and each opening makes a bot of its own; which half this is, the bot's own save file
 	// says (UnchangedBot.sav, never the player's). No file: a new run from the title, on to the second day, and out
 	// through the menu's "타이틀로", which opens the level again. A file: the title offers the day, and it is picked up
-	const auto Shot = [this](const TCHAR* Name)
-	{
-		FStep Step;
-		Step.Type = EStep::Shot;
-		Step.Sentence = Name;
-		Step.Floor = 1;
-		Steps.Add(Step);
-		Wait(1.0f);
-	};
 	const auto Title = [this](int32 Action)
 	{
 		FStep Step;
@@ -3038,7 +2955,7 @@ void UUnchangedAutoPlay::BuildSaveQa()
 	if (!UnchangedSave::Exists())
 	{
 		Wait(2.5f);
-		Shot(TEXT("save_1_title_first"));
+		ShotStep(TEXT("save_1_title_first"), 1, NAME_None, 1.0f);
 		Title(1);
 		// the first day's tablet opens by itself a second in
 		Wait(2.5f);
@@ -3059,7 +2976,7 @@ void UUnchangedAutoPlay::BuildSaveQa()
 		Menu.Floor = 0;
 		Steps.Add(Menu);
 		Wait(0.8f);
-		Shot(TEXT("save_2_menu"));
+		ShotStep(TEXT("save_2_menu"), 1, NAME_None, 1.0f);
 
 		// the level goes; whatever stood after this would never be reached
 		Title(2);
@@ -3068,14 +2985,14 @@ void UUnchangedAutoPlay::BuildSaveQa()
 	}
 
 	Wait(2.5f);
-	Shot(TEXT("save_3_title_continue"));
+	ShotStep(TEXT("save_3_title_continue"), 1, NAME_None, 1.0f);
 	// the same sheet hung straight, to set beside the tilted one
 	FStep Straight;
 	Straight.Type = EStep::Console;
 	Straight.Sentence = TEXT("Unchanged.TitleTilt 0");
 	Steps.Add(Straight);
 	Wait(0.5f);
-	Shot(TEXT("save_3b_title_straight"));
+	ShotStep(TEXT("save_3b_title_straight"), 1, NAME_None, 1.0f);
 	Straight.Sentence = TEXT("Unchanged.TitleTilt -0.7");
 	Steps.Add(Straight);
 	Wait(0.3f);
@@ -3083,7 +3000,7 @@ void UUnchangedAutoPlay::BuildSaveQa()
 	// the black-out of a morning, and the lobby after it
 	Wait(6.5f);
 	OpenTablet(AUnchangedPlayerController::ETabletPage::Records, 2.0f);
-	Shot(TEXT("save_4_records_after"));
+	ShotStep(TEXT("save_4_records_after"), 1, NAME_None, 1.0f);
 	CloseTablet(1.0f);
 	Title(9);
 }
@@ -3708,10 +3625,7 @@ void UUnchangedAutoPlay::BuildShelterQa()
 	Day.Sentence = TEXT("Unchanged.Day 7");
 	Steps.Add(Day);
 	Wait(7.0f);
-	FStep Jump;
-	Jump.Type = EStep::Teleport;
-	Jump.Target = FVector(100.0f, 700.0f, Floor5 + 92.0f);
-	Steps.Add(Jump);
+	Teleport(FVector(100.0f, 700.0f, Floor5 + 92.0f));
 	Wait(0.5f);
 	Goto(100.0f, 0.0f);
 	Goto(1600.0f, 0.0f);
@@ -3771,26 +3685,16 @@ void UUnchangedAutoPlay::BuildSignQa()
 {
 	// Not a route: a look at each thing that hangs on a door. The exit signs were a metre beside the central stair doors
 	// and, on the sunken floors, down in the doorway; floor 7's doors stood half behind corners
-	const auto Run = [this](const TCHAR* Command)
-	{
-		FStep Step;
-		Step.Type = EStep::Console;
-		Step.Sentence = Command;
-		Steps.Add(Step);
-	};
 	// stands at one place on a floor's deck and looks at another, the heights given from the storey's own floor
 	const auto See = [this](float Deck, float X, float Y, float Storey, float LookX, float LookY, float LookZ)
 	{
-		FStep Jump;
-		Jump.Type = EStep::Teleport;
-		Jump.Target = FVector(X, Y, Deck + 92.0f);
-		Steps.Add(Jump);
+		Teleport(FVector(X, Y, Deck + 92.0f));
 		Wait(0.4f);
 		Look(LookX, LookY, Storey + LookZ);
 		Wait(2.6f);
 	};
 
-	Run(TEXT("Unchanged.Day 9"));
+	Console(TEXT("Unchanged.Day 9"));
 	Wait(7.0f);
 	for (const int32 Floor : { 3, 5, 6 })
 	{
@@ -3801,7 +3705,7 @@ void UUnchangedAutoPlay::BuildSignQa()
 		See(Deck, 2900.0f, 0.0f, Storey, 3200.0f, 0.0f, 190.0f);
 	}
 
-	Run(TEXT("Unchanged.Maze 7"));
+	Console(TEXT("Unchanged.Maze 7"));
 	Wait(1.0f);
 	See(Floor7, 1700.0f, 200.0f, Floor7, 1700.0f, 400.0f, 190.0f);
 	// 703 from the long alley that runs up to it, 702 and 701 from the alley along the north wall
@@ -3815,20 +3719,13 @@ void UUnchangedAutoPlay::BuildMazeQa()
 	// Not a route through the game: floors 7 and 8 as they stand, for a recording. In by the stair lobby of floor 7, along
 	// what is left of the bar to 703, up the north-west stairs, and across floor 8 to the bridge. The footsteps come after
 	// 35 m of walking, which is on floor 8; they are let come close, then looked back at
-	const auto Run = [this](const TCHAR* Command)
-	{
-		FStep Step;
-		Step.Type = EStep::Console;
-		Step.Sentence = Command;
-		Steps.Add(Step);
-	};
 
-	Run(TEXT("Unchanged.Day 9"));
+	Console(TEXT("Unchanged.Day 9"));
 	Wait(4.0f);
-	Run(TEXT("Unchanged.Maze 7"));
+	Console(TEXT("Unchanged.Maze 7"));
 	Wait(1.0f);
 	// so the footsteps start on the five straight metres in front of floor 8's bricked-up door
-	Run(TEXT("Unchanged.MazeWalk 41"));
+	Console(TEXT("Unchanged.MazeWalk 41"));
 
 	// the yard: the heap, the taped elevators, floor 8's bridge overhead
 	Look(1600.0f, -300.0f, Floor7 + 120.0f);
@@ -3951,21 +3848,14 @@ void UUnchangedAutoPlay::BuildSidesQa()
 void UUnchangedAutoPlay::BuildQa(bool bWater)
 {
 	// not a route through the game: a walk to look at one floor's effects, for checking them on a recording
-	const auto Run = [this](const TCHAR* Command)
-	{
-		FStep Step;
-		Step.Type = EStep::Console;
-		Step.Sentence = Command;
-		Steps.Add(Step);
-	};
-	Run(bWater ? TEXT("Unchanged.Day 7") : TEXT("Unchanged.Day 5"));
+	Console(bWater ? TEXT("Unchanged.Day 7") : TEXT("Unchanged.Day 5"));
 	// -UnchangedLampsReal: the lamps go at the game's own pace, one every half minute, for seeing how long the floor
 	// really gives before the dark
 	const bool bRealLamps = !bWater && FParse::Param(FCommandLine::Get(), TEXT("UnchangedLampsReal"));
 	if (!bWater && !bRealLamps)
 	{
 		// a lamp every 3 s, so all ten are out half a minute after stepping onto the floor
-		Run(TEXT("Unchanged.Lamps 3"));
+		Console(TEXT("Unchanged.Lamps 3"));
 	}
 	Wait(1.5f);
 
@@ -4049,27 +3939,14 @@ void UUnchangedAutoPlay::BuildQa(bool bWater)
 
 void UUnchangedAutoPlay::BuildShots(const FString& Which)
 {
-	const auto Run = [this](const FString& Command)
-	{
-		FStep Step;
-		Step.Type = EStep::Console;
-		Step.Sentence = Command;
-		Steps.Add(Step);
-	};
 	// stand at (X, Y) on a floor whose deck is at Deck, look at a point, and save what is seen
 	const auto Shoot = [this](const TCHAR* Name, float Deck, float X, float Y, float LookX, float LookY, float LookZ, float Settle = 1.5f)
 	{
-		FStep Jump;
-		Jump.Type = EStep::Teleport;
-		Jump.Target = FVector(X, Y, Deck + 92.0f);
-		Steps.Add(Jump);
+		Teleport(FVector(X, Y, Deck + 92.0f));
 		Wait(0.4f);
 		Look(LookX, LookY, Deck + LookZ);
 		Wait(Settle);
-		FStep Shot;
-		Shot.Type = EStep::Shot;
-		Shot.Sentence = Name;
-		Steps.Add(Shot);
+		ShotStep(Name, 0);
 		Wait(0.6f);
 	};
 
@@ -4077,13 +3954,10 @@ void UUnchangedAutoPlay::BuildShots(const FString& Which)
 	{
 		// floor 5's swell coming down the bar toward the camera, four moments of it, then the rings under 502
 		const float Deck = Floor5;
-		Run(TEXT("ShowFlag.HUD 0"));
-		Run(TEXT("Unchanged.Day 7"));
+		Console(TEXT("ShowFlag.HUD 0"));
+		Console(TEXT("Unchanged.Day 7"));
 		Wait(7.0f);
-		FStep Jump;
-		Jump.Type = EStep::Teleport;
-		Jump.Target = FVector(1700.0f, 0.0f, Deck + 92.0f);
-		Steps.Add(Jump);
+		Teleport(FVector(1700.0f, 0.0f, Deck + 92.0f));
 		Wait(0.5f);
 		Look(300.0f, 0.0f, Deck + 30.0f);
 		// the first swell sets off 30 s after the floor is stepped onto
@@ -4100,7 +3974,7 @@ void UUnchangedAutoPlay::BuildShots(const FString& Which)
 		Shoot(TEXT("wave_door_rings_506"), Deck, 3020.0f, 1380.0f, 3100.0f, 1590.0f, 6.0f, 3.0f);
 		// whoever stands in the water, as the water shows them: looking down in first person, then from behind and from the front
 		Shoot(TEXT("wave_self_down"), Deck, 1500.0f, 0.0f, 1580.0f, 0.0f, 0.0f, 2.0f);
-		Run(TEXT("Unchanged.MirrorDump mirror_fp_down"));
+		Console(TEXT("Unchanged.MirrorDump mirror_fp_down"));
 		// a side look along the water with the walker's own reflection in it: three strides off, from the wall
 		Look(1700.0f, 0.0f, Deck - 40.0f);
 		Wait(1.0f);
@@ -4116,8 +3990,7 @@ void UUnchangedAutoPlay::BuildShots(const FString& Which)
 		Goto(1250.0f, 0.0f);
 		Look(1400.0f, 0.0f, Deck);
 		Wait(0.4f);
-		Shot.Sentence = TEXT("wave_wade_rings");
-		Steps.Add(Shot);
+		ShotStep(TEXT("wave_wade_rings"), 0);
 		Wait(0.6f);
 		return;
 	}
@@ -4132,13 +4005,13 @@ void UUnchangedAutoPlay::BuildShots(const FString& Which)
 			Step.DoorId = Id;
 			Steps.Add(Step);
 		};
-		Run(TEXT("Unchanged.Day 3"));
+		Console(TEXT("Unchanged.Day 3"));
 		Wait(7.0f);
 		Capture(TEXT("EV-3-01"));
-		Run(TEXT("Unchanged.Day 4"));
+		Console(TEXT("Unchanged.Day 4"));
 		Wait(7.0f);
 		Capture(TEXT("EV-3-02"));
-		Run(TEXT("Unchanged.Day 5"));
+		Console(TEXT("Unchanged.Day 5"));
 		Wait(7.0f);
 		FStep Open;
 		Open.Type = EStep::OpenStairs;
@@ -4166,11 +4039,7 @@ void UUnchangedAutoPlay::BuildShots(const FString& Which)
 		Floor.DoorId = TEXT("F3");
 		Steps.Add(Floor);
 		Wait(1.5f);
-		FStep Shot;
-		Shot.Type = EStep::Shot;
-		Shot.Sentence = TEXT("fix_records_floor3");
-		Shot.Floor = 1;
-		Steps.Add(Shot);
+		ShotStep(TEXT("fix_records_floor3"), 1);
 		Wait(1.0f);
 		return;
 	}
@@ -4184,11 +4053,11 @@ void UUnchangedAutoPlay::BuildShots(const FString& Which)
 			Step.DoorId = Id;
 			Steps.Add(Step);
 		};
-		Run(TEXT("Unchanged.Day 5"));
+		Console(TEXT("Unchanged.Day 5"));
 		Wait(7.0f);
 		Capture(TEXT("EV-4-01"));
 		Capture(TEXT("EV-4-N2"));
-		Run(TEXT("Unchanged.Day 6"));
+		Console(TEXT("Unchanged.Day 6"));
 		Wait(7.0f);
 		Capture(TEXT("EV-4-02"));
 		FStep Open;
@@ -4205,11 +4074,7 @@ void UUnchangedAutoPlay::BuildShots(const FString& Which)
 		Floor.DoorId = TEXT("F4");
 		Steps.Add(Floor);
 		Wait(1.5f);
-		FStep Shot;
-		Shot.Type = EStep::Shot;
-		Shot.Sentence = TEXT("records_compare");
-		Shot.Floor = 1;
-		Steps.Add(Shot);
+		ShotStep(TEXT("records_compare"), 1);
 		Wait(1.0f);
 		return;
 	}
@@ -4220,7 +4085,7 @@ void UUnchangedAutoPlay::BuildShots(const FString& Which)
 		Open.Type = EStep::OpenStairs;
 		Steps.Add(Open);
 		Wait(1.5f);
-		Run(TEXT("Unchanged.Day 6"));
+		Console(TEXT("Unchanged.Day 6"));
 		Wait(7.0f);
 		return;
 	}
@@ -4229,11 +4094,7 @@ void UUnchangedAutoPlay::BuildShots(const FString& Which)
 		// the camera's picture: raised and idle, the instant after the shutter, and as the static dies away
 		const auto ShotWithUi = [this](const TCHAR* Name, float After)
 		{
-			FStep Shot;
-			Shot.Type = EStep::Shot;
-			Shot.Sentence = Name;
-			Shot.Floor = 1;
-			Steps.Add(Shot);
+			ShotStep(Name, 1);
 			Wait(After);
 		};
 		FStep Raise;
@@ -4255,39 +4116,31 @@ void UUnchangedAutoPlay::BuildShots(const FString& Which)
 		return;
 	}
 
-	Run(TEXT("ShowFlag.HUD 0"));
+	Console(TEXT("ShowFlag.HUD 0"));
 	if (Which == TEXT("shotswade"))
 	{
 		// floor 5's bar, waded down and looked back along: the rings each stride left are still spreading
 		const float Deck = Floor5;
-		Run(TEXT("Unchanged.Day 8"));
+		Console(TEXT("Unchanged.Day 8"));
 		// the day's black-out puts the player back in the lobby when it ends: let it pass first
 		Wait(7.0f);
-		FStep Jump;
-		Jump.Type = EStep::Teleport;
-		Jump.Target = FVector(2300.0f, 0.0f, Deck + 92.0f);
-		Steps.Add(Jump);
+		Teleport(FVector(2300.0f, 0.0f, Deck + 92.0f));
 		Wait(1.0f);
 		Goto(1500.0f, 0.0f);
 		// down at the water a few steps back along the way just waded
 		Look(1640.0f, 0.0f, Deck + 10.0f);
-		FStep Shot;
-		Shot.Type = EStep::Shot;
-		Shot.Sentence = TEXT("f5_wade_just_stopped");
-		Steps.Add(Shot);
+		ShotStep(TEXT("f5_wade_just_stopped"), 0);
 		Wait(3.5f);
-		Shot.Sentence = TEXT("f5_wade_settling");
-		Steps.Add(Shot);
+		ShotStep(TEXT("f5_wade_settling"), 0);
 		Wait(3.0f);
-		Shot.Sentence = TEXT("f5_wade_still");
-		Steps.Add(Shot);
+		ShotStep(TEXT("f5_wade_still"), 0);
 		Wait(0.6f);
 		return;
 	}
 	if (Which == TEXT("shots3"))
 	{
 		const float Deck = 680.0f;
-		Run(TEXT("Unchanged.Day 4"));
+		Console(TEXT("Unchanged.Day 4"));
 		Wait(4.0f);
 		Shoot(TEXT("f3_note"), Deck, 150.0f, -500.0f, 2.0f, -500.0f, 150.0f);
 		Shoot(TEXT("f3_corridor"), Deck, 1600.0f, -200.0f, 300.0f, 0.0f, 120.0f);
@@ -4295,7 +4148,7 @@ void UUnchangedAutoPlay::BuildShots(const FString& Which)
 	else if (Which == TEXT("shots4"))
 	{
 		const float Deck = 1020.0f;
-		Run(TEXT("Unchanged.Day 5"));
+		Console(TEXT("Unchanged.Day 5"));
 		Wait(4.0f);
 		Shoot(TEXT("f4_board"), Deck, 1080.0f, -60.0f, 1080.0f, 98.0f, 140.0f);
 		Shoot(TEXT("f4_bar"), Deck, 1500.0f, 0.0f, 100.0f, 0.0f, 150.0f);
@@ -4306,7 +4159,7 @@ void UUnchangedAutoPlay::BuildShots(const FString& Which)
 	else if (Which == TEXT("shots5"))
 	{
 		const float Deck = Floor5;
-		Run(TEXT("Unchanged.Day 8"));
+		Console(TEXT("Unchanged.Day 8"));
 		Wait(4.0f);
 		// the two photos of floor 5's puzzle first, while the box found on 504's sill is still there
 		Shoot(TEXT("f5_sill_marked"), Deck, 660.0f, -1562.0f, 777.0f, -1578.0f, 22.0f);
@@ -4318,11 +4171,7 @@ void UUnchangedAutoPlay::BuildShots(const FString& Which)
 		{
 			Look(LookX, LookY, Deck + LookZ);
 			Wait(1.0f);
-			FStep Shot;
-			Shot.Type = EStep::Shot;
-			Shot.Sentence = Name;
-			Shot.Floor = 5;
-			Steps.Add(Shot);
+			ShotStep(Name, 5);
 			Wait(0.5f);
 		};
 		Aim(TEXT("f5_aim_stand"), 3178.0f, 1577.0f, 18.0f);
@@ -4337,18 +4186,14 @@ void UUnchangedAutoPlay::BuildShots(const FString& Which)
 		Shoot(TEXT("f5_stair_notice"), Deck + 36.0f, 1720.0f, 570.0f, AUnchangedVilla::StairLane(false, false) + AUnchangedVilla::StairFlightWidth * 0.5f, 570.0f, 140.0f);
 		for (const TCHAR* Record : { TEXT("EV-5-N8"), TEXT("EV-5-N1"), TEXT("EV-5-01") })
 		{
-			FStep Doc;
-			Doc.Type = EStep::Shot;
-			Doc.DoorId = Record;
-			Doc.Sentence = FString(TEXT("doc_")) + Record;
-			Steps.Add(Doc);
+			ShotStep(FString(TEXT("doc_")) + Record, 0, Record);
 			Wait(1.0f);
 		}
 	}
 	else
 	{
 		const float Deck = Floor6;
-		Run(TEXT("Unchanged.Day 10"));
+		Console(TEXT("Unchanged.Day 10"));
 		Wait(4.0f);
 		Shoot(TEXT("f6_boards"), Deck, 890.0f, -80.0f, 890.0f, 98.0f, 140.0f);
 		Shoot(TEXT("f6_boards_water"), Deck, 890.0f, -80.0f, 890.0f, 60.0f, 20.0f, 3.0f);
@@ -4472,10 +4317,7 @@ void UUnchangedAutoPlay::BeginPlay()
 		Day.Sentence = TEXT("Unchanged.Day 7");
 		Steps.Add(Day);
 		Wait(7.0f);
-		FStep Jump;
-		Jump.Type = EStep::Teleport;
-		Jump.Target = FVector(100.0f, 1150.0f, Floor5 + 92.0f);
-		Steps.Add(Jump);
+		Teleport(FVector(100.0f, 1150.0f, Floor5 + 92.0f));
 		Wait(0.5f);
 		Look(100.0f, 0.0f, Floor5 + 50.0f);
 		Wait(38.0f);
@@ -4645,15 +4487,12 @@ bool UUnchangedAutoPlay::RunStep(const FStep& Step, float DeltaTime)
 				}
 			}
 			// Walking up and down before prints that cannot be got round (see below, where it begins)
-			static double HeldSince = -1.0;
-			static FVector PaceNear, PaceFar;
-			static bool bToFar = false;
 			const auto Pace = [&]()
 			{
-				const FVector To = FVector(bToFar ? PaceFar.X : PaceNear.X, bToFar ? PaceFar.Y : PaceNear.Y, Here.Z) - Here;
+				const FVector To = FVector(bPaceToFar ? PaceFar.X : PaceNear.X, bPaceToFar ? PaceFar.Y : PaceNear.Y, Here.Z) - Here;
 				if (To.Size2D() < 25.0f)
 				{
-					bToFar = !bToFar;
+					bPaceToFar = !bPaceToFar;
 				}
 				else
 				{
@@ -4676,8 +4515,8 @@ bool UUnchangedAutoPlay::RunStep(const FStep& Step, float DeltaTime)
 						// answers only at the near end, coming to it, with the far end three metres straight behind: the
 						// newest prints are then that stretch, behind it, and under a metre of them is left to walk out of
 						const FVector Back = WalkedBack[FMath::Max(0, WalkedBack.Num() - 6)];
-						const bool bPacing = HeldSince >= 0.0;
-						if (FVector::Dist2D(Back, Here) > 130.0f && (!bPacing || (!bToFar && FVector::Dist2D(PaceNear, Here) < 80.0f)))
+						const bool bPacing = PaceHeldSince >= 0.0;
+						if (FVector::Dist2D(Back, Here) > 130.0f && (!bPacing || (!bPaceToFar && FVector::Dist2D(PaceNear, Here) < 80.0f)))
 						{
 							PC->SetControlRotation(FMath::RInterpTo(PC->GetControlRotation(), (FVector(Back.X, Back.Y, ViewLocation.Z) - ViewLocation).Rotation(), DeltaTime, 9.0f));
 							return false;
@@ -4749,49 +4588,47 @@ bool UUnchangedAutoPlay::RunStep(const FStep& Step, float DeltaTime)
 			{
 				bCleanBehind = !Printed.Contains(CellAt(WalkedBack[i]));
 			}
-			static int32 NowhereAt = -1;
-			if (RunStart != INDEX_NONE && RunStart <= 1 && HeldSince < 0.0 && !bCleanBehind)
+			if (RunStart != INDEX_NONE && RunStart <= 1 && PaceHeldSince < 0.0 && !bCleanBehind)
 			{
-				if (NowhereAt != Index)
+				if (PaceNowhereAt != Index)
 				{
-					NowhereAt = Index;
+					PaceNowhereAt = Index;
 					UE_LOG(LogProjectUnchanged, Warning, TEXT("AUTOPLAY prints ahead and behind, nowhere to wait: walking on over them"));
 				}
 				RunStart = INDEX_NONE;
 			}
 			// begun a cell short of the prints; kept up from anywhere on the stretch walked up and down
-			if (RunStart != INDEX_NONE && RunStart <= (HeldSince < 0.0 ? 1 : 6))
+			if (RunStart != INDEX_NONE && RunStart <= (PaceHeldSince < 0.0 ? 1 : 6))
 			{
 				const double Now = GetWorld()->GetTimeSeconds();
-				if (HeldSince < 0.0)
+				if (PaceHeldSince < 0.0)
 				{
-					HeldSince = Now;
+					PaceHeldSince = Now;
 					PaceNear = Here;
 					PaceFar = WalkedBack.Num() >= 8 ? WalkedBack[WalkedBack.Num() - 7] : Here;
-					bToFar = true;
+					bPaceToFar = true;
 					UE_LOG(LogProjectUnchanged, Display, TEXT("AUTOPLAY prints ahead and no way round them: walking up and down until steps have come again"));
 				}
-				static bool bGaveUp = false;
-				if (Now - HeldSince < 150.0)
+				if (Now - PaceHeldSince < 150.0)
 				{
-					bGaveUp = false;
+					bPaceGaveUp = false;
 					StepTime = 0.0f;
 					Pace();
 					return false;
 				}
-				if (!bGaveUp)
+				if (!bPaceGaveUp)
 				{
-					bGaveUp = true;
+					bPaceGaveUp = true;
 					UE_LOG(LogProjectUnchanged, Warning, TEXT("AUTOPLAY no steps came in two and a half minutes: walking on over the prints"));
 				}
 			}
 			else
 			{
-				if (HeldSince >= 0.0)
+				if (PaceHeldSince >= 0.0)
 				{
 					UE_LOG(LogProjectUnchanged, Display, TEXT("AUTOPLAY the prints ahead are no longer in the way: walking on"));
 				}
-				HeldSince = -1.0;
+				PaceHeldSince = -1.0;
 			}
 		}
 		// floors 7 and 8: a lamp ahead has turned green. The run stops and looks at it until it is out, as the board says.
@@ -5194,16 +5031,14 @@ bool UUnchangedAutoPlay::RunStep(const FStep& Step, float DeltaTime)
 		// is turned until the row is in the middle of what shows, and the press waits for it to be laid out there
 		if (ListedRow != INDEX_NONE && StepTime < 5.0f)
 		{
-			static int32 TurnedAt = -1;
-			static float TurnedTime = 0.0f;
-			if (TurnedAt != Index)
+			if (PressTurnedAt != Index)
 			{
-				TurnedAt = Index;
-				TurnedTime = StepTime;
+				PressTurnedAt = Index;
+				PressTurnedTime = StepTime;
 				Hud->ShowListedRecord(ListedRow);
 				return false;
 			}
-			if (StepTime - TurnedTime < 0.5f)
+			if (StepTime - PressTurnedTime < 0.5f)
 			{
 				return false;
 			}
@@ -5216,7 +5051,6 @@ bool UUnchangedAutoPlay::RunStep(const FStep& Step, float DeltaTime)
 		{
 			// not laid out yet; and a part of the tablet that never shows up is passed by rather than ending a long run
 			// what the tablet showed when the part could not be found (Saved/Shots)
-			static int32 PressShotAt = -1;
 			if (StepTime > 5.3f && PressShotAt != Index)
 			{
 				PressShotAt = Index;
@@ -5251,10 +5085,9 @@ bool UUnchangedAutoPlay::RunStep(const FStep& Step, float DeltaTime)
 		// show). So the row is carried up or down two rows at a time, and before each carry the list is turned until the
 		// row is in the middle of what shows: its neighbours two away are then on the screen with it. A row half off the
 		// screen is not pressed where its middle would be, and that is how this step first failed
-		static float TurnedTime = -1.0f;
 		if (StepTime < 0.05f)
 		{
-			TurnedTime = -1.0f;
+			DragTurnedTime = -1.0f;
 		}
 		if (!bPointerHeld)
 		{
@@ -5264,13 +5097,13 @@ bool UUnchangedAutoPlay::RunStep(const FStep& Step, float DeltaTime)
 			{
 				return true;
 			}
-			if (Row != INDEX_NONE && Below != INDEX_NONE && TurnedTime < 0.0f)
+			if (Row != INDEX_NONE && Below != INDEX_NONE && DragTurnedTime < 0.0f)
 			{
-				TurnedTime = StepTime;
+				DragTurnedTime = StepTime;
 				Hud->ShowListedRecord(Row);
 				return false;
 			}
-			if (TurnedTime >= 0.0f && StepTime - TurnedTime < 0.6f)
+			if (DragTurnedTime >= 0.0f && StepTime - DragTurnedTime < 0.6f)
 			{
 				return false;
 			}
@@ -5295,10 +5128,9 @@ bool UUnchangedAutoPlay::RunStep(const FStep& Step, float DeltaTime)
 			if (!bFromShown || !bToShown)
 			{
 				// what the tablet showed when a row could not be found, with the windows in the picture (Saved/Shots)
-				static int32 ShotAt = -1;
-				if (StepTime > 13.0f && ShotAt != Index)
+				if (StepTime > 13.0f && DragShotAt != Index)
 				{
-					ShotAt = Index;
+					DragShotAt = Index;
 					FScreenshotRequest::RequestScreenshot(FPaths::ProjectSavedDir() / TEXT("Shots") / TEXT("drag_not_found.png"), true, false);
 				}
 				if (StepTime > 14.0f)
@@ -5334,7 +5166,7 @@ bool UUnchangedAutoPlay::RunStep(const FStep& Step, float DeltaTime)
 		SendPointer(2, At);
 		bPointerHeld = false;
 		// the list is looked at again: the row is where it was to go, or is carried again from where it now is
-		TurnedTime = -1.0f;
+		DragTurnedTime = -1.0f;
 		return false;
 	}
 

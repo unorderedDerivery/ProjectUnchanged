@@ -2380,13 +2380,26 @@ static FAutoConsoleCommandWithWorldAndArgs GDoorRepairQA(
 
 FText AUnchangedStairDoor::GetPrompt(const APlayerController* PC) const
 {
-	return LOCTEXT("StairDoorPrompt", "E 문 열기");
+	return bOpen && !bClosing ? LOCTEXT("StairDoorPromptClose", "E 문 닫기") : LOCTEXT("StairDoorPrompt", "E 문 열기");
 }
 
 void AUnchangedStairDoor::Interact(EUnchangedInput Input, APlayerController* PC)
 {
 	if (Input != EUnchangedInput::Primary)
 	{
+		return;
+	}
+
+	// an open door is shut by hand, and one swinging shut is caught and opened again
+	if (bOpen)
+	{
+		bClosing = !bClosing;
+		AwayTime = 0.0f;
+		SetActorTickEnabled(true);
+		if (USoundBase* Push = LoadObject<USoundBase>(nullptr, TEXT("/Game/Unchanged/Audio/SW_StairDoor.SW_StairDoor")))
+		{
+			UGameplayStatics::PlaySoundAtLocation(this, Push, GetActorLocation() + FVector(0.0f, 0.0f, 105.0f), 0.6f);
+		}
 		return;
 	}
 
@@ -2456,6 +2469,11 @@ void AUnchangedStairDoor::Tick(float DeltaSeconds)
 
 	if (bClosing)
 	{
+		// a closer pushes, it does not shove: with someone in the way the leaf rests against them until they step out
+		if (IsPlayerInSwing())
+		{
+			return;
+		}
 		Swung = FMath::Max(Swung - 1.2f * DeltaSeconds, 0.0f);
 		SetActorRotation(FRotator(0.0f, ClosedYaw + SwingYaw * Swung, 0.0f));
 	UpdateCloser();
@@ -2463,6 +2481,9 @@ void AUnchangedStairDoor::Tick(float DeltaSeconds)
 		{
 			bOpen = false;
 			bClosing = false;
+			// a propped door shut by hand is a door again
+			bPropped = false;
+			SetActorEnableCollision(true);
 			SetActorTickEnabled(false);
 		}
 		return;
@@ -2495,6 +2516,29 @@ void AUnchangedStairDoor::Tick(float DeltaSeconds)
 			UGameplayStatics::PlaySoundAtLocation(this, Push, GetActorLocation() + FVector(0.0f, 0.0f, 105.0f), 0.6f);
 		}
 	}
+}
+
+bool AUnchangedStairDoor::IsPlayerInSwing() const
+{
+	const APawn* Player = UGameplayStatics::GetPlayerPawn(this, 0);
+	if (!Player || FMath::Abs(Player->GetActorLocation().Z - GetActorLocation().Z - 90.0f) > 150.0f)
+	{
+		return false;
+	}
+	// the leaf lies along the closed door's Y from the hinge, about 110 long; a capsule's width more is the reach
+	const FVector Local = FRotator(0.0f, ClosedYaw, 0.0f).UnrotateVector(Player->GetActorLocation() - GetActorLocation());
+	const float Reach = FVector2D(Local.X, Local.Y).Size();
+	constexpr float Leaf = 115.0f;
+	constexpr float Body = 40.0f;
+	if (Reach > Leaf + Body || Reach < 1.0f)
+	{
+		return false;
+	}
+	// the angle the player stands at, measured as the leaf's yaw is (+Y turned by the yaw), and the leaf's own
+	const float At = FMath::RadiansToDegrees(FMath::Atan2(-Local.X, Local.Y));
+	const float Leafs = SwingYaw * Swung;
+	const float Margin = FMath::RadiansToDegrees(FMath::Asin(FMath::Min(Body / Reach, 1.0f)));
+	return At >= FMath::Min(0.0f, Leafs) - Margin && At <= FMath::Max(0.0f, Leafs) + Margin;
 }
 
 AUnchangedExitDoor::AUnchangedExitDoor()

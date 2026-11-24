@@ -381,14 +381,7 @@ void UUnchangedDeliverySubsystem::TickWater(double Now)
 						else if (Now >= *HarmAt)
 						{
 							*HarmAt = Now + Content.OverLineHarmSeconds;
-							TArray<FString> Here;
-							for (const TPair<FString, FName>& Pair : PlayerFloors)
-							{
-								if (Pair.Value == Floor.FloorId)
-								{
-									Here.Add(Pair.Key);
-								}
-							}
+							const TArray<FString> Here = GetPlayersOn(Floor.FloorId);
 							for (const FString& PlayerId : Here)
 							{
 								FUnchangedObservation& Obs = AddObservation(PlayerId, EUnchangedAction::StayAfterLamps, Floor.FloorId, NAME_None);

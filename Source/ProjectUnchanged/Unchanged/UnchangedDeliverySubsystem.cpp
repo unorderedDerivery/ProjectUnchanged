@@ -1650,14 +1650,7 @@ void UUnchangedDeliverySubsystem::TickLamps(double Now)
 		}
 		const FName FloorId = Floor.FloorId;
 
-		TArray<FString> Here;
-		for (const TPair<FString, FName>& Pair : PlayerFloors)
-		{
-			if (Pair.Value == FloorId)
-			{
-				Here.Add(Pair.Key);
-			}
-		}
+		const TArray<FString> Here = GetPlayersOn(FloorId);
 
 		FLampFloor& Lamps = LampFloors.FindOrAdd(FloorId);
 		if (Here.Num() > 0 && !Lamps.bOccupied)
@@ -2160,14 +2153,7 @@ void UUnchangedDeliverySubsystem::SetFloorDark(FName FloorId, bool bDark, double
 		return;
 	}
 
-	TArray<FString> Here;
-	for (const TPair<FString, FName>& Pair : PlayerFloors)
-	{
-		if (Pair.Value == FloorId)
-		{
-			Here.Add(Pair.Key);
-		}
-	}
+	const TArray<FString> Here = GetPlayersOn(FloorId);
 
 	if (bDark)
 	{
@@ -2917,8 +2903,29 @@ void UUnchangedDeliverySubsystem::AnnounceDay(const FString& PlayerId, const FSt
 	OnStateChanged.Broadcast();
 }
 
+TArray<FString> UUnchangedDeliverySubsystem::GetPlayersOn(FName FloorId) const
+{
+	TArray<FString> Here;
+	for (const TPair<FString, FName>& Pair : PlayerFloors)
+	{
+		if (Pair.Value == FloorId)
+		{
+			Here.Add(Pair.Key);
+		}
+	}
+	return Here;
+}
+
 void UUnchangedDeliverySubsystem::ResetDayState()
 {
+	// the elevator's double ring belongs to the day as it is played: a day started over, or taken up again from its
+	// morning, rings the way a fresh day does
+	ChimeArrivalDay = 0;
+	ChimeArrivals = 0;
+	if (DoubleChimeDay == CurrentDay)
+	{
+		DoubleChimeDay = 0;
+	}
 	F9WaybillsRead.Reset();
 	F9PhotoOwed.Reset();
 	F9ShotDoors.Reset();

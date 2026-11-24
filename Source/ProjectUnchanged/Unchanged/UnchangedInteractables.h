@@ -261,7 +261,7 @@ public:
 
 	virtual FText GetPrompt(const APlayerController* PC) const override;
 	virtual void Interact(EUnchangedInput Input, APlayerController* PC) override;
-	virtual bool IsInteractable() const override { return !bOpen; }
+	virtual bool IsInteractable() const override { return true; }
 	virtual void Tick(float DeltaSeconds) override;
 
 protected:
@@ -278,6 +278,9 @@ protected:
 	bool bPropped = false;
 	bool bClosing = false;
 	float AwayTime = 0.0f;
+
+	/** The player stands where the leaf would swing through on its way shut */
+	bool IsPlayerInSwing() const;
 };
 
 /** A record left by a previous explorer. Not part of any rulebook. */

@@ -69,7 +69,8 @@ FUnchangedSaveData UUnchangedDeliverySubsystem::MakeSave(const FString& PlayerId
 	Data.SignsMet = SignsMet;
 	Data.ReadKeys = ReadKeys.Array();
 	Data.PhotoCount = PhotoCount;
-	Data.DoubleChimeDay = DoubleChimeDay;
+	// a save is the morning: a ring heard today is not in it yet
+	Data.DoubleChimeDay = DoubleChimeDay == CurrentDay ? 0 : DoubleChimeDay;
 	Data.Clock = GetRecordClock();
 	Data.PlayerId = PlayerId;
 	return Data;
