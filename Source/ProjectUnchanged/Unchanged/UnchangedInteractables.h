@@ -1,4 +1,4 @@
-// ProjectUnchanged - interactable greybox actors. They only forward requests to UUnchangedDeliverySubsystem.
+﻿// ProjectUnchanged - interactable greybox actors. They only forward requests to UUnchangedDeliverySubsystem.
 
 #pragma once
 
@@ -9,6 +9,7 @@
 class UStaticMeshComponent;
 class UTextRenderComponent;
 class UPointLightComponent;
+class URectLightComponent;
 class UBoxComponent;
 class UMaterialInstanceDynamic;
 class UPrimitiveComponent;
@@ -197,6 +198,14 @@ protected:
 	UPROPERTY(VisibleAnywhere, Category="Components")
 	TObjectPtr<UPointLightComponent> GapLight;
 
+	/** Floor 2's finished threshold aperture, driven by the same rule state. */
+	UPROPERTY(Transient)
+	TObjectPtr<URectLightComponent> FloorTwoGapLight;
+
+	UPROPERTY(Transient)
+	TObjectPtr<UStaticMeshComponent> FloorTwoGapSlit;
+
+
 	/** Closer than this to a door the plan doesn't have is within its reach */
 	static constexpr float OffPlanReach = 100.0f;
 
@@ -375,6 +384,7 @@ class PROJECTUNCHANGED_API AUnchangedStrayShoe : public AUnchangedInteractable
 
 public:
 	AUnchangedStrayShoe();
+	void SetSplitShoeArt();
 
 	UPROPERTY(EditAnywhere, Category="Unchanged")
 	FName DoorId;
@@ -397,7 +407,7 @@ class PROJECTUNCHANGED_API AUnchangedDoorShoes : public AActor
 
 public:
 	AUnchangedDoorShoes();
-	void SetFloorTwoShoeArt();
+	void SetSplitShoeArt();
 
 	UPROPERTY(EditAnywhere, Category="Unchanged")
 	FName DoorId;

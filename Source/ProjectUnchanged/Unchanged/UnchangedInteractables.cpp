@@ -1,4 +1,4 @@
-// ProjectUnchanged - interactable greybox actors
+﻿// ProjectUnchanged - interactable greybox actors
 
 #include "UnchangedInteractables.h"
 #include "UnchangedWaybill.h"
@@ -11,6 +11,7 @@
 #include "Components/StaticMeshComponent.h"
 #include "Components/TextRenderComponent.h"
 #include "Components/PointLightComponent.h"
+#include "Components/RectLightComponent.h"
 #include "Components/BoxComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
@@ -88,7 +89,8 @@ void AUnchangedInteractable::SetVisualArt(const TCHAR* MeshPath, const FVector& 
 
 void AUnchangedDeliveryDoor::ConfigureFloorTwoDoor(bool bDigital)
 {
- SetVisualArt(bDigital ? TEXT("/Game/Unchanged/Art/Floor02/Meshes/SM_F2_Door_Digital") : TEXT("/Game/Unchanged/Art/Floor02/Meshes/SM_F2_Door_Mechanical"), FVector::ZeroVector, false);
+ // User chose conventional keyed hardware for every floor-2 apartment.
+ SetVisualArt(TEXT("/Game/Unchanged/Art/Floor02/Meshes/SM_F2_Door_Mechanical"), FVector::ZeroVector, false);
  if (!Art) return;
  const auto Detail = [this](const TCHAR* Name, FVector At)
  {
@@ -103,6 +105,41 @@ void AUnchangedDeliveryDoor::ConfigureFloorTwoDoor(bool bDigital)
  Detail(TEXT("SM_F2_NumberPlate"), FVector(5.1f,0,180));
  Detail(TEXT("SM_F2_Doorbell"), FVector(-1.0f,-65,135));
  PlaceLabel(180.0f, 6.2f, 6.5f);
+
+ // A wide, shallow aperture at the threshold; the old spherical glow remains
+ // only on floors that have not received their final door art yet.
+ if (!FloorTwoGapLight)
+ {
+  FloorTwoGapLight = NewObject<URectLightComponent>(this, TEXT("FloorTwoGapLight"));
+  FloorTwoGapLight->SetupAttachment(Root);
+  FloorTwoGapLight->SetRelativeLocation(FVector(6.2f, 0.0f, 0.9f));
+  FloorTwoGapLight->SetRelativeRotation(FRotator(-4.0f, 0.0f, 0.0f));
+  FloorTwoGapLight->SetIntensityUnits(ELightUnits::Candelas);
+  FloorTwoGapLight->SetIntensity(2.2f);
+  FloorTwoGapLight->SetLightColor(FLinearColor(1.0f, 0.73f, 0.42f));
+  FloorTwoGapLight->SetSourceWidth(90.0f);
+  FloorTwoGapLight->SetSourceHeight(0.18f);
+  FloorTwoGapLight->SetBarnDoorAngle(70.0f);
+  FloorTwoGapLight->SetBarnDoorLength(8.0f);
+  FloorTwoGapLight->SetAttenuationRadius(125.0f);
+  FloorTwoGapLight->SetCastShadows(true);
+  FloorTwoGapLight->SetMobility(EComponentMobility::Movable);
+  FloorTwoGapLight->SetVisibility(false);
+  FloorTwoGapLight->RegisterComponent();
+ }
+ if (!FloorTwoGapSlit)
+ {
+  if (auto* Slit = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Unchanged/Art/Floor02/Meshes/SM_F2_DoorGapSlit")))
+  {
+   FloorTwoGapSlit = NewObject<UStaticMeshComponent>(this, TEXT("FloorTwoGapSlit"));
+   FloorTwoGapSlit->SetupAttachment(Root);
+   FloorTwoGapSlit->SetStaticMesh(Slit);
+   FloorTwoGapSlit->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+   FloorTwoGapSlit->SetCastShadow(false);
+   FloorTwoGapSlit->SetVisibility(false);
+   FloorTwoGapSlit->RegisterComponent();
+  }
+ }
 }
 
 void AUnchangedInteractable::SetLabel(const FString& Text)
@@ -702,7 +739,10 @@ void AUnchangedDeliveryDoor::Tick(float DeltaSeconds)
 	Super::Tick(DeltaSeconds);
 
 	UUnchangedDeliverySubsystem* Delivery = GetDelivery();
-	GapLight->SetVisibility(Delivery && Delivery->IsDoorLit(DoorId));
+	const bool bDoorLit = Delivery && Delivery->IsDoorLit(DoorId);
+	GapLight->SetVisibility(bDoorLit && !FloorTwoGapLight);
+	if (FloorTwoGapLight) FloorTwoGapLight->SetVisibility(bDoorLit);
+	if (FloorTwoGapSlit) FloorTwoGapSlit->SetVisibility(bDoorLit);
 	if (!Delivery)
 	{
 		return;
@@ -1058,6 +1098,18 @@ AUnchangedStrayShoe::AUnchangedStrayShoe()
 	Heel->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 }
 
+void AUnchangedStrayShoe::SetSplitShoeArt()
+{
+	SetVisualArt(TEXT("/Game/Unchanged/Art/SharedProps/Meshes/SM_Tripo_Shoe_Right"), FVector::ZeroVector);
+	if (Art)
+	{
+		Heel->SetVisibility(false);
+		// Invisible, generous pick-up target covers the whole single shoe.
+		Mesh->SetRelativeLocation(FVector(0.0f, 0.0f, 5.0f));
+		Mesh->SetRelativeScale3D(FVector(27.0f, 11.0f, 10.0f) / 100.0f);
+	}
+}
+
 bool AUnchangedStrayShoe::IsInteractable() const
 {
 	const UUnchangedDeliverySubsystem* Delivery = GetDelivery();
@@ -1129,22 +1181,26 @@ AUnchangedDoorShoes::AUnchangedDoorShoes()
 	}
 }
 
-void AUnchangedDoorShoes::SetFloorTwoShoeArt()
+void AUnchangedDoorShoes::SetSplitShoeArt()
 {
-	// Floor 2 introduces an intact, stationary pair. Keep the existing Tripo materials.
-	if (auto* Visual = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Unchanged/Art/LobbyTripoReview/Meshes/SM_Tripo_19_shoe_pair")))
+	UStaticMesh* Left = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Unchanged/Art/SharedProps/Meshes/SM_Tripo_Shoe_Left"));
+	UStaticMesh* Right = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Unchanged/Art/SharedProps/Meshes/SM_Tripo_Shoe_Right"));
+	if (!Left || !Right) return; // The two-shoe fallback also preserves the missing-shoe rule.
+	for (UStaticMeshComponent* Part : Parts) Part->DestroyComponent();
+	Parts.Empty();
+	for (int32 Side = 0; Side < 2; ++Side)
 	{
-		for (UStaticMeshComponent* Part : Parts) Part->SetVisibility(false);
-		Parts.Empty();
-		auto* Pair = NewObject<UStaticMeshComponent>(this);
-		Pair->SetupAttachment(Pivot);
-		Pair->SetStaticMesh(Visual);
-		// the mesh's toes run along +X already: as it comes, the pair points at the door like the box shoes it replaces
-		// (turned the other way it would look like floor 4's shoes that turned to face out)
-		Pair->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-		Pair->RegisterComponent();
-		Parts.Add(Pair);
+		auto* Shoe = NewObject<UStaticMeshComponent>(this);
+		Shoe->SetupAttachment(Pivot);
+		Shoe->SetStaticMesh(Side == 0 ? Left : Right);
+		Shoe->SetRelativeLocation(FVector(0.0f, Side == 0 ? -7.0f : 7.0f, 0.0f));
+		Shoe->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Shoe->RegisterComponent();
+		Parts.Add(Shoe);
 	}
+	const UUnchangedDeliverySubsystem* Delivery = GetWorld()->GetSubsystem<UUnchangedDeliverySubsystem>();
+	bShownOne = Delivery && Delivery->IsOneShoe(DoorId);
+	Parts[1]->SetVisibility(!bShownOne);
 }
 
 void AUnchangedDoorShoes::Tick(float DeltaSeconds)
@@ -1183,8 +1239,8 @@ void AUnchangedDoorShoes::Tick(float DeltaSeconds)
 	if (bOne != bShownOne)
 	{
 		bShownOne = bOne;
-		// a pair modelled as one mesh (floor 2) has no shoe of its own to take away: it stays whole rather than vanish
-		for (int32 i = Parts.Num() / 2; Parts.Num() >= 2 && i < Parts.Num(); ++i)
+		// Each half is a shoe (or its fallback pieces); hide only the missing right shoe.
+		for (int32 i = Parts.Num() / 2; i < Parts.Num(); ++i)
 		{
 			Parts[i]->SetVisibility(!bOne);
 		}
@@ -1603,7 +1659,7 @@ void AUnchangedElevatorCabin::EndPlay(const EEndPlayReason::Type EndPlayReason)
 
 void AUnchangedElevatorCabin::ApplyLobbyFinish()
 {
-	// Every stop is the same car inside. Hall finishes stay specific to the lobby.
+	// Every stop is the same car inside; floors 1 and 2 also share the finished hall and leaves.
 	TArray<UStaticMeshComponent*> InteriorParts;
 	GetComponents<UStaticMeshComponent>(InteriorParts);
 	for (UStaticMeshComponent* Part : InteriorParts)
@@ -1649,7 +1705,7 @@ void AUnchangedElevatorCabin::ApplyLobbyFinish()
 
 void AUnchangedElevatorCabin::Setup(int32 InFloor, int32 InCarIndex)
 {
-	bLobbyFinishRequested = InFloor == 1;
+	bLobbyFinishRequested = InFloor == 1 || InFloor == 2;
 	if (HasActorBegunPlay()) ApplyLobbyFinish();
 	FloorNumber = InFloor;
 	CarIndex = InCarIndex;

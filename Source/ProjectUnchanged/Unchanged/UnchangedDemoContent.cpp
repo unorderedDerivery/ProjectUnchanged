@@ -223,8 +223,8 @@ namespace UnchangedDemoContent
 		// inside and the three notes about them come on day 2
 		Door202.LitFromDay = 2;
 
-		// the first shoes the player sees: they never turn, so floor 4's are recognised
-		Content.Doors.Add_GetRef(Door(TEXT("F2_203"), TEXT("F2"), TEXT("203"), TEXT("문 앞에 신발 한 켤레가 가지런히 놓여 있다. 안쪽은 조용하다."))).bHasShoes = true;
+		// Keep floor 2 free of shoes; the shoe clue belongs to floor 4.
+		Content.Doors.Add(Door(TEXT("F2_203"), TEXT("F2"), TEXT("203"), TEXT("문 앞은 비어 있다. 안쪽은 조용하다.")));
 
 		FUnchangedDoorDefinition& Door204 = Content.Doors.Add_GetRef(Door(TEXT("F2_204"), TEXT("F2"), TEXT("204"), TEXT("문패가 비어 있다. 손잡이에 먼지가 쌓여 있다.")));
 		Door204.RepliesFromDay = 2;

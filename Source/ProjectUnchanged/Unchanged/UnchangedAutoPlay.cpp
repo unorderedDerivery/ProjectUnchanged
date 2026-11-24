@@ -1641,10 +1641,10 @@ void UUnchangedAutoPlay::BuildFloor2LookQa()
 	// corridor (rule 3), the memo beside it on the wall and as it reads, and the pair of shoes at 203.
 	// Stills in Saved/Shots/f2_*.png
 
-	FStep Day;
-	Day.Type = EStep::Console;
-	Day.Sentence = TEXT("Unchanged.Day 2");
-	Steps.Add(Day);
+	// the first morning opens on the tablet's task list a second in: put away before the day is skipped, or it stays up
+	Wait(1.6f);
+	TapKey(TEXT("Tab"));
+	Console(TEXT("Unchanged.Day 2"));
 	Wait(4.0f);
 
 	// the corridors as a whole: the bar from the elevator hall, and the west wing end to end

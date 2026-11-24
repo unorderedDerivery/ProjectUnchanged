@@ -1,4 +1,4 @@
-// ProjectUnchanged - procedural greybox of the villa
+﻿// ProjectUnchanged - procedural greybox of the villa
 
 #include "UnchangedVilla.h"
 #include "Kismet/GameplayStatics.h"
@@ -341,8 +341,8 @@ void AUnchangedVilla::OnConstruction(const FTransform& Transform)
 void AUnchangedVilla::AddMarker(UClass* Class, const FVector& Location, float Yaw, const FString& Label)
 {
 	const FTransform Frame(FRotator(0.0f, Yaw, 0.0f), Location);
-	// Show the lobby cabin in editor view as well as PIE; the car is spawned only during play.
-	if (Class == AUnchangedElevatorCabin::StaticClass() && FMath::IsNearlyZero(Location.Z))
+	// Show the matching floor 1/2 lift finishes in editor view as well as PIE.
+	if (Class == AUnchangedElevatorCabin::StaticClass() && (FMath::IsNearlyZero(Location.Z) || FMath::IsNearlyEqual(Location.Z, StoreyHeight)))
 	{
 		AddArt(TEXT("/Game/Unchanged/Art/LobbyC/Meshes/SM_LobbyLiftHall_D"), Location, Yaw, false);
 		AddArt(TEXT("/Game/Unchanged/Art/LobbyC/Meshes/SM_LiftCar_D"), Location, Yaw, false);
@@ -1542,7 +1542,7 @@ void AUnchangedVilla::BuildFloor(int32 FloorNumber, bool bBright)
 		const FString RoomLabel = FString::Printf(TEXT("%d%02d"), FloorNumber, Spot.Room);
 		if (FloorNumber == 2 && IsPreview())
 		{
-			AddArt(Spot.Room % 2 == 0 ? TEXT("/Game/Unchanged/Art/Floor02/Meshes/SM_F2_Door_Digital") : TEXT("/Game/Unchanged/Art/Floor02/Meshes/SM_F2_Door_Mechanical"), Spot.Location + Up, Spot.Yaw, false);
+			AddArt(TEXT("/Game/Unchanged/Art/Floor02/Meshes/SM_F2_Door_Mechanical"), Spot.Location + Up, Spot.Yaw, false);
 			AddArt(TEXT("/Game/Unchanged/Art/Floor02/Meshes/SM_F2_DoorFrame"), Spot.Location + Up, Spot.Yaw, false);
 			AddArt(TEXT("/Game/Unchanged/Art/Floor02/Meshes/SM_F2_NumberPlate"), Spot.Location + Up + FRotator(0,Spot.Yaw,0).RotateVector(FVector(5.1f,0,180)), Spot.Yaw, false);
 			AddArt(TEXT("/Game/Unchanged/Art/Floor02/Meshes/SM_F2_Doorbell"), Spot.Location + Up + FRotator(0,Spot.Yaw,0).RotateVector(FVector(-1,-65,135)), Spot.Yaw, false);
@@ -1568,7 +1568,7 @@ void AUnchangedVilla::BuildFloor(int32 FloorNumber, bool bBright)
 		if (AUnchangedDoorShoes* Shoes = IsPreview() ? nullptr : SpawnPart<AUnchangedDoorShoes>(ShoeSpot + Up, Spot.Yaw))
 		{
 			Shoes->DoorId = FName(*FString::Printf(TEXT("F%d_%s"), FloorNumber, *RoomLabel));
-			if (FloorNumber == 2) Shoes->SetFloorTwoShoeArt();
+			Shoes->SetSplitShoeArt();
 		}
 	}
 
@@ -4328,6 +4328,7 @@ void AUnchangedVilla::Build()
 		if (AUnchangedStrayShoe* Shoe = SpawnPart<AUnchangedStrayShoe>(Spot.Location + FloorUp(4), Spot.Yaw))
 		{
 			Shoe->DoorId = Spot.DoorId;
+			Shoe->SetSplitShoeArt();
 		}
 	}
 

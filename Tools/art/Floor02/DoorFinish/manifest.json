@@ -1,0 +1,33 @@
+{
+  "assets": [
+    {
+      "name": "SM_F2_Door_Mechanical",
+      "bounds_cm": [
+        11.7,
+        100.61,
+        210.0
+      ],
+      "triangles": 6888,
+      "materials": [
+        "M_F2_DoorPaint",
+        "M_F2_Metal",
+        "M_F2_Dark",
+        "M_F2_AntiqueBrass"
+      ],
+      "collision": false
+    },
+    {
+      "name": "SM_F2_DoorGapSlit",
+      "bounds_cm": [
+        0.03,
+        90.0,
+        0.17
+      ],
+      "triangles": 12,
+      "materials": [
+        "M_F2_DoorGapSlit"
+      ],
+      "collision": false
+    }
+  ]
+}

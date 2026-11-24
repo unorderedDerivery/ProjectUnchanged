@@ -1,0 +1,40 @@
+{
+  "source": "C:\\Users\\c9606\\Documents\\Codex\\2026-10-28\\a\\tripo_props\\raw\\19_shoe_pair.glb",
+  "source_sha256": "05a33f967c60fe28eaf9dd13f25eda47dc65265718a7c6f7c5b84c270f064be6",
+  "source_faces": 28231,
+  "split_faces": 28231,
+  "assets": [
+    {
+      "name": "SM_Tripo_Shoe_Left",
+      "bounds_cm": [
+        25.83986,
+        10.38007,
+        9.58231
+      ],
+      "triangles": 13740,
+      "faces": 13740,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "front": "-X",
+      "origin": "bottom centre",
+      "material": "/Game/Unchanged/Art/LobbyTripoReview/Materials/M_Tripo_19_shoe_pair"
+    },
+    {
+      "name": "SM_Tripo_Shoe_Right",
+      "bounds_cm": [
+        26.05492,
+        10.30236,
+        9.62726
+      ],
+      "triangles": 14491,
+      "faces": 14491,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "front": "-X",
+      "origin": "bottom centre",
+      "material": "/Game/Unchanged/Art/LobbyTripoReview/Materials/M_Tripo_19_shoe_pair"
+    }
+  ]
+}
