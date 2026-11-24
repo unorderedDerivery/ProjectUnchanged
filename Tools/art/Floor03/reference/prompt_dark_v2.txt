@@ -1,0 +1,10 @@
+Use case: lighting-weather.
+Input image 1 is the EDIT TARGET: the latest third-floor Korean apartment horror-game corridor concept.
+Make this exact scene substantially darker and more oppressive. The user rejected the previous result because the walls and floor were too evenly illuminated: DARKNESS is the central concept.
+
+Preserve the exact camera, composition, corridor geometry, door and hardware designs and positions, ceiling fixtures, paper, mat, paint materials and amount of damage. Change the lighting, not the environment design.
+
+Reduce reflected illumination on walls and floor by roughly 2 to 3 stops. The foreground ceiling fluorescent still works but is weak and confined: its tube remains perceptible, not a white overexposed glowing bar, and its small local pool of cool neutral light catches only parts of the nearest door frame, knob, torn memo and wet mat edge. Most of the upper walls and ceiling should now sink into deep shadow; remove the broad bright wash on the right wall. Switch OFF the middle existing fluorescent fixture. The farthest existing fixture gives only a faint trace, so a wide interval of almost black corridor separates foreground from the distant closed door. Retain that existing door's very thin weak amber under-door sliver, isolated in darkness, not a bright spill across the floor.
+
+The viewer should be able to orient using the nearer walking surface and faint door silhouettes, but cannot comfortably inspect the far corridor from here. Shadow and negative space dominate most of the image. Locally visible evidence, not an overall grey lifted exposure. Black levels stay deep. No camera flash, flashlight beam, new light sources, floor or wall uplights, extra haze, monsters, people, added objects, blood, new damage, text overlay or HUD. Do not simply apply a uniform dark filter: visibly re-light the same scene with smaller pools and a large dark interruption along the path.
+Retain restrained tactile game-render materials. Same landscape aspect ratio and framing. One image.

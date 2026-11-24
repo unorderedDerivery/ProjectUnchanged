@@ -1,0 +1,162 @@
+[
+  {
+    "name": "SM_F3_Note_N1",
+    "materials": [
+      "M_F3_Note_N1"
+    ],
+    "bounds_cm": [
+      0.2,
+      22.0,
+      28.0
+    ]
+  },
+  {
+    "name": "SM_F3_Note_T1",
+    "materials": [
+      "M_F3_Note_T1"
+    ],
+    "bounds_cm": [
+      18.0,
+      23.333,
+      0.215
+    ]
+  },
+  {
+    "name": "SM_F3_Note_T2",
+    "materials": [
+      "M_F3_Note_T2"
+    ],
+    "bounds_cm": [
+      18.0,
+      23.171,
+      0.217
+    ]
+  },
+  {
+    "name": "SM_F3_Note_T3",
+    "materials": [
+      "M_F3_Note_T3"
+    ],
+    "bounds_cm": [
+      18.0,
+      23.352,
+      0.221
+    ]
+  },
+  {
+    "name": "SM_F3_Note_T4",
+    "materials": [
+      "M_F3_Note_T4"
+    ],
+    "bounds_cm": [
+      18.0,
+      23.374,
+      0.221
+    ]
+  },
+  {
+    "name": "SM_F3_Note_T5",
+    "materials": [
+      "M_F3_Note_T5"
+    ],
+    "bounds_cm": [
+      18.0,
+      23.327,
+      0.209
+    ]
+  },
+  {
+    "name": "SM_F3_Note_N2",
+    "materials": [
+      "M_F3_Note_N2"
+    ],
+    "bounds_cm": [
+      0.2,
+      22.0,
+      28.0
+    ]
+  },
+  {
+    "name": "SM_F3_Note_N3",
+    "materials": [
+      "M_F3_Note_N3"
+    ],
+    "bounds_cm": [
+      18.0,
+      23.215,
+      0.21
+    ]
+  },
+  {
+    "name": "SM_F3_Note_T6",
+    "materials": [
+      "M_F3_Note_T6"
+    ],
+    "bounds_cm": [
+      18.0,
+      23.306,
+      0.215
+    ]
+  },
+  {
+    "name": "SM_F3_Note_N4",
+    "materials": [
+      "M_F3_Note_N4"
+    ],
+    "bounds_cm": [
+      0.2,
+      22.0,
+      28.0
+    ]
+  },
+  {
+    "name": "SM_F3_Note_N5",
+    "materials": [
+      "M_F3_Note_N5"
+    ],
+    "bounds_cm": [
+      0.2,
+      22.0,
+      28.0
+    ]
+  },
+  {
+    "name": "SM_F3_Mat",
+    "materials": [
+      "M_F3_Mat"
+    ],
+    "bounds_cm": [
+      70.0,
+      100.0,
+      1.2
+    ]
+  },
+  {
+    "name": "SM_F3_WallScuffs",
+    "materials": [
+      "M_F3_Scuff"
+    ],
+    "bounds_cm": [
+      0.0,
+      62.787,
+      19.443
+    ]
+  },
+  {
+    "name": "SM_F3_NoticeBoard",
+    "materials": [
+      "M_F2_BoardFelt",
+      "M_F2_FrameSatin",
+      "M_F2_UtilityGasket",
+      "M_F2_PostingService",
+      "M_F2_PaperEdge",
+      "M_F3_Note_01",
+      "M_F2_PostingManagement"
+    ],
+    "bounds_cm": [
+      3.105,
+      125.6,
+      85.6
+    ]
+  }
+]

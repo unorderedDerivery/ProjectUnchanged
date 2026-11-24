@@ -1,4 +1,4 @@
-﻿// ProjectUnchanged - interactable greybox actors
+// ProjectUnchanged - interactable greybox actors
 
 #include "UnchangedInteractables.h"
 #include "UnchangedWaybill.h"
@@ -140,6 +140,24 @@ void AUnchangedDeliveryDoor::ConfigureFloorTwoDoor(bool bDigital)
    FloorTwoGapSlit->RegisterComponent();
   }
  }
+}
+
+void AUnchangedDeliveryDoor::ConfigureFloorThreeFinish()
+{
+	if (Art)
+	{
+		for (int32 Slot = 0; Slot < Art->GetNumMaterials(); ++Slot)
+		{
+			auto* Existing = Art->GetMaterial(Slot);
+			if (Existing && Existing->GetName() == TEXT("M_F2_DoorPaint"))
+				if (auto* Finish = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Unchanged/Art/Floor03/Materials/M_F3_DoorPaint"))) Art->SetMaterial(Slot, Finish);
+		}
+	}
+	if (FloorTwoGapLight)
+	{
+		FloorTwoGapLight->SetIntensity(0.45f);
+		FloorTwoGapLight->SetAttenuationRadius(85.0f);
+	}
 }
 
 void AUnchangedInteractable::SetLabel(const FString& Text)
@@ -486,6 +504,31 @@ AUnchangedNoticeBoard::AUnchangedNoticeBoard()
 	Label->SetText(FText::FromString(TEXT("NOTICE")));
 	Mesh->SetCollisionResponseToChannel(ECC_Pawn, ECR_Ignore);
 	DisplayName = LOCTEXT("NoticeName", "게시판");
+}
+
+void AUnchangedNoticeBoard::ConfigureFloorThreeBoard()
+{
+ SetVisualArt(TEXT("/Game/Unchanged/Art/Floor03/Meshes/SM_F3_NoticeBoard"), FVector(0,0,160));
+ if (auto* Delivery=GetDelivery())
+  NoticeStateHandle=Delivery->OnStateChanged.AddUObject(this,&AUnchangedNoticeBoard::RefreshFloorThreePosting);
+ RefreshFloorThreePosting();
+}
+
+void AUnchangedNoticeBoard::RefreshFloorThreePosting()
+{
+ if (!Art || BoardId!=TEXT("F3_BOARD")) return;
+ const auto* Delivery=GetDelivery();
+ const bool bDamaged=Delivery && Delivery->ResolveBoard(BoardId)==TEXT("EV-3-02");
+ auto* Material=LoadObject<UMaterialInterface>(nullptr,bDamaged?TEXT("/Game/Unchanged/Art/Floor03/Materials/M_F3_Note_02"):TEXT("/Game/Unchanged/Art/Floor03/Materials/M_F3_Note_01"));
+ if (!Material) return;
+ for(int32 i=0;i<Art->GetNumMaterials();++i)
+  if(auto* Existing=Art->GetMaterial(i);Existing && Existing->GetName().StartsWith(TEXT("M_F3_Note_"))) Art->SetMaterial(i,Material);
+}
+
+void AUnchangedNoticeBoard::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+ if(auto* Delivery=GetDelivery()) Delivery->OnStateChanged.Remove(NoticeStateHandle);
+ Super::EndPlay(EndPlayReason);
 }
 
 FText AUnchangedNoticeBoard::GetPrompt(const APlayerController* PC) const
@@ -894,6 +937,30 @@ AUnchangedExplorerNote::AUnchangedExplorerNote()
 void AUnchangedExplorerNote::SetEvidenceId(FName Id)
 {
 	EvidenceId = Id;
+	if (Id.ToString().StartsWith(TEXT("EV-3-")))
+	{
+		const FString Suffix = Id.ToString().RightChop(5);
+		const FString Path = FString::Printf(TEXT("/Game/Unchanged/Art/Floor03/Meshes/SM_F3_Note_%s"), *Suffix);
+		SetVisualArt(*Path, IsA<AUnchangedTornPage>() ? FVector::ZeroVector : FVector(0,0,140));
+		if (Art) { Mesh->SetCastShadow(false); Art->SetCastShadow(false); }
+	}
+	// The printed text comes from the same evidence rows used by the tablet.
+	// Keep the original aiming box, photo point and collection behaviour.
+	for (int32 Note = 1; Note <= 3; ++Note)
+	{
+		if (Id == FName(*FString::Printf(TEXT("EV-2-N%d"), Note)))
+		{
+			const FString Path = FString::Printf(TEXT("/Game/Unchanged/Art/Floor02/Meshes/SM_F2_Note_N%d"), Note);
+			SetVisualArt(*Path, FVector(0.0f, 0.0f, 140.0f));
+			if (Art)
+			{
+				// The invisible thick aim box must not cast a block-shaped paper shadow.
+				Mesh->SetCastShadow(false);
+				Art->SetCastShadow(false);
+			}
+			break;
+		}
+	}
 	RefreshVisibility();
 }
 
@@ -1024,6 +1091,14 @@ AUnchangedDoorMat::AUnchangedDoorMat()
 void AUnchangedDoorMat::SetDoorId(FName Id)
 {
 	DoorId = Id;
+	if (Id.ToString().StartsWith(TEXT("F3_")))
+	{
+		if (auto* Model = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Unchanged/Art/Floor03/Meshes/SM_F3_Mat")))
+		{
+			Mesh->SetStaticMesh(Model); Mesh->SetRelativeScale3D(FVector(1)); Mesh->SetRelativeLocation(FVector::ZeroVector);
+			Mesh->EmptyOverrideMaterials(); Material = Mesh->CreateDynamicMaterialInstance(0);
+		}
+	}
 	Refresh();
 }
 
@@ -1061,6 +1136,7 @@ void AUnchangedDoorMat::Refresh()
 	{
 		const bool bWet = Delivery && Delivery->IsMatWet(DoorId);
 		Material->SetVectorParameterValue(TEXT("Color"), bWet ? FLinearColor(0.07f, 0.06f, 0.05f) : FLinearColor(0.32f, 0.26f, 0.2f));
+		Material->SetScalarParameterValue(TEXT("Wet"), bWet ? 1.0f : 0.0f);
 	}
 }
 
@@ -1297,6 +1373,7 @@ namespace
 	constexpr float TravelPerFloorSeconds = 0.6f;
 	constexpr float ChimeGapSeconds = 0.9f;
 	constexpr float HoldSeconds = 7.0f;
+	constexpr float EmptyDoorHoldSeconds = 5.0f;
 
 	const FLinearColor ButtonDark(0.12f, 0.12f, 0.11f);
 	const FLinearColor ButtonLit(0.95f, 0.62f, 0.2f);
@@ -1359,9 +1436,27 @@ void AUnchangedElevatorButton::MakeDoorButton(bool bOpen)
 	DisplayName = bOpen ? LOCTEXT("ElevatorOpenName", "열림 버튼") : LOCTEXT("ElevatorCloseName", "닫힘 버튼");
 }
 
+void AUnchangedElevatorButton::MakeHallCall(bool bUp)
+{
+	bHallCall = true;
+	const TCHAR* Path = bUp ? TEXT("/Game/Unchanged/Art/LobbyC/Meshes/SM_LiftCallUp_E") : TEXT("/Game/Unchanged/Art/LobbyC/Meshes/SM_LiftCallDown_E");
+	if (UStaticMesh* CallMesh = LoadObject<UStaticMesh>(nullptr, Path))
+	{
+		Mesh->SetStaticMesh(CallMesh);
+		Mesh->SetRelativeScale3D(FVector::OneVector);
+		Mesh->SetRelativeLocation(FVector::ZeroVector);
+		Mesh->EmptyOverrideMaterials();
+	}
+	Mesh->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+	Mesh->SetCollisionResponseToAllChannels(ECR_Ignore);
+	Mesh->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);
+	Label->SetText(FText::GetEmpty());
+	DisplayName = LOCTEXT("ElevatorHallCallName", "승강기 호출 버튼");
+}
+
 bool AUnchangedElevatorButton::IsInteractable() const
 {
-	return bPanel || bDoorOpen || bDoorClose || (bHallDoor && Cabin.IsValid() && Cabin->IsSealed());
+	return bPanel || bDoorOpen || bDoorClose || bHallCall || (bHallDoor && Cabin.IsValid() && Cabin->IsSealed());
 }
 
 void AUnchangedElevatorButton::SetFloor(int32 InFloor)
@@ -1380,6 +1475,13 @@ void AUnchangedElevatorButton::SetFloor(int32 InFloor)
 
 void AUnchangedElevatorButton::SetLit(bool bLit)
 {
+	if (bHallCall)
+	{
+		for (int32 i = 0; i < Mesh->GetNumMaterials(); ++i)
+			if (UMaterialInstanceDynamic* MID = Mesh->CreateDynamicMaterialInstance(i))
+				MID->SetScalarParameterValue(TEXT("Called"), bLit ? 1.0f : 0.0f);
+		return;
+	}
 	if (UMaterialInstanceDynamic* MID = Mesh->CreateDynamicMaterialInstance(0))
 	{
 		MID->SetVectorParameterValue(TEXT("Color"), bLit ? ButtonLit : ButtonDark);
@@ -1394,6 +1496,10 @@ FVector AUnchangedElevatorButton::GetFaceLocation() const
 
 FText AUnchangedElevatorButton::GetPrompt(const APlayerController* PC) const
 {
+	if (bHallCall)
+		return Cabin.IsValid() && Cabin->IsSealed()
+			? LOCTEXT("ElevatorHallCallSealed", "E 운행 상태 확인")
+			: LOCTEXT("ElevatorHallCallPrompt", "E 승강기 호출");
 	if (bHallDoor)
 	{
 		return LOCTEXT("ElevatorHallDoorPrompt", "E 엘리베이터 살펴보기");
@@ -1414,6 +1520,19 @@ FText AUnchangedElevatorButton::GetPrompt(const APlayerController* PC) const
 
 void AUnchangedElevatorButton::Interact(EUnchangedInput Input, APlayerController* PC)
 {
+	if (bHallCall)
+	{
+		if (Input == EUnchangedInput::Primary && Cabin.IsValid())
+		{
+			if (Cabin->IsSealed())
+			{
+				if (UUnchangedDeliverySubsystem* Delivery = GetDelivery())
+					Delivery->InspectSealedElevator(UUnchangedDeliverySubsystem::GetPlayerId(PC));
+			}
+			else if (Cabin->CallFromHall(PC)) SetLit(true);
+		}
+		return;
+	}
 	if (bHallDoor)
 	{
 		UUnchangedDeliverySubsystem* Delivery = GetDelivery();
@@ -1489,6 +1608,19 @@ AUnchangedElevatorCabin::AUnchangedElevatorCabin()
 	Indicator = MakeText(TEXT("Indicator"), FVector(79.3f, 0.0f, 222.0f), 180.0f, 9.0f, FColor(255, 170, 70));
 	HallSign = MakeText(TEXT("HallSign"), FVector(112.0f, 0.0f, 223.0f), 0.0f, 14.0f, FColor(220, 210, 190));
 	HallSign->SetText(FText::FromString(TEXT("ELEVATOR")));
+	HallIndicator = MakeText(TEXT("HallIndicator"), FVector(121.6f, 87.0f, 146.0f), 0.0f, 5.8f, FColor(255, 180, 88));
+	CabinLight = CreateDefaultSubobject<URectLightComponent>(TEXT("CabinLight"));
+	CabinLight->SetupAttachment(Root);
+	CabinLight->SetRelativeLocation(FVector(-7.5f, 0.0f, 223.8f));
+	CabinLight->SetRelativeRotation(FRotator(-90.0f, 0.0f, 0.0f));
+	CabinLight->SetIntensityUnits(ELightUnits::Candelas);
+	CabinLight->SetIntensity(8.0f);
+	CabinLight->SetLightColor(FLinearColor(1.0f, 0.94f, 0.82f));
+	CabinLight->SetSourceWidth(74.0f);
+	CabinLight->SetSourceHeight(107.0f);
+	CabinLight->SetAttenuationRadius(340.0f);
+	CabinLight->SetCastShadows(true);
+	CabinLight->SetMobility(EComponentMobility::Movable);
 }
 
 void AUnchangedElevatorCabin::BeginPlay()
@@ -1530,6 +1662,30 @@ void AUnchangedElevatorCabin::BeginPlay()
 		}
 	}
 	Tint(Panel, FLinearColor(0.2f, 0.2f, 0.19f));
+	if (UStaticMesh* Art = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Unchanged/Art/LobbyC/Meshes/SM_LiftHallPanel_E")))
+	{
+		auto* CallPanel = NewObject<UStaticMeshComponent>(this, TEXT("HallCallPanel"));
+		CallPanel->SetupAttachment(Root);
+		CallPanel->SetStaticMesh(Art);
+		CallPanel->SetRelativeLocation(FVector(118.4f, 87.0f, 98.0f));
+		CallPanel->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		CallPanel->RegisterComponent();
+	}
+	for (const bool bUp : { true, false })
+	{
+		FActorSpawnParameters Params;
+		Params.Owner = this;
+		Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+		auto* Button = GetWorld()->SpawnActor<AUnchangedElevatorButton>(
+			GetActorTransform().TransformPosition(FVector(121.0f, 87.0f, bUp ? 123.0f : 111.0f)), GetActorRotation(), Params);
+		if (Button)
+		{
+			Button->Cabin = this;
+			Button->MakeHallCall(bUp);
+			Button->AttachToActor(this, FAttachmentTransformRules::KeepWorldTransform);
+			(bUp ? HallUpButton : HallDownButton) = Button;
+		}
+	}
 
 	// two columns read left to right from inside, lowest floors at the bottom
 	for (int32 Floor = 1; Floor <= ButtonCount; ++Floor)
@@ -1638,7 +1794,7 @@ void AUnchangedElevatorCabin::EndPlay(const EEndPlayReason::Type EndPlayReason)
 		{
 			PanelTarget->Destroy();
 		}
-		for (AUnchangedElevatorButton* Button : { OpenButton.Get(), CloseButton.Get() })
+		for (AUnchangedElevatorButton* Button : { OpenButton.Get(), CloseButton.Get(), HallUpButton.Get(), HallDownButton.Get() })
 		{
 			if (Button)
 			{
@@ -1709,6 +1865,8 @@ void AUnchangedElevatorCabin::Setup(int32 InFloor, int32 InCarIndex)
 	if (HasActorBegunPlay()) ApplyLobbyFinish();
 	FloorNumber = InFloor;
 	CarIndex = InCarIndex;
+	if (HallUpButton) { HallUpButton->SetActorHiddenInGame(InFloor == ButtonCount); HallUpButton->SetActorEnableCollision(InFloor != ButtonCount); }
+	if (HallDownButton) { HallDownButton->SetActorHiddenInGame(InFloor == 1); HallDownButton->SetActorEnableCollision(InFloor != 1); }
 	FloorId = FName(*FString::Printf(TEXT("F%d"), InFloor));
 	RefreshIndicator(false);
 	if (InFloor >= SealedFromFloor && InFloor < ReopensFromFloor)
@@ -1731,6 +1889,8 @@ bool AUnchangedElevatorCabin::ShouldBeSealed() const
 void AUnchangedElevatorCabin::Unseal()
 {
 	bSealed = false;
+	CabinLight->SetVisibility(bFloorActive);
+	RefreshIndicator(false);
 	if (HallDoorTarget)
 	{
 		HallDoorTarget->SetActorEnableCollision(false);
@@ -1746,6 +1906,10 @@ void AUnchangedElevatorCabin::Unseal()
 void AUnchangedElevatorCabin::Seal()
 {
 	bSealed = true;
+	CabinLight->SetVisibility(false);
+	RefreshIndicator(false);
+	if (HallUpButton) HallUpButton->SetLit(false);
+	if (HallDownButton) HallDownButton->SetLit(false);
 	if (HallDoorTarget)
 	{
 		HallDoorTarget->SetActorEnableCollision(true);
@@ -1870,16 +2034,38 @@ AUnchangedElevatorCabin* AUnchangedElevatorCabin::FindCar(int32 Floor) const
 	return Any;
 }
 
+void AUnchangedElevatorCabin::SetFloorActive(bool bActive)
+{
+	bFloorActive = bActive;
+	CabinLight->SetVisibility(bActive && !bSealed);
+}
+
+bool AUnchangedElevatorCabin::CallFromHall(APlayerController* PC)
+{
+	if (!PC || bSealed || ShouldBeSealed() || bEscort || !Riders.IsEmpty() || !GatherPawnsInside().IsEmpty()) return false;
+	if (State != EState::Idle && State != EState::ClosingIdle && State != EState::Opening) return false;
+	EmptyOpenSeconds = 0.0f;
+	if (DoorOpen < 1.0f || State == EState::ClosingIdle) State = EState::Opening;
+	else GetWorldTimerManager().SetTimer(ButtonTimer, this, &AUnchangedElevatorCabin::UnlightButtons, 0.6f, false);
+	return true;
+}
+
 void AUnchangedElevatorCabin::PressDoorButton(bool bOpen, APlayerController* PC)
 {
 	GetWorldTimerManager().SetTimer(ButtonTimer, this, &AUnchangedElevatorCabin::UnlightButtons, 0.6f, false);
-	if (!bOpen || !PC || bSealed || bEscort || (State != EState::Idle && State != EState::Closing))
+	if (!PC || bSealed || bEscort || (State != EState::Idle && State != EState::Closing && State != EState::ClosingIdle))
 	{
 		return;
 	}
 
-	// doors that were shutting open again, and the car stays where it is
-	if (State == EState::Closing)
+	if (!bOpen)
+	{
+		if (State == EState::Idle && DoorOpen > 0.0f && !IsWarningPending()) State = EState::ClosingIdle;
+		return;
+	}
+	EmptyOpenSeconds = 0.0f;
+	// Opening a closed or closing car does not select or reset a rule-bearing destination.
+	if (State == EState::Closing || State == EState::ClosingIdle || (State == EState::Idle && DoorOpen < 1.0f))
 	{
 		Destination.Reset();
 		State = EState::Opening;
@@ -1899,7 +2085,7 @@ void AUnchangedElevatorCabin::PressDoorButton(bool bOpen, APlayerController* PC)
 
 void AUnchangedElevatorCabin::PressButton(int32 Floor, APlayerController* PC)
 {
-	if (State != EState::Idle || !PC || bEscort)
+	if (State != EState::Idle || !PC || bEscort || bSealed)
 	{
 		return;
 	}
@@ -2027,9 +2213,12 @@ void AUnchangedElevatorCabin::FinishTravel()
 	}
 	Car->Arrive(Moving);
 
-	// left behind empty, it opens again without a sound
+	// The departure landing stays shut until somebody calls it.
 	RefreshIndicator(false);
-	State = EState::Opening;
+	State = EState::Idle;
+	DoorOpen = 0.0f;
+	EmptyOpenSeconds = 0.0f;
+	ApplyDoors();
 }
 
 void AUnchangedElevatorCabin::Arrive(const TArray<TWeakObjectPtr<APawn>>& InRiders)
@@ -2110,7 +2299,7 @@ void AUnchangedElevatorCabin::UnlightButtons()
 			Button->SetLit(false);
 		}
 	}
-	for (AUnchangedElevatorButton* Button : { OpenButton.Get(), CloseButton.Get() })
+	for (AUnchangedElevatorButton* Button : { OpenButton.Get(), CloseButton.Get(), HallUpButton.Get(), HallDownButton.Get() })
 	{
 		if (Button)
 		{
@@ -2176,6 +2365,21 @@ void AUnchangedElevatorCabin::Tick(float DeltaSeconds)
 	const float Step = DeltaSeconds / DoorSeconds;
 	switch (State)
 	{
+	case EState::ClosingIdle:
+		WatchRiders();
+		if (IsDoorwayBlocked())
+		{
+			EmptyOpenSeconds = 0.0f;
+			State = EState::Opening;
+		}
+		else
+		{
+			DoorOpen = FMath::Max(0.0f, DoorOpen - Step);
+			ApplyDoors();
+			if (DoorOpen <= 0.0f) { State = EState::Idle; UnlightButtons(); }
+		}
+		break;
+
 	case EState::Closing:
 		// slipping out while the doors shut is still getting off here
 		WatchRiders();
@@ -2210,6 +2414,8 @@ void AUnchangedElevatorCabin::Tick(float DeltaSeconds)
 		if (DoorOpen >= 1.0f)
 		{
 			State = EState::Idle;
+			EmptyOpenSeconds = 0.0f;
+			UnlightButtons();
 			if (IsWarningPending())
 			{
 				GetWorldTimerManager().SetTimer(HoldTimer, this, &AUnchangedElevatorCabin::HoldExpired, HoldSeconds, false);
@@ -2223,6 +2429,12 @@ void AUnchangedElevatorCabin::Tick(float DeltaSeconds)
 
 		const TArray<APawn*> Inside = GatherPawnsInside();
 		InsideSeconds = Inside.IsEmpty() ? 0.0f : InsideSeconds + DeltaSeconds;
+		EmptyOpenSeconds = DoorOpen > 0.0f && Inside.IsEmpty() && !IsDoorwayBlocked() ? EmptyOpenSeconds + DeltaSeconds : 0.0f;
+		if (!bEscort && EmptyOpenSeconds >= EmptyDoorHoldSeconds)
+		{
+			GetWorldTimerManager().ClearTimer(HoldTimer);
+			State = EState::ClosingIdle;
+		}
 		UUnchangedDeliverySubsystem* Delivery = GetDelivery();
 		if (bEscort)
 		{
@@ -2269,6 +2481,7 @@ void AUnchangedElevatorCabin::ApplyDoors()
 void AUnchangedElevatorCabin::RefreshIndicator(bool bMoving)
 {
 	Indicator->SetText(FText::FromString(bMoving ? TEXT("-") : FString::FromInt(FloorNumber)));
+	HallIndicator->SetText(FText::FromString(bSealed ? TEXT("--") : (bMoving ? TEXT("-") : FString::FromInt(FloorNumber))));
 }
 
 // ---------------------------------------------------------------------------

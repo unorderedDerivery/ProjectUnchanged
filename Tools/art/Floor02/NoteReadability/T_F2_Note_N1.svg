@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1304">
+<rect width="1024" height="1304" fill="#e2decd"/>
+<text x="80" y="85" dominant-baseline="text-before-edge" font-family="Malgun Gothic" font-size="60" font-weight="700" fill="#1f231e" stroke="#1f231e" stroke-width="1" paint-order="stroke fill">현장 보고</text>
+<text x="80" y="170" dominant-baseline="text-before-edge" font-family="Malgun Gothic" font-size="34" font-weight="400" fill="#1f231e" stroke="#1f231e" stroke-width="1" paint-order="stroke fill">탐사 02조 · 21:14</text>
+<path d="M80 235H944" stroke="#464a3f" stroke-width="3"/>
+<text x="80" y="278" dominant-baseline="text-before-edge" font-family="Malgun Gothic" font-size="43" font-weight="700" fill="#1f231e" stroke="#1f231e" stroke-width="1" paint-order="stroke fill">위치: 2층 204호</text>
+<text x="80" y="380" dominant-baseline="text-before-edge" font-family="Malgun Gothic" font-size="44" font-weight="400" fill="#1f231e" stroke="#1f231e" stroke-width="1" paint-order="stroke fill">확인: 2회 노크 시 내부에서 똑같이 2회</text>
+<text x="80" y="446" dominant-baseline="text-before-edge" font-family="Malgun Gothic" font-size="44" font-weight="400" fill="#1f231e" stroke="#1f231e" stroke-width="1" paint-order="stroke fill">응답함.</text>
+<text x="80" y="542" dominant-baseline="text-before-edge" font-family="Malgun Gothic" font-size="44" font-weight="400" fill="#1f231e" stroke="#1f231e" stroke-width="1" paint-order="stroke fill">사례 1. 응답이 나는 중 적재(조장) → 이후</text>
+<text x="80" y="608" dominant-baseline="text-before-edge" font-family="Malgun Gothic" font-size="44" font-weight="400" fill="#1f231e" stroke="#1f231e" stroke-width="1" paint-order="stroke fill">조장의 노크마다 2회가 더 들림.</text>
+<text x="80" y="704" dominant-baseline="text-before-edge" font-family="Malgun Gothic" font-size="44" font-weight="400" fill="#1f231e" stroke="#1f231e" stroke-width="1" paint-order="stroke fill">사례 2. 응답이 그친 뒤 적재 → 이상 없음.</text>
+</svg>

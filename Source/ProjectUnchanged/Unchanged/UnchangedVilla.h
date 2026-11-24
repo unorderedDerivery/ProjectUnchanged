@@ -152,6 +152,15 @@ protected:
 	TArray<TObjectPtr<UPointLightComponent>> Lights;
 
 	TArray<float> LightIntensities;
+	/** Floor 3 fluorescent surfaces follow the actual blackout, including their glow. */
+	UPROPERTY(Transient)
+	TMap<int32, TObjectPtr<UMaterialInstanceDynamic>> FloorThreeTubeMaterials;
+	/** Floor 3 fittings: the point at the diffuser and the downward tube, per unit of a fixture's strength */
+	static constexpr float FloorThreeGlowShare = 0.35f;
+	static constexpr float FloorThreeTubeShare = 2.2f;
+	/** Floor 3's dust in the air; a height fog covers the whole world, so it shows only while the worker is on floor 3 */
+	UPROPERTY(Transient)
+	TObjectPtr<class UExponentialHeightFogComponent> FloorThreeDust;
 
 	/** The floor each entry of Lights belongs to */
 	TArray<int32> LightFloors;
@@ -196,6 +205,8 @@ protected:
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<UPointLightComponent>> NeonLights;
 	TArray<float> NeonLightStrength;
+	/** Sign spill follows floor visibility, not corridor power or the darkness rule. */
+	TArray<int32> NeonLightFloors;
 
 	/** Per sign: chance to stutter each tick, and until when it is out */
 	TArray<float> NeonFlicker;
@@ -264,6 +275,8 @@ protected:
 	void BuildFloor(int32 FloorNumber, bool bBright);
 	void BuildFloorTwoFinish(const FVector& Up);
 	void BuildFloorTwoLights(const FVector& Up);
+	void BuildFloorThreeLights(const FVector& Up);
+	void BuildFloorThreeFinish(const FVector& Up);
 
 	/** Floor 10: one corridor straight out of the elevator hall, nine doors, a locked stair door on its end wall */
 	void BuildLineFloor(int32 FloorNumber);

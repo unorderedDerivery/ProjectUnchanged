@@ -1647,6 +1647,19 @@ void UUnchangedAutoPlay::BuildFloor2LookQa()
 	Console(TEXT("Unchanged.Day 2"));
 	Wait(4.0f);
 
+	// up by the elevator as a day begins: the car arriving, the car's doors from the hall behind, the hall with both cars
+	TakeElevator(2);
+	Wait(1.0f);
+	ShotStep(TEXT("f2_e1_car_arrived"), 1, NAME_None, 1.0f);
+	Goto(1400.0f, -320.0f);
+	Look(1400.0f, -560.0f, Floor2 + 120.0f);
+	Wait(1.0f);
+	ShotStep(TEXT("f2_e2_car_from_hall"), 1, NAME_None, 1.0f);
+	Goto(1600.0f, -150.0f);
+	Look(1600.0f, -560.0f, Floor2 + 140.0f);
+	Wait(3.0f);
+	ShotStep(TEXT("f2_e3_hall_both_cars"), 1, NAME_None, 1.0f);
+
 	// the corridors as a whole: the bar from the elevator hall, and the west wing end to end
 	StandOn(1500.0f, -60.0f, Floor2);
 	Look(0.0f, -60.0f, Floor2 + 150.0f);
@@ -1737,6 +1750,110 @@ void UUnchangedAutoPlay::BuildFloor2LookQa()
 	Wait(0.3f);
 	Wait(3.0f);
 	ShotStep(TEXT("f2_9d_door_closed_after_stepping_back"), 1, NAME_None, 1.2f);
+}
+
+void UUnchangedAutoPlay::BuildFloor3LookQa()
+{
+	// Floor 3 after its finish pass, on day 3 and day 4: the dark corridors, the board and the records by it, the torn
+	// pages on the floor, 303's light under the door, the mats at 304 and 309, then the damaged board and the swapped
+	// plates of day 4. Stills in Saved/Shots/f3_*.png
+	Wait(1.6f);
+	TapKey(TEXT("Tab"));
+	Console(TEXT("Unchanged.Day 3"));
+	Wait(4.0f);
+
+	TakeElevator(3);
+	Wait(1.0f);
+	ShotStep(TEXT("f3_01_car_arrived"), 1, NAME_None, 1.0f);
+
+	// the corridors as a whole: the bar from the elevator hall both ways, and the two wings end to end
+	StandOn(1500.0f, -60.0f, Floor3);
+	Look(0.0f, -60.0f, Floor3 + 150.0f);
+	Wait(2.0f);
+	ShotStep(TEXT("f3_02_bar_west"), 1, NAME_None, 1.2f);
+	Look(3200.0f, -60.0f, Floor3 + 150.0f);
+	Wait(1.0f);
+	ShotStep(TEXT("f3_03_bar_east"), 1, NAME_None, 1.2f);
+	StandOn(100.0f, -1350.0f, Floor3);
+	Look(100.0f, 1500.0f, Floor3 + 150.0f);
+	Wait(2.0f);
+	ShotStep(TEXT("f3_04_west_wing"), 1, NAME_None, 1.2f);
+	StandOn(3100.0f, 1350.0f, Floor3);
+	Look(3100.0f, -1500.0f, Floor3 + 150.0f);
+	Wait(2.0f);
+	ShotStep(TEXT("f3_05_east_wing"), 1, NAME_None, 1.2f);
+
+	// the torn page outside the elevator, on the floor and as it reads
+	StandOn(1400.0f, -440.0f, Floor3);
+	Look(1470.0f, -320.0f, Floor3 + 1.0f);
+	Wait(1.5f);
+	ShotStep(TEXT("f3_06_torn_t1"), 1, NAME_None, 1.2f);
+	ShotStep(TEXT("f3_07_torn_t1_read"), 1, TEXT("EV-3-T1"), 1.2f);
+	Press(EUnchangedInput::Primary, 0.8f);
+
+	// the board wall: board, the report beside it, the missing photo's note and the plan
+	StandOn(1050.0f, -200.0f, Floor3);
+	Look(1050.0f, 98.0f, Floor3 + 140.0f);
+	Wait(1.5f);
+	ShotStep(TEXT("f3_08_board_wall"), 1, NAME_None, 1.2f);
+	StandOn(1000.0f, -60.0f, Floor3);
+	Look(1000.0f, 98.0f, Floor3 + 160.0f);
+	Wait(1.0f);
+	ShotStep(TEXT("f3_09_board_near"), 1, NAME_None, 1.2f);
+	ShotStep(TEXT("f3_10_n1_read"), 1, TEXT("EV-3-N1"), 1.2f);
+	Press(EUnchangedInput::Primary, 0.8f);
+	StandOn(1300.0f, -60.0f, Floor3);
+	Look(1300.0f, 98.0f, Floor3 + 160.0f);
+	Wait(1.0f);
+	ShotStep(TEXT("f3_11_map_near"), 1, NAME_None, 1.2f);
+
+	// 303 at the west end of the bar, its light under the door, and the torn page lying before it
+	StandOn(300.0f, 0.0f, Floor3);
+	Look(2.0f, 0.0f, Floor3 + 60.0f);
+	Wait(2.0f);
+	ShotStep(TEXT("f3_12_303_door"), 1, NAME_None, 1.2f);
+	{
+		FStep Dark;
+		Dark.Type = EStep::WaitDark;
+		Dark.DoorId = TEXT("F3_303");
+		Steps.Add(Dark);
+	}
+	Wait(0.5f);
+	ShotStep(TEXT("f3_13_303_dark"), 1, NAME_None, 1.2f);
+
+	// the mats at 304 and 309, from the wing
+	StandOn(560.0f, -1500.0f, Floor3);
+	Look(798.0f, -1500.0f, Floor3 + 30.0f);
+	Wait(1.5f);
+	ShotStep(TEXT("f3_14_304_mat"), 1, NAME_None, 1.2f);
+	StandOn(3100.0f, -1300.0f, Floor3);
+	Look(3100.0f, -1598.0f, Floor3 + 30.0f);
+	Wait(1.5f);
+	ShotStep(TEXT("f3_15_309_mat"), 1, NAME_None, 1.2f);
+
+	// the scuffed wall by the report at the north end of the west wing
+	StandOn(30.0f, 1050.0f, Floor3);
+	Look(198.0f, 1050.0f, Floor3 + 130.0f);
+	Wait(1.5f);
+	ShotStep(TEXT("f3_16_west_note_wall"), 1, NAME_None, 1.2f);
+
+	// day 4: the board scraped, and 307 and 308 with each other's plates
+	Console(TEXT("Unchanged.Day 4"));
+	Wait(4.0f);
+	TakeElevator(3);
+	Wait(1.0f);
+	StandOn(1000.0f, -60.0f, Floor3);
+	Look(1000.0f, 98.0f, Floor3 + 160.0f);
+	Wait(1.5f);
+	ShotStep(TEXT("f3_17_board_day4"), 1, NAME_None, 1.2f);
+	StandOn(2640.0f, 1500.0f, Floor3);
+	Look(2402.0f, 1500.0f, Floor3 + 150.0f);
+	Wait(1.5f);
+	ShotStep(TEXT("f3_18_307_plate"), 1, NAME_None, 1.2f);
+	StandOn(2640.0f, -1500.0f, Floor3);
+	Look(2402.0f, -1500.0f, Floor3 + 150.0f);
+	Wait(1.5f);
+	ShotStep(TEXT("f3_19_308_plate"), 1, NAME_None, 1.2f);
 }
 
 void UUnchangedAutoPlay::BuildSettingsQa()
@@ -4276,6 +4393,10 @@ void UUnchangedAutoPlay::BeginPlay()
 	{
 		BuildFloor2LookQa();
 	}
+	else if (Mode == TEXT("qafloor3"))
+	{
+		BuildFloor3LookQa();
+	}
 	else if (Mode == TEXT("qaflower"))
 	{
 		BuildFlowerQa();
@@ -4421,6 +4542,18 @@ bool UUnchangedAutoPlay::RunStep(const FStep& Step, float DeltaTime)
 	case EStep::Goto:
 	{
 		const FVector Here = Pawn->GetActorLocation();
+		// Closed landings are called through the same visible button as a player uses.
+		for (TActorIterator<AUnchangedElevatorCabin> It(GetWorld()); It; ++It)
+		{
+			if (!It->IsInside(FVector(Step.Target.X, Step.Target.Y, Here.Z)) || It->IsInside(Here) || It->AreDoorsOpen() || It->IsSealed()) continue;
+			if (FVector::Dist2D(Here, It->GetActorLocation()) > 320.0f) continue;
+			const auto* Call = It->GetHallCallButton(It->GetFloorNumber() == 1);
+			if (!Call) continue;
+			const FRotator Wanted = (Call->GetFaceLocation() - ViewLocation).Rotation();
+			PC->SetControlRotation(FMath::RInterpTo(PC->GetControlRotation(), Wanted, DeltaTime, 7.0f));
+			if ((Wanted - PC->GetControlRotation()).GetNormalized().Euler().GetAbsMax() < 1.0f) PC->OnPrimary();
+			return false;
+		}
 		const FVector ToTarget = FVector(Step.Target.X, Step.Target.Y, Here.Z) - Here;
 		if (ToTarget.Size2D() < 25.0f)
 		{

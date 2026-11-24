@@ -1,0 +1,17 @@
+[
+  {
+    "name": "SM_F2_Note_N1",
+    "material": "M_F2_Note_N1",
+    "texture": "T_F2_Note_N1"
+  },
+  {
+    "name": "SM_F2_Note_N2",
+    "material": "M_F2_Note_N2",
+    "texture": "T_F2_Note_N2"
+  },
+  {
+    "name": "SM_F2_Note_N3",
+    "material": "M_F2_Note_N3",
+    "texture": "T_F2_Note_N3"
+  }
+]

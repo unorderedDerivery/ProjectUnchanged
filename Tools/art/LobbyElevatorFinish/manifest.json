@@ -1,0 +1,69 @@
+[
+  {
+    "name": "SM_LiftCar_D",
+    "materials": [
+      "M_Lobby_LiftWallD",
+      "M_Lobby_RubberD",
+      "M_Lobby_EnamelD",
+      "M_Lobby_LiftSteelD",
+      "M_Lobby_Lamp",
+      "M_Lobby_BrushedD",
+      "M_Lobby_LiftPanelD",
+      "M_Lobby_LiftRulesD",
+      "M_Lobby_LiftFloor_E"
+    ],
+    "bounds_cm": [
+      184.0,
+      200.0,
+      231.0
+    ],
+    "triangles": 4344,
+    "collision": false
+  },
+  {
+    "name": "SM_LiftHallPanel_E",
+    "materials": [
+      "M_Lobby_LiftCallGlass_E",
+      "M_Lobby_LiftCallSteel_E"
+    ],
+    "bounds_cm": [
+      2.95,
+      14.8,
+      58.0
+    ],
+    "triangles": 612,
+    "collision": false
+  },
+  {
+    "name": "SM_LiftCallUp_E",
+    "materials": [
+      "M_Lobby_LiftCallSteel_E",
+      "M_Lobby_LiftCallGlow_E",
+      "M_Lobby_LiftCallFace_E",
+      "M_Lobby_LiftCallMark_E"
+    ],
+    "bounds_cm": [
+      0.94,
+      7.4,
+      7.4
+    ],
+    "triangles": 565,
+    "collision": true
+  },
+  {
+    "name": "SM_LiftCallDown_E",
+    "materials": [
+      "M_Lobby_LiftCallSteel_E",
+      "M_Lobby_LiftCallGlow_E",
+      "M_Lobby_LiftCallFace_E",
+      "M_Lobby_LiftCallMark_E"
+    ],
+    "bounds_cm": [
+      0.94,
+      7.4,
+      7.4
+    ],
+    "triangles": 565,
+    "collision": true
+  }
+]

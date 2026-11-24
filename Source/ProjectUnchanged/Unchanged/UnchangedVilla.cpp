@@ -1,7 +1,8 @@
-﻿// ProjectUnchanged - procedural greybox of the villa
+// ProjectUnchanged - procedural greybox of the villa
 
 #include "UnchangedVilla.h"
 #include "Kismet/GameplayStatics.h"
+#include "Components/ExponentialHeightFogComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Sound/SoundAttenuation.h"
 #include "Sound/SoundBase.h"
@@ -346,6 +347,11 @@ void AUnchangedVilla::AddMarker(UClass* Class, const FVector& Location, float Ya
 	{
 		AddArt(TEXT("/Game/Unchanged/Art/LobbyC/Meshes/SM_LobbyLiftHall_D"), Location, Yaw, false);
 		AddArt(TEXT("/Game/Unchanged/Art/LobbyC/Meshes/SM_LiftCar_D"), Location, Yaw, false);
+		AddArt(TEXT("/Game/Unchanged/Art/LobbyC/Meshes/SM_LiftHallPanel_E"), Frame.TransformPosition(FVector(118.4f, 87.0f, 98.0f)), Yaw, false);
+		AddArt(TEXT("/Game/Unchanged/Art/LobbyC/Meshes/SM_LiftCallUp_E"), Frame.TransformPosition(FVector(121.0f, 87.0f, 123.0f)), Yaw, false);
+		const bool bLobby = FMath::IsNearlyZero(Location.Z);
+		if (!bLobby) AddArt(TEXT("/Game/Unchanged/Art/LobbyC/Meshes/SM_LiftCallDown_E"), Frame.TransformPosition(FVector(121.0f, 87.0f, 111.0f)), Yaw, false);
+		AddLabel(FTransform(FRotator::ZeroRotator, FVector(121.6f, 87.0f, 146.0f)) * Frame, bLobby ? TEXT("1") : TEXT("2"), 5.8f);
 		for (const float Side : { -1.0f, 1.0f })
 			AddArt(TEXT("/Game/Unchanged/Art/LobbyC/Meshes/SM_LobbyLiftLeaf_D"), Frame.TransformPosition(FVector(86.0f, Side * 28.0f, 106.0f)), Yaw, false);
 		return;
@@ -532,6 +538,7 @@ void AUnchangedVilla::AddNeon(const TCHAR* Name, const FVector& Location, float 
 	Light->RegisterComponent();
 	NeonLights.Add(Light);
 	NeonLightStrength.Add(Candelas);
+	NeonLightFloors.Add(LightBuildFloor);
 }
 
 void AUnchangedVilla::TickNeon()
@@ -890,7 +897,9 @@ void AUnchangedVilla::RefreshFloorParts(int32 Lowest, int32 Highest)
 	{
 		if (FloorParts[i])
 		{
-			FloorParts[i]->SetActorTickEnabled(FloorPartFloors[i] >= Lowest && FloorPartFloors[i] <= Highest);
+			const bool bActive = FloorPartFloors[i] >= Lowest && FloorPartFloors[i] <= Highest;
+			FloorParts[i]->SetActorTickEnabled(bActive);
+			if (auto* Cabin = Cast<AUnchangedElevatorCabin>(FloorParts[i])) Cabin->SetFloorActive(bActive);
 		}
 	}
 }
@@ -915,6 +924,15 @@ void AUnchangedVilla::RefreshFloorLights()
 	{
 		// a lobby fixture's tube light hangs under its lamp as a child, so it goes with it
 		Lights[i]->SetVisibility(LightFloors[i] >= Lowest && LightFloors[i] <= Highest, true);
+	}
+
+	if (FloorThreeDust) FloorThreeDust->SetVisibility(Lowest <= 3 && Highest >= 3);
+
+	// Emergency signs stay lit on the occupied floor even after its corridor lamps fail.
+	// Cull only distant light spill; retain the emissive signs as stairway landmarks.
+	for (int32 i = 0; i < NeonLights.Num(); ++i)
+	{
+		NeonLights[i]->SetVisibility(NeonLightFloors[i] >= Lowest && NeonLightFloors[i] <= Highest);
 	}
 
 	// one floor further each way than the lights: what a stair door opens onto, or a gap in floor 8 looks down on, is already current
@@ -1092,12 +1110,18 @@ void AUnchangedVilla::ApplyLightScale(float Scale)
 	{
 		const float* Factor = StairLights.Contains(i) ? nullptr : FloorLightFactors.Find(LightFloors[i]);
 		const float Intensity = LightIntensities[i] * Scale * (Factor ? *Factor : 1.0f) * LightLampFactors[i];
+		if (auto* TubeMaterial = FloorThreeTubeMaterials.Find(i))
+		{
+			(*TubeMaterial)->SetScalarParameterValue(TEXT("EmissiveStrength"), 0.65f * FMath::Clamp(Intensity / FMath::Max(LightIntensities[i], 0.001f), 0.0f, 1.0f));
+		}
 		Lights[i]->SetIntensity(Intensity);
 		for (USceneComponent* Child : Lights[i]->GetAttachChildren())
 		{
 			if (URectLightComponent* Tube = Cast<URectLightComponent>(Child))
 			{
-				Tube->SetIntensity(Intensity * LobbyTubeShare / LobbyGlowShare);
+				// floor 3's tubes carry more of the fitting's light than the lobby's
+				const bool bFloorThree = Tube->ComponentHasTag(TEXT("Floor3CeilingLight"));
+				Tube->SetIntensity(Intensity * (bFloorThree ? FloorThreeTubeShare / FloorThreeGlowShare : LobbyTubeShare / LobbyGlowShare));
 			}
 		}
 	}
@@ -1296,9 +1320,9 @@ void AUnchangedVilla::BuildFloorShell(const FVector& Up, float StairSill)
 			const FVector Center((Run.X + Run.Y) * Cell * 0.5f, (Row.Key.X + 0.5f) * Cell, 0.0f);
 			const FVector Size((Run.Y - Run.X) * Cell, Cell, WallThickness);
 			AddBox(Center + FVector(0.0f, 0.0f, -WallThickness * 0.5f) + Up, Size, FloorMaterial);
-			if (!IsPreview() || LightBuildFloor == 2)
+			if (!IsPreview() || LightBuildFloor == 2 || LightBuildFloor == 3)
 			{
-				UMaterialInterface* Ceiling = LightBuildFloor == 2 ? LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Unchanged/Art/Floor02/Materials/M_F2_Ceiling")) : nullptr;
+				UMaterialInterface* Ceiling = LightBuildFloor == 3 ? LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Unchanged/Art/Floor03/Materials/M_F3_Ceiling")) : LightBuildFloor == 2 ? LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Unchanged/Art/Floor02/Materials/M_F2_Ceiling")) : nullptr;
 				AddBox(Center + FVector(0.0f, 0.0f, Row.Key.Y + WallThickness * 0.5f) + Up, Size, Ceiling ? Ceiling : WallMaterial.Get());
 			}
 		}
@@ -1399,6 +1423,12 @@ void AUnchangedVilla::AddStairLights(const FVector& Landing)
 
 void AUnchangedVilla::BuildFloorLights(const FVector& Up, bool bBright, const FVector& Landing)
 {
+	if (LightBuildFloor == 3)
+	{
+		BuildFloorThreeLights(Up);
+		AddStairLights(Landing);
+		return;
+	}
 	if (LightBuildFloor == 2)
 	{
 		BuildFloorTwoLights(Up);
@@ -1480,6 +1510,11 @@ void AUnchangedVilla::BuildFloor(int32 FloorNumber, bool bBright)
 		if (auto* Finish = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Unchanged/Art/Floor02/Materials/M_F2_Wall"))) WallMaterial = Finish;
 		if (auto* Finish = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Unchanged/Art/Floor02/Materials/M_F2_Floor"))) FloorMaterial = Finish;
 	}
+	if (FloorNumber == 3)
+	{
+		if (auto* Finish = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Unchanged/Art/Floor03/Materials/M_F3_Wall"))) WallMaterial = Finish;
+		if (auto* Finish = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Unchanged/Art/Floor03/Materials/M_F3_Floor"))) FloorMaterial = Finish;
+	}
 	const bool bNoStairs = FloorNumber >= 9;
 	ShellCeiling = CeilingOf(FloorNumber);
 	BuildFloorShell(Up, Landing.Z - Up.Z);
@@ -1502,6 +1537,7 @@ void AUnchangedVilla::BuildFloor(int32 FloorNumber, bool bBright)
 	AddStairDoor(StairDoorSpot(true, 55.0f) + Landing, 180.0f, -90.0f, true);
 	BuildFloorLights(Up, bBright, Landing);
 	if (FloorNumber == 2) BuildFloorTwoFinish(Up);
+	if (FloorNumber == 3) BuildFloorThreeFinish(Up);
 
 	// exit signs over both stair doors and the floor number facing the elevators; floor 4's stutter
 	{
@@ -1513,7 +1549,7 @@ void AUnchangedVilla::BuildFloor(int32 FloorNumber, bool bBright)
 		AddExitSign(StairDoorSpot(false, 0.0f, WallThickness * 0.5f + 0.5f) + Landing, -90.0f, OverDoor, ExitFlicker);
 		AddExitSign(StairDoorSpot(true, 0.0f, WallThickness * 0.5f + 0.5f) + Landing, 180.0f, OverDoor, ExitFlicker);
 		const FString Sign = FString::Printf(TEXT("SM_FloorSign%d"), FloorNumber);
-		if (FloorNumber != 2)
+		if (FloorNumber != 2 && FloorNumber != 3)
 		AddNeon(*Sign, FVector(1201.0f, -300.0f, 160.0f) + Up, 0.0f, Cyan, 2.0f, FloorNumber >= 4 ? 0.07f : FloorNumber == 3 ? 0.01f : 0.0f);
 	}
 
@@ -1528,19 +1564,21 @@ void AUnchangedVilla::BuildFloor(int32 FloorNumber, bool bBright)
 	if (AUnchangedNoticeBoard* Board = (FloorNumber == 2 && IsPreview()) ? nullptr : SpawnPart<AUnchangedNoticeBoard>(FVector(1000.0f, 98.0f, 0.0f) + Up, -90.0f))
 	{
 		Board->BoardId = FName(*FString::Printf(TEXT("F%d_BOARD"), FloorNumber));
+		if (FloorNumber == 3) Board->ConfigureFloorThreeBoard();
 		if (FloorNumber == 2) Board->SetVisualArt(TEXT("/Game/Unchanged/Art/Floor02/Meshes/SM_F2_NoticeBoard"), FVector(0,0,160));
 	}
 
 	if (AUnchangedFloorMapBoard* Map = (FloorNumber == 2 && IsPreview()) ? nullptr : SpawnPart<AUnchangedFloorMapBoard>(FloorMapPlate + Up, -90.0f))
 	{
 		Map->BoardId = FName(*FString::Printf(TEXT("F%d_MAP"), FloorNumber));
+		if (FloorNumber == 3) Map->SetVisualArt(TEXT("/Game/Unchanged/Art/Floor03/Meshes/SM_F3_Map"), FVector(0,0,160));
 		if (FloorNumber == 2) Map->SetVisualArt(TEXT("/Game/Unchanged/Art/Floor02/Meshes/SM_F2_MapApproved"), FVector(0,0,160));
 	}
 
 	for (const FDoorSpot& Spot : DoorSpots)
 	{
 		const FString RoomLabel = FString::Printf(TEXT("%d%02d"), FloorNumber, Spot.Room);
-		if (FloorNumber == 2 && IsPreview())
+		if ((FloorNumber == 2 || FloorNumber == 3) && IsPreview())
 		{
 			AddArt(TEXT("/Game/Unchanged/Art/Floor02/Meshes/SM_F2_Door_Mechanical"), Spot.Location + Up, Spot.Yaw, false);
 			AddArt(TEXT("/Game/Unchanged/Art/Floor02/Meshes/SM_F2_DoorFrame"), Spot.Location + Up, Spot.Yaw, false);
@@ -1553,7 +1591,8 @@ void AUnchangedVilla::BuildFloor(int32 FloorNumber, bool bBright)
 		{
 			Door->DoorId = FName(*FString::Printf(TEXT("F%d_%s"), FloorNumber, *RoomLabel));
 			Door->SetLabel(RoomLabel);
-			if (FloorNumber == 2) Door->ConfigureFloorTwoDoor(Spot.Room % 2 == 0);
+			if (FloorNumber == 2 || FloorNumber == 3) Door->ConfigureFloorTwoDoor(false);
+			if (FloorNumber == 3) Door->ConfigureFloorThreeFinish();
 		}
 
 		// every door gets one; the content decides which are really there
@@ -3879,10 +3918,13 @@ void AUnchangedVilla::Build()
 	NeonMaterialStrength.Reset();
 	NeonLights.Reset();
 	NeonLightStrength.Reset();
+	NeonLightFloors.Reset();
 	NeonFlicker.Reset();
 	NeonOutUntil.Reset();
 	Lights.Reset();
 	LightIntensities.Reset();
+	FloorThreeTubeMaterials.Reset();
+	FloorThreeDust = nullptr;
 	LightFloors.Reset();
 	LightLampFactors.Reset();
 	FloorLamps.Reset();
@@ -4378,7 +4420,7 @@ void AUnchangedVilla::Build()
 			AddBox(FVector(105.0f, Side * (Cell + WallThickness * 0.5f), Height * 0.5f), FVector(210.0f, WallThickness, Height), WallMaterial);
 		}
 		AddDoorway(-1, 1, 2, Height, FVector::ZeroVector, false);
-		AddLight(FVector(100.0f, 0.0f, 215.0f), 2.0f, Warm, 260.0f);
+		// Each cabin now lights its own interior from its modelled ceiling diffuser.
 
 		if (AUnchangedElevatorCabin* Cabin = SpawnPart<AUnchangedElevatorCabin>(FVector(Cell, 0.0f, 0.0f), 0.0f, TEXT("Elevator")))
 		{

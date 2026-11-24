@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1304">
+<rect width="1024" height="1304" fill="#e2decd"/>
+<text x="80" y="85" dominant-baseline="text-before-edge" font-family="Malgun Gothic" font-size="60" font-weight="700" fill="#1f231e" stroke="#1f231e" stroke-width="1" paint-order="stroke fill">현장 보고</text>
+<text x="80" y="170" dominant-baseline="text-before-edge" font-family="Malgun Gothic" font-size="34" font-weight="400" fill="#1f231e" stroke="#1f231e" stroke-width="1" paint-order="stroke fill">탐사 04조 · 19:02</text>
+<path d="M80 235H944" stroke="#464a3f" stroke-width="3"/>
+<text x="80" y="278" dominant-baseline="text-before-edge" font-family="Malgun Gothic" font-size="43" font-weight="700" fill="#1f231e" stroke="#1f231e" stroke-width="1" paint-order="stroke fill">위치: 2층 208호</text>
+<text x="80" y="380" dominant-baseline="text-before-edge" font-family="Malgun Gothic" font-size="44" font-weight="400" fill="#1f231e" stroke="#1f231e" stroke-width="1" paint-order="stroke fill">확인: 이쪽이 노크하기 전에 내부에서 먼저</text>
+<text x="80" y="446" dominant-baseline="text-before-edge" font-family="Malgun Gothic" font-size="44" font-weight="400" fill="#1f231e" stroke="#1f231e" stroke-width="1" paint-order="stroke fill">두드리는 경우가 있음.</text>
+<text x="80" y="542" dominant-baseline="text-before-edge" font-family="Malgun Gothic" font-size="44" font-weight="400" fill="#1f231e" stroke="#1f231e" stroke-width="1" paint-order="stroke fill">사례 1. 내부 소리에 맞춰 함께 노크 → 대원</text>
+<text x="80" y="608" dominant-baseline="text-before-edge" font-family="Malgun Gothic" font-size="44" font-weight="400" fill="#1f231e" stroke="#1f231e" stroke-width="1" paint-order="stroke fill">손목 부상.</text>
+<text x="80" y="704" dominant-baseline="text-before-edge" font-family="Malgun Gothic" font-size="44" font-weight="400" fill="#1f231e" stroke="#1f231e" stroke-width="1" paint-order="stroke fill">사례 2. 소리가 멈춘 뒤 노크 → 이상 없음.</text>
+</svg>

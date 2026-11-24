@@ -1,4 +1,4 @@
-﻿// ProjectUnchanged - interactable greybox actors. They only forward requests to UUnchangedDeliverySubsystem.
+// ProjectUnchanged - interactable greybox actors. They only forward requests to UUnchangedDeliverySubsystem.
 
 #pragma once
 
@@ -149,6 +149,10 @@ class PROJECTUNCHANGED_API AUnchangedNoticeBoard : public AUnchangedInteractable
 
 public:
 	AUnchangedNoticeBoard();
+	void ConfigureFloorThreeBoard();
+	void RefreshFloorThreePosting();
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
+	FDelegateHandle NoticeStateHandle;
 
 	UPROPERTY(EditAnywhere, Category="Unchanged")
 	/** Board whose current posting is shown; postings change per round */
@@ -179,6 +183,7 @@ class PROJECTUNCHANGED_API AUnchangedDeliveryDoor : public AUnchangedInteractabl
 public:
 	AUnchangedDeliveryDoor();
 	void ConfigureFloorTwoDoor(bool bDigital);
+	void ConfigureFloorThreeFinish();
 
 	UPROPERTY(EditAnywhere, Category="Unchanged")
 	FName DoorId;
@@ -458,6 +463,7 @@ public:
 
 	/** The door-open or the door-close button under the floor buttons: a target of its own */
 	void MakeDoorButton(bool bOpen);
+	void MakeHallCall(bool bUp);
 
 	virtual bool IsInteractable() const override;
 
@@ -470,6 +476,7 @@ public:
 private:
 	bool bPanel = false;
 	bool bHallDoor = false;
+	bool bHallCall = false;
 	bool bDoorOpen = false;
 	bool bDoorClose = false;
 };
@@ -502,7 +509,7 @@ public:
 
 	int32 GetFloorNumber() const { return FloorNumber; }
 
-	/** Doors open and nothing is happening */
+	/** No travel or door movement is in progress; an empty car may be closed. */
 	bool IsIdle() const { return State == EState::Idle; }
 
 	/** The doors last opened to more than one chime and someone is still inside */
@@ -510,15 +517,27 @@ public:
 
 	bool IsInside(const FVector& WorldLocation) const;
 
+	UFUNCTION(BlueprintPure, Category="Elevator")
+	bool AreDoorsOpen() const { return DoorOpen >= 0.99f; }
+
+	/** Hall calls open only this empty car and never count as a rule-bearing arrival. */
+	UFUNCTION(BlueprintCallable, Category="Elevator")
+	bool CallFromHall(APlayerController* PC);
+
+	AUnchangedElevatorButton* GetHallCallButton(bool bUp) const { return bUp ? HallUpButton : HallDownButton; }
+	void SetFloorActive(bool bActive);
+
 	AUnchangedElevatorButton* GetButton(int32 Floor) const;
 
 	/** Where the panel sends the car: the same floor again after a double chime, otherwise today's floor from the lobby and the lobby from anywhere else */
 	int32 GetPanelDestination() const;
 
 	/** Called by a button on this car's panel */
+	UFUNCTION(BlueprintCallable, Category="Elevator")
 	void PressButton(int32 Floor, APlayerController* PC);
 
-	/** The door-open button: doors that were shutting open again and the car stays. The door-close button only lights */
+	/** Open cancels closing; close shuts an idle car without selecting a destination. */
+	UFUNCTION(BlueprintCallable, Category="Elevator")
 	void PressDoorButton(bool bOpen, APlayerController* PC);
 
 	/** The door-open button (true) or the door-close one, for anything that has to aim at it */
@@ -528,7 +547,7 @@ public:
 
 protected:
 
-	enum class EState : uint8 { Idle, Closing, Travelling, Arriving, Opening };
+	enum class EState : uint8 { Idle, ClosingIdle, Closing, Travelling, Arriving, Opening };
 
 	virtual void BeginPlay() override;
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
@@ -551,6 +570,15 @@ protected:
 
 	UPROPERTY(VisibleAnywhere, Category="Components")
 	TObjectPtr<UTextRenderComponent> HallSign;
+
+	UPROPERTY(VisibleAnywhere, Category="Components")
+	TObjectPtr<UTextRenderComponent> HallIndicator;
+	UPROPERTY(VisibleAnywhere, Category="Components")
+	TObjectPtr<URectLightComponent> CabinLight;
+	UPROPERTY(Transient)
+	TObjectPtr<AUnchangedElevatorButton> HallUpButton;
+	UPROPERTY(Transient)
+	TObjectPtr<AUnchangedElevatorButton> HallDownButton;
 
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<AUnchangedElevatorButton>> Buttons;
@@ -577,7 +605,9 @@ protected:
 	EState State = EState::Idle;
 
 	/** 0 closed, 1 open */
-	float DoorOpen = 1.0f;
+	float DoorOpen = 0.0f;
+	float EmptyOpenSeconds = 0.0f;
+	bool bFloorActive = true;
 
 	/** Where the car goes once the doors are shut, and which button to put out on the way */
 	TWeakObjectPtr<AUnchangedElevatorCabin> Destination;
