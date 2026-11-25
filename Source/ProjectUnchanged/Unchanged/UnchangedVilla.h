@@ -379,6 +379,8 @@ protected:
 	int32 MazeOnStair = INDEX_NONE;
 	int32 MazeCameUpStair = INDEX_NONE;
 	bool bMazeBridgeJudged = false;
+	/** Floor 8: how long the eyes have been down over the opening from the bridge */
+	float MazeLookingDown = 0.0f;
 	/** Floor 8: seconds the player has been running in the alleys without a break, and whether they have heard it */
 	float MazeRunning = 0.0f;
 	bool bMazeRunHeard = false;

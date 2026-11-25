@@ -62,6 +62,18 @@ public:
 
 	virtual FText GetPrompt(const APlayerController* PC) const override;
 	virtual void Interact(EUnchangedInput Input, APlayerController* PC) override;
+
+protected:
+	virtual void BeginPlay() override;
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
+	void RefreshMirroredBox();
+
+	/** A box on top that only the water's mirror draws: on the day the content says, the stand is taken in there */
+	UPROPERTY(VisibleAnywhere, Category="Unchanged")
+	TObjectPtr<UStaticMeshComponent> MirroredBox;
+
+	FDelegateHandle MirroredStateHandle;
+	float TopCm = 28.0f;
 };
 
 /** A second stand on the other side of a door: higher than the real one, never under water, and with no line painted on it */

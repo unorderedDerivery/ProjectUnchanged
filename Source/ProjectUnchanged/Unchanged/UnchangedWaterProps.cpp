@@ -85,12 +85,54 @@ AUnchangedCargoStand::AUnchangedCargoStand()
 	SetBox(FVector(DepthCm, WidthCm, 28.0f), FLinearColor(0.33f, 0.34f, 0.33f));
 	Label->SetText(FText::GetEmpty());
 	DisplayName = LOCTEXT("CargoStandName", "받침");
+
+	// a parcel's size, the same cube as the stand; drawn by the water's mirror camera and nowhere else
+	MirroredBox = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("MirroredBox"));
+	MirroredBox->SetupAttachment(RootComponent);
+	MirroredBox->SetStaticMesh(Mesh->GetStaticMesh());
+	MirroredBox->SetMaterial(0, Mesh->GetMaterial(0));
+	MirroredBox->SetRelativeScale3D(FVector(30.0f, 36.0f, 24.0f) / 100.0f);
+	MirroredBox->SetRelativeLocation(FVector(0.0f, 0.0f, TopCm + 12.0f));
+	MirroredBox->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	MirroredBox->bVisibleInSceneCaptureOnly = true;
+	MirroredBox->SetVisibility(false);
 }
 
 void AUnchangedCargoStand::SetHeight(float HeightCm)
 {
 	Mesh->SetRelativeScale3D(FVector(DepthCm, WidthCm, HeightCm) / 100.0f);
 	Mesh->SetRelativeLocation(FVector(0.0f, 0.0f, HeightCm * 0.5f));
+	TopCm = HeightCm;
+	MirroredBox->SetRelativeLocation(FVector(0.0f, 0.0f, TopCm + 12.0f));
+}
+
+void AUnchangedCargoStand::BeginPlay()
+{
+	Super::BeginPlay();
+	if (UMaterialInstanceDynamic* MID = MirroredBox->CreateDynamicMaterialInstance(0))
+	{
+		MID->SetVectorParameterValue(TEXT("Color"), FLinearColor(0.85f, 0.72f, 0.5f));
+	}
+	if (UUnchangedDeliverySubsystem* Delivery = GetDelivery())
+	{
+		MirroredStateHandle = Delivery->OnStateChanged.AddUObject(this, &AUnchangedCargoStand::RefreshMirroredBox);
+	}
+	RefreshMirroredBox();
+}
+
+void AUnchangedCargoStand::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	if (UUnchangedDeliverySubsystem* Delivery = GetDelivery())
+	{
+		Delivery->OnStateChanged.Remove(MirroredStateHandle);
+	}
+	Super::EndPlay(EndPlayReason);
+}
+
+void AUnchangedCargoStand::RefreshMirroredBox()
+{
+	const UUnchangedDeliverySubsystem* Delivery = GetDelivery();
+	MirroredBox->SetVisibility(Delivery && Delivery->IsMirroredBoxDoor(DoorId));
 }
 
 FText AUnchangedCargoStand::GetPrompt(const APlayerController* PC) const

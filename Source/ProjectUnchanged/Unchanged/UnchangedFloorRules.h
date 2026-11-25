@@ -39,6 +39,8 @@ struct FUnchangedDoorContext
 
 	/** The cargo's label has no room number left on it */
 	bool bLabelErased = false;
+	/** Floor 5: the cargo set down is for a door whose stand has a box only in the water */
+	bool bMirroredBox = false;
 
 	/** A box nobody delivered was already on the sill */
 	bool bSillTaken = false;

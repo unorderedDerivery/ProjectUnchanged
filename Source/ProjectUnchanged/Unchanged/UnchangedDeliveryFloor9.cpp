@@ -134,7 +134,7 @@ void UUnchangedDeliverySubsystem::F9AfterPlacing(const FString& PlayerId, FName 
 	});
 	if (bMoreHere)
 	{
-		HeadOfficeSay(PlayerId, TEXT("oneVisit"), LOCTEXT("HO_OneVisit", "이 세대 화물이 하나 더 있습니다. 한 번에 두십시오."));
+		HeadOfficeSay(PlayerId, TEXT("oneVisit"), LOCTEXT("HO_OneVisit", "이 세대 화물이 하나 더 있습니다. 다녀간 집 문 앞에는 다시 가지 마십시오."));
 	}
 
 	// what is still to go today, counting only the list the tablet shows
@@ -210,7 +210,7 @@ void UUnchangedDeliverySubsystem::NoteFloor9DoorDistance(const FString& PlayerId
 		const bool bCarrying = IsCarryingFor(PlayerId, DoorId);
 		if (bCarrying)
 		{
-			HeadOfficeSay(PlayerId, TEXT("photo"), LOCTEXT("HO_Photo", "배송 완료 사진에는 상자와 호수가 함께 나와야 합니다."));
+			HeadOfficeSay(PlayerId, TEXT("photo"), LOCTEXT("HO_Photo", "배송 완료 사진은 상자를 둔 뒤, 상자와 호수가 함께 나오게, 한 번만 찍으십시오."));
 			int32 HereCount = 0;
 			bool bHeavy = false, bFragile = false;
 			for (const FUnchangedDelivery& D : Deliveries)

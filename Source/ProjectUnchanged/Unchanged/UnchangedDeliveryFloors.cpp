@@ -37,7 +37,7 @@ bool UUnchangedDeliverySubsystem::HasErasedCargo(const FString& PlayerId) const
 {
 	return Deliveries.ContainsByPredicate([&](const FUnchangedDelivery& D)
 	{
-		return (D.bLabelErased || D.bToCounter) && D.Status == EUnchangedDeliveryStatus::Carrying && D.AssignedPlayer == PlayerId;
+		return (D.bLabelErased || D.bToCounter || D.bMirroredBox) && D.Status == EUnchangedDeliveryStatus::Carrying && D.AssignedPlayer == PlayerId;
 	});
 }
 
@@ -50,7 +50,7 @@ void UUnchangedDeliverySubsystem::ReturnCargo(const FString& PlayerId)
 
 	for (FUnchangedDelivery& D : Deliveries)
 	{
-		if (!(D.bLabelErased || D.bToCounter) || D.Status != EUnchangedDeliveryStatus::Carrying || D.AssignedPlayer != PlayerId)
+		if (!(D.bLabelErased || D.bToCounter || D.bMirroredBox) || D.Status != EUnchangedDeliveryStatus::Carrying || D.AssignedPlayer != PlayerId)
 		{
 			continue;
 		}
@@ -60,7 +60,7 @@ void UUnchangedDeliverySubsystem::ReturnCargo(const FString& PlayerId)
 
 		FUnchangedObservation& Obs = AddObservation(PlayerId, EUnchangedAction::ReturnCargo, TEXT("F1"), NAME_None);
 		Obs.Conditions.Add(TEXT("cargo"), D.CargoId.ToString());
-		Obs.Conditions.Add(D.bToCounter ? TEXT("request") : TEXT("labelErased"), TEXT("true"));
+		Obs.Conditions.Add(D.bToCounter ? TEXT("request") : D.bMirroredBox ? TEXT("mirroredBox") : TEXT("labelErased"), TEXT("true"));
 		// the box its waybill sent to the office: on its own floor's page, the request kept
 		if (D.bToCounter)
 		{
@@ -70,6 +70,8 @@ void UUnchangedDeliverySubsystem::ReturnCargo(const FString& PlayerId)
 
 		Say(PlayerId, EUnchangedSpeaker::Field, D.bToCounter
 			? FText::Format(LOCTEXT("ReturnedRequest", "관리실에 맡겨 달라는 {0} 화물을 카운터에 맡겼다."), FText::FromName(D.CargoId))
+			: D.bMirroredBox
+			? FText::Format(LOCTEXT("ReturnedMirrored", "{0} 화물을 카운터에 되돌려 놓았다."), FText::FromName(D.CargoId))
 			: FText::Format(LOCTEXT("ReturnedCargo", "{0} {1} 화물을 카운터에 되돌려 놓았다."), FText::FromString(D.LabelNote), FText::FromName(D.CargoId)));
 	}
 	RefreshStage(PlayerId);

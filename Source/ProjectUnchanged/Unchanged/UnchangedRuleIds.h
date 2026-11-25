@@ -28,6 +28,8 @@ namespace UnchangedRuleId
 	// floor 4; the first two hold on floor 6 as well
 	inline const FName NotOnMap(TEXT("R4_NOT_ON_MAP"));
 	inline const FName ErasedLabel(TEXT("R4_ERASED_LABEL"));
+	// floor 5 (2026-11-26): a box only the water shows on a door's stand; that door's cargo goes back to the counter
+	inline const FName MirroredBox(TEXT("R5_MIRRORED_BOX"));
 	inline const FName ShoesOut(TEXT("R4_SHOES_OUT"));
 	inline const FName OneShoe(TEXT("R4_ONE_SHOE"));
 	inline const FName NotWhileBlinking(TEXT("R4_NOT_WHILE_BLINKING"));
@@ -67,6 +69,8 @@ namespace UnchangedRuleId
 	// floor 8: the bridge with cargo in hand; the door whose bell rang last of the day; not two from one sender in a row;
 	// not down the stair that was come up; the green lamp that blinks is not looked out
 	inline const FName BridgeCarrying(TEXT("R8_BRIDGE_CARRYING"));
+	// floor 8, board line 1 since 2026-11-26: on the bridge, not a look down into the opening
+	inline const FName NoLookDown(TEXT("R8_NO_LOOK_DOWN"));
 	inline const FName BellLast(TEXT("R8_BELL_LAST"));
 	inline const FName SenderApart(TEXT("R8_SENDER_APART"));
 	inline const FName NotDownTheWayUp(TEXT("R8_NOT_DOWN_THE_WAY_UP"));

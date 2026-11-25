@@ -369,6 +369,11 @@ bool UUnchangedDeliverySubsystem::HasMat(FName DoorId) const
 	return Door && Door->bHasMat;
 }
 
+bool UUnchangedDeliverySubsystem::IsMirroredBoxDoor(FName DoorId) const
+{
+	return Deliveries.ContainsByPredicate([&](const FUnchangedDelivery& D) { return D.bMirroredBox && D.DoorId == DoorId && D.Day == CurrentDay; });
+}
+
 bool UUnchangedDeliverySubsystem::IsMatWet(FName DoorId) const
 {
 	const FUnchangedDoorDefinition* Door = FindDoor(DoorId);
@@ -1946,7 +1951,7 @@ void UUnchangedDeliverySubsystem::MazeHarm(const FString& PlayerId, FName RuleId
 		{ UnchangedRuleId::PrintedStair, TEXT("printedStair") }, { UnchangedRuleId::DarkCell, TEXT("darkCell") },
 		{ UnchangedRuleId::OffTheMap, TEXT("offMap") }, { UnchangedRuleId::BridgeCarrying, TEXT("bridgeEmpty") },
 		{ UnchangedRuleId::NotDownTheWayUp, TEXT("downWayUp") }, { UnchangedRuleId::BlinkingGreen, TEXT("blinkingGreen") },
-		{ UnchangedRuleId::NoRunning, TEXT("running") },
+		{ UnchangedRuleId::NoRunning, TEXT("running") }, { UnchangedRuleId::NoLookDown, TEXT("lookDown") },
 	};
 	if (const TCHAR* const* Key = Keys.Find(RuleId))
 	{
@@ -2547,6 +2552,7 @@ void UUnchangedDeliverySubsystem::DeliverToDoor(const FString& PlayerId, FName D
 		// the player went by the plate, the plan or habit, and none of them is true here today
 		Context.bWrongPlate = bSwapped && Delivery != nullptr;
 	}
+	Context.bMirroredBox = Delivery && Delivery->bMirroredBox;
 
 	// nothing labelled for this door: what is left to put down is the box with no number, if there is one
 	if (!Delivery)
@@ -2707,6 +2713,8 @@ void UUnchangedDeliverySubsystem::DeliverToDoor(const FString& PlayerId, FName D
 			? LOCTEXT("HarmedMirrorPlate", "벽의 문패를 보고 상자를 받침에 올렸다. 송장이 저절로 한 번 뒤집혔고, 상자를 쥔 손목이 비틀렸다가 풀렸다.\n꽃 한 송이가 시들었다. 화물은 아직 손에 있다.")
 			: Verdict.ViolatedRuleId == UnchangedRuleId::SillTaken
 			? LOCTEXT("HarmedSillTaken", "먼저 놓인 상자 옆에 상자를 올렸다. 먼저 있던 상자가 저절로 이쪽으로 밀려왔고, 그 밑에 깔린 손등이 눌렸다가 빠졌다. 상자는 들어 보니 비어 있는 무게였다.\n꽃 한 송이가 시들었다. 화물은 아직 손에 있다.")
+			: Verdict.ViolatedRuleId == UnchangedRuleId::MirroredBox
+			? LOCTEXT("HarmedMirroredBox", "받침에 상자를 올렸다. 상자가 받침 위에서 한 뼘 밀려났다. 상자를 쥔 손목이 물 쪽으로 꺾였다가 풀렸다.\n꽃 한 송이가 시들었다. 화물은 아직 손에 있다.")
 			: Verdict.ViolatedRuleId == UnchangedRuleId::ErasedLabel
 			? FText::Format(LOCTEXT("HarmedErasedLabel", "{0} 상자를 문 앞에 내려놓았다. 문이 한 뼘쯤 열렸다. 상자는 그 자리에 있는데 손목이 문 안쪽으로 당겨졌다가 풀렸다.\n꽃 한 송이가 시들었다. 화물은 아직 손에 있다."), FText::FromString(Delivery->LabelNote))
 			: Verdict.ViolatedRuleId == UnchangedRuleId::OneShoe

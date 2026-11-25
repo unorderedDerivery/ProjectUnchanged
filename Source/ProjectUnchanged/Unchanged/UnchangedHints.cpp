@@ -173,7 +173,7 @@ namespace UnchangedHints
 		Add(TEXT("H5_BOX"), 5, TEXT("떠 있는 상자"),
 			TEXT("게시판 옆 09조 보고, 가운데 복도 10조 보고의 비고 1."),
 			TEXT("09조 보고의 줄마다 첫 글자."),
-			TEXT("뜬상자건지지마. 떠 있는 상자는 건지지 않는다."),
+			TEXT("뜬상자건지지마. 물에 떠 있는 것은 상자든 종이든 건지지 않는다."),
 			{ UnchangedRuleId::NoFloatingBox }, { FName(TEXT("EV-5-N1")) });
 		Add(TEXT("H5_TAKEN"), 5, TEXT("받침에 상자가 이미 있다"),
 			TEXT("동쪽 복도의 11조 작업 일지."),
@@ -188,7 +188,7 @@ namespace UnchangedHints
 		Add(TEXT("H5_PAPER"), 5, TEXT("떠 있는 종이"),
 			TEXT("게시판 옆 벽의 09조 보고."),
 			TEXT("사례 1. 뒤에 무엇이 적혀 있는지."),
-			TEXT("물에 뜬 종이는 줍지 않는다."),
+			TEXT("물에 떠 있는 것은 종이든 상자든 건지지 않는다."),
 			{ UnchangedRuleId::NoFloatingPaper }, { FName(TEXT("EV-5-N6")) });
 		Add(TEXT("H5_PLATE"), 5, TEXT("문패가 이상하다 (8일차)"),
 			TEXT("가운데 복도 북쪽 벽의 회사 배송 기록. 다섯 줄이 저마다 다른 조인 쪽이다. 같은 줄만 다섯 번 적힌 옆 종이가 아니다."),
@@ -200,10 +200,15 @@ namespace UnchangedHints
 			TEXT("동그라미가 있는 사진의 받침 윗면."),
 			TEXT("노란 선이 있는 받침에 둔다. 선이 없는 높은 받침은 베낀 것이다."),
 			{ UnchangedRuleId::MarkedSill }, { FName(TEXT("EV-5-N8")) }, 8);
+		Add(TEXT("H5_MIRRORED"), 5, TEXT("받침에 올렸는데 다친다 (물에 비친 상자)"),
+			TEXT("게시판 아래 물에 비친 게시판 4번."),
+			TEXT("그 받침이 물에 어떻게 비치는지."),
+			TEXT("물에 비친 받침에 상자가 있으면 그 문에 두지 않는다. 그 화물은 1층 카운터에 되돌린다."),
+			{ UnchangedRuleId::MirroredBox }, {});
 		Add(TEXT("H5_SURGE"), 5, TEXT("물에 쓸려 다친다"),
 			TEXT("가운데 복도의 10조 보고."),
 			TEXT("발밑의 물이 가운데 복도 한가운데로 모여들고 수면이 낮아지는 때. 보고의 사례 2와 사례 3에서 대원이 선 자리의 호수."),
-			TEXT("물이 모이면 날개 끝에서 안으로 꺾인 짧은 복도(502·504·507·508호 문 앞)로 들어가 지나갈 때까지 기다린다. 날개의 맨 끝 벽 앞(501·505·506·509호 문 앞)을 포함해 다른 곳은 어디에 서 있어도 물이 닿는다. 화물과는 상관없다."),
+			TEXT("물이 가운데로 모여들면 물이 지나가는 길에 서 있지 않는다. 날개 끝에서 안으로 꺾인 짧은 복도(502·504·507·508호 문 앞)로 들어가 지나갈 때까지 기다린다. 날개의 맨 끝 벽 앞(501·505·506·509호 문 앞)을 포함해 다른 곳은 어디에 서 있어도 물이 닿는다. 화물과는 상관없다."),
 			{ UnchangedRuleId::NotDuringSurge }, {});
 
 		// floor 6
@@ -287,18 +292,23 @@ namespace UnchangedHints
 		Add(TEXT("H7_DOORPRINTS"), 7, TEXT("문 앞에 발자국이 있다"),
 			TEXT("서쪽 집들 앞의 13조 보고(07-6)."),
 			TEXT("문 앞 바닥의 발자국이 어디로 나 있는지."),
-			TEXT("발자국이 먼저 와 있는 집은 미룬다. 다른 집부터 돌고 멀리 다녀오면 자국이 없다."),
+			TEXT("문 앞에 발자국이 먼저 와 있는 집에는 두지 않는다. 멀리 다녀오면 자국이 없다."),
 			{ UnchangedRuleId::PrintsAtDoor }, {});
 		Add(TEXT("H7_DARK"), 7, TEXT("어두운 칸에서 돌아봤는데 다친다"),
 			TEXT("계단 문 안쪽 벽, 공통 게시문 옆의 11조 보고(07-7). 골목 벽의 분필 글자."),
 			TEXT("돌아본 자리의 등이 켜져 있었는지."),
-			TEXT("등이 꺼진 칸에서 돌아보면 소용이 없다. 불이 켜진 칸까지 가서 돌아본다."),
+			TEXT("등이 꺼진 칸에서는 돌아보지 않는다. 발소리에는 돌아봐야 하니, 불이 켜진 칸까지 가서 돌아본다."),
 			{ UnchangedRuleId::DarkCell }, {});
 		Add(TEXT("H7_GREEN"), 7, TEXT("초록 불 밑을 지나 다친다"),
 			TEXT("공통 게시문 3번, 8층 게시판 옆 13조 보고(08-2)."),
 			TEXT("초록 불을 어떻게 했을 때 꺼졌는지."),
-			TEXT("초록 불은 끄고 지나간다. 등을 화면 가운데 두고 잠시 바라보면 꺼진다. 8층에서 빈손이면 꺼지지 않으니 돌아간다."),
+			TEXT("초록 불은 끄고 지나간다. 등을 화면 가운데 두고 잠시 바라보면 꺼진다. 8층에서 빈손이면 꺼지지 않으니 돌아간다(공통 게시문 3번)."),
 			{}, { FName(TEXT("EV-8-N2")) });
+		Add(TEXT("H8_LOOKDOWN"), 8, TEXT("다리 위에서 다친다 (시선)"),
+			TEXT("8층 게시판 1번."),
+			TEXT("다리 위에서 어디를 보고 있었는지."),
+			TEXT("다리 위에서는 아래를 내려다보지 않는다. 앞을 보고 건넌다."),
+			{ UnchangedRuleId::NoLookDown }, {});
 		Add(TEXT("H8_BRIDGE"), 8, TEXT("다리 위에서 다친다"),
 			TEXT("8층 게시판 2번, 태블릿의 통행 기록에서 13조 대원 3의 마지막 줄."),
 			TEXT("다리를 건널 때 손에 무엇이 있었는지."),
@@ -312,7 +322,7 @@ namespace UnchangedHints
 		Add(TEXT("H8_BELL"), 8, TEXT("벨이 울린 집"),
 			TEXT("12일차부터 8층 게시판 4번, 초록 등 아래 11조의 글."),
 			TEXT("넷째 줄이 참인지. 초록 불빛 아래에서 그 글에 무엇이 남는지."),
-			TEXT("누르지 않았는데 벨이 울린 집은 그날 맨 나중에 둔다. 8층 게시판의 넷째 줄은 참이다."),
+			TEXT("누르지 않았는데 벨이 울린 집에는 다른 화물을 든 채로 두지 않는다. 8층 게시판의 넷째 줄은 참이다."),
 			{ UnchangedRuleId::BellLast }, {}, 12);
 		Add(TEXT("H8_DOWN"), 8, TEXT("계단을 내려가 다친다"),
 			TEXT("8층 게시판 옆의 11조 보고(08-5)."),
@@ -327,7 +337,7 @@ namespace UnchangedHints
 		Add(TEXT("H8_BLINK"), 8, TEXT("깜빡이는 초록 불"),
 			TEXT("8층 게시판 옆의 13조 보고(08-6)."),
 			TEXT("바라봤을 때 불이 어두워졌는지 환해졌는지."),
-			TEXT("깜빡이는 초록 불은 끄려 하지 않는다. 돌아서 다른 길로 간다."),
+			TEXT("깜빡이는 초록 불은 바라보지 않는다. 돌아서 다른 길로 간다."),
 			{ UnchangedRuleId::BlinkingGreen }, {}, 12);
 
 		// floor 9: manners. Most are said on the offline tablet before they could go wrong
@@ -339,7 +349,7 @@ namespace UnchangedHints
 		Add(TEXT("H9_PHOTO"), 9, TEXT("배송 사진"),
 			TEXT("9층 게시판 3번, 남서쪽 날개의 13조 보고(09-1), 태블릿의 업무 안내."),
 			TEXT("사진에 무엇이 함께 나와야 하는지, 몇 장을 찍었는지."),
-			TEXT("두고 나서 그 문을 한 장 찍는다. 상자와 호수가 함께 나오게. 떠나기 전에."),
+			TEXT("배송 사진은 상자를 둔 뒤, 상자와 호수가 함께 나오게, 한 번만 찍는다. 떠나기 전에."),
 			{ UnchangedRuleId::PhotoAfterPlacing, UnchangedRuleId::PlateInPhoto, UnchangedRuleId::OneShutter }, {});
 		Add(TEXT("H9_OTHERS"), 9, TEXT("문을 찍었는데 다친다"),
 			TEXT("태블릿의 업무 안내."),
@@ -354,7 +364,7 @@ namespace UnchangedHints
 		Add(TEXT("H9_STACK"), 9, TEXT("한 집에 상자가 둘"),
 			TEXT("태블릿의 업무 안내, 송장의 '무거움'·'취급 주의'."),
 			TEXT("어느 상자를 먼저 두었는지, 그 집 앞을 몇 번 다녀갔는지."),
-			TEXT("무거운 것부터 두고 취급 주의는 맨 위에. 한 집 상자는 한 번에 둔다."),
+			TEXT("무거운 것부터 두고 취급 주의는 맨 위에. 다녀간 집 문 앞에는 다시 가지 않는다."),
 			{ UnchangedRuleId::StackOrder, UnchangedRuleId::OneVisit }, {});
 		Add(TEXT("H9_PEEK"), 9, TEXT("문을 살폈는데 다친다"),
 			TEXT("태블릿의 업무 안내."),
@@ -446,6 +456,7 @@ namespace UnchangedHints
 		Met(TEXT("H5_PAPER"), { TEXT("floatingPaper"), TEXT("paper=*") });
 		Met(TEXT("H5_PLATE"), { TEXT("plateMismatch") });
 		Met(TEXT("H5_SILL"), { TEXT("fakeSill"), TEXT("sillLine=false") });
+		Met(TEXT("H5_MIRRORED"), { TEXT("entered") });
 		Met(TEXT("H5_SURGE"), { TEXT("swell"), TEXT("swell=*") });
 		// H5_COPIES, like H6_TWINS, is met by reading any of its sheets
 
@@ -462,7 +473,7 @@ namespace UnchangedHints
 
 		// floors 7 and 8: their signs are not noted one by one yet; walking onto the floor on a day they are there is all
 		for (const TCHAR* Id : { TEXT("H78_NAILED"), TEXT("H7_SHORTCUT"), TEXT("H7_LOOKBACK"), TEXT("H7_PRINTSBACK"), TEXT("H7_TWOROWS"), TEXT("H7_STAIR"), TEXT("H7_DOORPRINTS"), TEXT("H7_DARK"),
-			TEXT("H7_GREEN"), TEXT("H8_BRIDGE"), TEXT("H8_SENDER"), TEXT("H8_BELL"), TEXT("H8_DOWN"), TEXT("H8_BLINK"), TEXT("H8_RUN") })
+			TEXT("H7_GREEN"), TEXT("H8_LOOKDOWN"), TEXT("H8_BRIDGE"), TEXT("H8_SENDER"), TEXT("H8_BELL"), TEXT("H8_DOWN"), TEXT("H8_BLINK"), TEXT("H8_RUN") })
 		{
 			Met(Id, { TEXT("entered") });
 		}

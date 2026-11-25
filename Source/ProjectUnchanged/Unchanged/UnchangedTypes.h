@@ -374,6 +374,10 @@ struct FUnchangedDelivery
 	UPROPERTY(EditAnywhere, BlueprintReadOnly)
 	bool bLabelErased = false;
 
+	/** Floor 5: on the day, the water shows a box on this door's stand that is not on it; the cargo goes back to the counter */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly)
+	bool bMirroredBox = false;
+
 	/** What is wrong with such a label, as the words that go in front of "화물" */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly)
 	FString LabelNote = TEXT("호수가 지워진");

@@ -71,6 +71,11 @@ namespace UnchangedRules
 		{
 			return Context.bLabelErased;
 		}
+		// floor 5: the water has the stand taken already, though the eye sees it empty
+		if (RuleId == UnchangedRuleId::MirroredBox)
+		{
+			return Context.bMirroredBox;
+		}
 		// ripples from under a door on still water: something stands in the water just behind it
 		if (RuleId == UnchangedRuleId::NotWhileRippling)
 		{

@@ -875,8 +875,7 @@ void UUnchangedAutoPlay::BuildClear()
 	Goto(170.0f, 0.0f);
 	PlaceOnSill(TEXT("F5_503"), 2.0f, 0.0f);
 	Goto(100.0f, 0.0f);
-	Goto(100.0f, 1430.0f);
-	PlaceOnSill(TEXT("F5_501"), 100.0f, 1598.0f);
+	// 501's stand shows a box in the water today (EV-5-02 line 4): its cargo is not set down, it goes back to the counter
 	Goto(100.0f, 1500.0f);
 	Goto(630.0f, 1500.0f);
 	PlaceOnSill(TEXT("F5_502"), 798.0f, 1500.0f);
@@ -888,10 +887,13 @@ void UUnchangedAutoPlay::BuildClear()
 	Goto(3100.0f, -1430.0f);
 	PlaceOnSill(TEXT("F5_509"), 3100.0f, -1598.0f);
 	Wait(1.0f);
-	Check(EUnchangedStage::DayDone);
 
 	Goto(3100.0f, 0.0f);
 	DownByStairs(4);
+	Goto(700.0f, 230.0f);
+	Look(700.0f, 420.0f, 50.0f);
+	Press(EUnchangedInput::Primary, 1.5f);
+	Check(EUnchangedStage::DayDone);
 	// the day's records read, and what was made of them written down, before the day is left
 	Review(5, TEXT("받침이 물 밖으로 나와 있을 때 두면 괜찮다."), TEXT("문 아래에서 물결이 나올 때 두면 다친다."), true, TEXT("받침이 물 밖으로 나와 있을 때 두면 다친다."));
 	Goto(300.0f, -300.0f);
@@ -923,16 +925,16 @@ void UUnchangedAutoPlay::BuildClear()
 	Goto(3100.0f, 0.0f);
 	Goto(3100.0f, 1430.0f);
 	PlaceOnSill(TEXT("F5_506"), 3100.0f, 1598.0f);
-	Goto(3100.0f, 1500.0f);
-	Goto(3100.0f, -1500.0f);
-	Goto(2570.0f, -1500.0f);
-	PlaceOnSill(TEXT("F5_508"), 2402.0f, -1500.0f);
+	// 508's stand shows a box in the water today: its cargo goes back to the counter
 	Wait(2.0f);
-	Check(EUnchangedStage::DayDone);
 
-	Goto(3100.0f, -1500.0f);
+	Goto(3100.0f, 1500.0f);
 	Goto(3100.0f, 0.0f);
 	DownByStairs(4);
+	Goto(700.0f, 230.0f);
+	Look(700.0f, 420.0f, 50.0f);
+	Press(EUnchangedInput::Primary, 1.5f);
+	Check(EUnchangedStage::DayDone);
 	// the day's records read, and what was made of them written down, before the day is left
 	Review(5, TEXT("물결이 멎은 뒤에 두면 안전하다."), TEXT("뜬 상자 건지지 마."), false);
 	Goto(300.0f, -300.0f);
@@ -1773,6 +1775,37 @@ void UUnchangedAutoPlay::BuildFloors4To9LookQa()
 	// -UnchangedLookOnly=6: floor 6's water alone
 	int32 Only = 0;
 	FParse::Value(FCommandLine::Get(), TEXT("UnchangedLookOnly="), Only);
+	if (Only == 5)
+	{
+		// floor 5's mirrored box: 501's stand (door at 100, 1598) on day 7, the stand and the water in front of it
+		Day(7);
+		At(TEXT("f5_d7_501_stand"), Floor5, 178.0f, 1200.0f, 178.0f, 1577.0f, 40.0f);
+		At(TEXT("f5_d7_501_water"), Floor5, 178.0f, 1200.0f, 178.0f, 1470.0f, 0.0f);
+		At(TEXT("f5_d7_502_water"), Floor5, 560.0f, 1500.0f, 720.0f, 1520.0f, 0.0f);
+		// what the water's mirror camera itself sees, back at 501
+		StandOn(178.0f, 1200.0f, Floor5);
+		Look(178.0f, 1470.0f, Floor5);
+		Wait(2.0f);
+		Console(TEXT("Unchanged.MirrorDump f5_501_mirror"));
+		Wait(1.0f);
+		// and 509, whose stand has nothing in the water today, from the same distance
+		StandOn(3022.0f, -1200.0f, Floor5);
+		Look(3022.0f, -1470.0f, Floor5);
+		Wait(2.0f);
+		Console(TEXT("Unchanged.MirrorDump f5_509_mirror"));
+		Wait(1.0f);
+		return;
+	}
+	if (Only == 8)
+	{
+		// floor 8's bridge (rows 17 to 19, y -400 to -100): looked along, then down into the opening
+		Day(11);
+		At(TEXT("f8_d11_on_bridge"), Floor8, 1650.0f, -250.0f, 1650.0f, -600.0f, 140.0f);
+		At(TEXT("f8_d11_on_bridge_down"), Floor8, 1650.0f, -250.0f, 1650.0f, -330.0f, -150.0f);
+		Wait(1.5f);
+		ShotStep(TEXT("f8_d11_on_bridge_down_after"), 1, NAME_None, 1.0f);
+		return;
+	}
 	if (Only == 6)
 	{
 		Day(9);

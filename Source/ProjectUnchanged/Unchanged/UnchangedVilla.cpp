@@ -2725,6 +2725,18 @@ void AUnchangedVilla::TickMaze(UUnchangedDeliverySubsystem* Delivery, const APla
 		bMazeBridgeJudged = false;
 	}
 
+	// Floor 8 (board line 1, 2026-11-26): on the bridge the opening is not looked down into. A second of the eyes well
+	// below the level counts; a glance at one's feet while walking does not
+	const bool bOnBridge = bOnGround && Lowest == UnchangedMaze::LastFloor && CellX == 16 && Row >= 17 && Row <= 19;
+	const float Pitch = FRotator::NormalizeAxis(PC->GetControlRotation().Pitch);
+	MazeLookingDown = bOnBridge && Pitch < -40.0f ? (MazeLookingDown >= 0.0f ? MazeLookingDown + DeltaSeconds : MazeLookingDown) : 0.0f;
+	if (MazeLookingDown >= 1.0f)
+	{
+		MazeLookingDown = -1000.0f;   // once until the eyes come up again
+		Delivery->MazeHarm(PlayerId, UnchangedRuleId::NoLookDown,
+			LOCTEXT("HarmedLookDown", "다리 위에서 아래를 내려다보았다. 마당의 바닥이 한순간 가까워졌다. 난간을 쥔 손이 미끄러졌다가 다시 잡혔다.\n꽃 한 송이가 시들었다."));
+	}
+
 	// Floor 8: a door whose bell is to ring today rings when the player comes near it
 	if (bOnGround && Lowest == UnchangedMaze::LastFloor)
 	{
