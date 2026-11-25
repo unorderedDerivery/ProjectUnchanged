@@ -263,7 +263,7 @@ void UUnchangedDeliverySubsystem::PlaceOnFakeSill(const FString& PlayerId, FName
 	{
 		UE_LOG(LogProjectUnchanged, Log, TEXT("Delivery %s on the unmarked sill violated %s"), *Delivery->DeliveryId.ToString(), *Verdict.ViolatedRuleId.ToString());
 		ApplyHarm(PlayerId, Verdict.ViolatedRuleId, Door->FloorId, DoorId, Verdict.ViolatedRuleId == UnchangedRuleId::RealShelf
-			? LOCTEXT("HarmedFakeShelf", "낮은 선반에 상자를 올렸다. 선반이 벽에서 떨어져 상자째 물에 잠겼다. 건지려던 팔을 물속의 것이 팔꿈치까지 훑고 놓았다.\n꽃 한 송이가 시들었다. 화물은 아직 손에 있다.")
+			? LOCTEXT("HarmedFakeShelf", "낮은 선반에 상자를 올렸다. 선반이 벽에서 떨어져 상자째 물에 잠겼다. 건지려던 팔이 팔꿈치까지 차가워졌다가 풀렸다.\n꽃 한 송이가 시들었다. 화물은 아직 손에 있다.")
 			: LOCTEXT("HarmedFakeSill", "선이 없는 받침에 상자를 올렸다. 받침이 상자째 물속으로 꺼졌다가 도로 솟았다. 상자를 붙든 손이 손목까지 함께 끌려 내려갔다가 풀렸다.\n꽃 한 송이가 시들었다. 화물은 아직 손에 있다."));
 	}
 	else
@@ -301,7 +301,7 @@ void UUnchangedDeliverySubsystem::TakeFloatingBox(const FString& PlayerId, FName
 		if (PaperVerdict.bViolated)
 		{
 			UE_LOG(LogProjectUnchanged, Log, TEXT("Taking %s out of the water violated %s"), *BoxId.ToString(), *PaperVerdict.ViolatedRuleId.ToString());
-			ApplyHarm(PlayerId, PaperVerdict.ViolatedRuleId, Floor->FloorId, NAME_None, LOCTEXT("HarmedFloatingPaper", "물에 뜬 종이를 집어 들었다. 종이가 손가락에 감겨 떨어지지 않았다. 종이를 쥔 손이 물 쪽으로 당겨졌다가 풀렸다.\n꽃 한 송이가 시들었다. 종이에는 우리 글씨를 닮은 줄이 그어져 있었고, 읽을 수 있는 글자는 없었다."));
+			ApplyHarm(PlayerId, PaperVerdict.ViolatedRuleId, Floor->FloorId, NAME_None, LOCTEXT("HarmedFloatingPaper", "물에 뜬 종이를 집어 들었다. 종이가 손가락에 감겨 떨어지지 않았다. 종이를 쥔 손이 물 쪽으로 당겨졌다가 풀렸다.\n꽃 한 송이가 시들었다. 종이에는 줄이 그어져 있었고, 읽을 수 있는 글자는 없었다."));
 		}
 		else
 		{
@@ -320,7 +320,7 @@ void UUnchangedDeliverySubsystem::TakeFloatingBox(const FString& PlayerId, FName
 	if (Verdict.bViolated)
 	{
 		UE_LOG(LogProjectUnchanged, Log, TEXT("Taking %s out of the water violated %s"), *BoxId.ToString(), *Verdict.ViolatedRuleId.ToString());
-		ApplyHarm(PlayerId, Verdict.ViolatedRuleId, Floor->FloorId, NAME_None, LOCTEXT("HarmedFloatingBox", "상자를 건져 올리자 물속에서 손 하나가 상자 밑을 쥔 채 따라 올라왔다. 손은 손목을 한 번 쥐었다가 상자와 함께 가라앉았다.\n꽃 한 송이가 시들었다. 송장에는 아무것도 적혀 있지 않았다."));
+		ApplyHarm(PlayerId, Verdict.ViolatedRuleId, Floor->FloorId, NAME_None, LOCTEXT("HarmedFloatingBox", "상자를 건져 올렸다. 상자 밑이 물에서 떨어지지 않았다. 손목까지 물에 잠겼다가 풀렸고, 상자는 다시 가라앉아 있었다.\n꽃 한 송이가 시들었다. 송장에는 아무것도 적혀 있지 않았다."));
 	}
 	else
 	{

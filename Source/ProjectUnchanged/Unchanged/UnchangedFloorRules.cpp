@@ -5,7 +5,7 @@
 
 namespace UnchangedRules
 {
-	// TEMP: placeholder rules for the vertical slice. Real per-floor rules are still undecided (기획 §12-1).
+	// Each floor's rules and how they judge; the floors' rule lists are in UnchangedDemoContent.cpp
 	// All of them exist from the start; later rounds only create the situations that make them matter.
 
 	// a second chime means the doors opened before the car had really arrived

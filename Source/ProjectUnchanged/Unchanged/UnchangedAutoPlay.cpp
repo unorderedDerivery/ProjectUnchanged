@@ -1709,6 +1709,112 @@ void UUnchangedAutoPlay::BuildFloor1LookQa()
 	At(TEXT("f1_26_day5_board"), 300.0f, 330.0f, 300.0f, 498.0f, 160.0f);
 }
 
+void UUnchangedAutoPlay::BuildFloors4To9LookQa()
+{
+	// Floors 4 to 9 as they stand, each on its days: the bar both ways from the elevator hall, the two wings end to end,
+	// the board and the plan, a door at the end of a wing; floors 7 and 8 along their alleys, and floor 9 the same as the
+	// plain floors. Needs -UnchangedLastDay=15. Stills in Saved/Shots/f4_* .. f9_*
+	const auto At = [this](const FString& Name, float Deck, float X, float Y, float LookX, float LookY, float LookZ)
+	{
+		StandOn(X, Y, Deck);
+		Look(LookX, LookY, Deck + LookZ);
+		Wait(2.0f);
+		ShotStep(Name, 1, NAME_None, 1.2f);
+	};
+	const auto Plain = [&](const FString& F, float Deck, bool bWhole)
+	{
+		At(F + TEXT("_bar_west"), Deck, 1500.0f, -60.0f, 0.0f, -60.0f, 150.0f);
+		At(F + TEXT("_bar_east"), Deck, 1500.0f, -60.0f, 3200.0f, -60.0f, 150.0f);
+		At(F + TEXT("_board"), Deck, 1000.0f, -60.0f, 1000.0f, 98.0f, 160.0f);
+		if (!bWhole)
+		{
+			return;
+		}
+		At(F + TEXT("_plan"), Deck, 1300.0f, -60.0f, 1300.0f, 98.0f, 160.0f);
+		At(F + TEXT("_west_wing"), Deck, 100.0f, -1350.0f, 100.0f, 1500.0f, 150.0f);
+		At(F + TEXT("_east_wing"), Deck, 3100.0f, 1350.0f, 3100.0f, -1500.0f, 150.0f);
+		At(F + TEXT("_door_sw"), Deck, 560.0f, -1500.0f, 798.0f, -1500.0f, 80.0f);
+		At(F + TEXT("_door_ne"), Deck, 2640.0f, 1500.0f, 2402.0f, 1500.0f, 80.0f);
+	};
+	const auto Day = [this](int32 N)
+	{
+		Console(*FString::Printf(TEXT("Unchanged.Day %d"), N));
+		Wait(5.0f);
+	};
+
+	Wait(1.6f);
+	CloseTablet(0.5f);
+
+	// Floor 6's water shows only one of each thing that is twice: a door's wall and the water under it, from in front.
+	// Both sides are tried, since a door spot's yaw is not said to face the corridor
+	const auto WaterUnder = [&](const FString& Name, int32 Room)
+	{
+		FVector2D Door;
+		float Yaw = 0.0f;
+		if (!AUnchangedVilla::GetDoorSpot(Room, Door, Yaw))
+		{
+			return;
+		}
+		const FVector2D Dir(FMath::Cos(FMath::DegreesToRadians(Yaw)), FMath::Sin(FMath::DegreesToRadians(Yaw)));
+		for (const float Side : { 1.0f, -1.0f })
+		{
+			// only the side that is inside the building: the other one is the flat behind the door
+			const FVector2D Stand = Door + Dir * (300.0f * Side);
+			if (Stand.X < 30.0f || Stand.X > 3170.0f || FMath::Abs(Stand.Y) > 1570.0f)
+			{
+				continue;
+			}
+			// a low look at the water a metre out from the wall, where the wall and what hangs on it are mirrored
+			At(Name, Floor6, Stand.X, Stand.Y, Door.X + Dir.X * 100.0f * Side, Door.Y + Dir.Y * 100.0f * Side, 50.0f);
+			At(Name + TEXT("_wall"), Floor6, Stand.X, Stand.Y, Door.X, Door.Y, 90.0f);
+			break;
+		}
+	};
+	// -UnchangedLookOnly=6: floor 6's water alone
+	int32 Only = 0;
+	FParse::Value(FCommandLine::Get(), TEXT("UnchangedLookOnly="), Only);
+	if (Only == 6)
+	{
+		Day(9);
+		WaterUnder(TEXT("f6_d9_water_603"), 3);
+		WaterUnder(TEXT("f6_d9_water_608"), 8);
+		Day(10);
+		WaterUnder(TEXT("f6_d10_water_607"), 7);
+		At(TEXT("f6_d10_water_board"), Floor6, 900.0f, -60.0f, 900.0f, 30.0f, 50.0f);
+		At(TEXT("f6_d10_water_605x"), Floor6, 2700.0f, 80.0f, 2700.0f, -20.0f, 50.0f);
+		At(TEXT("f6_d10_605x_door"), Floor6, 2700.0f, 80.0f, 2700.0f, -98.0f, 110.0f);
+		return;
+	}
+
+	Day(5);  Plain(TEXT("f4_d5"), Floor4, true);
+	Day(6);  Plain(TEXT("f4_d6"), Floor4, false);
+	Day(7);  Plain(TEXT("f5_d7"), Floor5, true);
+	Day(8);  Plain(TEXT("f5_d8"), Floor5, false);
+	Day(9);  Plain(TEXT("f6_d9"), Floor6, true);
+	WaterUnder(TEXT("f6_d9_water_603"), 3);
+	WaterUnder(TEXT("f6_d9_water_608"), 8);
+	Day(10); Plain(TEXT("f6_d10"), Floor6, false);
+	WaterUnder(TEXT("f6_d10_water_607"), 7);
+	At(TEXT("f6_d10_water_board"), Floor6, 900.0f, -60.0f, 900.0f, 30.0f, 50.0f);
+	At(TEXT("f6_d10_water_605x"), Floor6, 2700.0f, 80.0f, 2700.0f, -20.0f, 50.0f);
+	At(TEXT("f6_d10_605x_door"), Floor6, 2700.0f, 80.0f, 2700.0f, -98.0f, 110.0f);
+
+	// floors 7 and 8: the yard, the long alley west, the stairs between, floor 8's alley and the bridge
+	Day(11);
+	At(TEXT("f7_d11_yard"), Floor7, 1650.0f, -50.0f, 1650.0f, -250.0f, 150.0f);
+	At(TEXT("f7_d11_yard_up"), Floor7, 1650.0f, -50.0f, 1650.0f, -250.0f, 330.0f);
+	At(TEXT("f7_d11_alley_west"), Floor7, 1500.0f, -50.0f, 50.0f, -50.0f, 140.0f);
+	At(TEXT("f7_d11_alley_north"), Floor7, 50.0f, -50.0f, 50.0f, 450.0f, 140.0f);
+	At(TEXT("f7_d11_to_stairs"), Floor7, 400.0f, 450.0f, 400.0f, 1050.0f, 140.0f);
+	At(TEXT("f8_d11_alley"), Floor8, 1650.0f, 350.0f, 1150.0f, 350.0f, 140.0f);
+	At(TEXT("f8_d11_back"), Floor8, 1150.0f, 350.0f, 1650.0f, 350.0f, 140.0f);
+	At(TEXT("f8_d11_bridge"), Floor8, 1650.0f, 350.0f, 1650.0f, -250.0f, 150.0f);
+	At(TEXT("f8_d11_bridge_down"), Floor8, 1650.0f, 0.0f, 1650.0f, -250.0f, -200.0f);
+
+	// floor 9 on its first day
+	Day(14); Plain(TEXT("f9_d14"), Floor9, true);
+}
+
 void UUnchangedAutoPlay::BuildFloor2LookQa()
 {
 	// Floor 2 after its finish pass, on day 2: whether 202's light under the door still stands out in the brighter
@@ -4489,6 +4595,10 @@ void UUnchangedAutoPlay::BeginPlay()
 	else if (Mode == TEXT("qafloor1"))
 	{
 		BuildFloor1LookQa();
+	}
+	else if (Mode == TEXT("qafloors49"))
+	{
+		BuildFloors4To9LookQa();
 	}
 	else if (Mode == TEXT("qafloor2"))
 	{

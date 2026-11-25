@@ -2652,7 +2652,7 @@ void AUnchangedVilla::TickMaze(UUnchangedDeliverySubsystem* Delivery, const APla
 		else if (MazeLastGround == UnchangedMaze::LastFloor && Lowest == UnchangedMaze::FirstFloor && MazeOnStair != INDEX_NONE && MazeOnStair == MazeCameUpStair)
 		{
 			Delivery->MazeHarm(PlayerId, UnchangedRuleId::NotDownTheWayUp,
-				LOCTEXT("HarmedDownTheWayUp", "올라온 계단으로 내려왔다. 마지막 단을 내려서자 계단 위에서 누군가 한 단 내려서는 소리가 났다. 무릎이 한 번 꺾였다가 펴졌다.\n꽃 한 송이가 시들었다."));
+				LOCTEXT("HarmedDownTheWayUp", "올라온 계단으로 내려왔다. 마지막 단을 내려서자 계단 위에서 한 단 내려서는 소리가 났다. 무릎이 한 번 꺾였다가 펴졌다.\n꽃 한 송이가 시들었다."));
 			MazeCameUpStair = INDEX_NONE;
 			Delivery->SetCameUpStair(INDEX_NONE);
 		}
@@ -2946,7 +2946,7 @@ void AUnchangedVilla::TickMaze(UUnchangedDeliverySubsystem* Delivery, const APla
 	else if (bWasSecond)
 	{
 		Delivery->MazeHarm(PlayerId, UnchangedRuleId::TwoRows,
-			LOCTEXT("HarmedTwoRows", "앞을 보고 걷는데 뒤에서 걸음이 다시 났다가 멎었다. 어깨에 손이 한 번 얹혔다가 떨어졌다.\n꽃 한 송이가 시들었다."));
+			LOCTEXT("HarmedTwoRows", "앞을 보고 걷는데 뒤에서 걸음이 다시 났다가 멎었다. 어깨가 한 번 무거워졌다가 가벼워졌다.\n꽃 한 송이가 시들었다."));
 	}
 	else
 	{
@@ -3374,6 +3374,8 @@ void AUnchangedVilla::BuildFloodedFloor(int32 FloorNumber)
 		if (UStaticMeshComponent* Line = AddPaint(Location, Scale, FLinearColor(0.75f, 0.03f, 0.02f)))
 		{
 			Line->SetVisibility(false);
+			// the copied line: the water does not show it, only the real one below (2026-11-26, "아래 줄만 물에 비친다")
+			Line->bHiddenInSceneCapture = true;
 			SecondLines.Add(Line);
 		}
 	};
@@ -3590,6 +3592,13 @@ void AUnchangedVilla::BuildFloodedFloor(int32 FloorNumber)
 				if (bShelves)
 				{
 					Sill->MakeShelf();
+					// floor 6: what is twice, the water shows only once (2026-11-26: the copied shelf was in the water's picture)
+					TInlineComponentArray<UPrimitiveComponent*> Parts(Sill);
+					for (UPrimitiveComponent* Part : Parts)
+					{
+						Part->bHiddenInSceneCapture = true;
+						Part->MarkRenderStateDirty();
+					}
 				}
 			}
 		}
@@ -4357,6 +4366,8 @@ void AUnchangedVilla::Build()
 	{
 		Door->DoorId = TEXT("F6_X");
 		Door->SetLabel(TEXT("605"));
+		// the copied door, like the copied board: not in the water (2026-11-26)
+		KeepOutOfWater(Door);
 	}
 
 	// floor 4: the shoe missing from a door each day lies on the bar, askew, toe to the wall

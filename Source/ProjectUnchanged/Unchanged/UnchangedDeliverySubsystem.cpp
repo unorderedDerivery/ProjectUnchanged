@@ -2696,7 +2696,7 @@ void UUnchangedDeliverySubsystem::DeliverToDoor(const FString& PlayerId, FName D
 			: Verdict.ViolatedRuleId == UnchangedRuleId::SenderApart
 			? LOCTEXT("HarmedSenderApart", "같은 이름이 적힌 상자를 이어서 내려놓았다. 송장의 이름이 한 번 번졌다가 돌아왔다. 손목이 저렸다가 풀렸다.\n꽃 한 송이가 시들었다. 화물은 아직 손에 있다.")
 			: Verdict.ViolatedRuleId == UnchangedRuleId::ReadWaybill
-			? LOCTEXT("HarmedReadWaybill", "송장을 보지 않고 상자를 내려놓았다. 문 안쪽에서 누가 송장을 읽는 것처럼 종이 소리가 났다. 손끝이 저렸다가 풀렸다.\n꽃 한 송이가 시들었다. 화물은 아직 손에 있다.")
+			? LOCTEXT("HarmedReadWaybill", "송장을 보지 않고 상자를 내려놓았다. 문 안쪽에서 종이 넘기는 소리가 한 번 났다. 손끝이 저렸다가 풀렸다.\n꽃 한 송이가 시들었다. 화물은 아직 손에 있다.")
 			: Verdict.ViolatedRuleId == UnchangedRuleId::RequestNote
 			? LOCTEXT("HarmedRequestNote", "관리실에 맡겨 달라는 상자를 문 앞에 내려놓았다. 아무도 없는 집 안에서 현관 쪽으로 걸어오는 소리가 났다가 멎었다. 무릎이 꺾였다가 펴졌다.\n꽃 한 송이가 시들었다. 화물은 아직 손에 있다.")
 			: Verdict.ViolatedRuleId == UnchangedRuleId::StackOrder
@@ -2704,7 +2704,7 @@ void UUnchangedDeliverySubsystem::DeliverToDoor(const FString& PlayerId, FName D
 			: Verdict.ViolatedRuleId == UnchangedRuleId::OneVisit
 			? LOCTEXT("HarmedOneVisit", "다녀간 집 앞에 다시 와서 상자를 내려놓았다. 문 안쪽에서 아까와 같은 자리로 발소리가 다가왔다. 발목이 저렸다가 풀렸다.\n꽃 한 송이가 시들었다. 화물은 아직 손에 있다.")
 			: Verdict.ViolatedRuleId == UnchangedRuleId::MirrorPlate
-			? LOCTEXT("HarmedMirrorPlate", "벽의 문패를 보고 상자를 받침에 올렸다. 물에 비친 숫자는 달랐다. 송장이 저절로 한 번 뒤집혔고, 상자를 쥔 손목이 비틀렸다가 풀렸다.\n꽃 한 송이가 시들었다. 화물은 아직 손에 있다.")
+			? LOCTEXT("HarmedMirrorPlate", "벽의 문패를 보고 상자를 받침에 올렸다. 송장이 저절로 한 번 뒤집혔고, 상자를 쥔 손목이 비틀렸다가 풀렸다.\n꽃 한 송이가 시들었다. 화물은 아직 손에 있다.")
 			: Verdict.ViolatedRuleId == UnchangedRuleId::SillTaken
 			? LOCTEXT("HarmedSillTaken", "먼저 놓인 상자 옆에 상자를 올렸다. 먼저 있던 상자가 저절로 이쪽으로 밀려왔고, 그 밑에 깔린 손등이 눌렸다가 빠졌다. 상자는 들어 보니 비어 있는 무게였다.\n꽃 한 송이가 시들었다. 화물은 아직 손에 있다.")
 			: Verdict.ViolatedRuleId == UnchangedRuleId::ErasedLabel

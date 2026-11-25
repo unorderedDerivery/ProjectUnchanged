@@ -445,9 +445,25 @@ void UUnchangedReactions::HandleReaction(const FString& PlayerId, EUnchangedReac
 	case EUnchangedReaction::BellRang: PlayOnceAtDoor(TEXT("SW_Elevator"), DoorId); break;  // a chime stands in for a doorbell
 	case EUnchangedReaction::ReflectionStepped:
 		// one step in the water, under the player's feet: someone looking at a shelf on the wall does not see it go
+		// SW_Wade is the wading loop: played fire-and-forget it never ends (heard as footsteps that never go, 2026-11-26).
+		// One stride of it, through a component that is faded out again
 		if (IsOnFloor(DoorId))
 		{
-			Play2D(TEXT("SW_Wade"), 0.9f);
+			if (const TObjectPtr<USoundBase>* Sound = Sounds.Find(TEXT("SW_Wade")))
+			{
+				if (UAudioComponent* Step = UGameplayStatics::SpawnSound2D(this, *Sound, 0.9f))
+				{
+					TWeakObjectPtr<UAudioComponent> Weak(Step);
+					FTimerHandle Handle;
+					GetWorld()->GetTimerManager().SetTimer(Handle, FTimerDelegate::CreateWeakLambda(this, [Weak]()
+					{
+						if (Weak.IsValid())
+						{
+							Weak->FadeOut(0.3f, 0.0f);
+						}
+					}), 0.45f, false);
+				}
+			}
 		}
 		break;
 	case EUnchangedReaction::WaterTurned:
