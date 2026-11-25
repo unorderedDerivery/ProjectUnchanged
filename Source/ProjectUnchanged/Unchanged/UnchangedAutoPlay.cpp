@@ -240,6 +240,9 @@ void UUnchangedAutoPlay::PhotoLedger()
 	Goto(1155.0f, -60.0f);
 	Goto(1155.0f, -330.0f);
 	Look(1250.0f, -430.0f, 77.0f);
+	// read first, as the company's first message asks: photographed unread, the ledger opens by itself
+	Press(EUnchangedInput::Primary, 2.5f);
+	Press(EUnchangedInput::Primary, 0.4f);
 	Photo();
 	Goto(1155.0f, -60.0f);
 }
@@ -1635,6 +1638,77 @@ void UUnchangedAutoPlay::BuildFlowerQa()
 	ShotStep(TEXT("report_4_EV-6-C1"), 1, TEXT("EV-6-C1"), 1.2f);
 }
 
+void UUnchangedAutoPlay::BuildFloor1LookQa()
+{
+	// The lobby as it is: the first sight on day 1, the room both ways, the front door, the boards, the mailboxes and
+	// the lift, the cargo counter, the office and the ledger on its desk, the stair notice, the book table and the far
+	// corners; then the lobby on day 3 with the stairs open and on day 5 with the taped car. Stills in Saved/Shots/f1_*.png
+	const auto At = [this](const TCHAR* Name, float X, float Y, float LookX, float LookY, float LookZ, FName Record = NAME_None)
+	{
+		StandOn(X, Y, 0.0f);
+		Look(LookX, LookY, LookZ);
+		Wait(1.5f);
+		ShotStep(Name, 1, Record, 1.2f);
+		if (!Record.IsNone())
+		{
+			Press(EUnchangedInput::Primary, 0.8f);
+		}
+	};
+
+	// the first second, before the tablet comes up by itself, then the tablet as it comes up, then put away for good
+	Wait(1.0f);
+	ShotStep(TEXT("f1_00_first_second"), 1, NAME_None, 2.5f);
+	ShotStep(TEXT("f1_01_first_morning_tablet"), 1, NAME_None, 0.5f);
+	CloseTablet(1.0f);
+
+	At(TEXT("f1_02_lobby_to_east"), 80.0f, -380.0f, 1400.0f, 300.0f, 120.0f);
+	At(TEXT("f1_03_lobby_to_west"), 1300.0f, 380.0f, 0.0f, -300.0f, 120.0f);
+	At(TEXT("f1_04_front_door"), 300.0f, 50.0f, 300.0f, -498.0f, 110.0f);
+	At(TEXT("f1_05_board_wall"), 300.0f, 150.0f, 300.0f, 498.0f, 150.0f);
+	At(TEXT("f1_06_board_near"), 300.0f, 330.0f, 300.0f, 498.0f, 160.0f);
+	At(TEXT("f1_07_recovered_book_spot"), 300.0f, 330.0f, 300.0f, 462.0f, 3.0f);
+	At(TEXT("f1_08_mail_and_lift"), 450.0f, 250.0f, 0.0f, 200.0f, 120.0f);
+	At(TEXT("f1_09_lift_door"), 420.0f, 0.0f, 100.0f, 0.0f, 110.0f);
+	At(TEXT("f1_10_cargo_counter"), 700.0f, 200.0f, 700.0f, 420.0f, 60.0f);
+	At(TEXT("f1_11_book_table"), 600.0f, -280.0f, 600.0f, -450.0f, 75.0f);
+	At(TEXT("f1_12_office_door"), 1155.0f, 60.0f, 1155.0f, -180.0f, 120.0f);
+	At(TEXT("f1_13_office_inside"), 1155.0f, -230.0f, 1350.0f, -470.0f, 70.0f);
+	At(TEXT("f1_14_office_back"), 1340.0f, -440.0f, 960.0f, -250.0f, 110.0f);
+	At(TEXT("f1_15_ledger"), 1155.0f, -330.0f, 1250.0f, -430.0f, 77.0f);
+	// photographed before it was ever opened: the camera comes down and the ledger opens by itself
+	{
+		FStep Camera;
+		Camera.Type = EStep::Camera;
+		Steps.Add(Camera);
+		Wait(0.7f);
+		FStep Shutter;
+		Shutter.Type = EStep::Shutter;
+		Steps.Add(Shutter);
+		Wait(1.0f);
+		ShotStep(TEXT("f1_15b_ledger_opened_by_photo"), 1, NAME_None, 0.5f);
+		Press(EUnchangedInput::Primary, 0.8f);
+	}
+	At(TEXT("f1_16_ledger_read"), 1155.0f, -330.0f, 1250.0f, -430.0f, 77.0f, UUnchangedDeliverySubsystem::LedgerId);
+	At(TEXT("f1_17_stair_door_notice"), 1100.0f, 150.0f, 1398.0f, 160.0f, 140.0f);
+	At(TEXT("f1_18_stair_notice_near"), 1230.0f, 120.0f, 1398.0f, 120.0f, 150.0f);
+	At(TEXT("f1_19_corner_sw"), 700.0f, 100.0f, 0.0f, -500.0f, 30.0f);
+	At(TEXT("f1_20_corner_ne"), 500.0f, -100.0f, 1400.0f, 500.0f, 30.0f);
+	At(TEXT("f1_21_ceiling"), 700.0f, 0.0f, 900.0f, 0.0f, 235.0f);
+
+	// day 3: the stair door open, and the stairwell from the lobby
+	Console(TEXT("Unchanged.Day 3"));
+	Wait(4.0f);
+	At(TEXT("f1_22_day3_lobby"), 400.0f, -150.0f, 1400.0f, 250.0f, 120.0f);
+	At(TEXT("f1_23_day3_stair_door"), 1150.0f, 250.0f, 1400.0f, 250.0f, 110.0f);
+	At(TEXT("f1_24_day3_board"), 300.0f, 330.0f, 300.0f, 498.0f, 160.0f);
+
+	// day 5: the taped car
+	Console(TEXT("Unchanged.Day 5"));
+	Wait(4.0f);
+	At(TEXT("f1_25_day5_lift_taped"), 420.0f, 0.0f, 100.0f, 0.0f, 110.0f);
+	At(TEXT("f1_26_day5_board"), 300.0f, 330.0f, 300.0f, 498.0f, 160.0f);
+}
+
 void UUnchangedAutoPlay::BuildFloor2LookQa()
 {
 	// Floor 2 after its finish pass, on day 2: whether 202's light under the door still stands out in the brighter
@@ -1708,6 +1782,19 @@ void UUnchangedAutoPlay::BuildFloor2LookQa()
 	ShotStep(TEXT("f2_6_memo_read"), 1, TEXT("EV-2-N2"), 1.2f);
 	ShotStep(TEXT("f2_6_memo_read"), 1, TEXT("EV-2-N2"), 1.2f);
 	Press(EUnchangedInput::Primary, 0.8f);
+	// the other two reports as they read (204's, with the third knock in it, and 208's)
+	ShotStep(TEXT("f2_6b_memo_204_read"), 1, TEXT("EV-2-N1"), 1.2f);
+	Press(EUnchangedInput::Primary, 0.8f);
+	ShotStep(TEXT("f2_6c_memo_208_read"), 1, TEXT("EV-2-N3"), 1.2f);
+	Press(EUnchangedInput::Primary, 0.8f);
+	// a third knock at 203, and what it costs
+	StandOn(150.0f, 0.0f, Floor2);
+	Look(2.0f, 0.0f, Floor2 + 110.0f);
+	Wait(1.0f);
+	Press(EUnchangedInput::Knock, 0.6f);
+	Press(EUnchangedInput::Knock, 0.6f);
+	Press(EUnchangedInput::Knock, 1.0f);
+	ShotStep(TEXT("f2_6d_third_knock"), 1, NAME_None, 1.2f);
 
 	// 203's shoes from the wing and from above
 	StandOn(160.0f, 120.0f, Floor2);
@@ -1792,8 +1879,9 @@ void UUnchangedAutoPlay::BuildFloor3LookQa()
 	Press(EUnchangedInput::Primary, 0.8f);
 
 	// the board wall: board, the report beside it, the missing photo's note and the plan
-	StandOn(1050.0f, -200.0f, Floor3);
-	Look(1050.0f, 98.0f, Floor3 + 140.0f);
+	// (from inside the bar: y -200 is past its south wall, and the run fell to floor 2 there)
+	StandOn(650.0f, -70.0f, Floor3);
+	Look(1150.0f, 98.0f, Floor3 + 140.0f);
 	Wait(1.5f);
 	ShotStep(TEXT("f3_08_board_wall"), 1, NAME_None, 1.2f);
 	StandOn(1000.0f, -60.0f, Floor3);
@@ -1830,6 +1918,15 @@ void UUnchangedAutoPlay::BuildFloor3LookQa()
 	Look(3100.0f, -1598.0f, Floor3 + 30.0f);
 	Wait(1.5f);
 	ShotStep(TEXT("f3_15_309_mat"), 1, NAME_None, 1.2f);
+	// dry mats beside the wet ones, from the same distance: 302 in the west wing, 307 in the east
+	StandOn(560.0f, 1500.0f, Floor3);
+	Look(798.0f, 1500.0f, Floor3 + 30.0f);
+	Wait(1.5f);
+	ShotStep(TEXT("f3_15b_302_dry_mat"), 1, NAME_None, 1.2f);
+	StandOn(2640.0f, 1500.0f, Floor3);
+	Look(2402.0f, 1500.0f, Floor3 + 30.0f);
+	Wait(1.5f);
+	ShotStep(TEXT("f3_15c_307_dry_mat"), 1, NAME_None, 1.2f);
 
 	// the scuffed wall by the report at the north end of the west wing
 	StandOn(30.0f, 1050.0f, Floor3);
@@ -4388,6 +4485,10 @@ void UUnchangedAutoPlay::BeginPlay()
 	else if (Mode == TEXT("qamirror") || Mode == TEXT("qamirror6") || Mode == TEXT("qawave"))
 	{
 		BuildMirrorQa(Mode == TEXT("qamirror6"), Mode == TEXT("qawave"));
+	}
+	else if (Mode == TEXT("qafloor1"))
+	{
+		BuildFloor1LookQa();
 	}
 	else if (Mode == TEXT("qafloor2"))
 	{

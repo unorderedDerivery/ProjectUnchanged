@@ -65,19 +65,19 @@ namespace UnchangedHints
 			TEXT("문 아래로 불빛이 새는 동안에는 두지 않는다. 꺼지면 둔다."),
 			{ UnchangedRuleId::NotWhileLit }, {});
 		Add(TEXT("H2_THIRD"), 2, TEXT("두드렸는데도 다친다 (횟수)"),
-			TEXT("게시판 1번을 다시 읽는다."),
+			TEXT("게시판 1번, 204호 옆 02조 보고."),
 			TEXT("몇 번 두드렸는지 센다."),
-			TEXT("두 번만 두드린다. 세 번째는 두드리지 않는다."),
+			TEXT("두 번만 두드린다. 대답을 들은 뒤에는 다시 두드리지 않는다."),
 			{ UnchangedRuleId::NoThirdKnock }, {});
 		Add(TEXT("H2_PROBE"), 2, TEXT("208호"),
 			TEXT("208호 옆 04조 보고."),
 			TEXT("이쪽이 두드리기 전에 안에서 나는 소리."),
-			TEXT("안에서 먼저 두드리는 동안에는 같이 두드리지 않는다. 멎은 뒤에 두드린다."),
+			TEXT("안에서 먼저 두드리면 대답하지 않는다. 멎을 때까지 문에 손대지 않는다."),
 			{ UnchangedRuleId::DontAnswerProbe }, {});
 		Add(TEXT("H2_REPLY"), 2, TEXT("204호"),
 			TEXT("204호 옆 02조 보고."),
 			TEXT("두 번 두드린 뒤 안에서 돌려주는 소리."),
-			TEXT("그 소리가 그칠 때까지 기다렸다가 둔다."),
+			TEXT("안에서 대답하는 동안에는 내려놓지 않는다. 그친 뒤에 둔다."),
 			{ UnchangedRuleId::WaitForReply }, {});
 
 		// floor 3

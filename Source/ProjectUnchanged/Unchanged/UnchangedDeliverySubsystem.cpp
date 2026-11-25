@@ -1548,8 +1548,13 @@ void UUnchangedDeliverySubsystem::KnockDoor(const FString& PlayerId, FName DoorI
 		Obs.Outcome = EUnchangedOutcome::Harmed;
 
 		UE_LOG(LogProjectUnchanged, Log, TEXT("Knock on %s violated %s"), *DoorId.ToString(), *Verdict.ViolatedRuleId.ToString());
+		// floor 2's two knocking rules each show what their report says happened (2026-11-25)
 		ApplyHarm(PlayerId, Verdict.ViolatedRuleId, Door->FloorId, DoorId, Door->bOffPlan
 			? LOCTEXT("HarmedKnockOffPlan", "두드린 자리가 문이 아니었다. 손이 손목까지 벽 속으로 빨려 들어갔다가 뱉어졌다.\n꽃 한 송이가 시들었다.")
+			: Verdict.ViolatedRuleId == UnchangedRuleId::DontAnswerProbe
+			? LOCTEXT("HarmedProbe", "안쪽의 두드림에 이어 두드렸다. 두드리던 소리가 멎더니, 문 바로 너머 내 손이 있는 높이에서 다시 났다. 두드린 손의 손목이 차가워졌다가 풀렸다.\n꽃 한 송이가 시들었다.")
+			: Verdict.ViolatedRuleId == UnchangedRuleId::NoThirdKnock
+			? LOCTEXT("HarmedThirdKnock", "세 번째로 두드렸다. 안쪽에서 문고리가 천천히 돌아가는 소리가 났다. 문은 열리지 않았다. 두드린 손의 손목이 차가워졌다가 풀렸다.\n꽃 한 송이가 시들었다.")
 			: LOCTEXT("HarmedKnock", "두드리자마자 두드린 손의 손목이 차가워졌다가 풀렸다. 문에는 닿은 자국이 둘 남아 있었다.\n꽃 한 송이가 시들었다."));
 		OnStateChanged.Broadcast();
 		return;
@@ -2716,6 +2721,13 @@ void UUnchangedDeliverySubsystem::DeliverToDoor(const FString& PlayerId, FName D
 			? LOCTEXT("HarmedOnGrass", "풀 밟는 소리가 나는 채로 상자를 내려놓았다. 상자가 바닥에 닿는 소리가 나지 않았다. 발목까지 무언가가 감겼다가 풀렸다.\n꽃 한 송이가 시들었다. 화물은 아직 손에 있다.")
 			: Verdict.ViolatedRuleId == UnchangedRuleId::NotWhileReading
 			? LOCTEXT("HarmedReading", "상자를 내려놓는 순간 송장이 문틈 쪽으로 구겨지며 끌려갔다. 상자를 쥔 손가락까지 함께 당겨졌다가 풀렸다.\n꽃 한 송이가 시들었다. 화물은 아직 손에 있다.")
+			// floor 2 (2026-11-25): what each report says happens, seen
+			: Verdict.ViolatedRuleId == UnchangedRuleId::NotWhileLit
+			? LOCTEXT("HarmedLit2", "불빛이 새는 문 앞에 상자를 내려놓았다. 상자를 놓는 손을 따라 문틈의 불빛이 한 뼘 올라왔다. 손등이 뜨거워졌다가 식었다.\n꽃 한 송이가 시들었다. 화물은 아직 손에 있다.")
+			: Verdict.ViolatedRuleId == UnchangedRuleId::WaitForReply
+			? LOCTEXT("HarmedReply", "안에서 두 번 돌려주는 소리가 나는 동안 상자를 내려놓았다. 소리가 멎은 뒤 두 번이 더 들렸다. 이번에는 등 뒤, 복도 쪽이었다.\n꽃 한 송이가 시들었다. 화물은 아직 손에 있다.")
+			: Verdict.ViolatedRuleId == UnchangedRuleId::KnockTwice
+			? LOCTEXT("HarmedNoKnock2", "두드리지 않고 상자를 내려놓았다. 안쪽에서 대신 두 번 두드리는 소리가 났다. 손목이 차가워졌다가 풀렸다.\n꽃 한 송이가 시들었다. 화물은 아직 손에 있다.")
 			: LOCTEXT("Harmed", "손목이 차가워졌다가 풀렸다. 소매 끝이 젖어 있었다.\n꽃 한 송이가 시들었다. 화물은 아직 손에 있다."));
 	}
 	else

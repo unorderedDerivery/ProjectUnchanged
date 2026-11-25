@@ -119,21 +119,11 @@ void AUnchangedPlayerController::BeginFirstDay()
 	// a new run is a file from its first morning
 	SaveNow();
 
-	// The first day opens on the tablet's task list once, so the order of the work is seen before anything else. The
-	// company's first message waits until that tablet is put away: the two at once were more than could be taken in
-	// Until it opens nobody walks or looks about: the second before it was a second in which the run could already be
-	// on its way, and the tablet then came up over a walk. Both stack, so each is taken once here and given back once
-	SetIgnoreMoveInput(true);
-	SetIgnoreLookInput(true);
-	FTimerHandle OpenTablet;
-	GetWorldTimerManager().SetTimer(OpenTablet, FTimerDelegate::CreateWeakLambda(this, [this]()
-	{
-		SetIgnoreMoveInput(false);
-		SetIgnoreLookInput(false);
-		SetTabletOpen(true);
-		ShowPage(ETabletPage::Tasks);
-		bIntroWaitsForTablet = true;
-	}), 1.0f, false);
+	// The first day opens on the company's message, not on the tablet (2026-11-25): the message sends the worker to read
+	// the ledger and to look up the rules and the day's work on the tablet themselves. Nothing is held: a second in,
+	// once the screen has settled, the message comes, and they can already walk
+	FTimerHandle Intro;
+	GetWorldTimerManager().SetTimer(Intro, FTimerDelegate::CreateWeakLambda(this, [this]() { ShowIntro(); }), 1.0f, false);
 }
 
 void AUnchangedPlayerController::SetTitleOpen(bool bOpen)
@@ -296,9 +286,8 @@ void AUnchangedPlayerController::TickAutosave()
 
 void AUnchangedPlayerController::ShowIntro()
 {
-	bIntroWaitsForTablet = false;
 	HandleMessage(UUnchangedDeliverySubsystem::GetPlayerId(this), EUnchangedSpeaker::Company,
-		FText::Format(NSLOCTEXT("Unchanged", "IntroTeam", "탐사 {0}조 배정.\n1일차. 먼저 1층 관리실에서 세대 대장을 확인하고 촬영하십시오.\n그날 배송을 마치면 1층 현관으로 퇴근하십시오.\n마지막 날에는 배송을 모두 마친 뒤, 1층의 회수품을 지참하여 귀환하십시오."), FText::AsNumber(UnchangedTeams::PlayerTeam)));
+		FText::Format(NSLOCTEXT("Unchanged", "IntroTeam", "탐사 {0}조 배정.\n1일차. 먼저 1층 관리실에서 세대 대장을 읽고 촬영하십시오.\n근무 수칙과 오늘 할 일은 태블릿(Tab)에서 확인하십시오."), FText::AsNumber(UnchangedTeams::PlayerTeam)));
 }
 
 void AUnchangedPlayerController::EndPlay(const EEndPlayReason::Type EndPlayReason)
@@ -866,10 +855,6 @@ void AUnchangedPlayerController::PlayerTick(float DeltaTime)
 		}
 	}
 
-	if (bIntroWaitsForTablet && !bTabletOpen)
-	{
-		ShowIntro();
-	}
 	UpdateFocus();
 	UpdatePhotoSubject();
 	UpdateCameraLook();

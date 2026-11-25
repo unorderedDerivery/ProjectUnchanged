@@ -299,6 +299,8 @@ public:
 	int32 CountCarried(const FString& PlayerId) const;
 	bool HasPendingCargo() const;
 	bool IsRecordCaptured(FName EvidenceId) const;
+	/** Whether this worker has opened the record and read it (a photo alone is not reading) */
+	bool HasRead(const FString& PlayerId, FName EvidenceId) const { return ReadKeys.Contains(PlayerId + TEXT("|") + EvidenceId.ToString()); }
 
 	/** Explorer records are not in the building before the day of their recovery task */
 	bool IsRecordAvailable(FName EvidenceId) const;

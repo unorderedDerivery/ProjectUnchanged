@@ -1050,6 +1050,21 @@ FText AUnchangedLedger::GetPrompt(const APlayerController* PC) const
 	return LOCTEXT("LedgerPrompt", "E 읽기  ·  C 카메라로 촬영");
 }
 
+void AUnchangedLedger::OnPhotographed(APlayerController* PC)
+{
+	// The ledger is the first thing the job asks for, and what it says (no household since completion, deliveries
+	// continue) is where the unease begins. Photographed without having been opened, it opens: the camera comes down
+	// and the page is in front of the worker once, so nobody leaves the office with it unread (2026-11-25)
+	const UUnchangedDeliverySubsystem* Delivery = GetDelivery();
+	const bool bUnread = Delivery && !Delivery->HasRead(UUnchangedDeliverySubsystem::GetPlayerId(PC), EvidenceId);
+	Super::OnPhotographed(PC);
+	if (AUnchangedPlayerController* Player = Cast<AUnchangedPlayerController>(PC); Player && bUnread)
+	{
+		Player->SetCameraRaised(false);
+		Player->OpenDocument(EvidenceId);
+	}
+}
+
 // ---------------------------------------------------------------------------
 
 AUnchangedDoorMat::AUnchangedDoorMat()

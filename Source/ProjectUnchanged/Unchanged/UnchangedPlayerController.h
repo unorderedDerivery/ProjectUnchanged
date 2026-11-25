@@ -277,9 +277,8 @@ protected:
 	bool bTyping = false;
 	int32 UnreadCount = 0;
 
-	/** The company's first message, held back while the tablet that opens by itself on the first day is still up */
+	/** The company's first message: read the ledger, then look up the rules and the day's work on the tablet */
 	void ShowIntro();
-	bool bIntroWaitsForTablet = false;
 	ETabletPage TabletPage = ETabletPage::Tasks;
 
 	struct FTimedMessage

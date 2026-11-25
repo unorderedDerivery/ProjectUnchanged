@@ -8,5 +8,8 @@
 <text x="80" y="446" dominant-baseline="text-before-edge" font-family="Malgun Gothic" font-size="44" font-weight="400" fill="#1f231e" stroke="#1f231e" stroke-width="1" paint-order="stroke fill">응답함.</text>
 <text x="80" y="542" dominant-baseline="text-before-edge" font-family="Malgun Gothic" font-size="44" font-weight="400" fill="#1f231e" stroke="#1f231e" stroke-width="1" paint-order="stroke fill">사례 1. 응답이 나는 중 적재(조장) → 이후</text>
 <text x="80" y="608" dominant-baseline="text-before-edge" font-family="Malgun Gothic" font-size="44" font-weight="400" fill="#1f231e" stroke="#1f231e" stroke-width="1" paint-order="stroke fill">조장의 노크마다 2회가 더 들림.</text>
-<text x="80" y="704" dominant-baseline="text-before-edge" font-family="Malgun Gothic" font-size="44" font-weight="400" fill="#1f231e" stroke="#1f231e" stroke-width="1" paint-order="stroke fill">사례 2. 응답이 그친 뒤 적재 → 이상 없음.</text>
+<text x="80" y="704" dominant-baseline="text-before-edge" font-family="Malgun Gothic" font-size="44" font-weight="400" fill="#1f231e" stroke="#1f231e" stroke-width="1" paint-order="stroke fill">사례 2. 응답을 확인하려고 1회 더 노크 →</text>
+<text x="80" y="770" dominant-baseline="text-before-edge" font-family="Malgun Gothic" font-size="44" font-weight="400" fill="#1f231e" stroke="#1f231e" stroke-width="1" paint-order="stroke fill">안쪽에서 문고리가 천천히 돌아감. 문은</text>
+<text x="80" y="836" dominant-baseline="text-before-edge" font-family="Malgun Gothic" font-size="44" font-weight="400" fill="#1f231e" stroke="#1f231e" stroke-width="1" paint-order="stroke fill">열리지 않음. 대원 손목 부상.</text>
+<text x="80" y="932" dominant-baseline="text-before-edge" font-family="Malgun Gothic" font-size="44" font-weight="400" fill="#1f231e" stroke="#1f231e" stroke-width="1" paint-order="stroke fill">사례 3. 응답이 그친 뒤 적재 → 이상 없음.</text>
 </svg>

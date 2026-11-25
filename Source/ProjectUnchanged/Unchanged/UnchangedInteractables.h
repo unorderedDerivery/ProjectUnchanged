@@ -345,6 +345,7 @@ class PROJECTUNCHANGED_API AUnchangedLedger : public AUnchangedExplorerNote
 public:
 	AUnchangedLedger();
 	virtual FText GetPrompt(const APlayerController* PC) const override;
+	virtual void OnPhotographed(APlayerController* PC) override;
 };
 
 /** A doormat in front of a door. Not interactable: walking onto it is the only thing it reacts to. */

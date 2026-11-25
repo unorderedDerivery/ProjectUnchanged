@@ -4,7 +4,7 @@
 
 param(
     [string]$Name = "tour",
-    [ValidateSet("clear", "notebook", "model", "tour", "tourpages", "tourfloor4", "qawater", "qalamps", "qamirror", "qamirror6", "qawave", "qamaze", "qasigns", "qastairs", "qashelter", "qawing", "qaalleys", "qafloor9", "qaending", "qatablet", "qahints", "qasave", "qareader", "fail", "qaflower", "qafloor2", "qasides", "qasettings", "shorts13", "map")][string]$Mode = "tour",
+    [ValidateSet("clear", "notebook", "model", "tour", "tourpages", "tourfloor4", "qawater", "qalamps", "qamirror", "qamirror6", "qawave", "qamaze", "qasigns", "qastairs", "qashelter", "qawing", "qaalleys", "qafloor9", "qaending", "qatablet", "qahints", "qasave", "qareader", "fail", "qaflower", "qafloor1", "qafloor2", "qafloor3", "qasides", "qasettings", "shorts13", "map")][string]$Mode = "tour",
     # extra command line for the game, e.g. a trial switch
     [string]$Extra = "",
     # the longest the capture may run. A whole clear run takes about 40 minutes: -Seconds 3000

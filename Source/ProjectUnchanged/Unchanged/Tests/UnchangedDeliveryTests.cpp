@@ -438,7 +438,7 @@ bool FUnchangedEvidenceTableTest::RunTest(const FString& Parameters)
 	const FUnchangedEvidence* Note = Content.Evidence.FindByPredicate([](const FUnchangedEvidence& E) { return E.EvidenceId == TEXT("EV-2-N1"); });
 	if (TestNotNull(TEXT("explorer note loaded"), Note))
 	{
-		TestTrue(TEXT("line breaks kept"), Note->RawText.Contains(TEXT("\n사례 2. 응답이 그친 뒤")));
+		TestTrue(TEXT("line breaks kept"), Note->RawText.Contains(TEXT("\n사례 3. 응답이 그친 뒤")));
 		TestEqual(TEXT("floor kept"), Note->AppliesToFloor, FName(TEXT("F2")));
 		TestTrue(TEXT("medium kept"), Note->Medium == EUnchangedEvidenceMedium::HandNote);
 	}
