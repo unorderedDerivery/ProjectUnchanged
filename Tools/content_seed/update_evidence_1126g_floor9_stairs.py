@@ -1,7 +1,7 @@
 # 2026-11-26: floor 9's board gets a seventh line, "9층에서는 계단으로 내려가지 마십시오." An original line, so it is true.
 # The floor's stair door is locked, so it is always kept and nothing judges it. The evacuation plan on the same wall still
 # says to take the nearest stairs. With line 6 it leaves the elevator as the only way down, and not alone
-# (Docs/기획/9층_새수칙과_열림_유도.html).
+# (Docs/기획/확정_정리.md).
 # Two runs: plain Python (seed), then in the editor, closed first (check SAVED=True):
 #   UnrealEditor-Cmd.exe <ProjectUnchanged.uproject> -run=pythonscript -script="<this file>" -unattended -nullrhi
 

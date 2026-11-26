@@ -12,7 +12,7 @@
 
 AFieldAgentCharacter::AFieldAgentCharacter()
 {
-	// what the player blueprint used to set: the input actions, a body that refreshes its bones even when unseen (the tablet
+	// what the player needs from the start: the input actions, a body that refreshes its bones even when unseen (the tablet
 	// and lantern hang off them), and a worker who neither jumps nor steps off an edge
 	static ConstructorHelpers::FObjectFinder<UInputAction> Move(TEXT("/Game/Unchanged/Characters/FieldAgent/Input/IA_Move.IA_Move"));
 	static ConstructorHelpers::FObjectFinder<UInputAction> Look(TEXT("/Game/Unchanged/Characters/FieldAgent/Input/IA_Look.IA_Look"));

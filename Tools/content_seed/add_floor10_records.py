@@ -1,5 +1,5 @@
 # 2026-11-21: floor 10 joins the run (days 16 and 17, -UnchangedLastDay=17). Its rules are not written yet
-# (Docs/기획/10층_층_디자인.html decides the space first), so the office's board carries only the line every floor's board
+# (Docs/기획/확정_정리.md decides the space first), so the office's board carries only the line every floor's board
 # starts with and the line every board ends with. The evacuation plan is the building's usual sheet: it still speaks of
 # stairs, as floor 9's does, though the one stair door here never opens.
 # Refuses to run twice. Run with the editor closed and check that SAVED=True is logged:

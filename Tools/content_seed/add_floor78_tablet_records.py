@@ -1,4 +1,4 @@
-# 2026-11-20: floors 7 and 8, the company's list on the tablet and the note about yesterday (Docs/기획/7-8층_기획서.html).
+# 2026-11-20: floors 7 and 8, the company's list on the tablet and the note about yesterday (Docs/기획/확정_정리.md).
 #  - EV-78-L1: sent to the tablet the first time a board of floor 7 or 8 is photographed. Who handed in which report, and
 #    who went up there. It says nothing of the teams that did not come back: what is not on it is the point.
 #  - EV-8-M1: its, on floor 8 from day 13. The text here stands in; the building writes it on the morning of day 13 from

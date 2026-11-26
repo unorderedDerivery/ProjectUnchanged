@@ -1,7 +1,7 @@
 # 2026-11-17: 05조's report on the pages turning (EV-3-N3) hangs from day 3, not day 4. The floor is the same floor on
 # both of its days: the doors it speaks of turn their pages from the first visit (UnchangedDemoContent.cpp), and a
 # report by a team that came before us does not appear overnight in a building nobody else is in. It is read on day 3
-# and first acted on on day 4, when the cargo goes to those doors (Docs/기획/이틀의_짜임_다시_짜기.html).
+# and first acted on on day 4, when the cargo goes to those doors (Docs/기획/확정_정리.md).
 # Refuses to run twice. Run with the editor closed and check that SAVED=True is logged:
 #   UnrealEditor-Cmd.exe <ProjectUnchanged.uproject> -run=pythonscript -script="<this file>" -unattended -nullrhi
 

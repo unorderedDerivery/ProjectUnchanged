@@ -1,4 +1,4 @@
-// ProjectUnchanged - the hint window's sentences, as written in Docs/기획/힌트_설계.html: forty stuck places, three steps each.
+// ProjectUnchanged - the hint window's sentences, as written in Docs/기획/확정_정리.md: forty stuck places, three steps each.
 // Nothing here is made up while the game runs; when a record or a rule changes, the sentence about it is changed there and here.
 
 #include "UnchangedHints.h"
@@ -258,7 +258,7 @@ namespace UnchangedHints
 			TEXT("선반에 올리지 않는다. 1층 카운터에 되돌려 놓는다."),
 			{ UnchangedRuleId::ErasedLabel }, {}, 10);
 
-		// floors 7 and 8 (2026-11-20): what the boards say is listed with them; the rest is on the alley walls
+		// floors 7 and 8: what the boards say is listed with them; the rest is on the alley walls
 		Add(TEXT("H7_BOARDS"), 7, TEXT("게시판이 둘이다"),
 			TEXT("계단 문 안쪽의 공통 게시문과 그 층 게시판."),
 			TEXT("7층 게시판 4번이 1번과 맞는지. 게시판 옆 13조 보고(07-1)."),
@@ -392,7 +392,7 @@ namespace UnchangedHints
 			TEXT("목록과 번호나 조가 다른 보고, 목록에 없는 조의 보고, 적힌 시각에 그 대원이 다른 층에 있었던 보고는 이 층의 수칙이 아니다."),
 			{}, { FName(TEXT("EV-7-C1")), FName(TEXT("EV-7-C2")), FName(TEXT("EV-8-C1")), FName(TEXT("EV-8-C2")), FName(TEXT("EV-8-M1")) });
 
-		// How each place is met without being hurt at it (2026-11-18): the sign was there at a door the player did
+		// How each place is met without being hurt at it: the sign was there at a door the player did
 		// something at, or the thing happened while they stood on the floor. A bare name is a sign the delivery subsystem
 		// notes (NoteSign) or an observation's condition that was "true"; "key=value" is an observation's condition with that
 		// value, "key=*" with any. "entered" is all that can be asked where nothing tells whether the player met it: they

@@ -1,4 +1,4 @@
-// ProjectUnchanged - what a save keeps, and the one file it is kept in (Docs/기획/세이브와_타이틀_설계.html)
+// ProjectUnchanged - what a save keeps, and the one file it is kept in (Docs/기획/확정_정리.md)
 //
 // Two layers in one bundle. The morning of the current day: which day it is, which cargo is done, where the book is.
 // And everything learned up to the moment of saving: photographs, the log of what happened, the notebook, the rulebook,

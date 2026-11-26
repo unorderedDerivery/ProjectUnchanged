@@ -56,8 +56,8 @@ namespace UnchangedLlm
 
 	/**
 	 * A sentence that says to wait until something ends ("등이 깜빡일 때는 멎을 때까지 들고 있어야 한다"), read as safe, speaks
-	 * of the time after it ended: the condition is not so. Every reading of the model's took such a sentence as the
-	 * thing still going on, and the vote between them with it (2026-11-22)
+	 * of the time after it ended: the condition is not so. Every reading of the model's takes such a sentence as the
+	 * thing still going on, and the vote between them with it
 	 */
 	void WaitedUntilMeansAfter(const FString& Sentence, FUnchangedHypothesis& Slots);
 }

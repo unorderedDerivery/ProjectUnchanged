@@ -26,8 +26,8 @@ public:
 	/** Autoplay: shows what is being typed, and Enter sends it the way the keyboard does */
 	void SetNotebookDraft(const FString& Sentence, bool bEnter);
 
-	/** The tablet was opened: the floor chips go back to the floor underfoot. A floor picked on an earlier visit used to
-	 *  stay picked, and a sentence about this floor was then read and judged as one about that floor */
+	/** The tablet was opened: the floor chips go back to the floor underfoot. A floor picked on an earlier visit that
+	 *  stayed picked would have a sentence about this floor read and judged as one about that floor */
 	void FollowCurrentFloor();
 
 	/** Autoplay: the floor chip the records, the notebook and the rulebook show */
@@ -196,7 +196,7 @@ private:
 	EVisibility GetTabletVisibility() const;
 	EVisibility GetMenuVisibility() const;
 
-	// The title screen (Docs/기획/세이브와_타이틀_설계.html): a layer over the building, which stands still behind it.
+	// The title screen (Docs/기획/확정_정리.md): a layer over the building, which stands still behind it.
 	// The settings screen can stand in its place as it does in the menu's
 	EVisibility GetTitleVisibility() const;
 
@@ -338,7 +338,7 @@ private:
 
 	TSharedPtr<class SVerticalBox> RulebookList;
 
-	// The hint window (Docs/기획/힌트_설계.html). It is part of the menu, so the building stands still while it is read:
+	// The hint window (Docs/기획/확정_정리.md). It is part of the menu, so the building stands still while it is read:
 	// a warning, the stuck places of the floor underfoot, then one place a step at a time
 	enum class EHintView : uint8 { Closed, Warning, List, Steps };
 	EHintView HintView = EHintView::Closed;
@@ -360,7 +360,7 @@ private:
 	void RebuildHints();
 	EVisibility GetHintVisibility() const;
 
-	// The settings screen (Docs/기획/설정창_설계.html). Like the hint window it stands in the menu's place, so the building
+	// The settings screen (Docs/기획/확정_정리.md). Like the hint window it stands in the menu's place, so the building
 	// stands still while it is used. Everything takes effect as it is moved, except the window mode and the resolution:
 	// those wait for "적용", and then ask whether to stay
 	enum class ESettingsView : uint8 { Closed, Main, Confirm };

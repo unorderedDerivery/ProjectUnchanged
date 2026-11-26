@@ -1,4 +1,4 @@
-// ProjectUnchanged - the hint window's sentences (Docs/기획/힌트_설계.html). Written beforehand, every one: no model has a hand in a hint.
+// ProjectUnchanged - the hint window's sentences (Docs/기획/확정_정리.md). Written beforehand, every one: no model has a hand in a hint.
 
 #pragma once
 

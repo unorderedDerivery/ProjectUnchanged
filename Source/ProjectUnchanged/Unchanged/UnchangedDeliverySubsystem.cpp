@@ -1527,7 +1527,7 @@ void UUnchangedDeliverySubsystem::KnockDoor(const FString& PlayerId, FName DoorI
 		Obs.Outcome = EUnchangedOutcome::Harmed;
 
 		UE_LOG(LogProjectUnchanged, Log, TEXT("Knock on %s violated %s"), *DoorId.ToString(), *Verdict.ViolatedRuleId.ToString());
-		// floor 2's two knocking rules each show what their report says happened (2026-11-25)
+		// floor 2's two knocking rules each show what their report says happened
 		ApplyHarm(PlayerId, Verdict.ViolatedRuleId, Door->FloorId, DoorId, Door->bOffPlan
 			? LOCTEXT("HarmedKnockOffPlan", "두드린 자리가 문이 아니었다. 손이 손목까지 벽 속으로 빨려 들어갔다가 뱉어졌다.\n꽃 한 송이가 시들었다.")
 			: Verdict.ViolatedRuleId == UnchangedRuleId::DontAnswerProbe
@@ -1994,7 +1994,7 @@ void UUnchangedDeliverySubsystem::RingBell(const FString& PlayerId, FName DoorId
 void UUnchangedDeliverySubsystem::WriteYesterdayNote()
 {
 	// Every line but the last is what happened; the last tells to do the opposite of what the board says. It is signed by a
-	// team that never came up here (Docs/기획/7-8층_기획서.html, 어제의 나를 적은 메모). It hangs from day 13
+	// team that never came up here (Docs/기획/확정_정리.md, 어제의 나를 적은 메모). It hangs from day 13
 	const int32 NoteDay = 13;
 	FUnchangedEvidence* Note = Content.Evidence.FindByPredicate([](const FUnchangedEvidence& E) { return E.EvidenceId == FName(TEXT("EV-8-M1")); });
 	if (!Note || CurrentDay != NoteDay)
@@ -2707,7 +2707,7 @@ void UUnchangedDeliverySubsystem::DeliverToDoor(const FString& PlayerId, FName D
 			? LOCTEXT("HarmedOnGrass", "풀 밟는 소리가 나는 채로 상자를 내려놓았다. 상자가 바닥에 닿는 소리가 나지 않았다. 발목까지 무언가가 감겼다가 풀렸다.\n꽃 한 송이가 시들었다. 화물은 아직 손에 있다.")
 			: Verdict.ViolatedRuleId == UnchangedRuleId::NotWhileReading
 			? LOCTEXT("HarmedReading", "상자를 내려놓는 순간 송장이 문틈 쪽으로 구겨지며 끌려갔다. 상자를 쥔 손가락까지 함께 당겨졌다가 풀렸다.\n꽃 한 송이가 시들었다. 화물은 아직 손에 있다.")
-			// floor 2 (2026-11-25): what each report says happens, seen
+			// floor 2: what each report says happens, seen
 			: Verdict.ViolatedRuleId == UnchangedRuleId::NotWhileLit
 			? LOCTEXT("HarmedLit2", "불빛이 새는 문 앞에 상자를 내려놓았다. 상자를 놓는 손을 따라 문틈의 불빛이 한 뼘 올라왔다. 손등이 뜨거워졌다가 식었다.\n꽃 한 송이가 시들었다. 화물은 아직 손에 있다.")
 			: Verdict.ViolatedRuleId == UnchangedRuleId::WaitForReply

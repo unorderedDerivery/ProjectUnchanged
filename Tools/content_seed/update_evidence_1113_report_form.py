@@ -6,7 +6,7 @@
 # pages join, and which of each twin on floor 6 has its results the wrong way round.
 # Refuses to run twice. Run with the editor closed and check that SAVED=True is logged:
 #   UnrealEditor-Cmd.exe <ProjectUnchanged.uproject> -run=pythonscript -script="<this file>" -unattended -nullrhi
-# With --preview (plain python, no editor) it only writes Docs/기획/메모_보고서식_전후.html from the seed json.
+# With --preview (plain python, no editor) it only writes Docs/기획/확정_정리.md from the seed json.
 
 import html
 import io

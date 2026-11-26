@@ -202,10 +202,10 @@ void UFieldAgentAppearanceComponent::BuildBeltEquipment()
    }
   }
  }
- // The light the agent carries comes out of the lantern on the belt (2026-11-23). It used to be a spotlight beside the
- // camera: a torch nobody holds, that turned with the eyes. The lantern is a cage round a lit glass, so it shines every
+ // The light the agent carries comes out of the lantern on the belt, not a spotlight beside the camera (a torch nobody
+ // holds, that turns with the eyes). The lantern is a cage round a lit glass, so it shines every
  // way, from the hip, and does not follow the look. It sits on the world body's lantern (the one in every view and in
- // every shadow) and is as bright straight ahead as the spotlight was on its axis (0.5 lm in a 45 degree cone: 0.27 cd)
+ // every shadow) and is as bright straight ahead as a camera spotlight on its axis (0.5 lm in a 45 degree cone: 0.27 cd)
  if(BeltEquipment.IsValidIndex(2) && BeltEquipment[2] && BeltEquipment[2]->GetStaticMesh())
  {
   auto* Lantern=BeltEquipment[2].Get();

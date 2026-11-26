@@ -1,4 +1,4 @@
-// ProjectUnchanged - the delivery subsystem's side of saving: a bundle out, a bundle in (Docs/기획/세이브와_타이틀_설계.html)
+// ProjectUnchanged - the delivery subsystem's side of saving: a bundle out, a bundle in (Docs/기획/확정_정리.md)
 
 #include "UnchangedDeliverySubsystem.h"
 #include "ProjectUnchanged.h"

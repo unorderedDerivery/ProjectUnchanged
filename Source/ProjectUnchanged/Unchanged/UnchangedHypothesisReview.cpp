@@ -247,7 +247,7 @@ namespace UnchangedReview
 			{ TEXT("reflectionAway"), TEXT("비친모습떠남"), TEXT("물에 비친 내 모습이 발밑에 없고 딴 데 가 있음"), TEXT("물에 비친 내 모습이 발밑에 있음"), TEXT("물에 비친 내 모습이 발밑에 없었다."), 6, 0 },
 			{ TEXT("waterOverLine"), TEXT("빨간줄넘음"), TEXT("물이 빨간 줄을 넘음"), TEXT("물이 빨간 줄 아래에 있음"), TEXT("물이 빨간 줄을 넘어 있었다."), 6, 0 },
 			{ TEXT("tookShelfFlower"), TEXT("선반꽃집음"), TEXT("선반 위의 꽃을 집음"), TEXT("선반 위의 꽃을 그대로 둠"), TEXT("선반 위의 꽃을 집었다."), 6, 0 },
-			// Floors 7 to 9 (2026-11-22). The first of each pair is what the floor's rule warns of, so that a memory of it says
+			// Floors 7 to 9. The first of each pair is what the floor's rule warns of, so that a memory of it says
 			// what went wrong; the second is the same moment done the other way, put in other words than a plain "not"
 			{ TEXT("followerIgnored"), TEXT("뒤발소리무시"), TEXT("발소리가 따라오는데 그냥 걸어감"), TEXT("발소리가 따라오면 멈춰서 돌아봄"), TEXT("따라오는 발소리에 돌아보지 않았다."), 7, 8 },
 			{ TEXT("greenLit"), TEXT("초록불켜진채"), TEXT("초록 불이 켜진 채로 그 밑을 지나감"), TEXT("초록 불을 바라봐 끈 뒤에 지나감"), TEXT("초록 불을 끄지 않고 그 밑을 지나갔다."), 7, 8 },

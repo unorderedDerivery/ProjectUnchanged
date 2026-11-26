@@ -1,4 +1,4 @@
-# 2026-11-12: floor 5 after the design in Docs/기획/수칙과_퍼즐_풀이.html.
+# 2026-11-12: floor 5 after the design in Docs/기획/확정_정리.md.
 # The wall board's third line is a copy of the stairwell notice and its closing line is gone; the water under it shows
 # the office's own board. 09조's record hides "뜬상자건지지마" in the first letters of its lines, 10조's memo says where to
 # look, and the other hidden rules get a sheet three workers wrote on, a note with nothing copied under it, the

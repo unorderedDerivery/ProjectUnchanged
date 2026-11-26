@@ -5,7 +5,7 @@
 namespace
 {
 	// . alley   o yard   # wall   s stairs between the two floors   S the central stairwell   E an elevator shaft   ~ no floor
-	// Written out by Tools/map/floor78_render.py (the grids at the foot of Docs/기획/7-8층_맵_설계.html): change them there
+	// Written out by Tools/map/floor78_render.py: change them there
 	const TCHAR* const Floor7[UnchangedMaze::Size] =
 	{
 		TEXT("........################........"),

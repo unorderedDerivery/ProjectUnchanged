@@ -1,5 +1,5 @@
 # 2026-11-18: floor 6's seventh rule is no longer the second stair door but the flower on a shelf
-# (Docs/기획/6층_선반의_꽃_설계.html). 12조's two sheets by the stairs (EV-6-N5, EV-6-N5B) are rewritten for it; their form,
+# (Docs/기획/확정_정리.md). 12조's two sheets by the stairs (EV-6-N5, EV-6-N5B) are rewritten for it; their form,
 # their place and the day they turn up stay as they were. The real sheet shows in the water; the copied one does not, has
 # the two outcomes changed over, and in doing so says that picking the flower up gains one: that is its bait.
 # Refuses to run twice. Run with the editor closed and check that SAVED=True is logged:

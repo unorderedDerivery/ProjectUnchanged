@@ -328,7 +328,7 @@ def main():
 
 
 def steps():
-    """The worker's own footsteps (Docs/기획/발소리_수칙_설계.html). Stand-ins until the recorded ones come.
+    """The worker's own footsteps (Docs/기획/확정_정리.md). Stand-ins until the recorded ones come.
     `python -c "import make_audio; make_audio.steps()"` writes only these two and leaves the other files as they are."""
     # a work shoe on a hard corridor floor: heel knock, then the sole
     step = tone(95, 0.11, 34)

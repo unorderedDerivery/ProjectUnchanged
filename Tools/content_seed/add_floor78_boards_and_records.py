@@ -1,4 +1,4 @@
-# 2026-11-20: floors 7 and 8, the boards and the records on the alley walls (Docs/기획/7-8층_기획서.html, 다섯째 판).
+# 2026-11-20: floors 7 and 8, the boards and the records on the alley walls (Docs/기획/확정_정리.md, 다섯째 판).
 # Only what is read as plain text. The chalk letters, the writing that shows under the green lamp, the torn note's right
 # half, the door notes and the note about yesterday come with the puzzles.
 # The teams' own hand writes "돌아오지 않음" for one of them who did not come back; "미복귀" is the company's word.

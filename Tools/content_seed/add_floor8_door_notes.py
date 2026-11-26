@@ -1,4 +1,4 @@
-# 2026-11-20: floor 8's door notes (Docs/기획/7-8층_기획서.html, 문의 쪽지). Its, on the doors that take cargo that day:
+# 2026-11-20: floor 8's door notes (Docs/기획/확정_정리.md, 문의 쪽지). Its, on the doors that take cargo that day:
 # one on day 11, two on day 12, three on day 13. Not rules: nothing happens for following them or not. The first three
 # ask what anyone at home might; the last day's ask for the opposite of floor 8's own rules.
 # Refuses to run twice. Run with the editor closed and check that SAVED=True is logged:

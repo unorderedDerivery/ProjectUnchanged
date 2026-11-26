@@ -1,4 +1,4 @@
-# Draws 13조's sketch of floor 7 (Docs/기획/7-8층_기획서.html, 13조의 지도) into Tools/art/photos13/T_EV7_Map13.png.
+# Draws 13조's sketch of floor 7 (Docs/기획/확정_정리.md, 13조의 지도) into Tools/art/photos13/T_EV7_Map13.png.
 # A stand-in until Astra draws it: the west part's alleys from the real plan, in pencil on paper. The east houses are
 # not drawn (13조 marked them "위로", up: reached by way of floor 8), and the shortcut is not on it, being on nobody's
 # map. A hand in the corner for "왼" (keep the left hand on the wall). No font here, so the words are in the record's text.

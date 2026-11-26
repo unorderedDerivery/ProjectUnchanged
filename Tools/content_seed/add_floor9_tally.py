@@ -1,4 +1,4 @@
-# 2026-11-26: floor 9 gets 13조's tally of who went up and down (Docs/기획/9층_세지_않는_배달부.html). Only the counts: the
+# 2026-11-26: floor 9 gets 13조's tally of who went up and down (Docs/기획/확정_정리.md). Only the counts: the
 # people come out even and there is one box more at the doors than was carried up. Read in a hurry it is a warning about
 # the extra box (and floors 5 and 6 taught that a box that looks wrong goes back to the counter); read to the end it says
 # that on the day a seventh box was set down every one of them came back down. Floor 9's rule 8 (the box the list does

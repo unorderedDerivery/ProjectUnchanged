@@ -97,7 +97,7 @@ namespace
 		return FLinearColor::FromSRGBColor(FColor(R, G, B, A));
 	}
 
-	// palette of the pad mock-up, Docs/기획/태블릿_패드_모양_시안.html
+	// palette of the pad mock-up
 	const FLinearColor Screen = Srgb(13, 16, 15);
 	const FLinearColor Bezel = Srgb(8, 9, 9);
 	const FLinearColor BezelEdge = Srgb(58, 63, 61);
@@ -919,8 +919,8 @@ void SUnchangedHud::Construct(const FArguments& InArgs)
 					]
 					+ SVerticalBox::Slot().AutoHeight().Padding(0.0f, 0.0f, 0.0f, 8.0f)
 					[
-						// The first day again is the title's "새로 하기" now. One slip here used to cost a day; with a
-						// save it would have cost them all
+						// The first day again is the title's "새로 하기", not a button here: with a save, one slip
+						// here would cost every day
 						MakeMenuButton(LOCTEXT("MenuToTitle", "타이틀로"), [this]() { LeaveRun(EAsk::ToTitle); })
 					]
 					+ SVerticalBox::Slot().AutoHeight()
@@ -2195,7 +2195,7 @@ TSharedRef<SWidget> SUnchangedHud::MakeControlsPage()
 		{ TEXT("확인 · 사용"), TEXT("E") },
 		{ TEXT("노크"), TEXT("R") },
 		{ TEXT("화물 두기 · 수령"), TEXT("F   (카운터에서는 수령)") },
-		{ TEXT("송장 확인"), TEXT("G   (운반 중인 화물 순서대로 · E 닫기)") },
+		{ TEXT("송장 확인"), TEXT("G   (태블릿 화물 목록을 열고 닫음 · 카운터에서는 겨눈 상자에 ▶)") },
 		{ nullptr, nullptr },
 		{ TEXT("카메라"), TEXT("C   (든 동안 좌클릭으로 촬영)") },
 		{ nullptr, TEXT("문서와 메모는 읽기만 해서는 남지 않습니다. 촬영한 것만 태블릿에 저장됩니다.") },
@@ -3134,8 +3134,8 @@ void SUnchangedHud::RebuildEvidenceList()
 		if (bHeader)
 		{
 			// Where it hung, large; under it one small line with who signed it, the time it claims and when it was
-			// photographed. The head used to be three lines in the body's own size with the record's number in front, and
-			// the sheet itself began on the fourth: the eye had to find where the memo started
+			// photographed. A head of three lines in the body's own size, with the record's number in front and the
+			// sheet itself beginning on the fourth, would leave the eye to find where the memo starts
 			Into.AddSlot().AutoHeight().Padding(0.0f, 0.0f, 0.0f, 3.0f)
 			[
 				SNew(STextBlock).Font(UnchangedFont::Get("Bold", 15)).ColorAndOpacity(PaperInk).AutoWrapText(true)
@@ -4791,8 +4791,8 @@ void SUnchangedHud::OpenHints()
 
 	// Looking again at what was already opened asks nothing: once a place of this list has been opened, the window comes
 	// up on the list, and every place not opened yet asks its own warning when it is chosen. With nothing opened here the
-	// warning stands at the door. (Until 2026-11-18 the door asked whenever anything in the list was new; now that the
-	// list always ends in a line that may never be opened, that would have been every time, re-reading included)
+	// warning stands at the door. (Asking whenever anything in the list is new would ask every time, re-reading
+	// included: the list always ends in a line that may never be opened)
 	const FString PlayerId = UUnchangedDeliverySubsystem::GetPlayerId(PC);
 	TArray<FName> Rows = Delivery->GetListedHints(PlayerId, PC->GetCurrentFloorNumber());
 	Rows.Add(UnchangedHints::LostId(PC->GetCurrentFloorNumber()));

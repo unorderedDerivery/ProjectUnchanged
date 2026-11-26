@@ -1,4 +1,4 @@
-// ProjectUnchanged - what the settings screen keeps (Docs/기획/설정창_설계.html): sound, brightness, mouse, captions, the notebook's model.
+// ProjectUnchanged - what the settings screen keeps (Docs/기획/확정_정리.md): sound, brightness, mouse, captions, the notebook's model.
 // Kept in the user's GameUserSettings.ini under [Unchanged.Settings], so it outlives the game and "처음부터 다시".
 // Window mode and resolution are the engine's own UGameUserSettings and are not here: the engine applies them when it
 // makes the window, and lets -windowed / -ResX / -ResY on the command line win.

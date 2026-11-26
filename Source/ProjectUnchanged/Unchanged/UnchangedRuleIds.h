@@ -19,16 +19,16 @@ namespace UnchangedRuleId
 	inline const FName NoCargoWhileLit(TEXT("R3_NOT_WHILE_LIT"));
 	inline const FName NotWhileReading(TEXT("R3_NOT_WHILE_READING"));
 	inline const FName WetMat(TEXT("R3_NO_WET_MAT"));
-	// while the corridor lights are out: no walking, and no photographs either. One rule; it used to be counted as two
+	// while the corridor lights are out: no walking, and no photographs either. One sign, so one rule
 	inline const FName StillInDark(TEXT("R3_STILL_IN_DARK"));
 	// the worker's own steps sound of dry grass: what is underfoot is not this corridor, and nothing is set down on it.
-	// Stepping into a stairwell and back puts the corridor under the feet again (Docs/기획/발소리_수칙_설계.html)
+	// Stepping into a stairwell and back puts the corridor under the feet again (Docs/기획/확정_정리.md)
 	inline const FName NotOnGrass(TEXT("R3_NOT_ON_GRASS"));
 
 	// floor 4; the first two hold on floor 6 as well
 	inline const FName NotOnMap(TEXT("R4_NOT_ON_MAP"));
 	inline const FName ErasedLabel(TEXT("R4_ERASED_LABEL"));
-	// floor 5 (2026-11-26): a box only the water shows on a door's stand; that door's cargo goes back to the counter
+	// floor 5: a box only the water shows on a door's stand; that door's cargo goes back to the counter
 	inline const FName MirroredBox(TEXT("R5_MIRRORED_BOX"));
 	inline const FName ShoesOut(TEXT("R4_SHOES_OUT"));
 	inline const FName OneShoe(TEXT("R4_ONE_SHOE"));
@@ -55,7 +55,7 @@ namespace UnchangedRuleId
 	inline const FName ShelfFlower(TEXT("R6_SHELF_FLOWER"));
 	inline const FName LeaveAtLine(TEXT("R6_LEAVE_AT_LINE"));
 
-	// floors 7 and 8 (Docs/기획/7-8층_기획서.html). Both floors: the way back over fresh prints. Floor 7: a look back before
+	// floors 7 and 8 (Docs/기획/확정_정리.md). Both floors: the way back over fresh prints. Floor 7: a look back before
 	// setting cargo down; a door with prints at it first; the prints in two rows; the stair the prints went up; a dark cell
 	inline const FName NotBackOverPrints(TEXT("R78_NOT_BACK_OVER_PRINTS"));
 	// the papers nailed to the wall are its: they are read, not photographed
@@ -69,7 +69,7 @@ namespace UnchangedRuleId
 	// floor 8: the bridge with cargo in hand; the door whose bell rang last of the day; not two from one sender in a row;
 	// not down the stair that was come up; the green lamp that blinks is not looked out
 	inline const FName BridgeCarrying(TEXT("R8_BRIDGE_CARRYING"));
-	// floor 8, board line 1 since 2026-11-26: on the bridge, not a look down into the opening
+	// floor 8, board line 1: on the bridge, not a look down into the opening
 	inline const FName NoLookDown(TEXT("R8_NO_LOOK_DOWN"));
 	inline const FName BellLast(TEXT("R8_BELL_LAST"));
 	inline const FName SenderApart(TEXT("R8_SENDER_APART"));
@@ -78,7 +78,7 @@ namespace UnchangedRuleId
 	// floor 8's waits ahead, and a running step carries to where it waits
 	inline const FName NoRunning(TEXT("R8_NO_RUNNING"));
 
-	// floor 9 (Docs/기획/9-10층_기획서.html): an ordinary floor, so its rules are a courier's manners. Knocking is floor 3's
+	// floor 9 (Docs/기획/확정_정리.md): an ordinary floor, so its rules are a courier's manners. Knocking is floor 3's
 	// NoKnock. The rest: the photo after setting down, the room number in it, one shutter at a door, no photo of a door with
 	// nothing for it, the waybill read first, the box the list does not have, the waybill's request, heavy under and fragile
 	// on top, one visit to a door, no looking a door over, no walking the corridor with the camera up

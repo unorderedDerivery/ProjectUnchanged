@@ -338,7 +338,7 @@ protected:
 	TObjectPtr<UInstancedStaticMeshComponent> MazePrints;
 
 	/** Floors 7 and 8: now and then one of the alley's own lamps ahead turns green. Looked at, it goes out; walked under
-	 *  and left lit behind, it costs a flower (Docs/기획/7-8층_기획서.html, "초록 불") */
+	 *  and left lit behind, it costs a flower (Docs/기획/확정_정리.md, "초록 불") */
 	void TickMazeGreen(UUnchangedDeliverySubsystem* Delivery, const APlayerController* PC, const FVector& Local, int32 Floor, bool bOnGround);
 	void PutOutMazeGreen();
 

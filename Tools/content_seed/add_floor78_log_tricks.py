@@ -1,4 +1,4 @@
-# 2026-11-20: floor 8's two more tricks (Docs/기획/트릭_후보.html).
+# 2026-11-20: floor 8's two more tricks (Docs/기획/확정_정리.md).
 #  - EV-78-L2: the company's movement log, sent to the tablet with the list (EV-78-L1). 13조 대원 3's lines on floor 8
 #    come every few minutes and stop after "다리 진입 · 소지 화물 0" (「로그」). 12조 대원 1 is on floor 7 the whole
 #    while 19:12 to 19:31 (「식물」, for EV-8-C2).

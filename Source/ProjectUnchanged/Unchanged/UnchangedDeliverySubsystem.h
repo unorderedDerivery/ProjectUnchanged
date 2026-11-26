@@ -210,7 +210,7 @@ public:
 	/** The same, with something coming back for either answer */
 	void HeadOfficeAskBoth(const FString& PlayerId, const TCHAR* Key, const FText& Message, const FText& AnswerA, const FText& AnswerB, const FText& ReplyA, const FText& ReplyB);
 
-	// Day 15's last ride down (Docs/기획/9층_대화와_엔딩_설계.html): the offline tablet asks for the door-open button
+	// Day 15's last ride down (Docs/기획/확정_정리.md): the offline tablet asks for the door-open button
 	/** Someone has stood a moment in the car at this floor */
 	void NoteInElevator(const FString& PlayerId, int32 CarFloor);
 	/** The door-open button, pressed in the car on floor 9: true when it was the answer to what was asked */
@@ -545,7 +545,7 @@ public:
 
 	void SetEvidenceOrder(const FString& PlayerId, FName FloorId, const TArray<FString>& Keys);
 
-	// Hints (Docs/기획/힌트_설계.html). The window only lists what the player has already met, and opens a step at a time
+	// Hints (Docs/기획/확정_정리.md). The window only lists what the player has already met, and opens a step at a time
 
 	/**
 	 *  The stuck places the hint window lists on a floor: rules that have cost this player a flower there, signs they
@@ -577,7 +577,7 @@ public:
 	/** Grows with every step opened, so the pages know when to redraw */
 	int32 GetHintReveals() const { return HintReveals; }
 
-	// Saving (Docs/기획/세이브와_타이틀_설계.html). The subsystem hands a bundle out and takes one in; the file is somebody else's
+	// Saving (Docs/기획/확정_정리.md). The subsystem hands a bundle out and takes one in; the file is somebody else's
 
 	/** This morning's state of the current day, and everything learned up to now */
 	FUnchangedSaveData MakeSave(const FString& PlayerId) const;

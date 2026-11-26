@@ -1,5 +1,5 @@
 # 2026-11-17: floor 5's thing imitates, and until now nothing on the floor looked like an imitation. Three records it
-# hung itself, in the shape of our reports (Docs/기획/5층_흉내_낸_기록_설계.html). It moves whole lines and does not know
+# hung itself, in the shape of our reports (Docs/기획/확정_정리.md). It moves whole lines and does not know
 # which belong together:
 #   EV-5-C1  a dozen sheets with the first line of 09조's report and nothing else (one record, twelve sheets on the wall)
 #   EV-5-C2  a report made of floor 3's lines, the lunch order among them

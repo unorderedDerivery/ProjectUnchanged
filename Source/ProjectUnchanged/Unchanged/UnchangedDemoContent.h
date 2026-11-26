@@ -26,14 +26,14 @@ struct FUnchangedContent
 	TArray<FUnchangedRecoveryTask> RecoveryTasks;
 
 	/** Rules that hold in the elevator rather than on one floor. Like floor rules they exist from the start. */
-	// buttons are not a rule any more: the panel only goes to the lobby and today's floor
+	// buttons are not a rule: the panel only goes to the lobby and today's floor
 	TArray<FName> BuildingRuleIds = { UnchangedRuleId::DoubleChime, UnchangedRuleId::ThreeFloors, UnchangedRuleId::NoLookBack };
 
 	/** From this day on, the day's first elevator arrival at its delivery floor rings twice; 0 = never */
 	int32 DoubleChimeFromDay = 3;
 
 	/** Chance that the day's first arrival at its floor rings twice. If it didn't, the next arrival there does: every
-	 *  day the elevator runs, it rings twice once, on one of the first two arrivals (2026-11-20: at 0.3 and at most once a
+	 *  day the elevator runs, it rings twice once, on one of the first two arrivals (at a lower chance and at most once a
 	 *  day, a player could ride both elevator days without ever hearing it) */
 	float DoubleChimeChance = 0.5f;
 
@@ -74,7 +74,7 @@ struct FUnchangedContent
 	TArray<FUnchangedDriftingBox> FloatingBoxes;
 
 	/** A flooded floor's water in cm over the floor, at its low and its high; it goes from one to the other on its own */
-	// (8 and 21 until 2026-11-16: at 8 cm a walker's boots stood on the water rather than in it)
+	// (at half the low, a walker's boots stand on the water rather than in it)
 	float WaterLowCm = 16.0f;
 	float WaterHighCm = 30.0f;
 

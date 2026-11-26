@@ -1,4 +1,4 @@
-# 2026-11-12: floor 6 (days 9 and 10), first pass, after Docs/기획/수칙과_퍼즐_풀이.html.
+# 2026-11-12: floor 6 (days 9 and 10), first pass, after Docs/기획/확정_정리.md.
 # Two boards side by side; a sheet between them whose six lines are out of order (sorted by their times, the first
 # letters read 비친쪽이진짜); notes that hang in pairs saying opposite things. The misspelt syllable of this floor is 쥴 (줄),
 # on both sheets of a pair: what copies here copies the mistake too.

@@ -1,4 +1,4 @@
-# 2026-11-20: floor 9 (Docs/기획/9-10층_기획서.html). The office's board (five lines), its evacuation plan, and the only two
+# 2026-11-20: floor 9 (Docs/기획/확정_정리.md). The office's board (five lines), its evacuation plan, and the only two
 # explorer reports on the floor: 13조's on photographing twice, 12조's on the stair door left open. Nothing on floor 9's
 # walls is false: here the lies come in the tablet. The misspelt letter of the true ending is 닫거 (고).
 # 2026-11-21: EV-9-N2 was rewritten by update_evidence_1121_floor9_camera_rule.py (floor 9 lost its stairs); the row

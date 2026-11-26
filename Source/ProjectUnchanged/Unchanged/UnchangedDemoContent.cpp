@@ -109,7 +109,7 @@ namespace UnchangedDemoContent
 
 		// the elevator stops on day 5; from then on the stairs have their own rules
 		Content.StairsFromDay = 5;
-		// "계단에서 너무 오래있는다" (2026-11-20): floors 9 and 10 are reached by the elevator again
+		// "계단에서 너무 오래있는다": floors 9 and 10 are reached by the elevator again
 		Content.ElevatorBackFromDay = 14;
 
 		{
@@ -192,16 +192,16 @@ namespace UnchangedDemoContent
 			Content.DoorPrints.Add({ 12, TEXT("F7_705") });
 			Content.DoorPrints.Add({ 13, TEXT("F7_708") });
 			// floor 8's bells ring from the day its board has the fourth line: one door, then two
-			// its papers on floors 7 and 8 are the nailed ones (2026-11-20): read, never photographed (공통 게시문 4번)
+			// its papers on floors 7 and 8 are the nailed ones: read, never photographed (공통 게시문 4번)
 			// EV-8-C2 (12조 대원 1 by the bridge) is its too, but taped up like a real one: the deepest of them shows nothing
-			// on its face, and only the movement log (EV-78-L2) gives it away (2026-11-20)
+			// on its face, and only the movement log (EV-78-L2) gives it away
 			Content.NailedRecords = { TEXT("EV-7-C1"), TEXT("EV-7-C2"), TEXT("EV-8-C1"), TEXT("EV-8-M1") };
 			Content.BellDoors.Add({ 12, TEXT("F8_803") });
 			Content.BellDoors.Add({ 13, TEXT("F8_805") });
 			Content.BellDoors.Add({ 13, TEXT("F8_809") });
 
 			// floor 9: the plan of floor 2 again, an ordinary floor after the alleys. Its rules are a courier's manners
-			// (Docs/기획/9-10층_기획서.html). Knocking and the waybill's marks are judged on setting down; the photos, the
+			// (Docs/기획/확정_정리.md). Knocking and the waybill's marks are judged on setting down; the photos, the
 			// door looked over and the camera carried down the corridor where they happen (UnchangedDeliveryFloor9.cpp)
 			FUnchangedFloorDefinition Floor9;
 			Floor9.FloorId = TEXT("F9");
@@ -211,7 +211,7 @@ namespace UnchangedDemoContent
 			Content.Floors.Add(Floor9);
 
 			// Floor 10: one corridor straight out of the one elevator, finished as far as some door and bare concrete
-			// beyond (Docs/기획/10층_층_디자인.html). Its rules are not written yet: for now a box is set down at its door
+			// beyond (Docs/기획/확정_정리.md). Its rules are not written yet: for now a box is set down at its door
 			// and that is all, so that the floor can be walked and built on
 			FUnchangedFloorDefinition Floor10;
 			Floor10.FloorId = TEXT("F10");
@@ -224,7 +224,7 @@ namespace UnchangedDemoContent
 
 		FUnchangedDoorDefinition& Door202 = Content.Doors.Add_GetRef(Door(TEXT("F2_202"), TEXT("F2"), TEXT("202"), TEXT("초인종 위에 테이프가 여러 겹 붙어 있다.")));
 		// Floor 2 is where the game is learned, and it is the exception to "a floor is the same floor on both of its days"
-		// (Docs/기획/이틀의_짜임_다시_짜기.html): day 1 has nothing but knocking twice, and the light, the reply, the knock from
+		// (Docs/기획/확정_정리.md): day 1 has nothing but knocking twice, and the light, the reply, the knock from
 		// inside and the three notes about them come on day 2
 		Door202.LitFromDay = 2;
 
@@ -299,7 +299,7 @@ namespace UnchangedDemoContent
 		OffPlan.LampOutAt = 99;
 
 		// every door on floor 4 has a lamp over it, and they go out from the far ends inward like the corridor's own.
-		// They are only what the corridor's countdown looks like at a door: no rule hangs on them (2026-11-13, it was a hidden time limit).
+		// They are only what the corridor's countdown looks like at a door: no rule hangs on them.
 		// the door the plan doesn't have keeps its light: it is the one thing here that is never taken away
 		{
 			const struct { const TCHAR* DoorId; int32 OutAt; } DoorLamps[] =
@@ -359,7 +359,6 @@ namespace UnchangedDemoContent
 		Content.Doors.Add_GetRef(Door(TEXT("F6_603"), TEXT("F6"), TEXT("603"), TEXT("문 옆에 선반이 둘이다. 하나는 가슴 높이에, 하나는 물에 닿을 만큼 낮게 달려 있다."))).FakeSillFromDay = 9;
 		// On the second day a flower lies at one end of 604's shelf: the worker's own, copied, and put where no flower goes.
 		// 604 has one shelf and takes cargo that day, so the flower lies beside where the box is to go
-		// (Docs/기획/6층_선반의_꽃_설계.html)
 		Content.Doors.Add_GetRef(Door(TEXT("F6_604"), TEXT("F6"), TEXT("604"), TEXT("우편함이 물 아래에 있다."))).ShelfFlowerFromDay = 10;
 		Content.Doors.Add(Door(TEXT("F6_605"), TEXT("F6"), TEXT("605"), TEXT("문패가 문 위 가운데에 붙어 있다.")));
 		Content.Doors.Add(Door(TEXT("F6_606"), TEXT("F6"), TEXT("606"), TEXT("선반 위에 마른 먼지가 쌓여 있다.")));
@@ -455,7 +454,7 @@ namespace UnchangedDemoContent
 			{
 				// The copied stand goes where it is most likely to be used: 506's own stand is a low one, under whenever the
 				// water is high, and its door lets ripples out as well, so the taller dry stand beside it looks like the
-				// sensible place. (It stood at 502 until 2026-11-16, whose own stand never goes under: nobody had a reason to pick the copy)
+				// sensible place. (Not at 502, whose own stand never goes under: nobody would have a reason to pick the copy)
 				Def.FakeSillFromDay = 8;
 			}
 		}
@@ -500,7 +499,7 @@ namespace UnchangedDemoContent
 		Content.Deliveries.Add(Delivery(TEXT("D-031"), 7, TEXT("F5"), TEXT("F5_503"), TEXT("C-503"), TEXT("종이 상자. '물기 주의'라고 적혀 있다.")));
 		Content.Deliveries.Add(Delivery(TEXT("D-032"), 7, TEXT("F5"), TEXT("F5_505"), TEXT("C-505"), TEXT("장화 한 켤레. 받는 사람 칸이 비어 있다.")));
 		Content.Deliveries.Add(Delivery(TEXT("D-033"), 7, TEXT("F5"), TEXT("F5_509"), TEXT("C-509"), TEXT("제습제 한 상자.")));
-		// floor 5, 2026-11-26: one door a day whose stand the water shows taken; its cargo goes back to the counter (EV-5-02 line 4)
+		// floor 5: one door a day whose stand the water shows taken; its cargo goes back to the counter (EV-5-02 line 4)
 		for (FUnchangedDelivery& D : Content.Deliveries)
 		{
 			if (D.DeliveryId == FName(TEXT("D-029")))
@@ -528,7 +527,7 @@ namespace UnchangedDemoContent
 		Content.Deliveries.Add(Delivery(TEXT("D-048"), 10, TEXT("F6"), TEXT("F6_608"), TEXT("C-608"), TEXT("선반 받침 두 개. 어제 것과 같다.")));
 		{
 			// The copy of C-606: every word of its waybill is there, in the wrong boxes. The room number went in as the
-			// sender, so it is read off the screen and the tablet, with no look at the box itself (2026-11-20)
+			// sender, so it is read off the screen and the tablet, with no look at the box itself
 			FUnchangedDelivery& Copied = Content.Deliveries.Add_GetRef(Delivery(TEXT("D-049"), 10, TEXT("F6"), TEXT("None"), TEXT("C-610"), TEXT("C-606과 똑같은 상자. 송장의 보내는 이 칸에 호수가 적혀 있고, 받는 곳 칸에 사람 이름이 적혀 있다.")));
 			Copied.bLabelErased = true;
 			Copied.LabelNote = TEXT("송장 칸이 뒤바뀐");

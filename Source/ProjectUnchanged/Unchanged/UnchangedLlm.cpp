@@ -26,7 +26,7 @@ namespace
 	TAutoConsoleVariable<bool> CVarThink(TEXT("Unchanged.Llm.Think"), false,
 		TEXT("Let the model think before filling slots: more accurate, slower"));
 
-	// 2026-11-22: the first reading took the wrong side of the right condition for one sentence in fifteen ("종이 넘기는
+	// A single reading takes the wrong side of the right condition for about one sentence in fifteen ("종이 넘기는
 	// 소리가 날 때" as the sound having stopped). Asked only about the side, the model is wrong about as often, on other
 	// sentences; two of three is right more often than any one (Docs/측정/로컬LLM_평가_진행상태.md 5-24)
 	TAutoConsoleVariable<bool> CVarSideVotes(TEXT("Unchanged.Llm.SideVotes"), true,
@@ -405,7 +405,7 @@ namespace UnchangedLlm
 			TEXT("  light는 문 아래 틈으로 새는 불빛만이다. 복도 불, 정전, 문 위의 등은 light가 아니라 extra다. answer는 노크에 대한 대답만이다. 종이 넘기는 소리는 answer가 아니라 extra다.\n")
 			TEXT("  문이나 문 아래를 말하지 않고 '어두울 때', '어둠 속에서', '깜깜할 때', '불이 꺼지면', '불이 나가면'이라고만 하면 문 아래 불빛이 아니라 복도 불 이야기다. light는 '모름'으로 두고, 고를 것에 복도 불이 나간 쪽이 있으면 extra로 그것을 고른다.\n")
 			TEXT("  '어두울 때 사진을 찍으면 안 된다', '어둠 속에서 움직이면 다친다' -> light 모름, extra는 복도 불이 나간 쪽, predicted 피해\n")
-			// 2026-11-22: the light under a door was read as the corridor's, and a sentence that forbids as the thing not done
+			// without these, the light under a door is read as the corridor's, and a sentence that forbids as the thing not done
 			TEXT("  '문 아래', '문 밑', '문틈'의 불이라고 적혀 있으면 복도 불이 아니라 light다. extra는 '없음'으로 둔다: '문 아래 불이 꺼진 뒤에 두면 괜찮다' -> light 없음, extra 없음, predicted 안전\n")
 			TEXT("  '~하지 마', '~하지 마라', '~하지 말 것', '~하면 안 된다'처럼 하지 말라는 문장은 하지 말라는 그 일을 한 쪽을 고르고 predicted는 피해다. 하지 않은 쪽을 고르지 않는다. 고를 것이 '비를 맞음', '비를 피함'이라면:\n  '비 맞지 마', '비는 맞지 말 것', '비를 맞으면 안 된다' -> extra '비를 맞음', predicted 피해\n")
 			TEXT("- predicted: 문장이 나쁜 일을 적었으면 다쳤다는 말이 없어도 피해다. 몸이나 화물이 붙거나 묶이는 것, 화물이 없어지거나 못 쓰게 되는 것, 나가지 못하고 같은 곳을 헤매는 것이 모두 피해다. '꽃이 시든다', '잡힌다', '다친다', '~하면 안 된다'도 피해다. 아무 일도 없거나 가려던 곳으로 제대로 나가면 안전이다.\n")

@@ -106,7 +106,7 @@ void AUnchangedDeliveryDoor::ConfigureFloorTwoDoor(bool bDigital)
  Detail(TEXT("SM_F2_Doorbell"), FVector(-1.0f,-65,135));
  PlaceLabel(180.0f, 6.2f, 6.5f);
 
- // A wide, shallow aperture at the threshold; the old spherical glow remains
+ // A wide, shallow aperture at the threshold; the spherical glow stays
  // only on floors that have not received their final door art yet.
  if (!FloorTwoGapLight)
  {
@@ -674,7 +674,7 @@ FText AUnchangedDeliveryDoor::GetPrompt(const APlayerController* PC) const
 	if (Delivery && Delivery->HasShelf(DoorId))
 	{
 		// R still sets the box down into the water, and still harms: it is what the copied board tells the player to do.
-		// The prompt no longer offers it, so nobody presses it only because the screen listed it
+		// The prompt does not offer it, so nobody presses it only because the screen listed it
 		return bCarrying
 			? LOCTEXT("DoorPromptShelf", "E 조사  ·  F 선반에 올리기")
 			: LOCTEXT("DoorPromptShelfEmpty", "E 조사");
@@ -928,7 +928,7 @@ AUnchangedExplorerNote::AUnchangedExplorerNote()
 	Mesh->SetRelativeLocation(FVector(0.0f, 0.0f, 140.0f));
 	// no word floats over the paper: the sheet is found by looking, and named by the prompt once it is aimed at
 	Label->SetText(FText::GetEmpty());
-	// paper on a wall is aimed at and photographed, never walked into: a sheet's edge used to stop whoever walked along the
+	// paper on a wall is aimed at and photographed, never walked into: a sheet's edge would stop whoever walked along the
 	// wall it hangs on (floor 7's alleys are a metre wide)
 	Mesh->SetCollisionResponseToChannel(ECC_Pawn, ECR_Ignore);
 	DisplayName = LOCTEXT("NoteName", "누군가의 메모");
@@ -1054,7 +1054,7 @@ void AUnchangedLedger::OnPhotographed(APlayerController* PC)
 {
 	// The ledger is the first thing the job asks for, and what it says (no household since completion, deliveries
 	// continue) is where the unease begins. Photographed without having been opened, it opens: the camera comes down
-	// and the page is in front of the worker once, so nobody leaves the office with it unread (2026-11-25)
+	// and the page is in front of the worker once, so nobody leaves the office with it unread
 	const UUnchangedDeliverySubsystem* Delivery = GetDelivery();
 	const bool bUnread = Delivery && !Delivery->HasRead(UUnchangedDeliverySubsystem::GetPlayerId(PC), EvidenceId);
 	Super::OnPhotographed(PC);

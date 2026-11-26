@@ -1,4 +1,4 @@
-# 2026-11-21: the worker's own footsteps become a sign (Docs/기획/발소리_수칙_설계.html).
+# 2026-11-21: the worker's own footsteps become a sign (Docs/기획/확정_정리.md).
 # Floor 3: the two torn pieces that carried the swapped plates (EV-3-T5 above, EV-3-T2 below) carry the grass underfoot
 # instead; the plates no longer change places (UnchangedDemoContent.cpp). The upper piece, found on day 3, already says
 # how the sound is got rid of: the rule holds from day 3, and a worker who only knew what not to do could not finish.

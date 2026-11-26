@@ -1,5 +1,5 @@
 # 2026-11-21: the ledger in the office (EV-L-02) names who the deliveries are assigned to, from the first day: one line,
-# "탐사 14조". Day 15's ending shows that line struck out (and one more beside it); see Docs/기획/9층_대화와_엔딩_설계.html.
+# "탐사 14조". Day 15's ending shows that line struck out (and one more beside it); see Docs/기획/확정_정리.md.
 # Run with the editor closed:  UnrealEditor-Cmd.exe <ProjectUnchanged.uproject> -run=pythonscript -script="<this file>" -unattended -nullrhi
 import json
 import os

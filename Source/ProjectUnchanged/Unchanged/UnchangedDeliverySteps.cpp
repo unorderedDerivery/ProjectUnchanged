@@ -1,4 +1,4 @@
-// ProjectUnchanged - the worker's own footsteps as a sign (Docs/기획/발소리_수칙_설계.html). On floor 3 they come to sound
+// ProjectUnchanged - the worker's own footsteps as a sign (Docs/기획/확정_정리.md). On floor 3 they come to sound
 // of dry grass, and nothing is set down until the worker has stepped into a stairwell and back. On floor 4 they stop
 // sounding at all, and the worker goes no further until they are back. Both only on the days that floor is worked: on
 // the way through to a floor above, the corridor is only a corridor
@@ -33,8 +33,8 @@ namespace
 	constexpr float SilentBackCm = 150.0f;
 	constexpr float SilentBackSeconds = 3.0f;
 	// It only begins after this much walked in one straight line. Whoever has just turned a corner, or walked off from
-	// a door at the end of a corridor, has a wall a metre behind them and could not step back at all (seen 2026-11-22:
-	// the run stood two minutes with no way to bring its steps back). After a straight stretch the way back is the
+	// a door at the end of a corridor, has a wall a metre behind them and could not step back at all (a run
+	// stood there with no way to bring its steps back). After a straight stretch the way back is the
 	// stretch itself
 	constexpr float SilentStraightCm = 350.0f;
 }

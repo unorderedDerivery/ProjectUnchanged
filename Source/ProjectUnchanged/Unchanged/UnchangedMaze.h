@@ -6,7 +6,7 @@
 
 /**
  *  The plans of floors 7 and 8, on the building's own 32 x 32 m footprint. Tools/map/floor78_gen.py draws them
- *  (Docs/기획/7-8층_맵_설계.html): every alley is a loop, and outside the middle no straight run is longer than 8 m.
+ *  (Docs/기획/확정_정리.md): every alley is a loop, and outside the middle no straight run is longer than 8 m.
  *  X runs east. Row runs south from the north wall, so the building's cell Y is 15 - Row.
  */
 namespace UnchangedMaze

@@ -1,6 +1,6 @@
 # 2026-11-17: a team's record does not appear overnight in a building nobody else is in. Every record left by a team
 # that came before us, and the company's own, hangs from the first of a floor's two days
-# (Docs/기획/이틀의_짜임_층별_적용.html). What is new on a wall on the second day is what the thing hung there itself:
+# (Docs/기획/확정_정리.md). What is new on a wall on the second day is what the thing hung there itself:
 # floor 5's sheet of one line five times (EV-5-C3) and floor 6's two copies (EV-6-N4B, EV-6-N5B) stay on the second day.
 # Refuses to run twice. Run with the editor closed and check that SAVED=True is logged:
 #   UnrealEditor-Cmd.exe <ProjectUnchanged.uproject> -run=pythonscript -script="<this file>" -unattended -nullrhi

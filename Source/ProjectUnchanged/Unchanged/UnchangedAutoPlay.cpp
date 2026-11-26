@@ -1633,7 +1633,7 @@ void UUnchangedAutoPlay::BuildFlowerQa()
 	ShotStep(TEXT("flower_6_memo_real"), 1, TEXT("EV-6-N5"), 1.2f);
 	ShotStep(TEXT("flower_7_memo_copy"), 1, TEXT("EV-6-N5B"), 1.2f);
 
-	// the four reports whose harm was reworded on 2026-11-18, read as the player reads them
+	// four reports whose harm is told in the worker's own body, read as the player reads them
 	ShotStep(TEXT("report_1_EV-4-N4"), 1, TEXT("EV-4-N4"), 1.2f);
 	ShotStep(TEXT("report_2_EV-5-N2"), 1, TEXT("EV-5-N2"), 1.2f);
 	ShotStep(TEXT("report_3_EV-5-C4"), 1, TEXT("EV-5-C4"), 1.2f);
@@ -2280,7 +2280,7 @@ void UUnchangedAutoPlay::BuildHintQa()
 	Look(782.0f, -1596.5f, Floor6 + 109.5f);
 	Wait(1.5f);
 
-	// Before anything has been done on this floor. The list is no longer bare (the still keeps its old name): walking in
+	// Before anything has been done on this floor. The list is not bare even then (the still's name says it is): walking in
 	// is enough to meet the rising water and the second red line, and the last line is always there
 	TapKey(TEXT("Escape"));
 	ShotStep(TEXT("hint_1_menu"), 1, NAME_None, 1.0f);
@@ -2585,7 +2585,7 @@ namespace
 	/**
 	 * Whether something stands between the middles of two neighbouring cells. The plan of cells does not know every wall:
 	 * round floor 7's yard and stair lobby two open cells can have a thin wall between them, and a way found on the plan
-	 * alone walked the run into one (2026-11-23). Asked only of ways found while the building stands (World given)
+	 * alone can walk the run into one. Asked only of ways found while the building stands (World given)
 	 */
 	bool WallBetween(const UWorld* World, FIntPoint A, FIntPoint B, float Z)
 	{
@@ -2882,8 +2882,8 @@ void UUnchangedAutoPlay::BuildAlleysQa()
 	Goto(700.0f, 230.0f);
 	Look(700.0f, 420.0f, 50.0f);
 	Press(EUnchangedInput::Primary, 2.5f);
-	// What follows on these floors is left on (2026-11-23): the run is given no leave from it, and keeps the rules it
-	// meets as it walks (RunStep, EStep::Goto). -UnchangedAlleysQuiet puts the footsteps off as they used to be.
+	// What follows on these floors is left on: the run is given no leave from it, and keeps the rules it
+	// meets as it walks (RunStep, EStep::Goto). -UnchangedAlleysQuiet puts the footsteps off.
 	// -UnchangedAlleysFollower is for counting what a day throws at a walker: the notebook is left shut and the flowers
 	// are put back before the last one goes; with -UnchangedAlleysBreak the run heeds neither the steps nor a green lamp
 	const bool bFollower = FParse::Param(FCommandLine::Get(), TEXT("UnchangedAlleysFollower"));
@@ -2934,8 +2934,8 @@ void UUnchangedAutoPlay::BuildAlleysQa()
 		Wait(1.5f);
 	}
 
-	// The run keeps the floors' rules (2026-11-20). Floor 7's board first, on the yard's north wall, as a walker who
-	// wants the rules before the alleys would (the steps and the lamps no longer wait for it: 2026-11-23)
+	// The run keeps the floors' rules. Floor 7's board first, on the yard's north wall, as a walker who
+	// wants the rules before the alleys would (the steps and the lamps do not wait for it)
 	// Cell by cell, like every other walk on these floors. A straight line from the stair door grazes the corner the
 	// nailed sheet hangs by: a run that had stopped there to read it walked into that wall and stayed
 	// -UnchangedAlleysDiagonal walks that straight line again, to see what holds a walker there
@@ -2944,7 +2944,7 @@ void UUnchangedAutoPlay::BuildAlleysQa()
 		WalkTo(7, CellOf(1250.0f, 30.0f));
 	}
 	// -UnchangedAlleysNoBoard: the boards are walked up to and not photographed, to see that what follows on these floors
-	// comes all the same (it waited for the photo until 2026-11-23)
+	// comes all the same
 	const bool bNoBoard = FParse::Param(FCommandLine::Get(), TEXT("UnchangedAlleysNoBoard"));
 	Goto(1250.0f, 30.0f);
 	Look(1250.0f, 98.0f, Floor7 + 140.0f);
@@ -3016,12 +3016,12 @@ void UUnchangedAutoPlay::BuildAlleysQa()
 		Up(2);
 		// A bell rings only when its door is come near, and a door that has rung waits for every door that has not.
 		// 805 is come up to first and left (it rings), then 809 (it rings too: nothing is left that has not), then back.
-		// Set down at once, 805 cost a flower: 809 had not rung yet (2026-11-22)
+		// Set down at once, 805 would cost a flower: 809 has not rung yet
 		Deliver(8, 5, Floor8, false);
 		// -UnchangedAlleysCorner: the steps are made to come 15 m after 805 is left. The newest prints then lie on both ways
 		// to that door (it was come up to from the north and left by the east), and no way back keeps off them: the case
-		// in which the run walks up and down until steps have come again (RunStep, EStep::Goto). Left to chance it came
-		// up in one run of two
+		// in which the run walks up and down until steps have come again (RunStep, EStep::Goto). Left to chance it comes
+		// up in about one run of two
 		if (FParse::Param(FCommandLine::Get(), TEXT("UnchangedAlleysCorner")))
 		{
 			WalkTo(8, FIntPoint(11, 27));
@@ -3958,8 +3958,8 @@ bool UUnchangedAutoPlay::TickShelter(float DeltaTime)
 	{
 		return true;
 	}
-	// (a wait for the door to be safe counts as a wait: the run used to come back onto one, a hand's width from where it
-	// had aimed at the stand, and set the box down at the door instead)
+	// (a wait for the door to be safe counts as a wait: otherwise the run comes back onto one, a hand's width from where
+	// it had aimed at the stand, and sets the box down at the door instead)
 	int32 Next = Index;
 	while (Steps.IsValidIndex(Next) && IsWaitingStep(Steps[Next].Type))
 	{
@@ -4179,8 +4179,8 @@ void UUnchangedAutoPlay::BuildTabletQa()
 
 void UUnchangedAutoPlay::BuildSidesQa()
 {
-	// Not a route: the notebook only. One sentence a floor, each of a shape the first reading took by the wrong side
-	// (2026-11-22): a thing still going on read as ended, a sentence that says to wait read as not having waited.
+	// Not a route: the notebook only. One sentence a floor, each of a shape a single reading takes by the wrong side:
+	// a thing still going on read as ended, a sentence that says to wait read as not having waited.
 	// The log says what was read, and whether the two further questions changed it. Needs -UnchangedLastDay=13
 	FStep Day;
 	Day.Type = EStep::Console;
@@ -4367,7 +4367,7 @@ void UUnchangedAutoPlay::BuildShots(const FString& Which)
 	}
 	if (Which == TEXT("shotsfix"))
 	{
-		// what 2026-11-13 changed, one still each: floor 3's board on its two days side by side in the tablet, the lobby's
+		// one still each: floor 3's board on its two days side by side in the tablet, the lobby's
 		// stair notice, the taped lobby car, the stair railing, the shoe on the bar and the door that is a shoe short
 		const auto Capture = [this](const TCHAR* Id)
 		{
@@ -4784,7 +4784,7 @@ bool UUnchangedAutoPlay::RunStep(const FStep& Step, float DeltaTime)
 	PC->GetPlayerViewPoint(ViewLocation, ViewRotation);
 
 	// Floors 7 and 8: steps that come while the run stands waiting are looked back at as they are on a walk (EStep::Goto
-	// has its own, with the dark cells). A day's last wait used to be where the one set of steps nobody answered caught up
+	// has its own, with the dark cells). Otherwise a day's last wait is where the one set of steps nobody answered catches up
 	if (Step.Type == EStep::Wait && GetMode() == TEXT("qaalleys") && UnchangedMaze::IsFloor(PC->GetCurrentFloorNumber())
 		&& !FParse::Param(FCommandLine::Get(), TEXT("UnchangedAlleysBreak")) && WalkedBack.Num() >= 3)
 	{
@@ -4906,7 +4906,7 @@ bool UUnchangedAutoPlay::RunStep(const FStep& Step, float DeltaTime)
 					{
 						// "Back" is where the walker was two and a half metres of walking ago. On a walk that is behind. On a
 						// stretch walked up and down it is as often ahead, or underfoot (within a metre, and then no look is a
-						// look back: the run looked, and the steps came on, 2026-11-23). So while walking up and down the run
+						// look back: the run looks, and the steps come on). So while walking up and down the run
 						// answers only at the near end, coming to it, with the far end three metres straight behind: the
 						// newest prints are then that stretch, behind it, and under a metre of them is left to walk out of
 						const FVector Back = WalkedBack[FMath::Max(0, WalkedBack.Num() - 6)];
@@ -4977,7 +4977,7 @@ bool UUnchangedAutoPlay::RunStep(const FStep& Step, float DeltaTime)
 			// The stretch to walk up and down has to be clean itself. Just after steps have been answered it is not: the way
 			// come is the newest prints, and when the way on was walked the other way a little before (to a door and back by
 			// the same alley) the prints lie ahead and behind. There is nowhere to wait then, and no way that keeps the rule:
-			// the run says so and walks on (2026-11-23: it walked up and down on the prints themselves, and paid for that)
+			// the run says so and walks on (walking up and down on the prints themselves would cost a flower)
 			bool bCleanBehind = WalkedBack.Num() >= 8 && !Printed.Contains(CellAt(Here));
 			for (int32 i = WalkedBack.Num() - 7; bCleanBehind && i < WalkedBack.Num(); ++i)
 			{
@@ -5032,8 +5032,8 @@ bool UUnchangedAutoPlay::RunStep(const FStep& Step, float DeltaTime)
 		{
 			FVector Lamp;
 			// floor 8's blinking one is not looked out, and not walked under: the run finds another way to where it was going.
-			// Looked over at the start of every walk and when the lamp comes on, for the whole walk in hand: the way round
-			// used to be found only as far as the next corner, and the walk after it went under the lamp
+			// Looked over at the start of every walk and when the lamp comes on, for the whole walk in hand: a way round
+			// found only as far as the next corner can lead the walk after it under the lamp
 			if (It->GetMazeGreen(Lamp) && It->IsMazeGreenBlinking())
 			{
 				if (BlinkCheckedAt != Index)
@@ -5061,7 +5061,7 @@ bool UUnchangedAutoPlay::RunStep(const FStep& Step, float DeltaTime)
 			{
 			}
 			// Floor 8's lamp on the way to 807 is lit while there are still walls between: a lamp that cannot be seen is not
-			// stood and stared at (the run used to give six seconds to a wall at every corner on the way there)
+			// stood and stared at (or the run would give six seconds to a wall at every corner on the way there)
 			else if (FHitResult Hit; GetWorld()->LineTraceSingleByChannel(Hit, ViewLocation, Lamp + (ViewLocation - Lamp).GetSafeNormal() * 15.0f,
 				ECC_Visibility, FCollisionQueryParams(SCENE_QUERY_STAT(UnchangedAutoPlayGreen), false, Pawn)))
 			{
@@ -5481,10 +5481,10 @@ bool UUnchangedAutoPlay::RunStep(const FStep& Step, float DeltaTime)
 
 	case EStep::DragRecord:
 	{
-		// The list is longer than the tablet is tall (2026-11-23: its rows grew; floor 3's records no longer fit, five
-		// show). So the row is carried up or down two rows at a time, and before each carry the list is turned until the
+		// The list is longer than the tablet is tall (floor 3's records do not fit: five show). So the row is carried up
+		// or down two rows at a time, and before each carry the list is turned until the
 		// row is in the middle of what shows: its neighbours two away are then on the screen with it. A row half off the
-		// screen is not pressed where its middle would be, and that is how this step first failed
+		// screen is not pressed where its middle would be
 		if (StepTime < 0.05f)
 		{
 			DragTurnedTime = -1.0f;

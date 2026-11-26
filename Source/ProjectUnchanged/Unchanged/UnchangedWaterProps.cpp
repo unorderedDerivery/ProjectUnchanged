@@ -257,7 +257,7 @@ AUnchangedShelfFlower::AUnchangedShelfFlower()
 	DisplayName = LOCTEXT("ShelfFlowerName", "꽃 한 송이");
 
 	// TEMP SHAPE, to be replaced by the model: one flower about 20 cm long, lying down, that reads as the same flower as
-	// the ones in the corner of the screen (Docs/기획/6층_선반의_꽃_설계.html, "아스트라에 부탁"). Until it arrives a thin
+	// the ones in the corner of the screen (Docs/기획/전층_에셋_발주.md). Until it arrives a thin
 	// stem and a bud made of the engine's cube hold its place. When the model comes, set it on one component here
 	// (or through ArtPath) and delete Stem and Bud; the aiming box above stays as it is
 	static ConstructorHelpers::FObjectFinder<UMaterialInterface> Surface(TEXT("/Game/Unchanged/Art/Materials/M_RealSurface.M_RealSurface"));

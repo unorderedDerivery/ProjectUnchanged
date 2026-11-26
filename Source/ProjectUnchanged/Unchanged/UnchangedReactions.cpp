@@ -445,7 +445,7 @@ void UUnchangedReactions::HandleReaction(const FString& PlayerId, EUnchangedReac
 	case EUnchangedReaction::BellRang: PlayOnceAtDoor(TEXT("SW_Elevator"), DoorId); break;  // a chime stands in for a doorbell
 	case EUnchangedReaction::ReflectionStepped:
 		// one step in the water, under the player's feet: someone looking at a shelf on the wall does not see it go
-		// SW_Wade is the wading loop: played fire-and-forget it never ends (heard as footsteps that never go, 2026-11-26).
+		// SW_Wade is the wading loop: played fire-and-forget it never ends (heard as footsteps that never go).
 		// One stride of it, through a component that is faded out again
 		if (IsOnFloor(DoorId))
 		{

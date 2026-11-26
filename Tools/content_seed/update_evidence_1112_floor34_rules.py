@@ -1,4 +1,4 @@
-# 2026-11-12: floors 3 and 4 after the design in Docs/기획/수칙과_퍼즐_풀이.html.
+# 2026-11-12: floors 3 and 4 after the design in Docs/기획/확정_정리.md.
 # Floor 3 gets one more note (no photos while the lights are out). Floor 4's board has its second line gone from the first
 # visit, 06조's note says what the missing line was about, and four hidden rules get their records: a memo, a torn pair,
 # and two more memos. One syllable per floor is misspelt on purpose (쟝, 보): the letters are collected much later.

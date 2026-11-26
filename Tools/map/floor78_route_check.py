@@ -1,4 +1,4 @@
-# Floors 7 and 8: can each of days 11 to 13 be done without breaking a rule? (Docs/기획/7-8층_기획서.html)
+# Floors 7 and 8: can each of days 11 to 13 be done without breaking a rule? (Docs/기획/확정_정리.md)
 # Reads the plans from Source/ProjectUnchanged/Unchanged/UnchangedMaze.cpp and the doors, cargo, senders, bells and the
 # stair with prints on it from the C++ that sets them. Walks every order of the day's six doors and every choice of stair,
 # keeping:

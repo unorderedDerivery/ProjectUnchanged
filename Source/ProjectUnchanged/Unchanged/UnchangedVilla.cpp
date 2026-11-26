@@ -64,8 +64,8 @@ namespace
 	// low from inside the well
 	const float Storey = AUnchangedVilla::StoreyHeight;
 
-	// How much the gathered swell lets go of each time the water is refreshed (ten times a second). It used to be one
-	// frame's time, which made the fade as fast as the frame rate; this is what that came to at 60 frames a second
+	// How much the gathered swell lets go of each time the water is refreshed (ten times a second). Not one frame's
+	// time, which would make the fade as fast as the frame rate; this is what that comes to at 60 frames a second
 	const float SurgeFadeStep = 1.0f / 60.0f;
 
 	// a floor that counts its lamps blinks the count: this long after the change, one blink this often, dark for this much of it
@@ -89,8 +89,8 @@ namespace
 	// What follows there starts this far back along the way the player came and takes this long to arrive; standing and
 	// looking back for LookSeconds stops it. Then it keeps away for QuietSeconds and until WalkMin to WalkMax more has
 	// been walked.
-	// Standing, and a whole second (2026-11-22): the board says "멈춰서 돌아보십시오", and a glance of 0.2 s on the move
-	// was enough. Of nine sets of steps that came to a walker heeding nothing, five were stopped so, by turning a corner
+	// Standing, and a whole second: the board says "멈춰서 돌아보십시오", and a glance of 0.2 s on the move would be
+	// enough. Most sets of steps that come to a walker heeding nothing would be stopped so, by turning a corner
 	// or turning to leave a door, without the walker having done anything about them
 	const float MazeFollowFrom = 1400.0f;
 	const float MazeFollowSeconds = 8.0f;
@@ -219,7 +219,7 @@ namespace
 	const float LineEnd = 1500.0f;
 
 	// Floor 10's finish stops part of the way along: wallpaper, tile and ceiling as far as so many doors from the elevator,
-	// bare concrete and work lamps beyond. Overnight the bare part grows toward the elevator (2026-11-21: "마감없는 곳이
+	// bare concrete and work lamps beyond. Overnight the bare part grows toward the elevator ("마감없는 곳이
 	// 늘어나는 방향으로"). The corridor is told apart in the two-metre stretch each door stands in
 	const int32 LineFinishedFirstDay = 5;
 	const int32 LineFinishedSecondDay = 3;
@@ -984,10 +984,10 @@ void AUnchangedVilla::RefreshFloorLights()
 			const FVector2D ViewFlat = FVector2D(View.X, View.Y).GetSafeNormal();
 			// Only the flight says which way is back; the walkway at the top runs the other way.
 			// And only a step taken the way the player faces sets it: backing away without turning the head is not
-			// looking back, and used to flip "back" to wherever the player was already looking.
+			// looking back, and would flip "back" to wherever the player was already looking.
 			// It is set once, by the first steps on the flight, and holds until the next landing. Set again at every
-			// step, it followed whoever turned round slowly while walking: by the time they faced the way they had come
-			// that way had become "ahead", and only a turn too quick for the walk to follow was ever caught
+			// step, it would follow whoever turned round slowly while walking: by the time they faced the way they had
+			// come that way would be "ahead", and only a turn too quick for the walk to follow would ever be caught
 			const float ViewAlongV = bEast ? ViewFlat.X : ViewFlat.Y;
 			if (bOnFlight && StairTravelSign == 0.0f && FMath::Abs(AlongV) > 40.0f && AlongV * ViewAlongV > 0.0f)
 			{
@@ -1174,8 +1174,6 @@ void AUnchangedVilla::BuildStairLevel(bool bEast, const FVector& Up, bool bBotto
 	// from the landing at the door, half a storey up the low U side to a landing at the far end, then back up the high
 	// U side to the next floor's door. So at every door the way up and the way down lie side by side: up on the low U
 	// side, and on the high U side the flight the floor below built, coming up to this landing.
-	// (It used to be one straight flight a storey long with a walkway back, and the way down began at the far end of
-	// the well, behind whoever came in.)
 	const FCellRect& Well = bEast ? EastStairwell : Stairwell;
 	const float U0 = (bEast ? Well.Y0 : Well.X0) * Cell;
 	const float U1 = (bEast ? Well.Y1 : Well.X1) * Cell;
@@ -2099,7 +2097,7 @@ void AUnchangedVilla::BuildMazeFloor(int32 FloorNumber)
 		}
 	}
 
-	// The boards and the papers on the alley walls (Docs/기획/7-8층_기획서.html): each hangs on the wall of one alley cell,
+	// The boards and the papers on the alley walls (Docs/기획/확정_정리.md): each hangs on the wall of one alley cell,
 	// told by its cell and the side of it the wall is on. The common notice is the same text on both floors; the floor's
 	// own board is beside it. Floor 7's are on the yard's north wall, seen on the way in from the central stairs; floor
 	// 8's by the east stair door. The papers that need more than reading (the chalk, what shows under the green lamp,
@@ -2109,10 +2107,9 @@ void AUnchangedVilla::BuildMazeFloor(int32 FloorNumber)
 		static const FWallPaper Floor7Papers[] =
 		{
 			{ TEXT("F7_BOARD"), 12, 15, 'N', true },
-			// The common notice is the first thing in the hall (2026-11-23): on the east wall, a step and a half from the
+			// The common notice is the first thing in the hall: on the east wall, a step and a half from the
 			// stair door, on the side walked along. What it forbids costs a flower read or unread, so it is where it cannot
-			// well be missed, and before the nailed paper on the wall across (EV-7-C1). It used to hang round the corner
-			// beside the floor's board, past that paper
+			// well be missed, and before the nailed paper on the wall across (EV-7-C1)
 			{ TEXT("F7_COMMON"), 17, 13, 'E', true },
 			// beside it, the one report of something that catches whoever does as the notice says: a look back from a dark
 			// cell (it hung in the west alley, before the first dark cell)
@@ -2144,8 +2141,8 @@ void AUnchangedVilla::BuildMazeFloor(int32 FloorNumber)
 			{ TEXT("EV-8-N2"), 29, 16, 'N', false },   // looked at, it went out
 			{ TEXT("EV-8-N3"), 2, 8, 'W', false },     // two from one sender in a row
 			// What catches a walker on this floor is told beside the board, at every one of the five places the floor is
-			// come onto (2026-11-23): down the stair that was come up (08-5), the lamp that blinks (08-6), running (08-11).
-			// One record in five places, as the board is: a photo of any is a photo of it. Each hung in one place before
+			// come onto: down the stair that was come up (08-5), the lamp that blinks (08-6), running (08-11).
+			// One record in five places, as the board is: a photo of any is a photo of it
 			{ TEXT("EV-8-N5"), 28, 16, 'N', false },   // by the east stair door
 			{ TEXT("EV-8-N6"), 28, 16, 'S', false },
 			{ TEXT("EV-8-N11"), 29, 16, 'S', false },
@@ -2726,7 +2723,7 @@ void AUnchangedVilla::TickMaze(UUnchangedDeliverySubsystem* Delivery, const APla
 		bMazeBridgeJudged = false;
 	}
 
-	// Floor 8 (board line 1, 2026-11-26): on the bridge the opening is not looked down into. A second of the eyes well
+	// Floor 8 (board line 1): on the bridge the opening is not looked down into. A second of the eyes well
 	// below the level counts; a glance at one's feet while walking does not
 	const bool bOnBridge = bOnGround && Lowest == UnchangedMaze::LastFloor && CellX == 16 && Row >= 17 && Row <= 19;
 	const float Pitch = FRotator::NormalizeAxis(PC->GetControlRotation().Pitch);
@@ -2792,8 +2789,8 @@ void AUnchangedVilla::TickMaze(UUnchangedDeliverySubsystem* Delivery, const APla
 	}
 
 	// Both floors: the newest prints are not walked back over. A few steps on them are allowed for, not five. Back over is
-	// against the way they point: following them, or crossing them, is not going back (2026-11-26: a door come up to by
-	// one alley and left by another, with steps answered near it, left no way on that kept off them at all)
+	// against the way they point: following them, or crossing them, is not going back (otherwise a door come up to by
+	// one alley and left by another, with steps answered near it, can leave no way on that keeps off them at all)
 	if (bOnGround && MazeFresh.Num() > 0 && Stepped > 0.0f && MazeTrail.Num() >= 2)
 	{
 		const FVector2D Move = FVector2D(Local - MazeTrail[MazeTrail.Num() - 2]).GetSafeNormal();
@@ -2835,9 +2832,9 @@ void AUnchangedVilla::TickMaze(UUnchangedDeliverySubsystem* Delivery, const APla
 		const bool bSecond = MazeSecondAt > 0.0 && Now >= MazeSecondAt;
 		// the stairs between the two floors are part of the alleys: it follows up and down them too (the stairwells behind
 		// the stair doors keep their own rule, and the opposite one).
-		// They come whether the floor's board has been photographed or not (2026-11-23): what is broken costs a flower
-		// from the first time, read or unread. They used to wait for the board, and a rule that holds only once it has
-		// been seen is one more thing to keep apart from the rest
+		// They come whether the floor's board has been photographed or not: what is broken costs a flower
+		// from the first time, read or unread. A rule that holds only once the board has been seen would be one more
+		// thing to keep apart from the rest
 		if (!(bOnGround || bBetween) || bReading || !Delivery->CanBeFollowed()
 			|| (!bSecond && (bByStairs || Now < MazeQuietUntil || MazeWalked < MazeNextWalk || Length < MazeFollowFrom)))
 		{
@@ -3399,7 +3396,7 @@ void AUnchangedVilla::BuildFloodedFloor(int32 FloorNumber)
 		if (UStaticMeshComponent* Line = AddPaint(Location, Scale, FLinearColor(0.75f, 0.03f, 0.02f)))
 		{
 			Line->SetVisibility(false);
-			// the copied line: the water does not show it, only the real one below (2026-11-26, "아래 줄만 물에 비친다")
+			// the copied line: the water does not show it, only the real one below ("아래 줄만 물에 비친다")
 			Line->bHiddenInSceneCapture = true;
 			SecondLines.Add(Line);
 		}
@@ -3617,7 +3614,7 @@ void AUnchangedVilla::BuildFloodedFloor(int32 FloorNumber)
 				if (bShelves)
 				{
 					Sill->MakeShelf();
-					// floor 6: what is twice, the water shows only once (2026-11-26: the copied shelf was in the water's picture)
+					// floor 6: what is twice, the water shows only once (the copied shelf stays out of the water's picture)
 					TInlineComponentArray<UPrimitiveComponent*> Parts(Sill);
 					for (UPrimitiveComponent* Part : Parts)
 					{
@@ -3883,8 +3880,8 @@ void AUnchangedVilla::RefreshWater(UUnchangedDeliverySubsystem* Delivery, APawn*
 		bSurgeShown = bSurging;
 
 		// Whoever the front reaches in the corridors is caught by it, except in the four dead ends. The run that plays the
-		// game gets out of its way like anyone (UUnchangedAutoPlay::TickShelter): it used to be let off, and a recording
-		// in which the water went over the walker and cost nothing showed a game that is not this one
+		// game gets out of its way like anyone (UUnchangedAutoPlay::TickShelter): it is not let off, since a recording
+		// in which the water goes over the walker and costs nothing shows a game that is not this one
 		if (bSurging && Pawn && Rise > 0.3f && Delivery->GetPlayerFloor(PlayerId) == SurgeFloorId)
 		{
 			const FVector2D Local(GetActorTransform().InverseTransformPosition(Pawn->GetActorLocation()));
@@ -4392,7 +4389,7 @@ void AUnchangedVilla::Build()
 	{
 		Door->DoorId = TEXT("F6_X");
 		Door->SetLabel(TEXT("605"));
-		// the copied door, like the copied board: not in the water (2026-11-26)
+		// the copied door, like the copied board: not in the water
 		KeepOutOfWater(Door);
 	}
 

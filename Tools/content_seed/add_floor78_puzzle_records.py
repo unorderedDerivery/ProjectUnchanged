@@ -1,4 +1,4 @@
-# 2026-11-20: floors 7 and 8, the records that come with the puzzles (Docs/기획/7-8층_기획서.html).
+# 2026-11-20: floors 7 and 8, the records that come with the puzzles (Docs/기획/확정_정리.md).
 #  - EV-8-N7 / EV-8-N7G: 11조's letter under the fixed green lamp on the way to 807. Read under white light it says the
 #    fourth line is not to be followed; under the green only its red letters are left: 여덟층넷째는참. The building swaps
 #    which of the two the paper is while that lamp is green (AUnchangedVilla::TickMazeGreen).

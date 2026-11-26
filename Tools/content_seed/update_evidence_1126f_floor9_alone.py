@@ -1,6 +1,6 @@
 # 2026-11-26: floor 9's board gets a sixth line, "9층에서는 혼자 다니지 마십시오." An original line, so it is true. Nobody
 # can keep it on a floor nobody lives on, and nothing judges it; it is meant to weigh on the last ride of day 15 ("탑승
-# 인원이 남았습니다"), where the door-open button looks like the first way to keep it (Docs/기획/9층_새수칙과_열림_유도.html).
+# 인원이 남았습니다"), where the door-open button looks like the first way to keep it (Docs/기획/확정_정리.md).
 # Two runs: plain Python (seed), then in the editor, closed first (check SAVED=True):
 #   UnrealEditor-Cmd.exe <ProjectUnchanged.uproject> -run=pythonscript -script="<this file>" -unattended -nullrhi
 

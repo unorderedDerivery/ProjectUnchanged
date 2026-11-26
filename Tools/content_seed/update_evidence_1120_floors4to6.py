@@ -1,4 +1,4 @@
-# 2026-11-20 (Docs/기획/3-6층_설계서.html, 6층 "고친 판" and 남은 물음):
+# 2026-11-20 (Docs/기획/확정_정리.md, 6층 "고친 판" and 남은 물음):
 #  - EV-6-N4 / N4B: the pair by the plan is 10조's, not 12조's. Its box is the copy whose waybill has the room number in the
 #    sender's box, read off the screen (no look at the box's sides). The one who carried it did not come back: the team's
 #    own hand writes "돌아오지 않음", never the company's "미복귀", and only as far as "carried it to".

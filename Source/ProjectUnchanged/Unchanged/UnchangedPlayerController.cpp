@@ -119,7 +119,7 @@ void AUnchangedPlayerController::BeginFirstDay()
 	// a new run is a file from its first morning
 	SaveNow();
 
-	// The first day opens on the company's message, not on the tablet (2026-11-25): the message sends the worker to read
+	// The first day opens on the company's message, not on the tablet: the message sends the worker to read
 	// the ledger and to look up the rules and the day's work on the tablet themselves. Nothing is held: a second in,
 	// once the screen has settled, the message comes, and they can already walk
 	FTimerHandle Intro;
@@ -591,8 +591,8 @@ float AUnchangedPlayerController::GetRaisedCameraFOV() const
 	int32 Width = 0, Height = 0;
 	GetViewportSize(Width, Height);
 	const float Aspect = Height > 0 ? float(Width) / float(Height) : 16.0f / 9.0f;
-	// 48 degrees up and down from the middle (it was 42): from a metre off, a camera held level or anywhere down to the
-	// door's foot has the number and the box in it. At 42 only an aim at the door's middle did (measured 2026-11-22)
+	// 48 degrees up and down from the middle: from a metre off, a camera held level or anywhere down to the
+	// door's foot has the number and the box in it. At 42 only an aim at the door's middle does
 	return FMath::Clamp(FMath::RadiansToDegrees(2.0f * FMath::Atan(Aspect * FMath::Tan(FMath::DegreesToRadians(48.0f)))), 110.0f, 130.0f);
 }
 

@@ -465,7 +465,7 @@ bool FUnchangedReviewInGameTest::RunTest(const FString& Parameters)
 	return true;
 }
 
-// 2026-11-22: a knock with no count, a sentence that forbids, and the conditions of floors 7 to 9
+// a knock with no count, a sentence that forbids, and the conditions of floors 7 to 9
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FUnchangedReviewLaterFloorsTest, "ProjectUnchanged.Review.KnocksAndLaterFloors",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
 
