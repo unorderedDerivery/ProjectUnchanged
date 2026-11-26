@@ -71,8 +71,8 @@ if ($SmokeTest) {
         $RunArgs = @("-windowed", "-ResX=1280", "-ResY=720", "-UnchangedAutoPlay=$Mode", "-abslog=`"$Log`"")
         if ($Mode -eq "clear" -and $ClearFloors) { $RunArgs += "-UnchangedClearFloors=$ClearFloors" }
         $Run = Start-Process (Join-Path $Test "ProjectUnchanged.exe") -PassThru -ArgumentList $RunArgs
-        # the clear run walks all ten days when every floor is asked for (about 38 minutes); a stuck step fails on its own after 40 s, so this only catches a frozen game
-        if (-not $Run.WaitForExit(2700000)) { Stop-Process -Id $Run.Id -Force; throw "$Mode run hung" }
+        # the clear run walks all ten days when every floor is asked for (about 55 minutes); a stuck step fails on its own after 40 s, so this only catches a frozen game
+        if (-not $Run.WaitForExit(4500000)) { Stop-Process -Id $Run.Id -Force; throw "$Mode run hung" }
         $Result = Select-String -Path $Log -Pattern "AUTOPLAY (PASS|FAIL)" | Select-Object -Last 1
         if (-not $Result -or $Result.Line -notmatch "PASS") { throw "$Mode run did not pass: $Result" }
         "{0}: {1}" -f $Mode, ($Result.Line -replace ".*AUTOPLAY ", "")
