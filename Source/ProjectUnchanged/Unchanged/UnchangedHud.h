@@ -162,8 +162,7 @@ private:
 	TSharedRef<SWidget> MakeCornerButton(const FText& Label, const FText& Key, bool bShowUnread, TFunction<void()> OnClick);
 
 	FText GetLocationText() const;
-	FText GetObjectiveText() const;
-	FText GetNextStepText() const;
+	FText GetCarryingText() const;
 	FText GetTargetNameText() const;
 	FText GetTargetActionText() const;
 	FText GetSpeakerText() const;
@@ -278,6 +277,10 @@ private:
 
 	/** The tasks page's cells */
 	TSharedPtr<class SVerticalBox> TasksList;
+	/** the tasks page's scroll: down to a new message, or to the box G asked for */
+	TSharedPtr<class SScrollBox> TasksScroll;
+	int32 TasksMessagesShown = -1;
+	TSharedPtr<SWidget> TasksMarkedRow;
 	uint32 TasksSignature = MAX_uint32;
 
 	/** Evidence: the records of the chosen floor on the left; on the right the chosen record on its sheet, or the ones set to be read together */

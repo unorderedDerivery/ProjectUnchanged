@@ -85,9 +85,6 @@ public:
 	/** Seconds a door that has just hurt a player leaves that player alone. Zero until the world begins play, so tests that never tick are not held up */
 	void SetDoorHarmCooldown(float Seconds) { DoorHarmCooldown = Seconds; }
 
-	/** What the company still wants photographed before the player can go on; empty when nothing */
-	FString GetMissingProcedure(const FString& PlayerId) const;
-
 	/** The company insists on photos while the player is still learning: floor 2, and floor 3, where a board first turns out
 	 *  different from yesterday's photo. From floor 4 on it is the player's own call */
 	bool RequiresBoardPhotos(int32 FloorNumber) const { return bProcedureChecks && (FloorNumber == 2 || FloorNumber == 3); }
@@ -858,6 +855,8 @@ protected:
 	void ResetSteps();
 	TSet<FString> F9CameraJudged;
 	TMap<FString, double> F9CameraToldAt;
+	/** day 15: how many doors each player has set a box down at; the company's three come at the second to fourth */
+	TMap<FString, int32> F9DoorsStood;
 	struct FHeadOfficeQuestion
 	{
 		FString Key;

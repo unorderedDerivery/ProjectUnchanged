@@ -2329,7 +2329,7 @@ void UUnchangedAutoPlay::BuildHintQa()
 	Hint(3);
 	ShotStep(TEXT("hint_14_nothing_more"), 1, NAME_None, 1.0f);
 	Hint(4);
-	for (const TCHAR* More : { TEXT("H6_TWOSHELVES"), TEXT("H6_TWO605"), TEXT("H6_TWOLINES"), TEXT("H6_NOLABEL"), TEXT("H6_SHELF"), TEXT("H6_BOARDS"), TEXT("H6_TWINS") })
+	for (const TCHAR* More : { TEXT("H6_TWOSHELVES"), TEXT("H6_TWO605"), TEXT("H6_NOLABEL"), TEXT("H6_SHELF"), TEXT("H6_BOARDS"), TEXT("H6_TWINS") })
 	{
 		Hint(2, More);
 		Hint(1);
@@ -3209,6 +3209,24 @@ void UUnchangedAutoPlay::BuildFloor9Qa()
 		Deliver(5, 1);
 		Deliver(6, 1);
 		Deliver(9, 1);
+	}
+
+	if (Day == 15 && FParse::Param(FCommandLine::Get(), TEXT("UnchangedFloor9Ride")))
+	{
+		// in the car with its doors open long enough for the offer, then the door-open button it asks for
+		WalkTo(ESpot::Cabin);
+		Wait(3.0f);
+		FStep Open;
+		Open.Type = EStep::PressFloor;
+		Open.Floor = 0;
+		Steps.Add(Open);
+		// the doors open on nobody, shut, and the car goes down by itself
+		Wait(14.0f);
+		Goto(320.0f, 0.0f);
+		Goto(300.0f, -300.0f);
+		Look(300.0f, -498.0f, 110.0f);
+		Press(EUnchangedInput::Primary, 9.0f);
+		return;
 	}
 
 	// down with the box the waybill says to leave at the office, and hand it in
@@ -5140,7 +5158,7 @@ bool UUnchangedAutoPlay::RunStep(const FStep& Step, float DeltaTime)
 			Floor = Cabin->GetFloorNumber();
 		}
 
-		const AUnchangedElevatorButton* Button = Cabin->GetButton(Floor);
+		const AUnchangedElevatorButton* Button = Floor < 1 ? Cabin->GetDoorButton(true) : Cabin->GetButton(Floor);
 		if (!Button)
 		{
 			return false;
@@ -5154,6 +5172,11 @@ bool UUnchangedAutoPlay::RunStep(const FStep& Step, float DeltaTime)
 
 		// focus follows the view a frame late, so this may take a few tries
 		PC->OnPrimary();
+		if (Floor < 1)
+		{
+			const UUnchangedDeliverySubsystem* Rides = GetWorld()->GetSubsystem<UUnchangedDeliverySubsystem>();
+			return Rides && Rides->HasLeftTogether();
+		}
 		return Step.Type == EStep::PressFloor && !Cabin->IsIdle();
 	}
 

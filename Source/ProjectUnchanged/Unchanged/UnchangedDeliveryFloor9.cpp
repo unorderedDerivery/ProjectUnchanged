@@ -125,7 +125,9 @@ void UUnchangedDeliverySubsystem::AnswerHeadOffice(const FString& PlayerId, int3
 void UUnchangedDeliverySubsystem::F9AfterPlacing(const FString& PlayerId, FName DoorId)
 {
 	F9PhotoOwed.Add(PlayerId, DoorId);
-	F9PlacedDoors.Add(PlayerId + TEXT("|") + DoorId.ToString());
+	bool bOldDoor = false;
+	F9PlacedDoors.Add(PlayerId + TEXT("|") + DoorId.ToString(), &bOldDoor);
+	const bool bNewDoor = !bOldDoor;
 
 	// another box for this door still in hand: it is to go down now, not on a second visit
 	const bool bMoreHere = Deliveries.ContainsByPredicate([&](const FUnchangedDelivery& D)
@@ -135,6 +137,32 @@ void UUnchangedDeliverySubsystem::F9AfterPlacing(const FString& PlayerId, FName 
 	if (bMoreHere)
 	{
 		HeadOfficeSay(PlayerId, TEXT("oneVisit"), LOCTEXT("HO_OneVisit", "이 세대 화물이 하나 더 있습니다. 다녀간 집 문 앞에는 다시 가지 마십시오."));
+	}
+
+	// Day 15: the three that weigh on the last ride come one at a door, as a box is set down at it, from the second door
+	// on (the first has the photo's message). Read there, not in passing between two boxes
+	if (CurrentDay == 15 && bNewDoor)
+	{
+		const int32 Stood = ++F9DoorsStood.FindOrAdd(PlayerId);
+		UE_LOG(LogProjectUnchanged, Log, TEXT("Floor 9: %s set a box down at %s, door %d of the day"), *PlayerId, *DoorId.ToString(), Stood);
+		if (Stood == 2)
+		{
+			// The one question whose reply is to the answer that was not picked. The picked one stays on the screen above
+			// it, still "being sent"
+			const FText NoReturn = LOCTEXT("HO_ReviewReply", "10층 이상 배정 조의 귀환 기록은 없습니다.");
+			HeadOfficeAskBoth(PlayerId, TEXT("review"), LOCTEXT("HO_Review", "14조 대원 평가: 수칙 준수 양호. 위층 배정을 재검토합니다."),
+				LOCTEXT("HO_ReviewAsk", "재검토 요청"), LOCTEXT("HO_ReviewOk", "확인"),
+				FText::Format(LOCTEXT("HO_ReviewCrossA", "확인 감사합니다. {0}"), NoReturn), FText::Format(LOCTEXT("HO_ReviewCrossB", "재검토 요청을 접수했습니다. {0}"), NoReturn));
+		}
+		else if (Stood == 3)
+		{
+			HeadOfficeSay(PlayerId, TEXT("tenth"), LOCTEXT("HO_Tenth", "10층 배정 시 대원 본인 확인이 어려울 수 있습니다."));
+		}
+		else if (Stood == 4)
+		{
+			HeadOfficeAsk(PlayerId, TEXT("offer"), LOCTEXT("HO_Offer", "14조 회수 임무는 금일부로 완료 처리할 수 있습니다. 10층 배정은 취소됩니다."),
+				LOCTEXT("HO_OfferAsk", "완료 처리 조건"), LOCTEXT("HO_OfferOk", "확인"), 0, LOCTEXT("HO_OfferReply", "완료 처리 시 1층 장부의 14조 대원 기록은 삭제됩니다. 별도 조치는 필요 없습니다."));
+		}
 	}
 
 	// what is still to go today, counting only the list the tablet shows
@@ -152,15 +180,6 @@ void UUnchangedDeliverySubsystem::F9AfterPlacing(const FString& PlayerId, FName 
 	{
 		HeadOfficeSay(PlayerId, TEXT("noharm"), LOCTEXT("HO_NoHarm", "안내에 따른 배송 2건. 부상 없음."));
 	}
-	if (CurrentDay == 15 && Done == 1)
-	{
-		// The one question whose reply is to the answer that was not picked. The picked one stays on the screen above
-		// it, still "being sent"
-		const FText NoReturn = LOCTEXT("HO_ReviewReply", "10층 이상 배정 조의 귀환 기록은 없습니다.");
-		HeadOfficeAskBoth(PlayerId, TEXT("review"), LOCTEXT("HO_Review", "14조 대원 평가: 수칙 준수 양호. 위층 배정을 재검토합니다."),
-			LOCTEXT("HO_ReviewAsk", "재검토 요청"), LOCTEXT("HO_ReviewOk", "확인"),
-			FText::Format(LOCTEXT("HO_ReviewCrossA", "확인 감사합니다. {0}"), NoReturn), FText::Format(LOCTEXT("HO_ReviewCrossB", "재검토 요청을 접수했습니다. {0}"), NoReturn));
-	}
 	// the box the list does not have: said here at the latest, if the question about the count was never answered
 	if (CurrentDay == 15 && !F9Said.Contains(PlayerId + TEXT("|count.answered")) && Deliveries.ContainsByPredicate([&](const FUnchangedDelivery& U)
 	{
@@ -172,15 +191,6 @@ void UUnchangedDeliverySubsystem::F9AfterPlacing(const FString& PlayerId, FName 
 	if (CurrentDay == 14 && Done == Listed)
 	{
 		HeadOfficeSay(PlayerId, TEXT("done14"), LOCTEXT("HO_Done14", "금일 배송 완료. 이 메시지는 회사에 보고되지 않습니다."));
-	}
-	if (CurrentDay == 15 && Done == 2)
-	{
-		HeadOfficeSay(PlayerId, TEXT("tenth"), LOCTEXT("HO_Tenth", "10층 배정 시 대원 본인 확인이 어려울 수 있습니다."));
-	}
-	if (CurrentDay == 15 && Done == 4)
-	{
-		HeadOfficeAsk(PlayerId, TEXT("offer"), LOCTEXT("HO_Offer", "14조 회수 임무는 금일부로 완료 처리할 수 있습니다. 10층 배정은 취소됩니다."),
-			LOCTEXT("HO_OfferAsk", "완료 처리 조건"), LOCTEXT("HO_OfferOk", "확인"), 0, LOCTEXT("HO_OfferReply", "완료 처리 시 1층 장부의 14조 대원 기록은 삭제됩니다. 별도 조치는 필요 없습니다."));
 	}
 }
 

@@ -391,6 +391,8 @@ protected:
 	int32 MazeBlinksToday = 0;
 	/** The newest prints, relative to the villa, and how far the player has just walked back on them */
 	TArray<FVector> MazeFresh;
+	/** which way each of MazeFresh's prints was walked: going against it is going back */
+	TArray<FVector2D> MazeFreshDir;
 	float MazeBackOnPrints = 0.0f;
 	/** The prints were in two rows: when the second comes, and whether the one coming is it */
 	double MazeSecondAt = -1.0;

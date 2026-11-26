@@ -93,9 +93,15 @@ namespace UnchangedDemoContent
 	FUnchangedContent Make()
 	{
 		FUnchangedContent Content;
-		Content.LastDay = 10;
-		// Floors 7 and 8 (days 11 to 13), floor 9 (days 14 and 15) and floor 10 (days 16 and 17) are written down but not
-		// part of a run yet: -UnchangedLastDay=13, 15 or 17 plays them
+		// A run goes up to floor 9: floors 7 and 8 (days 11 to 13), floor 9 (days 14 and 15), and day 15 ends it. Floor 10
+		// (days 16 and 17) is written down but has no rules yet: -UnchangedLastDay=17 plays it
+		Content.LastDay = 15;
+		// the clear bot's route is the first ten days (floors 2 to 6, Tools/Build-Package.ps1 runs it on every build);
+		// floors 7 to 9 have bots of their own
+		if (FString Bot; FParse::Value(FCommandLine::Get(), TEXT("UnchangedAutoPlay="), Bot) && Bot == TEXT("clear"))
+		{
+			Content.LastDay = 10;
+		}
 		if (int32 Asked = 0; FParse::Value(FCommandLine::Get(), TEXT("UnchangedLastDay="), Asked))
 		{
 			Content.LastDay = FMath::Clamp(Asked, 10, 17);
@@ -159,7 +165,6 @@ namespace UnchangedDemoContent
 			Floor6.WaterHighCm = 60.0f;
 			Floor6.WaterRiseSeconds = 100.0f;
 			Floor6.bShelves = true;
-			Floor6.SecondLineFromDay = 10;
 			Floor6.bReflectionStrays = true;
 			Content.Floors.Add(Floor6);
 

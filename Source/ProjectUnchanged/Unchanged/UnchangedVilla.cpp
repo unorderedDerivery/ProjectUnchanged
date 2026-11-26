@@ -2488,6 +2488,7 @@ void AUnchangedVilla::StartMazeDay(int32 Day)
 		MazeMemoNail->SetVisibility(Day >= 13);
 	}
 	MazeFresh.Reset();
+	MazeFreshDir.Reset();
 	MazeBackOnPrints = 0.0f;
 	MazeSecondAt = -1.0;
 	bMazeSecond = false;
@@ -2790,14 +2791,24 @@ void AUnchangedVilla::TickMaze(UUnchangedDeliverySubsystem* Delivery, const APla
 		Delivery->NoteLookedBack(PlayerId);
 	}
 
-	// Both floors: the newest prints are not walked back over. A few steps on them are allowed for, not five
-	if (bOnGround && MazeFresh.Num() > 0 && Stepped > 0.0f)
+	// Both floors: the newest prints are not walked back over. A few steps on them are allowed for, not five. Back over is
+	// against the way they point: following them, or crossing them, is not going back (2026-11-26: a door come up to by
+	// one alley and left by another, with steps answered near it, left no way on that kept off them at all)
+	if (bOnGround && MazeFresh.Num() > 0 && Stepped > 0.0f && MazeTrail.Num() >= 2)
 	{
-		const bool bOnPrints = MazeFresh.ContainsByPredicate([&Local](const FVector& P) { return FVector::DistSquared2D(P, Local) < FMath::Square(45.0f) && FMath::Abs(P.Z - Local.Z) < 150.0f; });
+		const FVector2D Move = FVector2D(Local - MazeTrail[MazeTrail.Num() - 2]).GetSafeNormal();
+		bool bOnPrints = false;
+		for (int32 i = 0; i < MazeFresh.Num() && !bOnPrints; ++i)
+		{
+			const FVector& P = MazeFresh[i];
+			bOnPrints = FVector::DistSquared2D(P, Local) < FMath::Square(45.0f) && FMath::Abs(P.Z - Local.Z) < 150.0f
+				&& MazeFreshDir.IsValidIndex(i) && FVector2D::DotProduct(Move, MazeFreshDir[i]) < -0.3f;
+		}
 		MazeBackOnPrints = bOnPrints ? MazeBackOnPrints + Stepped : 0.0f;
 		if (MazeBackOnPrints > MazeBackOverCm)
 		{
 			MazeFresh.Reset();
+			MazeFreshDir.Reset();
 			MazeBackOnPrints = 0.0f;
 			Delivery->MazeHarm(PlayerId, UnchangedRuleId::NotBackOverPrints,
 				LOCTEXT("HarmedBackOverPrints", "발자국을 밟고 몇 걸음 되돌아갔다. 발밑의 자국이 내 걸음보다 하나 많아졌다. 발목이 무거워졌다가 가벼워졌다.\n꽃 한 송이가 시들었다."));
@@ -2927,9 +2938,11 @@ void AUnchangedVilla::TickMaze(UUnchangedDeliverySubsystem* Delivery, const APla
 
 	// the newest prints, for the way back over them
 	MazeFresh.Reset();
+	MazeFreshDir.Reset();
 	for (float D = Shown2; D < Shown2 + 3000.0f; D += 50.0f)
 	{
 		MazeFresh.Add(MazeBehind(Local, D));
+		MazeFreshDir.Add(FVector2D(MazeBehind(Local, FMath::Max(0.0f, D - 30.0f)) - MazeBehind(Local, D)).GetSafeNormal());
 	}
 	MazeBackOnPrints = 0.0f;
 
@@ -4186,6 +4199,7 @@ void AUnchangedVilla::Build()
 		{
 			{ TEXT("EV-9-N1"), FVector(650.0f, -1598.0f, 0.0f), 90.0f },   // where floor 2's first note hangs: on photographing twice
 			{ TEXT("EV-9-N2"), FVector(1380.0f, 398.0f, 0.0f), -90.0f },   // where it always hung: on walking with the camera up
+			{ TEXT("EV-9-N3"), FVector(650.0f, 1598.0f, 0.0f), -90.0f },   // where floor 2's second note hangs: 13조's tally (세지 않는 배달부)
 		};
 		for (const auto& Spot : Floor9Notes)
 		{

@@ -419,6 +419,7 @@ void AUnchangedPlayerController::SetTabletOpen(bool bOpen)
 	}
 
 	bTabletOpen = bOpen;
+	MarkedCargo = NAME_None;
 	if (auto* Tablet = GetPawn() ? GetPawn()->FindComponentByClass<UFieldAgentTabletComponent>() : nullptr) Tablet->SetRaised(bOpen);
 	if (bOpen)
 	{
@@ -1113,28 +1114,40 @@ void AUnchangedPlayerController::OnCycleCharacterView()
 
 void AUnchangedPlayerController::OpenWaybill(FName Id)
 {
- auto* D=GetWorld()->GetSubsystem<UUnchangedDeliverySubsystem>();
- const auto* Item=UnchangedWaybill::Find(D,Id);
- if(!Item || Item->Day!=D->GetCurrentDay() || bMenuOpen || bTitleOpen || IsDayFading())return;
- const bool ReturnToTablet=bTabletOpen || (IsWaybillOpen() && bWaybillFromTablet);
- SetTabletOpen(false);
- OpenDocumentId=NAME_None;
- OpenWaybillId=Id;bWaybillFromTablet=ReturnToTablet;
- // Reading the physical waybill qualifies for the existing floor-9 rule as well as the task list.
- if(Item->Status==EUnchangedDeliveryStatus::Carrying)D->NoteWaybillsRead(UUnchangedDeliverySubsystem::GetPlayerId(this));
- RefreshInputMode();
+	// The waybills are the tablet's list: whatever asks for one opens the tablet at it, with that one marked. The player
+	// raises the tablet to read it, and on floor 9 that is what is not done at a door
+	auto* D = GetWorld()->GetSubsystem<UUnchangedDeliverySubsystem>();
+	const auto* Item = UnchangedWaybill::Find(D, Id);
+	if (!Item || Item->Day != D->GetCurrentDay() || bMenuOpen || bTitleOpen || IsDayFading())
+	{
+		return;
+	}
+	TabletPage = ETabletPage::Tasks;
+	SetTabletOpen(true);
+	MarkedCargo = Id;
 }
+
 void AUnchangedPlayerController::OnWaybill()
 {
- if(bMenuOpen || bTitleOpen || IsDayFading() || (IsDocumentOpen()&&!IsWaybillOpen()))return;
- auto* D=GetWorld()->GetSubsystem<UUnchangedDeliverySubsystem>();if(!D)return;
- if(!IsWaybillOpen())if(auto* Counter=Cast<AUnchangedCargoCounter>(Focused.Get()))
- {const FName Id=Counter->GetAimedCargo(this);if(!Id.IsNone()){OpenWaybill(Id);return;}}
- TArray<FName> IDs;
- const FString WaybillPlayerId=UUnchangedDeliverySubsystem::GetPlayerId(this);
- for(const auto& Item:D->GetDeliveries())
-  if(Item.Day==D->GetCurrentDay() && Item.Status==EUnchangedDeliveryStatus::Carrying && Item.AssignedPlayer==WaybillPlayerId)IDs.Add(Item.DeliveryId);
- if(IDs.IsEmpty())return;
- const int32 At=IDs.IndexOfByKey(OpenWaybillId);
- OpenWaybill(IDs[(At+1)%IDs.Num()]);
+	if (bMenuOpen || bTitleOpen || IsDayFading() || IsDocumentOpen())
+	{
+		return;
+	}
+	// G again puts the tablet down
+	if (bTabletOpen && TabletPage == ETabletPage::Tasks)
+	{
+		SetTabletOpen(false);
+		return;
+	}
+	if (auto* Counter = Cast<AUnchangedCargoCounter>(Focused.Get()))
+	{
+		const FName Id = Counter->GetAimedCargo(this);
+		if (!Id.IsNone())
+		{
+			OpenWaybill(Id);
+			return;
+		}
+	}
+	TabletPage = ETabletPage::Tasks;
+	SetTabletOpen(true);
 }

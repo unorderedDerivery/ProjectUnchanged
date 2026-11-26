@@ -17,7 +17,7 @@ namespace
 	{
 		FString Mode;
 		FParse::Value(FCommandLine::Get(), TEXT("UnchangedAutoPlay="), Mode);
-		return Mode == TEXT("qasave");
+		return Mode == TEXT("qasave") || FParse::Param(FCommandLine::Get(), TEXT("UnchangedBotSave"));
 	}
 
 	bool SkipsTitle()
@@ -87,7 +87,8 @@ namespace UnchangedSave
 
 	bool HasTitle()
 	{
-		return IsKept();
+		// a bot that only keeps a file to show where its run left it starts in the building as the other bots do
+		return IsKept() && !FParse::Param(FCommandLine::Get(), TEXT("UnchangedBotSave"));
 	}
 
 	FString GetPath(const TCHAR* Suffix)

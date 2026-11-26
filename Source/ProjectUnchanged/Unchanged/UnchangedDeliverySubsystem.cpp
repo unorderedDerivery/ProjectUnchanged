@@ -495,32 +495,6 @@ bool UUnchangedDeliverySubsystem::HasCheckedBoards(int32 FloorNumber, TArray<FSt
 	return bBoard && bMap;
 }
 
-FString UUnchangedDeliverySubsystem::GetMissingProcedure(const FString& PlayerId) const
-{
-	if (!bProcedureChecks || !CanAct())
-	{
-		return FString();
-	}
-	if (FindEvidence(LedgerId) && !IsRecordCaptured(LedgerId))
-	{
-		return TEXT("관리실 세대 대장 촬영");
-	}
-	if (CountCarried(PlayerId) == 0)
-	{
-		return FString();
-	}
-
-	for (const int32 FloorNumber : GetTodayFloorNumbers())
-	{
-		TArray<FString> Missing;
-		if (RequiresBoardPhotos(FloorNumber) && !HasCheckedBoards(FloorNumber, &Missing))
-		{
-			return FString::Printf(TEXT("%d층 %s 촬영"), FloorNumber, *FString::Join(Missing, TEXT("·")));
-		}
-	}
-	return FString();
-}
-
 FUnchangedReviewResult UUnchangedDeliverySubsystem::ReviewHypothesis(const FString& PlayerId, const FUnchangedHypothesis& Hypothesis) const
 {
 	TArray<FUnchangedObservation> Own = Observations.FilterByPredicate([&](const FUnchangedObservation& O) { return O.PlayerId == PlayerId; });
@@ -2450,6 +2424,10 @@ int32 UUnchangedDeliverySubsystem::ArriveByElevator(int32 Floor)
 		ChimeArrivals = 0;
 	}
 	const bool bDouble = bAtDayFloor && (ChimeArrivals++ >= 1 || FMath::FRand() < Content.DoubleChimeChance);
+	if (bAtDayFloor)
+	{
+		UE_LOG(LogProjectUnchanged, Log, TEXT("Elevator: day %d, arrival %d at floor %d rang %s"), CurrentDay, ChimeArrivals, Floor, bDouble ? TEXT("twice") : TEXT("once"));
+	}
 	if (bDouble)
 	{
 		DoubleChimeDay = CurrentDay;
@@ -2959,6 +2937,7 @@ void UUnchangedDeliverySubsystem::ResetDayState()
 	F9CameraFrom.Reset();
 	F9CameraJudged.Reset();
 	F9CameraToldAt.Reset();
+	F9DoorsStood.Reset();
 	// nobody stood at a door overnight: every knock sequence and reply is over
 	KnockCounts.Reset();
 	EndedReplyDoors.Reset();

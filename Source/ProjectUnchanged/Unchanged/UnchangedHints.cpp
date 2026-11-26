@@ -252,11 +252,6 @@ namespace UnchangedHints
 			TEXT("발밑의 물에 비친 모습이 어디 있는지."),
 			TEXT("발밑으로 돌아온 뒤에 선반에 올린다."),
 			{ UnchangedRuleId::ReflectionHome }, {});
-		Add(TEXT("H6_TWOLINES"), 6, TEXT("빨간 줄이 둘이다 (10일차)"),
-			TEXT("벽의 두 줄 아래의 물."),
-			TEXT("어느 줄이 물에 비치는지."),
-			TEXT("물에 비치는 아래 줄을 본다."),
-			{ UnchangedRuleId::LeaveAtLine }, {}, 10);
 		Add(TEXT("H6_NOLABEL"), 6, TEXT("갈 집이 없는 화물 (10일차)"),
 			TEXT("카운터의 상자들, 엘리베이터 앞의 10조 보고 두 장."),
 			TEXT("송장의 보내는 이 칸에 무엇이 적혀 있는지."),
@@ -377,7 +372,7 @@ namespace UnchangedHints
 			TEXT("9층에서는 카메라를 내리고 걷는다. 찍을 자리에 서서 든다."),
 			{ UnchangedRuleId::NoCameraWalking }, {});
 		Add(TEXT("H9_UNLISTED"), 9, TEXT("상자가 하나 남는다"),
-			TEXT("카운터의 수령 안내(받은 상자 수), 태블릿의 업무 안내."),
+			TEXT("카운터의 수령 안내(받은 상자 수), 태블릿의 업무 안내, 북쪽 날개 벽의 13조 통행 확인(09-3)."),
 			TEXT("받은 상자 수와 목록의 수."),
 			TEXT("목록에 없는 상자도 송장에 적힌 집에 둔다. 든 채로 층을 떠나지 않는다."),
 			{ UnchangedRuleId::UnlistedToo }, {}, 15);
@@ -468,7 +463,6 @@ namespace UnchangedHints
 		Met(TEXT("H6_TWO605"), { TEXT("twin"), TEXT("onPlan=false") });
 		Met(TEXT("H6_FLOWER"), { TEXT("shelfFlower"), TEXT("tookShelfFlower=*") });
 		Met(TEXT("H6_REFLECTION"), { TEXT("reflectionAway") });
-		Met(TEXT("H6_TWOLINES"), { TEXT("entered") });
 		Met(TEXT("H6_NOLABEL"), { TEXT("labelErased") });
 
 		// floors 7 and 8: their signs are not noted one by one yet; walking onto the floor on a day they are there is all

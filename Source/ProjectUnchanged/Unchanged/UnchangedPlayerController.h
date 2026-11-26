@@ -52,6 +52,8 @@ public:
 	bool IsDocumentOpen() const { return !OpenDocumentId.IsNone() || !OpenWaybillId.IsNone(); }
 	bool IsWaybillOpen() const { return !OpenWaybillId.IsNone(); }
 	FName GetOpenWaybillId() const { return OpenWaybillId; }
+	/** The box whose waybill was asked for (G at the counter, or the one in hand): marked in the tablet's list */
+	FName GetMarkedCargo() const { return MarkedCargo; }
 	void OpenWaybill(FName DeliveryId);
 	void OnWaybill();
 	FName GetOpenDocumentId() const { return OpenDocumentId; }
@@ -263,6 +265,7 @@ protected:
 	TObjectPtr<UAudioComponent> TitleSound;
 	FName OpenWaybillId = NAME_None;
 	bool bWaybillFromTablet = false;
+	FName MarkedCargo = NAME_None;
 	FName OpenDocumentId;
 	bool bCameraRaised = false;
 	double LastShutterTime = -100.0;

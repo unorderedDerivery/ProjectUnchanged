@@ -241,7 +241,6 @@ void SUnchangedHud::Construct(const FArguments& InArgs)
 	const FSlateFontInfo SmallFont = UnchangedFont::Get("Regular", 12);
 	const FSlateFontInfo BodyFont = UnchangedFont::Get("Regular", 15);
 	const FSlateFontInfo StrongFont = UnchangedFont::Get("Bold", 15);
-	const FSlateFontInfo ObjectiveFont = UnchangedFont::Get("Bold", 22);
 	const FSlateFontInfo EndingFont = UnchangedFont::Get("Regular", 28);
 
 	const FSlateBrush* WindowBrush = Box(Srgb(16, 20, 18, 245), 20.0f, GlassEdge, 1.0f);
@@ -274,22 +273,19 @@ void SUnchangedHud::Construct(const FArguments& InArgs)
 				.BorderImage(Box(GlassThin, 20.0f))
 				.Padding(FMargin(18.0f, 10.0f, 20.0f, 12.0f))
 				[
+					// where, which day and how many boxes are in hand. What to do today and which room each box goes to are
+					// the tablet's (the list and the waybills), so the job is read off the waybill, not off the screen
 					SNew(SVerticalBox)
 					+ SVerticalBox::Slot().AutoHeight()
 					[
 						SNew(STextBlock).Font(LabelFont).ColorAndOpacity(Dim)
 						.Text(this, &SUnchangedHud::GetLocationText)
 					]
-					+ SVerticalBox::Slot().AutoHeight().Padding(0.0f, 3.0f, 0.0f, 0.0f)
-					[
-						SNew(STextBlock).Font(ObjectiveFont).ColorAndOpacity(Text).AutoWrapText(true)
-						.Text(this, &SUnchangedHud::GetObjectiveText)
-					]
 					+ SVerticalBox::Slot().AutoHeight().Padding(0.0f, 4.0f, 0.0f, 0.0f)
 					[
-						SNew(STextBlock).Font(SmallFont).ColorAndOpacity(Srgb(201, 205, 200)).AutoWrapText(true)
-						.Visibility_Lambda([this]() { return GetNextStepText().IsEmpty() ? EVisibility::Collapsed : EVisibility::HitTestInvisible; })
-						.Text(this, &SUnchangedHud::GetNextStepText)
+						SNew(STextBlock).Font(StrongFont).ColorAndOpacity(Text)
+						.Visibility_Lambda([this]() { return GetCarryingText().IsEmpty() ? EVisibility::Collapsed : EVisibility::HitTestInvisible; })
+						.Text(this, &SUnchangedHud::GetCarryingText)
 					]
 				]
 			]
@@ -1865,7 +1861,7 @@ TSharedRef<SWidget> SUnchangedHud::MakeTasksPage()
 			]
 			+ SVerticalBox::Slot().FillHeight(1.0f)
 			[
-				SNew(SScrollBox)
+				SAssignNew(TasksScroll, SScrollBox)
 				+ SScrollBox::Slot()
 				[
 					SAssignNew(TasksList, SVerticalBox)
@@ -1945,6 +1941,7 @@ void SUnchangedHud::RebuildTasksList()
 	{
 		const TSharedRef<SVerticalBox> Cargo = SNew(SVerticalBox);
 		int32 CargoCount = 0;
+		TSharedPtr<SWidget> MarkedRow;
 		for (const FUnchangedDelivery& D : Delivery->GetDeliveries())
 		{
 			// the box the counter handed over that the list does not have (floor 9, day 15)
@@ -1952,10 +1949,11 @@ void SUnchangedHud::RebuildTasksList()
 			{
 				continue;
 			}
-			Cargo->AddSlot().AutoHeight()
-			[
+			const bool bMarked = Controller.IsValid() && Controller->GetMarkedCargo() == D.DeliveryId;
+			const TSharedRef<SWidget> Row =
 				MakeCell(CargoCount++ > 0, D.Status == EUnchangedDeliveryStatus::Delivered,
-					FString::Printf(TEXT("%s → %s"), *D.CargoId.ToString(), *RoomOf(Delivery, D)),
+					// the box whose waybill was asked for (G at the counter) is the one pointed at
+					FString::Printf(TEXT("%s%s → %s"), bMarked ? TEXT("▶ ") : TEXT(""), *D.CargoId.ToString(), *RoomOf(Delivery, D)),
 					// the waybill's sender: a blank on a building nobody lives in, until floor 7. With no service, the
 					// photo of a box set down has not gone anywhere
 					FString::Printf(TEXT("%s · %s · 보내는 이: %s%s%s%s%s"), *D.DeliveryId.ToString(), *D.CargoDescription, D.Sender.IsEmpty() ? TEXT("(기재 없음)") : *D.Sender,
@@ -1963,13 +1961,17 @@ void SUnchangedHud::RebuildTasksList()
 						D.bToCounter ? TEXT(" · 요청 사항: 부재 시 관리실에 맡겨 주세요") : TEXT(""),
 						D.Status == EUnchangedDeliveryStatus::Delivered && bOffline && D.FloorId == FName(TEXT("F9")) ? TEXT(" · 배송 사진 전송 대기") : TEXT("")),
 					StatusText(D.Status),
-					D.Status == EUnchangedDeliveryStatus::Delivered ? EPillTone::Ok : D.Status == EUnchangedDeliveryStatus::Carrying ? EPillTone::Hold : EPillTone::Neutral)
+					D.Status == EUnchangedDeliveryStatus::Delivered ? EPillTone::Ok : D.Status == EUnchangedDeliveryStatus::Carrying ? EPillTone::Hold : EPillTone::Neutral);
+			if (bMarked)
+			{
+				MarkedRow = Row;
+			}
+			Cargo->AddSlot().AutoHeight()
+			[
+				Row
 			];
- 			const FName Id=D.DeliveryId;
- 			Cargo->AddSlot().AutoHeight().HAlign(HAlign_Right).Padding(0,0,8,8)
- 			[MakeClickable(LOCTEXT("OpenWaybill","송장 보기"),[this,Id](){if(auto* PC=Controller.Get())PC->OpenWaybill(Id);})];
-
 		}
+		TasksMarkedRow = MarkedRow;
 		if (CargoCount > 0)
 		{
 			TasksList->AddSlot().AutoHeight()
@@ -2133,6 +2135,23 @@ void SUnchangedHud::RebuildTasksList()
 				Thread
 			])
 	];
+
+	// Where the page is looked at: the box G (or the counter) asked for, else the newest message once one has come in
+	// since the page was last built. The answers to a question sit under the last message, so they come into view too
+	const int32 Messages = PC->GetMessageCount();
+	if (TasksScroll.IsValid())
+	{
+		if (TasksMarkedRow.IsValid())
+		{
+			TasksScroll->ScrollDescendantIntoView(TasksMarkedRow, false, EDescendantScrollDestination::Center);
+		}
+		else if (TasksMessagesShown >= 0 && Messages > TasksMessagesShown)
+		{
+			TasksScroll->ScrollToEnd();
+			UE_LOG(LogProjectUnchanged, Log, TEXT("HUD: the tasks page went down to the newest message (%d)"), Messages);
+		}
+	}
+	TasksMessagesShown = Messages;
 }
 
 // --- notebook ----------------------------------------------------------------
@@ -2648,7 +2667,7 @@ void SUnchangedHud::Tick(const FGeometry& AllottedGeometry, const double InCurre
 	{
 		FText Asked, AnswerA, AnswerB;
 		const bool bAsked = Delivery->GetHeadOfficeQuestion(UUnchangedDeliverySubsystem::GetPlayerId(PC), Asked, AnswerA, AnswerB);
-		const uint32 Tasks = HashCombine(GetTypeHash(GetTabletPageText().ToString()), HashCombine(GetTypeHash(bAsked ? Asked.ToString() : FString()), GetTypeHash(Delivery->IsOffline(UUnchangedDeliverySubsystem::GetPlayerId(PC)))));
+		const uint32 Tasks = HashCombine(HashCombine(GetTypeHash(GetTabletPageText().ToString()), HashCombine(GetTypeHash(bAsked ? Asked.ToString() : FString()), GetTypeHash(Delivery->IsOffline(UUnchangedDeliverySubsystem::GetPlayerId(PC))))), HashCombine(GetTypeHash(PC->GetMarkedCargo()), GetTypeHash(PC->GetMessageCount())));
 		if (Tasks != TasksSignature)
 		{
 			TasksSignature = Tasks;
@@ -4471,100 +4490,12 @@ FText SUnchangedHud::GetLocationText() const
 	return FText::FromString(FString::Printf(TEXT("FIELD OFFICE  /  %d일차  /  현재 위치 %d층"), GetDelivery() ? GetDelivery()->GetCurrentDay() : 1, PC ? PC->GetCurrentFloorNumber() : 1));
 }
 
-FText SUnchangedHud::GetObjectiveText() const
+FText SUnchangedHud::GetCarryingText() const
 {
 	const UUnchangedDeliverySubsystem* Delivery = GetDelivery();
 	const AUnchangedPlayerController* PC = Controller.Get();
-	if (!Delivery || !PC)
-	{
-		return FText::GetEmpty();
-	}
-
-	// every room at once: naming one would read as an order the rules don't have
-	const FString PlayerId = UUnchangedDeliverySubsystem::GetPlayerId(PC);
-	const FString Procedure = Delivery->GetMissingProcedure(PlayerId);
-	if (!Procedure.IsEmpty())
-	{
-		return FText::FromString(Procedure);
-	}
-
-	TArray<FString> Rooms;
-	for (const FUnchangedDelivery& D : Delivery->GetDeliveries())
-	{
-		if (D.Status == EUnchangedDeliveryStatus::Carrying && D.AssignedPlayer == PlayerId)
-		{
-			const FUnchangedDoorDefinition* Door = Delivery->FindDoor(D.DoorId);
-			Rooms.Add(Rooms.IsEmpty() ? RoomOf(Delivery, D) : D.bLabelErased ? D.LabelNote + TEXT(" 화물") : (Door ? Door->RoomLabel + TEXT("호") : FString(TEXT("?"))));
-		}
-	}
-	if (!Rooms.IsEmpty())
-	{
-		return FText::FromString(FString::Join(Rooms, TEXT(", ")) + TEXT(" 배송"));
-	}
-
-	switch (Delivery->GetBookState())
-	{
-	case EUnchangedBookState::Placed: return LOCTEXT("ObjBook", "1층 · 회수품");
-	case EUnchangedBookState::Collected: return LOCTEXT("ObjReturn", "1층 · 귀환");
-	default: break;
-	}
-
-	if (Delivery->GetStage() == EUnchangedStage::DayDone)
-	{
-		return LOCTEXT("ObjLeave", "1층 · 퇴근");
-	}
-	if (Delivery->HasPendingCargo())
-	{
-		return LOCTEXT("ObjPickup", "1층 · 화물 수령");
-	}
-	if (!Delivery->GetMissingRecords().IsEmpty())
-	{
-		return FText::Format(LOCTEXT("ObjRecords", "{0}층 · 탐사 기록 회수"), FText::FromString(Delivery->GetTodayFloorsLabel()));
-	}
-	return LOCTEXT("ObjWait", "업무 확인");
-}
-
-FText SUnchangedHud::GetNextStepText() const
-{
-	const UUnchangedDeliverySubsystem* Delivery = GetDelivery();
-	const AUnchangedPlayerController* PC = Controller.Get();
-	if (!Delivery || !PC)
-	{
-		return FText::GetEmpty();
-	}
-
-	switch (Delivery->GetBookState())
-	{
-	case EUnchangedBookState::Placed: return LOCTEXT("NextBook", "1층의 회수품을 지참하여 귀환");
-	case EUnchangedBookState::Collected: return LOCTEXT("NextExit", "출구로 나가기");
-	default: break;
-	}
-
-	if (Delivery->GetStage() == EUnchangedStage::DayDone)
-	{
-		return LOCTEXT("NextLeave", "오늘 업무 끝 · 현관으로 나가기");
-	}
-
-	TArray<FString> Parts;
-
-	const int32 Carried = Delivery->CountCarried(UUnchangedDeliverySubsystem::GetPlayerId(PC));
-	if (Carried > 0)
-	{
-		Parts.Add(FString::Printf(TEXT("화물 %d건 운반 중"), Carried));
-	}
-	else if (Delivery->HasPendingCargo())
-	{
-		Parts.Add(TEXT("관리실 카운터에서 화물 수령"));
-	}
-
-	int32 Found = 0, Total = 0;
-	Delivery->GetRecoveryProgress(Found, Total);
-	if (Total > 0)
-	{
-		Parts.Add(FString::Printf(TEXT("탐사 기록 %d/%d"), Found, Total));
-	}
-
-	return FText::FromString(FString::Join(Parts, TEXT("  ·  ")));
+	const int32 Carried = Delivery && PC ? Delivery->CountCarried(UUnchangedDeliverySubsystem::GetPlayerId(PC)) : 0;
+	return Carried > 0 ? FText::Format(LOCTEXT("Carrying", "화물 {0}건 운반 중  ·  G 키: 송장 보기 (태블릿)"), FText::AsNumber(Carried)) : FText::GetEmpty();
 }
 
 FText SUnchangedHud::GetTargetNameText() const
@@ -5877,7 +5808,7 @@ FText SUnchangedHud::GetDocumentFooterText() const
 {
 	const UUnchangedDeliverySubsystem* Delivery = GetDelivery();
 	const AUnchangedPlayerController* PC = Controller.Get();
-	if(PC && PC->IsWaybillOpen())if(const auto* W=UnchangedWaybill::Find(Delivery,PC->GetOpenWaybillId())){return FText::FromString(TEXT("상자 상태: ")+W->CargoDescription+TEXT("\nG 다음 운반 화물 · E 닫기"));}
+	if(PC && PC->IsWaybillOpen())if(const auto* W=UnchangedWaybill::Find(Delivery,PC->GetOpenWaybillId())){return FText::FromString(TEXT("상자 상태: ")+W->CargoDescription+TEXT("\nE 닫기"));}
 	if (Delivery && PC && Delivery->IsRecordCaptured(PC->GetOpenDocumentId()))
 	{
 		return LOCTEXT("DocSaved", "촬영본이 태블릿에 있습니다.");

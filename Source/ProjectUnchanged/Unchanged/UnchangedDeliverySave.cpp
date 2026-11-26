@@ -14,9 +14,9 @@ FUnchangedSaveData UUnchangedDeliverySubsystem::MakeSave(const FString& PlayerId
 	FUnchangedSaveData Data;
 	Data.Version = UnchangedSave::Version;
 	Data.Day = CurrentDay;
-	// The ending taken at the door-open button on day 15 is not the end of the run: the save stays the morning of that
-	// day, and "이어 하기" goes back to it
-	Data.bFinished = Stage == EUnchangedStage::Exited && RodeDownWith.IsEmpty();
+	// No ending is the end of the run: whichever was taken, the save stays the morning of that day (on day 15, before the
+	// last ride's choice), and "이어 하기" goes back to it to take the other. A save from an older build may still say finished
+	Data.bFinished = false;
 	Data.LastDay = Content.LastDay;
 
 	// The morning, not this moment: the cargo and the book as the day began. Whatever was done with them since is the
