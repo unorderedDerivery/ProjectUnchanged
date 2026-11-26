@@ -141,6 +141,8 @@ bool FUnchangedFullFlowTest::RunTest(const FString& Parameters)
 	{
 		return false;
 	}
+	// floors 2 to 6, as the clear bot walks them: the book comes after day 10
+	D->SetLastDay(10);
 
 	TestEqual(TEXT("starts with five flowers"), D->GetFlowers(), 5);
 	// the company's guide only; the office's notices on the walls have to be photographed
@@ -289,7 +291,9 @@ bool FUnchangedFullFlowTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("day 7 goes to floor 5"), D->GetTodayFloorNumber(), 5);
 	D->PickupCargo(P1);
 	D->ClearSillBoxes(TEXT("F5"));
-	for (const TCHAR* Door : { TEXT("F5_501"), TEXT("F5_502"), TEXT("F5_503"), TEXT("F5_505"), TEXT("F5_509") })
+	// the water shows a box on 501's sill: its cargo goes back to the counter
+	D->ReturnCargo(P1);
+	for (const TCHAR* Door : { TEXT("F5_502"), TEXT("F5_503"), TEXT("F5_505"), TEXT("F5_509") })
 	{
 		D->DeliverToDoor(P1, Door);
 	}
@@ -301,7 +305,9 @@ bool FUnchangedFullFlowTest::RunTest(const FString& Parameters)
 	// 505 and 507 have changed places today: the wall plates and the plan still say otherwise, the water does not.
 	// 507's cargo goes to the door whose plate on the wall reads 505
 	TestEqual(TEXT("the water under 505's plate shows 507 on day 8"), D->GetMirrorLabel(TEXT("F5_505")), FString(TEXT("507")));
-	for (const TCHAR* Door : { TEXT("F5_504"), TEXT("F5_506"), TEXT("F5_505"), TEXT("F5_508"), TEXT("F5_502") })
+	// and on 508's today
+	D->ReturnCargo(P1);
+	for (const TCHAR* Door : { TEXT("F5_504"), TEXT("F5_506"), TEXT("F5_505"), TEXT("F5_502") })
 	{
 		D->DeliverToDoor(P1, Door);
 	}
@@ -1422,6 +1428,7 @@ bool FUnchangedFloor5Test::RunTest(const FString& Parameters)
 	const FName Door502(TEXT("F5_502"));
 	const FName Door503(TEXT("F5_503"));
 	const FName Door501(TEXT("F5_501"));
+	const FName Door509(TEXT("F5_509"));
 	const FName BoxA(TEXT("F5_BOX_A"));
 	const FName BoxB(TEXT("F5_BOX_B"));
 
@@ -1453,6 +1460,9 @@ bool FUnchangedFloor5Test::RunTest(const FString& Parameters)
 	TestEqual(TEXT("every flower is back"), D->GetFlowers(), 5);
 	D->PickupCargo(P1);
 	D->ClearSillBoxes(F5);
+	// the water shows a box on 501's sill: its cargo goes back to the counter
+	D->ReturnCargo(P1);
+	TestFalse(TEXT("501's cargo is back at the counter"), D->IsCarryingFor(P1, Door501));
 
 	// ripples from under the door: not now
 	D->SetDoorRippling(Door502, true);
@@ -1467,8 +1477,8 @@ bool FUnchangedFloor5Test::RunTest(const FString& Parameters)
 	D->SetWaterHigh(F5, true, true);
 	TestTrue(TEXT("503's sill is under"), D->IsSillUnder(Door503));
 	TestFalse(TEXT("501's is not"), D->IsSillUnder(Door501));
-	D->DeliverToDoor(P1, Door501);
-	TestFalse(TEXT("a dry sill takes cargo at high water"), D->IsCarryingFor(P1, Door501));
+	D->DeliverToDoor(P1, Door509);
+	TestFalse(TEXT("a dry sill takes cargo at high water"), D->IsCarryingFor(P1, Door509));
 	D->DeliverToDoor(P1, Door503);
 	TestTrue(TEXT("a sill under water doesn't"), D->IsCarryingFor(P1, Door503));
 	TestEqual(TEXT("and it costs a flower too"), D->GetFlowers(), 3);
@@ -1493,10 +1503,7 @@ bool FUnchangedFloor5Test::RunTest(const FString& Parameters)
 	D->TakeFloatingBox(P1, BoxA);
 	TestEqual(TEXT("there is nothing to pull out twice"), D->GetFlowers(), 2);
 
-	for (const TCHAR* Door : { TEXT("F5_505"), TEXT("F5_509") })
-	{
-		D->DeliverToDoor(P1, Door);
-	}
+	D->DeliverToDoor(P1, TEXT("F5_505"));
 	TestTrue(TEXT("day 7 done"), D->GetStage() == EUnchangedStage::DayDone);
 	D->TryExit(P1);
 	TestTrue(TEXT("the box is back in the morning"), D->IsFloatingBoxThere(BoxA));

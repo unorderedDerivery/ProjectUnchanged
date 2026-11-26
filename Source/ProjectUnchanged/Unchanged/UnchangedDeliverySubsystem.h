@@ -280,6 +280,8 @@ public:
 	EUnchangedStage GetStage() const { return Stage; }
 	int32 GetCurrentDay() const { return CurrentDay; }
 	int32 GetLastDay() const { return Content.LastDay; }
+	/** For tests that walk a run of a set length (the ten days of floors 2 to 6) */
+	void SetLastDay(int32 Day) { Content.LastDay = Day; }
 
 	/** Floor today's cargo goes to; the lobby elevator takes the player there. On a day with two floors, the one the cargo list names first */
 	int32 GetTodayFloorNumber() const;
