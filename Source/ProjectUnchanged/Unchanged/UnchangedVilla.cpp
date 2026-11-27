@@ -3,6 +3,7 @@
 #include "UnchangedVilla.h"
 #include "Kismet/GameplayStatics.h"
 #include "Components/ExponentialHeightFogComponent.h"
+#include "NiagaraComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Sound/SoundAttenuation.h"
 #include "Sound/SoundBase.h"
@@ -201,22 +202,24 @@ namespace
 	const FVector FloorMapPlate(1300.0f, 98.0f, 0.0f);
 
 	// Floor 10 is one corridor and one elevator: the west car's doors open straight onto it, and it runs on for twenty
-	// metres, as wide as the car, to a wall just short of the building's north face. No hall, no bar, no wings, and the
-	// east car does not come this high
+	// metres, as wide as the car, then two more past the last door the plan shows, to the end wall. No hall, no bar, no
+	// wings, and the east car does not come this high
 	const int32 LineFloor = 10;
 	const FCellRect LinePlan[] =
 	{
-		{ 13, -5, 15, 15 },     // the corridor
+		{ 13, -5, 15, 17 },     // the corridor
 		{ 13, -7, 15, -5 },     // the one elevator cabin
 	};
-	// Nine doors two metres apart along it, odd numbers on the west wall and even on the east, so that no two face each other
+	// Doors two metres apart along it, odd numbers on the west wall and even on the east, so that no two face each other.
+	// The board and the plan count nine (1001~1009); a tenth hangs in the last two metres, its plate blank until day 17
 	const float LineStart = -500.0f;
 	const float LineFirstDoor = -200.0f;
 	const float LineDoorPitch = 200.0f;
-	const int32 LineDoors = 9;
+	const int32 LineDoors = 10;
+	const int32 LinePlannedDoors = 9;
 	const float LineWestWall = 1300.0f;
 	const float LineEastWall = 1500.0f;
-	const float LineEnd = 1500.0f;
+	const float LineEnd = 1700.0f;
 
 	// Floor 10's finish stops part of the way along: wallpaper, tile and ceiling as far as so many doors from the elevator,
 	// bare concrete and work lamps beyond. Overnight the bare part grows toward the elevator ("마감없는 곳이
@@ -224,8 +227,6 @@ namespace
 	const int32 LineFinishedFirstDay = 5;
 	const int32 LineFinishedSecondDay = 3;
 	const int32 LineSecondDay = 17;
-	// a work lamp hangs in every third stretch of the bare part, and the stretches between are dark
-	const int32 LineWorkLampEvery = 3;
 
 	// The plan BuildFloorShell lays out, and whether it has the two stairwells in it
 	TConstArrayView<FCellRect> ShellPlan = FloorPlan;
@@ -576,9 +577,8 @@ void AUnchangedVilla::TickNeon()
 
 void AUnchangedVilla::AddStairDoor(const FVector& Location, float Yaw, float Swing, bool bEast)
 {
-	// Review the repaired, already-generated door at the 1F lobby entrance first.
-	const bool bLobbyEntrance = LightBuildFloor == 1 && FMath::IsNearlyEqual(Location.Y, 195.0f) && FMath::IsNearlyZero(Location.Z);
-	UStaticMesh* Leaf = (bLobbyEntrance || LightBuildFloor == 2) ? LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Unchanged/Art/LobbyTripoReview/Meshes/SM_Tripo_06_DoorLeaf")) : nullptr;
+	// every stair door is the fire door modelled for the lobby: frame, leaf and closer arm
+	UStaticMesh* Leaf = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Unchanged/Art/LobbyTripoReview/Meshes/SM_Tripo_06_DoorLeaf"));
 	UStaticMesh* Arm = Leaf ? LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Unchanged/Art/LobbyTripoReview/Meshes/SM_Tripo_06_CloserArm")) : nullptr;
 	UStaticMesh* Frame = Arm ? LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Unchanged/Art/LobbyTripoReview/Meshes/SM_Tripo_06_DoorFrame")) : nullptr;
 	if (Frame)
@@ -682,7 +682,8 @@ FUnchangedFloorMap AUnchangedVilla::GetFloorMap(int32 FloorNumber)
 		{
 			Map.Corridors.Add(ToBox(Rect));
 		}
-		for (int32 Room = 1; Room <= LineDoors; ++Room)
+		// the plan shows the nine doors it was drawn with, not the tenth
+		for (int32 Room = 1; Room <= LinePlannedDoors; ++Room)
 		{
 			FUnchangedFloorMapRoom Spot;
 			Spot.Room = Room;
@@ -926,7 +927,9 @@ void AUnchangedVilla::RefreshFloorLights()
 		Lights[i]->SetVisibility(LightFloors[i] >= Lowest && LightFloors[i] <= Highest, true);
 	}
 
-	if (FloorThreeDust) FloorThreeDust->SetVisibility(Lowest <= 3 && Highest >= 3);
+	// the air belongs to the floor the feet are nearest
+	RefreshFloorAir(FMath::Clamp(1 + FMath::RoundToInt32(Feet / StoreyHeight), 1, 10));
+	PlaceFloorMotes(Pawn, FMath::Clamp(1 + FMath::RoundToInt32(Feet / StoreyHeight), 1, 10));
 
 	// Emergency signs stay lit on the occupied floor even after its corridor lamps fail.
 	// Cull only distant light spill; retain the emissive signs as stairway landmarks.
@@ -1249,6 +1252,59 @@ void AUnchangedVilla::BuildStairLevel(bool bEast, const FVector& Up, bool bBotto
 	}
 }
 
+void AUnchangedVilla::AddStairBarricade(const FVector& Mouth, const FVector& Across, const FVector& Into, float Width)
+{
+	// Where a flight stops being used: boards nailed across its foot in a hurry, none of them level and not all the same
+	// age, hazard tape wound over them in a cross with one end torn loose and hanging, and broken boards left on the
+	// first steps beyond. The gaps show the stair going on up into the dark. Nothing to duck under or climb over.
+	// Mouth is the foot of the flight on the landing's floor, Across runs from wall to wall and Into up the flight
+	const float Yaw = Across.Rotation().Yaw;
+	const float IntoYaw = Into.Rotation().Yaw;
+	const float Rise = Storey / StairSteps;
+	UMaterialInstanceDynamic* Wood = MakeTint(FLinearColor(0.13f, 0.08f, 0.045f));
+	UMaterialInstanceDynamic* WoodPale = MakeTint(FLinearColor(0.24f, 0.17f, 0.10f));
+	UMaterialInstanceDynamic* Yellow = MakeTint(FLinearColor(0.80f, 0.62f, 0.03f));
+	UMaterialInstanceDynamic* Black = MakeTint(FLinearColor(0.015f, 0.015f, 0.015f));
+	const auto At = [&](float A, float I, float Z) { return Mouth + Across * A + Into * I + FVector(0.0f, 0.0f, Z); };
+
+	// the boards, nailed to the wall on one side and the wall between the flights on the other
+	struct FBoard { float Z; float Tilt; float Shift; float Height; bool bPale; };
+	const FBoard Boards[] =
+	{
+		{ 34.0f, 6.0f, 3.0f, 15.0f, false },
+		{ 81.0f, -9.0f, -5.0f, 12.0f, true },
+		{ 122.0f, 3.0f, 2.0f, 16.0f, false },
+		{ 168.0f, -14.0f, 6.0f, 11.0f, false },
+	};
+	for (const FBoard& B : Boards)
+	{
+		AddBox(At(B.Shift, -3.0f, B.Z), FVector(Width + 16.0f, 2.5f, B.Height), B.bPale ? WoodPale : Wood, FRotator(B.Tilt, Yaw, 0.0f));
+	}
+
+	// a strip of tape in short yellow and black lengths, so it reads as hazard tape from across the landing
+	const auto Tape = [&](float A, float I, float Z, float Tilt, float Length)
+	{
+		const int32 Pieces = FMath::Max(2, FMath::RoundToInt32(Length / 12.0f));
+		const float Piece = Length / Pieces;
+		const float C = FMath::Cos(FMath::DegreesToRadians(Tilt));
+		const float S = FMath::Sin(FMath::DegreesToRadians(Tilt));
+		for (int32 k = 0; k < Pieces; ++k)
+		{
+			const float Along = (k + 0.5f - Pieces * 0.5f) * Piece;
+			AddBox(At(A + Along * C, I, Z + Along * S), FVector(Piece, 0.4f, 5.0f), k % 2 ? Black : Yellow, FRotator(Tilt, Yaw, 0.0f));
+		}
+	};
+	Tape(0.0f, -5.5f, 100.0f, 34.0f, Width * 1.2f);
+	Tape(4.0f, -6.0f, 96.0f, -29.0f, Width * 1.15f);
+	// one end torn off the wall, hanging down by the boards
+	Tape(-Width * 0.5f + 14.0f, -6.5f, 122.0f, -76.0f, 58.0f);
+
+	// broken boards on the first steps, and one fallen against them
+	AddBox(At(-22.0f, 16.0f, Rise + 1.3f), FVector(58.0f, 11.0f, 2.5f), Wood, FRotator(0.0f, Yaw + 23.0f, 0.0f));
+	AddBox(At(26.0f, 44.0f, Rise * 2.0f + 1.3f), FVector(42.0f, 9.0f, 2.5f), WoodPale, FRotator(3.0f, Yaw - 31.0f, 0.0f));
+	AddBox(At(34.0f, 46.0f, 27.0f), FVector(92.0f, 12.0f, 2.5f), Wood, FRotator(FMath::RadiansToDegrees(FMath::Atan2(Rise, StairTread)), IntoYaw, 0.0f));
+}
+
 void AUnchangedVilla::BuildStairFoyer()
 {
 	// the ground floor has no plan of its own: a small room off the lobby, then the same stairwell
@@ -1499,8 +1555,9 @@ void AUnchangedVilla::BuildFloor(int32 FloorNumber, bool bBright)
 
 	// The stairs end at floor 8: the central ones stop on floor 7 and the east ones on floor 8 (BuildMazeFloor). From floor
 	// 9 up the building is reached by the elevator only. The corridors there look like any other, with a stair door and
-	// its exit sign in the usual places: the doors are locked and stay locked (RefreshStairDoors), and nothing is built
-	// behind them but a wall, a wall's thickness back, so that no gap round the leaf shows the outside
+	// its exit sign in the usual places: the doors are locked and stay locked (RefreshStairDoors), and behind them is a
+	// wall, a wall's thickness back, so that no gap round the leaf shows the outside. Floor 8's east flight up is taped
+	// off; past the tape it climbs to a landing behind floor 9's walled-up east door
 	UMaterialInterface* PreviousFloorWall = WallMaterial;
 	UMaterialInterface* PreviousFloorFinish = FloorMaterial;
 	if (FloorNumber == 2)
@@ -1521,6 +1578,11 @@ void AUnchangedVilla::BuildFloor(int32 FloorNumber, bool bBright)
 	{
 		AddBox(FVector((Stairwell.X0 + Stairwell.X1) * Cell * 0.5f, Stairwell.Y0 * Cell + WallThickness, 105.0f) + Landing, FVector(130.0f, WallThickness, 210.0f), WallMaterial);
 		AddBox(FVector(EastStairwell.X0 * Cell + WallThickness, (EastStairwell.Y0 + EastStairwell.Y1) * Cell * 0.5f, 105.0f) + Landing, FVector(WallThickness, 130.0f, 210.0f), WallMaterial);
+		if (FloorNumber == 9)
+		{
+			// where floor 8's east stairs come up: a landing behind the walled-up door, and no flight on from it
+			BuildStairLevel(true, Landing, false, true);
+		}
 	}
 	else
 	{
@@ -1655,7 +1717,8 @@ void AUnchangedVilla::BuildLineFloor(int32 FloorNumber)
 		LinePartStretch.Add(FMath::Clamp(FMath::FloorToInt32((Along - FirstStretch) / LineDoorPitch), 0, LineDoors - 1));
 		LinePartIsFloor.Add(Part->GetMaterial(0) == FloorMaterial);
 	}
-	LineRaw = MakeTint(FLinearColor(0.30f, 0.30f, 0.29f));
+	// bare concrete, dark and dull: it gives back almost nothing of the light that reaches it
+	LineRaw = MakeTint(FLinearColor(0.085f, 0.083f, 0.08f));
 	LineFinished = -1;
 
 	const float Middle = (LineWestWall + LineEastWall) * 0.5f;
@@ -1668,16 +1731,17 @@ void AUnchangedVilla::BuildLineFloor(int32 FloorNumber)
 	AddLight(FVector(Middle, LineEnd - 60.0f, 200.0f) + Up, 1.5f, FLinearColor(0.15f, 1.0f, 0.35f), 380.0f);
 	AddNeon(TEXT("SM_FloorSign10"), FVector(LineWestWall + 1.0f, LineStart + 35.0f, 160.0f) + Up, 0.0f, FLinearColor(0.2f, 0.85f, 1.0f), 2.0f, 0.0f);
 
-	// The brightest floor in the building, and the evenest: one panel in front of the car and one over every door, all the
-	// same cold white. They are kept one by one (LineLamps, in door order) for whatever the floor's rules come to do with them
+	// The brightest floor in the building, and the evenest: one panel in front of the car and one over each of the nine
+	// doors, all the same cold white. The tenth door has none; the green light on the end wall is all it gets. They are kept one by one (LineLamps, in door order) for whatever the floor's rules come to do with them
 	const FLinearColor Cold(0.92f, 0.97f, 1.0f);
 	AddLight(FVector(Middle, LineStart + 100.0f, 215.0f) + Up, 2.4f, Cold, 420.0f);
 	LineLamps.Reset();
-	for (int32 i = 0; i < LineDoors; ++i)
+	for (int32 i = 0; i < LinePlannedDoors; ++i)
 	{
 		LineLamps.Add(Lights.Num());
 		AddLight(FVector(Middle, LineFirstDoor + LineDoorPitch * i, 215.0f) + Up, 2.4f, Cold, 420.0f);
 	}
+	BuildFloorTenLook(Up);
 	LightBuildFloor = 1;
 	RefreshLineFinish(0);
 
@@ -1695,6 +1759,42 @@ void AUnchangedVilla::BuildLineFloor(int32 FloorNumber)
 	{
 		Map->BoardId = FName(*FString::Printf(TEXT("F%d_MAP"), FloorNumber));
 	}
+	// the company's sheet, a step on toward 1002
+	if (AUnchangedNoticeBoard* Paper = SpawnPart<AUnchangedNoticeBoard>(FVector(LineEastWall - 2.0f, LineStart + 345.0f, 0.0f) + Up, 180.0f))
+	{
+		Paper->BoardId = FName(*FString::Printf(TEXT("F%d_PAPER"), FloorNumber));
+	}
+	// 13조's sheets beside the doors they are about; the first, and day 17's letter, across from the board
+	{
+		const float WestNote = LineWestWall + 2.0f, EastNote = LineEastWall - 2.0f;
+		const auto DoorY = [](int32 Door) { return LineFirstDoor + LineDoorPitch * (Door - 1); };
+		// day 17 adds: the checklist by the elevator, 13조's word about the company's sheet across from it, a report
+		// numbered after 13조's beside 1003, and at 1001 a line that is only there once 10-1 has been taken off the wall
+		const struct { const TCHAR* Id; FVector Location; float Yaw; const TCHAR* AfterTaken; } LineNotes[] =
+		{
+			{ TEXT("EV-10-N0"), FVector(WestNote, LineStart + 100.0f, 0.0f), 0.0f, nullptr },
+			{ TEXT("EV-10-L1"), FVector(WestNote, LineStart + 170.0f, 0.0f), 0.0f, nullptr },
+			{ TEXT("EV-10-K1"), FVector(WestNote, LineStart + 222.0f, 0.0f), 0.0f, nullptr },
+			{ TEXT("EV-10-L3"), FVector(EastNote, LineStart + 420.0f, 0.0f), 180.0f, nullptr },
+			{ TEXT("EV-10-N1"), FVector(WestNote, DoorY(1) + 75.0f, 0.0f), 0.0f, nullptr },
+			{ TEXT("EV-10-R1"), FVector(WestNote, DoorY(1) + 75.0f, 0.0f), 0.0f, TEXT("EV-10-N1") },
+			{ TEXT("EV-10-N2"), FVector(WestNote, DoorY(3) + 75.0f, 0.0f), 0.0f, nullptr },
+			{ TEXT("EV-10-M1"), FVector(WestNote, DoorY(3) - 75.0f, 0.0f), 0.0f, nullptr },
+			{ TEXT("EV-10-N3"), FVector(WestNote, DoorY(5) + 75.0f, 0.0f), 0.0f, nullptr },
+			{ TEXT("EV-10-N5"), FVector(EastNote, DoorY(6) + 75.0f, 0.0f), 180.0f, nullptr },
+			{ TEXT("EV-10-N4"), FVector(EastNote, DoorY(8) + 75.0f, 0.0f), 180.0f, nullptr },
+			{ TEXT("EV-10-L2"), FVector(EastNote, DoorY(10) - 75.0f, 0.0f), 180.0f, nullptr },
+			{ TEXT("EV-10-C1"), FVector(EastNote, DoorY(10) + 72.0f, 0.0f), 180.0f, nullptr },
+		};
+		for (const auto& Spot : LineNotes)
+		{
+			if (AUnchangedExplorerNote* Note = SpawnPart<AUnchangedExplorerNote>(Spot.Location + Up, Spot.Yaw, Spot.Id))
+			{
+				Note->AfterTaken = Spot.AfterTaken ? FName(Spot.AfterTaken) : NAME_None;
+				Note->SetEvidenceId(Spot.Id);
+			}
+		}
+	}
 
 	for (int32 i = 0; i < LineDoors; ++i)
 	{
@@ -1704,7 +1804,8 @@ void AUnchangedVilla::BuildLineFloor(int32 FloorNumber)
 		if (AUnchangedDeliveryDoor* Door = SpawnPart<AUnchangedDeliveryDoor>(Spot + Up, bWest ? 0.0f : 180.0f, RoomLabel))
 		{
 			Door->DoorId = FName(*FString::Printf(TEXT("F%d_%s"), FloorNumber, *RoomLabel));
-			Door->SetLabel(RoomLabel);
+			// the tenth door is hung with a blank plate; its number goes up on the day the content says (PlateFromDay)
+			Door->SetLabel(i < LinePlannedDoors ? RoomLabel : FString());
 		}
 	}
 
@@ -1733,9 +1834,9 @@ void AUnchangedVilla::RefreshLineFinish(int32 Day)
 		}
 	}
 
-	// the finished part keeps its panels; the bare part has a harsh work lamp now and then and nothing between
+	// the finished part keeps its panels, each a little off the next; over the bare part the panels were never fitted.
+	// One work lamp stands on the floor a stretch past where the finish stops (PlaceLineWorkLamp)
 	const FLinearColor Cold(0.92f, 0.97f, 1.0f);
-	const FLinearColor Work(1.0f, 0.93f, 0.78f);
 	for (int32 i = 0; i < LineLamps.Num(); ++i)
 	{
 		const int32 Lamp = LineLamps[i];
@@ -1744,12 +1845,12 @@ void AUnchangedVilla::RefreshLineFinish(int32 Day)
 			continue;
 		}
 		const bool bDone = i < Finished;
-		const bool bWorkLamp = !bDone && (i - Finished) % LineWorkLampEvery == 1;
-		LightIntensities[Lamp] = bDone ? 2.4f : bWorkLamp ? 3.2f : 0.0f;
-		Lights[Lamp]->SetLightColor(bDone ? Cold : Work);
-		Lights[Lamp]->SetAttenuationRadius(bDone ? 420.0f : 380.0f);
+		LightIntensities[Lamp] = bDone ? 2.6f * LineLampShareOf(i) : 0.0f;
+		Lights[Lamp]->SetLightColor(Cold);
+		Lights[Lamp]->SetAttenuationRadius(380.0f);
 		Lights[Lamp]->SetIntensity(LightIntensities[Lamp] * LightScale);
 	}
+	PlaceLineWorkLamp(Finished + 1);
 	UE_LOG(LogProjectUnchanged, Log, TEXT("Floor 10: finished as far as door %d of %d"), Finished, LineDoors);
 }
 
@@ -1956,7 +2057,14 @@ void AUnchangedVilla::BuildMazeFloor(int32 FloorNumber)
 	{
 		// the stairs from the lobby come out here, into what is left of the stair lobby
 		AddDoorway(Stairwell.X0, Stairwell.X1, Stairwell.Y0, Storey, Up);
-		BuildStairLevel(false, Up, false, true);
+		// the flight on up is boarded off where it starts, like the east one on floor 8; past the boards it climbs to a
+		// landing behind floor 8's bricked-up door
+		BuildStairLevel(false, Up, false, false);
+		{
+			const float FlightMax = (Stairwell.X0 + Stairwell.X1) * Cell * 0.5f - StairSpine * 0.5f;
+			AddStairBarricade(FVector(FlightMax - StairFlightWidth * 0.5f, Stairwell.Y0 * Cell + StairLanding, 0.0f) + Up,
+				FVector(1.0f, 0.0f, 0.0f), FVector(0.0f, 1.0f, 0.0f), StairFlightWidth);
+		}
 		AddStairDoor(StairDoorSpot(false, 55.0f) + Up, 90.0f, 90.0f);
 		AddStairFloorSign(false, FloorNumber, Up);
 		AddStairLights(Up);
@@ -1966,12 +2074,22 @@ void AUnchangedVilla::BuildMazeFloor(int32 FloorNumber)
 	}
 	else
 	{
-		// floor 8's door to those stairs was bricked up: the stairs never reached it
+		// floor 8's door to those stairs was bricked up: they reach a landing behind it and are taped off below
 		AddBox(StairDoorSpot(false, 0.0f, 2.0f, 105.0f) + Up, FVector(110.0f, 4.0f, 210.0f), MakeTint(FLinearColor(0.20f, 0.08f, 0.05f)));
+		// behind it, the landing floor 7's taped-off flight comes up to, and no flight on from it
+		BuildStairLevel(false, Up, false, true);
 	}
 
 	AddDoorway(EastStairwell.Y0, EastStairwell.Y1, EastStairwell.X0, Storey, Up, false);
-	BuildStairLevel(true, Up, false, !bLower);
+	// The east stairs go on past floor 8 as a building's would, to a landing on floor 9 whose door is walled up. On floor 8
+	// the flight up is boarded off where it starts (AddStairBarricade)
+	BuildStairLevel(true, Up, false, false);
+	if (!bLower)
+	{
+		const float FlightMax = (EastStairwell.Y0 + EastStairwell.Y1) * Cell * 0.5f - StairSpine * 0.5f;
+		AddStairBarricade(FVector(EastStairwell.X0 * Cell + StairLanding, FlightMax - StairFlightWidth * 0.5f, 0.0f) + Up,
+			FVector(0.0f, 1.0f, 0.0f), FVector(1.0f, 0.0f, 0.0f), StairFlightWidth);
+	}
 	AddStairDoor(StairDoorSpot(true, 55.0f) + Up, 180.0f, -90.0f, true);
 	AddStairFloorSign(true, FloorNumber, Up);
 	if (bLower)
@@ -3955,7 +4073,12 @@ void AUnchangedVilla::Build()
 	Lights.Reset();
 	LightIntensities.Reset();
 	FloorThreeTubeMaterials.Reset();
-	FloorThreeDust = nullptr;
+	FloorAir = nullptr;
+	FloorAirFloor = -1;
+	FloorLens = nullptr;
+	FloorMotes.Reset();
+	LineWorkLamp = nullptr;
+	LineWorkLampStand.Reset();
 	LightFloors.Reset();
 	LightLampFactors.Reset();
 	FloorLamps.Reset();

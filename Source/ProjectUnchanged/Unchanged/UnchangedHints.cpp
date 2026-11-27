@@ -376,6 +376,44 @@ namespace UnchangedHints
 			TEXT("받은 상자 수와 목록의 수."),
 			TEXT("목록에 없는 상자도 송장에 적힌 집에 둔다. 든 채로 층을 떠나지 않는다."),
 			{ UnchangedRuleId::UnlistedToo }, {}, 15);
+
+		// floor 10: 13조's report sheets, each read its own way; their faces say the opposite. Day 17's sheets about the
+		// company's order and the report that is not 13조's. The floor's rules are not judged yet, so these name records only
+		Add(TEXT("H10_SHADOW"), 10, TEXT("그림자가 둘인 문"),
+			TEXT("1001호 옆 13조 보고(10-1)."),
+			TEXT("종이 한가운데의 접힌 자국. 접힌 한쪽만 읽는다."),
+			TEXT("벽에 그림자가 둘이면 그 문에는 바로 두지 않는다. 다른 집을 먼저 다녀온 뒤에 둔다."),
+			{}, { FName(TEXT("EV-10-N1")) });
+		Add(TEXT("H10_INSIDE"), 10, TEXT("문 안에서 걷는 소리"),
+			TEXT("1003호 옆 13조 보고(10-2)."),
+			TEXT("줄마다 마지막 글자."),
+			TEXT("문 안에서 걷는 소리가 나면 화물을 두고 바로 물러난다. 서서 기다리지 않는다."),
+			{}, { FName(TEXT("EV-10-N2")) });
+		Add(TEXT("H10_HAND"), 10, TEXT("받는 곳이 손으로 고쳐진 송장"),
+			TEXT("1005호 옆 13조 보고(10-3)."),
+			TEXT("같은 낱말이 두 번 붙어 적힌 곳. 마지막 줄. 아래 다른 글씨의 줄이 그어졌는지."),
+			TEXT("받는 곳이 손으로 고쳐져 있으면 인쇄된 호수에 둔다."),
+			{}, { FName(TEXT("EV-10-N3")) });
+		Add(TEXT("H10_NOLABEL"), 10, TEXT("송장이 없는 화물"),
+			TEXT("1008호 옆 13조 보고(10-4)."),
+			TEXT("표시하겠다던 칸이 차 있는지. 아래 귀퉁이 다른 글씨의 첫소리."),
+			TEXT("송장이 없는 화물은 두지 않는다. 관리실에 맡긴다."),
+			{}, { FName(TEXT("EV-10-N4")) });
+		Add(TEXT("H10_QUIET"), 10, TEXT("걸음 소리가 나지 않는 문"),
+			TEXT("1006호 옆 13조 보고(10-5)."),
+			TEXT("집마다 문 앞에서 들은 것. 한 집에만 빠진 소리."),
+			TEXT("문 앞에서 내 걸음 소리가 나지 않으면 그 문에는 두지 않는다."),
+			{}, { FName(TEXT("EV-10-N5")) });
+		Add(TEXT("H10_NOTMINE"), 10, TEXT("13조 다음 번호의 보고 (17일차)"),
+			TEXT("1003호 옆 보고(10-6), 회사 종이 10번."),
+			TEXT("이 보고를 쓸 수 있었던 사람. 꽃이 몇 송이인지 아는 사람은 누구인가."),
+			TEXT("10-6은 따르지 않는다. 그림자가 둘인 문은 다른 집을 다녀온 뒤에 둔다."),
+			{}, { FName(TEXT("EV-10-M1")) }, 17);
+		Add(TEXT("H10_ORDER"), 10, TEXT("회사 종이의 확인 순서 (17일차)"),
+			TEXT("엘리베이터 앞 회사 종이 맨 아래, 게시판 2번, 그 옆 13조 쪽지."),
+			TEXT("순서의 마지막 호수가 이 층에 있다고 적힌 호수인지."),
+			TEXT("순서는 1008호까지만 따른다. 열째 문(1010)에는 아무것도 두지 않는다. 내 조의 상자도 들고 있는다."),
+			{}, { FName(TEXT("EV-10-03")), FName(TEXT("EV-10-L3")) }, 17);
 		Add(TEXT("H78_NAILED"), 7, TEXT("종이를 찍었는데 다친다"),
 			TEXT("공통 게시문 4번, 13조가 남긴 둘째 장(07-10)."),
 			TEXT("찍은 종이가 무엇으로 벽에 붙어 있었는지. 둘째 장의 셋째 낱말마다."),
@@ -473,6 +511,10 @@ namespace UnchangedHints
 		}
 		// H7_BOARDS and H78_FAKES are met by reading their records
 		for (const TCHAR* Id : { TEXT("H9_KNOCK"), TEXT("H9_PHOTO"), TEXT("H9_OTHERS"), TEXT("H9_WAYBILL"), TEXT("H9_STACK"), TEXT("H9_PEEK"), TEXT("H9_CAMWALK"), TEXT("H9_UNLISTED") })
+		{
+			Met(Id, { TEXT("entered") });
+		}
+		for (const TCHAR* Id : { TEXT("H10_SHADOW"), TEXT("H10_INSIDE"), TEXT("H10_HAND"), TEXT("H10_NOLABEL"), TEXT("H10_QUIET"), TEXT("H10_NOTMINE"), TEXT("H10_ORDER") })
 		{
 			Met(Id, { TEXT("entered") });
 		}

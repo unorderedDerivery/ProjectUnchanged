@@ -987,7 +987,8 @@ void AUnchangedExplorerNote::EndPlay(const EEndPlayReason::Type EndPlayReason)
 bool AUnchangedExplorerNote::IsInteractable() const
 {
 	const UUnchangedDeliverySubsystem* Delivery = GetDelivery();
-	return Delivery && Delivery->IsRecordAvailable(EvidenceId) && !Delivery->IsRecordTakenAway(EvidenceId);
+	return Delivery && Delivery->IsRecordAvailable(EvidenceId) && !Delivery->IsRecordTakenAway(EvidenceId)
+		&& (AfterTaken.IsNone() || Delivery->IsRecordTakenAway(AfterTaken));
 }
 
 void AUnchangedExplorerNote::RefreshVisibility()

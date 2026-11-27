@@ -331,7 +331,8 @@ void SUnchangedHud::Construct(const FArguments& InArgs)
 			]
 		]
 
-		// crosshair: stays on the centre whether or not something is being looked at
+		// crosshair: stays on the centre whether or not something is being looked at. Not in a bot's run, whose stills and
+		// clips are for looking at the floor, not for aiming
 		+ SOverlay::Slot()
 		.HAlign(HAlign_Center)
 		.VAlign(VAlign_Center)
@@ -339,7 +340,11 @@ void SUnchangedHud::Construct(const FArguments& InArgs)
 			SNew(SBox)
 			.WidthOverride(6.0f)
 			.HeightOverride(6.0f)
-			.Visibility(this, &SUnchangedHud::GetPlayVisibility)
+			.Visibility_Lambda([this]()
+			{
+				static const bool bBot = FCString::Strifind(FCommandLine::Get(), TEXT("UnchangedAutoPlay=")) != nullptr;
+				return bBot ? EVisibility::Collapsed : GetPlayVisibility();
+			})
 			[
 				SNew(SImage).Image(Box(FLinearColor(1.0f, 1.0f, 1.0f, 0.75f), 3.0f))
 			]
@@ -1044,6 +1049,9 @@ void SUnchangedHud::Construct(const FArguments& InArgs)
 						const UUnchangedDeliverySubsystem* Delivery = GetDelivery();
 						return Delivery && Delivery->HasLeftTogether()
 							? FText::Format(LOCTEXT("EpilogueTogether", "회사 기록: 탐사 {0}조  ·  회수 완료  ·  귀환 대원 2\n배정 화물 없음"), FText::AsNumber(UnchangedTeams::PlayerTeam))
+							// one who got to floor 10 is told one more thing about the sheet by its board, and only that
+							: Delivery && Delivery->GetCurrentDay() >= 17
+							? FText::Format(LOCTEXT("EpilogueFiledTen", "회사 기록: 탐사 {0}조  ·  귀환 처리함\n배정 화물 1건  ·  보내는 이: 탐사 {0}조\n10층 배포본: 발송 내역 없음\n\n\n그 뒤로 그 빌라에 들어가서 나온 사람은 없다."), FText::AsNumber(UnchangedTeams::PlayerTeam))
 							: FText::Format(LOCTEXT("EpilogueFiled", "회사 기록: 탐사 {0}조  ·  귀환 처리함\n배정 화물 1건  ·  보내는 이: 탐사 {0}조\n\n\n그 뒤로 그 빌라에 들어가서 나온 사람은 없다."), FText::AsNumber(UnchangedTeams::PlayerTeam));
 					})
 				]

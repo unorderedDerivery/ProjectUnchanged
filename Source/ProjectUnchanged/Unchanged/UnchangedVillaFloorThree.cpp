@@ -97,9 +97,12 @@ void AUnchangedVilla::BuildFloorThreeFinish(const FVector& Up)
  S.bOverride_FilmGrainIntensity=true;S.FilmGrainIntensity=.2f;
  S.bOverride_FilmGrainIntensityShadows=true;S.FilmGrainIntensityShadows=1.2f;
  S.bOverride_SceneFringeIntensity=true;S.SceneFringeIntensity=0;
- S.bOverride_BloomIntensity=true;S.BloomIntensity=.35f;
+ S.bOverride_BloomIntensity=true;S.BloomIntensity=.4f;
  S.bOverride_BloomThreshold=true;S.BloomThreshold=.9f;
- S.bOverride_VignetteIntensity=true;S.VignetteIntensity=.28f;
+ S.bOverride_BloomSizeScale=true;S.BloomSizeScale=3.f;
+ S.bOverride_LensFlareIntensity=true;S.LensFlareIntensity=.08f;
+ S.bOverride_SceneFringeIntensity=true;S.SceneFringeIntensity=.35f;
+ S.bOverride_VignetteIntensity=true;S.VignetteIntensity=.45f;
  S.bOverride_ColorSaturation=true;S.ColorSaturation=FVector4(.74f,.74f,.74f,1);
  S.bOverride_ColorContrast=true;S.ColorContrast=FVector4(.97f,.97f,.97f,1);
  S.bOverride_ColorGainShadows=true;S.ColorGainShadows=FVector4(.965f,1,.975f,1);
@@ -110,17 +113,5 @@ void AUnchangedVilla::BuildFloorThreeFinish(const FVector& Up)
  S.bOverride_IndirectLightingIntensity=true;S.IndirectLightingIntensity=.35f;
  Look->RegisterComponent();
 
- // dust hanging in the air: volumetric haze that only the working tubes light, shown only while the worker is on
- // this floor (a height fog is world-wide; RefreshFloorLights switches it)
- FloorThreeDust=MakeComponent<UExponentialHeightFogComponent>();FloorThreeDust->SetupAttachment(RootComponent);
- FloorThreeDust->SetRelativeLocation(Up);
- FloorThreeDust->SetFogDensity(.8f);FloorThreeDust->SetFogHeightFalloff(.6f);
- FloorThreeDust->SetFogInscatteringColor(FLinearColor(.006f,.0055f,.0045f));
- FloorThreeDust->SetVolumetricFog(true);
- FloorThreeDust->SetVolumetricFogScatteringDistribution(.55f);
- FloorThreeDust->SetVolumetricFogAlbedo(FColor(205,192,165));
- FloorThreeDust->SetVolumetricFogExtinctionScale(1.4f);
- FloorThreeDust->SetVolumetricFogDistance(3500);
- FloorThreeDust->SetVisibility(false);
- FloorThreeDust->RegisterComponent();
+ // the dust hanging in the air is the floor's air (RefreshFloorAir)
 }

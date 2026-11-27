@@ -119,6 +119,9 @@ protected:
 	void BuildFloor2LookQa();
 	void BuildFloor1LookQa();
 	void BuildFloors4To9LookQa();
+	void BuildBuiltLookQa();
+	void BuildDustQa();
+	void BuildStairDoorQa();
 	void BuildFloor3LookQa();
 
 	/** Floors 7 and 8 as they stand: the yard, the alleys, the stairs between the two, the footsteps and their prints, the bridge */

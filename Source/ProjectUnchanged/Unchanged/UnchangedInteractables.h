@@ -312,6 +312,10 @@ public:
 	/** Use this over setting the id directly: a note spawned mid-play has already run BeginPlay without one */
 	void SetEvidenceId(FName Id);
 
+	/** A sheet that goes up where another was: it is not there until that one has been taken off the wall */
+	UPROPERTY(EditAnywhere, Category="Unchanged")
+	FName AfterTaken;
+
 	virtual FText GetPrompt(const APlayerController* PC) const override;
 	virtual void Interact(EUnchangedInput Input, APlayerController* PC) override;
 	virtual bool IsInteractable() const override;

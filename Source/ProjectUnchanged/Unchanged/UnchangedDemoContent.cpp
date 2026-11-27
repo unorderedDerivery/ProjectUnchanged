@@ -404,6 +404,8 @@ namespace UnchangedDemoContent
 		Content.Doors.Add(Door(TEXT("F10_1007"), TEXT("F10"), TEXT("1007"), TEXT("문 아래 틈으로 콘크리트 가루가 밀려 나와 있다.")));
 		Content.Doors.Add(Door(TEXT("F10_1008"), TEXT("F10"), TEXT("1008"), TEXT("문만 새것이다. 문틀 둘레의 벽은 맨 콘크리트다.")));
 		Content.Doors.Add(Door(TEXT("F10_1009"), TEXT("F10"), TEXT("1009"), TEXT("호수판의 나사가 아직 반쯤만 조여져 있다.")));
+		// the tenth door past 1009, which the board and the plan do not count: its plate is blank until the last day
+		Content.Doors.Add_GetRef(Door(TEXT("F10_1010"), TEXT("F10"), TEXT("1010"), TEXT("문만 새것이다. 문틀 둘레의 벽은 맨 콘크리트다."))).PlateFromDay = 17;
 		{
 			FUnchangedDoorDefinition& Copy = Content.Doors.Add_GetRef(Door(TEXT("F6_X"), TEXT("F6"), TEXT("605"), TEXT("문패가 문 옆 벽에 붙어 있다.")));
 			Copy.bOffPlan = true;
@@ -648,6 +650,10 @@ namespace UnchangedDemoContent
 		Content.BoardPostings.Add(Posting(TEXT("F9_MAP"), 1, TEXT("EV-9-MAP"), false));
 		Content.BoardPostings.Add(Posting(TEXT("F10_BOARD"), 16, TEXT("EV-10-01")));
 		Content.BoardPostings.Add(Posting(TEXT("F10_MAP"), 1, TEXT("EV-10-MAP"), false));
+		// the company's sheet beside the board: torn under its ninth line on day 16, whole on day 17 with the five lines the
+		// player worked out that day already printed
+		Content.BoardPostings.Add(Posting(TEXT("F10_PAPER"), 16, TEXT("EV-10-02"), false));
+		Content.BoardPostings.Add(Posting(TEXT("F10_PAPER"), 17, TEXT("EV-10-03"), false));
 		// the office's notice for the stairs, on the lobby board the day the elevator stops
 		Content.BoardPostings.Add(Posting(TEXT("F1_BOARD"), 5, TEXT("EV-L-03")));
 
@@ -696,6 +702,15 @@ namespace UnchangedDemoContent
 			Hidden(TEXT("L7"), 7, TEXT("EV-7-N8"), TEXT("지"), TEXT("쥐"));
 			Hidden(TEXT("L8"), 8, TEXT("EV-8-N8"), TEXT("우"), TEXT("으"));
 			Hidden(TEXT("L9"), 9, TEXT("EV-9-N2"), TEXT("고"), TEXT("거"));
+			Hidden(TEXT("L10"), 10, TEXT("EV-10-N0"), TEXT("가"), TEXT("거"));
+			// floor 10: 13조's report sheets, each read its own way, and day 17's letters
+			Hidden(TEXT("H10_FOLD"), 10, TEXT("EV-10-N1"), TEXT("벽에그림자가둘이면그문은나중에둔다다른집부터"));
+			Hidden(TEXT("H10_TAIL"), 10, TEXT("EV-10-N2"), TEXT("소리나면두고가"));
+			Hidden(TEXT("H10_TWICE"), 10, TEXT("EV-10-N3"), TEXT("손글씨말고인쇄된호수"));
+			Hidden(TEXT("H10_INITIAL"), 10, TEXT("EV-10-N4"), TEXT("송장없는건두지마라관리실로"));
+			Hidden(TEXT("H10_THIRD"), 10, TEXT("EV-10-L1"), TEXT("이번엔미리안쪽으로다녀라"));
+			Hidden(TEXT("H10_FIRST"), 10, TEXT("EV-10-L1"), TEXT("이미안다"));
+			Hidden(TEXT("H10_LEFT"), 10, TEXT("EV-10-L2"), TEXT("장부의두줄가운데가진것이적힌줄이네줄이다빈줄은두고가라"));
 			// floor 8: 11조's letter, read in the green lamp's light
 			Hidden(TEXT("H8_GREEN"), 8, TEXT("EV-8-N7G"), TEXT("여덟층넷째는참"));
 			// floor 7's chalk letters are on the walls, not in a record: the floor's board stands for "has walked floor 7".

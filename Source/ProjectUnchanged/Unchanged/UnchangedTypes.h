@@ -324,6 +324,10 @@ struct FUnchangedDoorDefinition
 	UPROPERTY(EditAnywhere, BlueprintReadOnly)
 	int32 BlankPlateFromDay = 0;
 
+	/** First day this door has a number on its plate at all; before it the plate is blank. 0 = always has one */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly)
+	int32 PlateFromDay = 0;
+
 	/** The one day a box nobody delivered already sits on this door's sill when the floor is entered; 0 = never */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly)
 	int32 SillBoxOnDay = 0;

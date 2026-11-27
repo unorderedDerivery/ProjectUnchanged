@@ -31,6 +31,14 @@ public class ProjectUnchanged : ModuleRules
 		// a flooded floor's water is a fine net of vertices built when the floor is, so the material can move the surface itself
 		PrivateDependencyModuleNames.Add("ProceduralMeshComponent");
 
+		// dust in the air on the dusty floors is a Niagara system; the editor builds that asset from an engine template
+		// (UnchangedEditorTools, called from Tools/fx/make_floor_dust.py)
+		PrivateDependencyModuleNames.Add("Niagara");
+		if (Target.bBuildEditor)
+		{
+			PrivateDependencyModuleNames.AddRange(new string[] { "NiagaraEditor", "UnrealEd" });
+		}
+
 		PublicIncludePaths.AddRange(new string[] {
 			"ProjectUnchanged",
 			"ProjectUnchanged/Unchanged"

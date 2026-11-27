@@ -1711,6 +1711,125 @@ void UUnchangedAutoPlay::BuildFloor1LookQa()
 	At(TEXT("f1_26_day5_board"), 300.0f, 330.0f, 300.0f, 498.0f, 160.0f);
 }
 
+void UUnchangedAutoPlay::BuildBuiltLookQa()
+{
+	// The top of the stairs and floor 10 as built: the taped-off flight up from floor 7's central landing and from floor
+	// 8's east landing, then floor 10's corridor on day 16 and day 17 from the car, at the tenth door and at the end wall.
+	// Needs -UnchangedLastDay=17. Stills in Saved/Shots/built_*.png
+	const float Floor10 = AUnchangedVilla::DeckZ(10);
+	const auto At = [this](const FString& Name, float Deck, float X, float Y, float LookX, float LookY, float LookZ)
+	{
+		StandOn(X, Y, Deck);
+		Look(LookX, LookY, Deck + LookZ);
+		Wait(2.0f);
+		ShotStep(Name, 1, NAME_None, 1.2f);
+	};
+	const auto Day = [this](int32 N)
+	{
+		Console(*FString::Printf(TEXT("Unchanged.Day %d"), N));
+		Wait(5.0f);
+	};
+
+	Wait(1.6f);
+	CloseTablet(0.5f);
+
+	// the air of each floor on one of its days: dust on 3 and 4, mist on the water of 5 and 6
+	Day(3);
+	At(TEXT("built_air_f3"), Floor3, 1500.0f, -60.0f, 3200.0f, -60.0f, 150.0f);
+	Day(5);
+	At(TEXT("built_air_f4"), Floor4, 1500.0f, -60.0f, 3200.0f, -60.0f, 150.0f);
+	Day(7);
+	At(TEXT("built_air_f5"), Floor5, 1500.0f, -60.0f, 3200.0f, -60.0f, 60.0f);
+	Day(9);
+	At(TEXT("built_air_f6"), Floor6, 1500.0f, -60.0f, 3200.0f, -60.0f, 60.0f);
+
+	Day(12);
+	At(TEXT("built_f7_central_barricade"),Floor7, 1622.0f, 470.0f, 1622.0f, 1150.0f, 150.0f);
+	At(TEXT("built_f7_central_barricade_side"), Floor7, 1850.0f, 470.0f, 1622.0f, 760.0f, 90.0f);
+	At(TEXT("built_f7_central_barricade_near"), Floor7, 1640.0f, 650.0f, 1622.0f, 900.0f, 60.0f);
+	At(TEXT("built_f8_east_barricade"), Floor8, 3290.0f, -77.0f, 3900.0f, -77.0f, 150.0f);
+	At(TEXT("built_f8_east_barricade_side"), Floor8, 3290.0f, 150.0f, 3540.0f, -77.0f, 90.0f);
+
+	for (const int32 N : { 16, 17 })
+	{
+		Day(N);
+		const FString D = FString::Printf(TEXT("built_f10_d%d"), N);
+		At(D + TEXT("_corridor"), Floor10, 1400.0f, -420.0f, 1400.0f, 1700.0f, 150.0f);
+		At(D + TEXT("_board"), Floor10, 1360.0f, -330.0f, 1498.0f, -330.0f, 150.0f);
+		At(D + TEXT("_middle"), Floor10, 1400.0f, 250.0f, 1400.0f, 1700.0f, 140.0f);
+		At(D + TEXT("_tenth_door"), Floor10, 1360.0f, 1250.0f, 1495.0f, 1600.0f, 150.0f);
+		At(D + TEXT("_end"), Floor10, 1400.0f, 1050.0f, 1400.0f, 1700.0f, 120.0f);
+		At(D + TEXT("_back"), Floor10, 1400.0f, 1600.0f, 1400.0f, -700.0f, 150.0f);
+	}
+}
+
+void UUnchangedAutoPlay::BuildDustQa()
+{
+	// A walk for comparing the dust in the air (-UnchangedDustLook=1..6), on floor 3, the floor whose finish is done:
+	// day 3, from the elevator hall east along the bar, a look up at a lamp, round into the east wing and down it,
+	// then back toward the bar. Needs -UnchangedLastDay=17
+	const auto Day = [this](int32 N)
+	{
+		Console(*FString::Printf(TEXT("Unchanged.Day %d"), N));
+		Wait(5.0f);
+	};
+	Wait(1.6f);
+	CloseTablet(0.5f);
+
+	Day(3);
+	StandOn(1500.0f, -60.0f, Floor3);
+	Look(3200.0f, -60.0f, Floor3 + 150.0f);
+	Wait(2.5f);
+	Goto(2300.0f, -60.0f);
+	Look(2500.0f, -40.0f, Floor3 + 230.0f);
+	Wait(3.0f);
+	Look(3200.0f, -60.0f, Floor3 + 150.0f);
+	Goto(3100.0f, -60.0f);
+	Look(3100.0f, 1500.0f, Floor3 + 150.0f);
+	Wait(1.5f);
+	Goto(3100.0f, 1000.0f);
+	Wait(2.0f);
+	Look(3100.0f, -1500.0f, Floor3 + 150.0f);
+	Wait(1.5f);
+	Goto(3100.0f, 0.0f);
+	Look(0.0f, -60.0f, Floor3 + 150.0f);
+	Wait(3.0f);
+}
+
+void UUnchangedAutoPlay::BuildStairDoorQa()
+{
+	// The fire doors on the stair landings, front on and from the side, on floors 3, 4, 6 and 10. Needs
+	// -UnchangedLastDay=17. Stills in Saved/Shots/doors_*.png
+	const auto At = [this](const FString& Name, float Deck, float X, float Y, float LookX, float LookY, float LookZ)
+	{
+		StandOn(X, Y, Deck);
+		Look(LookX, LookY, Deck + LookZ);
+		Wait(2.0f);
+		ShotStep(Name, 1, NAME_None, 1.2f);
+	};
+	const auto Day = [this](int32 N)
+	{
+		Console(*FString::Printf(TEXT("Unchanged.Day %d"), N));
+		Wait(5.0f);
+	};
+	Wait(1.6f);
+	CloseTablet(0.5f);
+
+	const struct { int32 Day; int32 Floor; float Deck; } Floors[] = { { 3, 3, Floor3 }, { 5, 4, Floor4 }, { 9, 6, Floor6 } };
+	for (const auto& F : Floors)
+	{
+		Day(F.Day);
+		const FString N = FString::Printf(TEXT("doors_f%d"), F.Floor);
+		At(N + TEXT("_central"), F.Deck, 1700.0f, 110.0f, 1700.0f, 400.0f, 120.0f);
+		At(N + TEXT("_central_side"), F.Deck, 1520.0f, 200.0f, 1720.0f, 400.0f, 110.0f);
+		At(N + TEXT("_east"), F.Deck, 2900.0f, 0.0f, 3200.0f, 0.0f, 120.0f);
+		At(N + TEXT("_east_side"), F.Deck, 3000.0f, -60.0f, 3200.0f, 20.0f, 110.0f);
+	}
+	Day(16);
+	const float Floor10 = AUnchangedVilla::DeckZ(10);
+	At(TEXT("doors_f10_end"), Floor10, 1400.0f, 1450.0f, 1455.0f, 1700.0f, 120.0f);
+}
+
 void UUnchangedAutoPlay::BuildFloors4To9LookQa()
 {
 	// Floors 4 to 9 as they stand, each on its days: the bar both ways from the elevator hall, the two wings end to end,
@@ -4650,6 +4769,18 @@ void UUnchangedAutoPlay::BeginPlay()
 	else if (Mode == TEXT("qafloors49"))
 	{
 		BuildFloors4To9LookQa();
+	}
+	else if (Mode == TEXT("qabuilt"))
+	{
+		BuildBuiltLookQa();
+	}
+	else if (Mode == TEXT("qadoors"))
+	{
+		BuildStairDoorQa();
+	}
+	else if (Mode == TEXT("qadust"))
+	{
+		BuildDustQa();
 	}
 	else if (Mode == TEXT("qafloor2"))
 	{

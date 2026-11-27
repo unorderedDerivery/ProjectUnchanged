@@ -110,7 +110,8 @@ bool UUnchangedDeliverySubsystem::AreLampsBlinking(FName FloorId) const
 bool UUnchangedDeliverySubsystem::IsPlateBlank(FName DoorId) const
 {
 	const FUnchangedDoorDefinition* Door = FindDoor(DoorId);
-	return Door && Door->BlankPlateFromDay > 0 && CurrentDay >= Door->BlankPlateFromDay;
+	return Door && ((Door->BlankPlateFromDay > 0 && CurrentDay >= Door->BlankPlateFromDay)
+		|| (Door->PlateFromDay > 0 && CurrentDay < Door->PlateFromDay));
 }
 
 void UUnchangedDeliverySubsystem::PlaceInWater(const FString& PlayerId, FName DoorId)

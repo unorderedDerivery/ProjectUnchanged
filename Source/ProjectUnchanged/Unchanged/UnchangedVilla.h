@@ -158,9 +158,20 @@ protected:
 	/** Floor 3 fittings: the point at the diffuser and the downward tube, per unit of a fixture's strength */
 	static constexpr float FloorThreeGlowShare = 0.35f;
 	static constexpr float FloorThreeTubeShare = 2.2f;
-	/** Floor 3's dust in the air; a height fog covers the whole world, so it shows only while the worker is on floor 3 */
+	/** The air of the floor the worker is on: dust on the dry floors, mist over the water. One height fog, set per floor
+	 *  (a height fog is world-wide, so only one is shown at a time), and the lens look that goes with it.
+	 *  UnchangedVillaAtmosphere.cpp */
 	UPROPERTY(Transient)
-	TObjectPtr<class UExponentialHeightFogComponent> FloorThreeDust;
+	TObjectPtr<class UExponentialHeightFogComponent> FloorAir;
+	int32 FloorAirFloor = -1;
+	UPROPERTY(Transient)
+	TObjectPtr<class UPostProcessComponent> FloorLens;
+	/** Motes of dust (or droplets over the water) drifting round the worker on floors 3, 4, 5 and 10 */
+	UPROPERTY(Transient)
+	TArray<TObjectPtr<class UNiagaraComponent>> FloorMotes;
+	static int32 DustLook();
+	void PlaceFloorMotes(const APawn* Pawn, int32 Floor);
+	void RefreshFloorAir(int32 Floor);
 
 	/** The floor each entry of Lights belongs to */
 	TArray<int32> LightFloors;
@@ -283,6 +294,12 @@ protected:
 
 	/** Floor 10's lamps over its doors, as indices into Lights, in door order */
 	TArray<int32> LineLamps;
+	/** Floor 10's one work lamp on the bare concrete, standing on the floor a stretch past where the finish stops */
+	TObjectPtr<UPointLightComponent> LineWorkLamp;
+	TArray<TObjectPtr<UStaticMeshComponent>> LineWorkLampStand;
+	void BuildFloorTenLook(const FVector& Up);
+	void PlaceLineWorkLamp(int32 Stretch);
+	static float LineLampShareOf(int32 Lamp);
 
 	/** Floor 10's finish stops part of the way along the corridor, and the bare part is longer on its second day. The
 	 *  pieces of its shell, the stretch (door) each belongs to, and whether it is floor */
@@ -426,6 +443,8 @@ protected:
 
 	/** One storey of the central stairwell, or of the east one behind the exit */
 	void BuildStairLevel(bool bEast, const FVector& Up, bool bBottom, bool bTop);
+	/** Boards and hazard tape across the foot of a flight nobody is to go up */
+	void AddStairBarricade(const FVector& Mouth, const FVector& Across, const FVector& Into, float Width);
 
 	/** The way from the lobby into the stairwell */
 	void BuildStairFoyer();

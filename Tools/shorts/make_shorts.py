@@ -12,7 +12,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.join(ROOT, "Build", "shorts")
-SOURCES = {"ep13": "../clip-ep13.mp4", "tour": "../clip-tour.mp4", "main": "../clip-v0.1.0.mp4", "notebook": "../clip-v0.1.0-shorts-notebook.mp4", "model": "../clip-v0.1.0-shorts-model.mp4", "map": "../clip-map.mp4", "notebook2": "../clip-notebook.mp4", "tour2": "../clip-tour2.mp4", "tourpages": "../clip-tourpages.mp4", "tourfloor4": "../clip-tourfloor4.mp4", "qawater2": "../clip-qawater2.mp4", "notebook3": "../clip-notebook3.mp4", "fix5": "../clip-fix-floor5.mp4", "fix6": "../clip-fix-floor6.mp4", "wave": "../clip-wave.mp4", "maze": "../clip-maze.mp4", "pad": "../clip-tablet.mp4", "map78": "../clip-map78.mp4", "floor9": "../clip-floor9-14.mp4", "notebook4": "../clip-notebook4.mp4", "steps": "../clip-steps.mp4"}
+SOURCES = {"ep13": "../clip-ep13.mp4", "tour": "../clip-tour.mp4", "main": "../clip-v0.1.0.mp4", "notebook": "../clip-v0.1.0-shorts-notebook.mp4", "model": "../clip-v0.1.0-shorts-model.mp4", "map": "../clip-map.mp4", "notebook2": "../clip-notebook.mp4", "tour2": "../clip-tour2.mp4", "tourpages": "../clip-tourpages.mp4", "tourfloor4": "../clip-tourfloor4.mp4", "qawater2": "../clip-qawater2.mp4", "notebook3": "../clip-notebook3.mp4", "fix5": "../clip-fix-floor5.mp4", "fix6": "../clip-fix-floor6.mp4", "wave": "../clip-wave.mp4", "maze": "../clip-maze.mp4", "pad": "../clip-tablet.mp4", "map78": "../clip-map78.mp4", "floor9": "../clip-floor9-14.mp4", "notebook4": "../clip-notebook4.mp4", "steps": "../clip-steps.mp4", "lobby": "../clip-lobbytour.mp4", "f2": "../clip-floor2look.mp4", "f3": "../clip-floor3look.mp4", "f3before": "../clip-f3before.mp4"}
 
 CHARS_PER_SECOND = 6.0
 LINE_GAP_SECONDS = 0.35
