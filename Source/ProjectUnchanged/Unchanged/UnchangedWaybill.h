@@ -17,6 +17,8 @@ inline const FUnchangedDelivery* Find(const UUnchangedDeliverySubsystem* D,FName
 inline FString Receiver(const UUnchangedDeliverySubsystem* S,const FUnchangedDelivery& D)
 {
  if(D.bLabelErased)return D.LabelNote.Contains(TEXT("뒤바뀐"))?UnchangedTeams::LeaderOf(10):TEXT("________");
+ // floor 10: the printed number with the pen's over it
+ if(!D.CorrectedDoorId.IsNone())return S->GetDoorLabel(D.DoorId)+TEXT("호  (볼펜으로 ")+S->GetDoorLabel(D.CorrectedDoorId)+TEXT("호)");
  return S->GetDoorLabel(D.DoorId)+TEXT("호");
 }
 inline FString Sender(const FUnchangedDelivery& D){return D.Sender.IsEmpty()?TEXT("(기재 없음)"):D.Sender;}

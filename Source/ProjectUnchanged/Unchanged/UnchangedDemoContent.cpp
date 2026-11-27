@@ -211,8 +211,8 @@ namespace UnchangedDemoContent
 			Content.Floors.Add(Floor9);
 
 			// Floor 10: one corridor straight out of the one elevator, finished as far as some door and bare concrete
-			// beyond (Docs/기획/확정_정리.md). Its rules are not written yet: for now a box is set down at its door
-			// and that is all, so that the floor can be walked and built on
+			// beyond, lit past that by work lamps (Docs/기획/확정_정리.md). Its rules are all judged in
+			// UnchangedDeliveryFloor10.cpp, not through RuleIds
 			FUnchangedFloorDefinition Floor10;
 			Floor10.FloorId = TEXT("F10");
 			Floor10.FloorNumber = 10;
@@ -589,17 +589,23 @@ namespace UnchangedDemoContent
 			// the one nobody counted. Its waybill is in order: 906, which had a box yesterday
 			Mark(Delivery(TEXT("D-079"), 15, TEXT("F9"), TEXT("F9_906"), TEXT("C-916"), TEXT("얇은 상자. 어제 906호 상자와 크기가 같다.")), false, false, false, true);
 		}
-		// Days 16 and 17: floor 10. Stand-ins until the floor's rules are written: one box to a door, nothing about them.
-		// Each day's doors lie on both sides of where the finish stops that day (after 1005, then after 1003)
+		// Days 16 and 17: floor 10. One box to a door; each day's doors lie on both sides of where the finish stops that
+		// day (after 1005, then after 1003), so some are lit by the ceiling and the rest by a work lamp. Day 17's 1005
+		// has its number corrected in pen to 1007 (the printed one is right), and one box more is the worker's own
 		Content.Deliveries.Add(Delivery(TEXT("D-080"), 16, TEXT("F10"), TEXT("F10_1002"), TEXT("C-1002"), TEXT("새 상자. 테이프가 한 줄이다.")));
 		Content.Deliveries.Add(Delivery(TEXT("D-081"), 16, TEXT("F10"), TEXT("F10_1004"), TEXT("C-1004"), TEXT("새 상자. 모서리가 하나도 눌리지 않았다.")));
 		Content.Deliveries.Add(Delivery(TEXT("D-082"), 16, TEXT("F10"), TEXT("F10_1007"), TEXT("C-1007"), TEXT("새 상자. 가볍다.")));
 		Content.Deliveries.Add(Delivery(TEXT("D-083"), 16, TEXT("F10"), TEXT("F10_1009"), TEXT("C-1009"), TEXT("새 상자. 송장이 반듯하게 붙어 있다.")));
 		Content.Deliveries.Add(Delivery(TEXT("D-084"), 17, TEXT("F10"), TEXT("F10_1001"), TEXT("C-1001"), TEXT("새 상자. 테이프가 한 줄이다.")));
 		Content.Deliveries.Add(Delivery(TEXT("D-085"), 17, TEXT("F10"), TEXT("F10_1003"), TEXT("C-1003"), TEXT("새 상자. 가볍다.")));
-		Content.Deliveries.Add(Delivery(TEXT("D-086"), 17, TEXT("F10"), TEXT("F10_1005"), TEXT("C-1005"), TEXT("새 상자. 어제 1004호 상자와 크기가 같다.")));
+		Content.Deliveries.Add_GetRef(Delivery(TEXT("D-086"), 17, TEXT("F10"), TEXT("F10_1005"), TEXT("C-1005"), TEXT("새 상자. 송장의 받는 곳에 볼펜 자국이 있다."))).CorrectedDoorId = TEXT("F10_1007");
 		Content.Deliveries.Add(Delivery(TEXT("D-087"), 17, TEXT("F10"), TEXT("F10_1006"), TEXT("C-1006"), TEXT("새 상자. 모서리가 하나도 눌리지 않았다.")));
 		Content.Deliveries.Add(Delivery(TEXT("D-088"), 17, TEXT("F10"), TEXT("F10_1008"), TEXT("C-1008"), TEXT("새 상자. 송장이 반듯하게 붙어 있다.")));
+		{
+			FUnchangedDelivery& Own = Content.Deliveries.Add_GetRef(Delivery(TEXT("D-089"), 17, TEXT("F10"), TEXT("F10_1010"), TEXT("C-1010"), TEXT("새 상자. 들어 보면 생각보다 무겁다.")));
+			Own.Sender = TEXT("탐사 14조");
+			Own.bOwnBox = true;
+		}
 
 		// days past the last one played do not exist
 		Content.Deliveries.RemoveAll([&Content](const FUnchangedDelivery& D) { return D.Day > Content.LastDay; });
@@ -649,7 +655,6 @@ namespace UnchangedDemoContent
 		Content.BoardPostings.Add(Posting(TEXT("F9_BOARD"), 14, TEXT("EV-9-01")));
 		Content.BoardPostings.Add(Posting(TEXT("F9_MAP"), 1, TEXT("EV-9-MAP"), false));
 		Content.BoardPostings.Add(Posting(TEXT("F10_BOARD"), 16, TEXT("EV-10-01")));
-		Content.BoardPostings.Add(Posting(TEXT("F10_MAP"), 1, TEXT("EV-10-MAP"), false));
 		// the company's sheet beside the board: torn under its ninth line on day 16, whole on day 17 with the five lines the
 		// player worked out that day already printed
 		Content.BoardPostings.Add(Posting(TEXT("F10_PAPER"), 16, TEXT("EV-10-02"), false));
@@ -692,6 +697,7 @@ namespace UnchangedDemoContent
 			};
 			Hidden(TEXT("H5_BOX"), 5, TEXT("EV-5-N1"), TEXT("뜬상자건지지마"));
 			Hidden(TEXT("H6_MIRROR"), 6, TEXT("EV-6-N1"), TEXT("비친쪽이진짜"));
+			Hidden(TEXT("H5_TWICE"), 5, TEXT("EV-5-N11"), TEXT("비친받침상자가있으면돌려줄"));
 			Hidden(TEXT("L3"), 3, TEXT("EV-3-N5"), TEXT("장"), TEXT("쟝"));
 			Hidden(TEXT("L4"), 4, TEXT("EV-4-T5"), TEXT("부"), TEXT("보"));
 			Hidden(TEXT("L5"), 5, TEXT("EV-5-N1"), TEXT("네"), TEXT("녜"));
@@ -704,13 +710,10 @@ namespace UnchangedDemoContent
 			Hidden(TEXT("L9"), 9, TEXT("EV-9-N2"), TEXT("고"), TEXT("거"));
 			Hidden(TEXT("L10"), 10, TEXT("EV-10-N0"), TEXT("가"), TEXT("거"));
 			// floor 10: 13조's report sheets, each read its own way, and day 17's letters
-			Hidden(TEXT("H10_FOLD"), 10, TEXT("EV-10-N1"), TEXT("벽에그림자가둘이면그문은나중에둔다다른집부터"));
-			Hidden(TEXT("H10_TAIL"), 10, TEXT("EV-10-N2"), TEXT("소리나면두고가"));
-			Hidden(TEXT("H10_TWICE"), 10, TEXT("EV-10-N3"), TEXT("손글씨말고인쇄된호수"));
-			Hidden(TEXT("H10_INITIAL"), 10, TEXT("EV-10-N4"), TEXT("송장없는건두지마라관리실로"));
+			Hidden(TEXT("H10_FOLD"), 10, TEXT("EV-10-N1"), TEXT("벽에그림자가둘이면그등말고다른등으로비추고둔다"));
+			Hidden(TEXT("H10_INSERTED"), 10, TEXT("EV-10-N2"), TEXT("한문에등은하나만"));
 			Hidden(TEXT("H10_THIRD"), 10, TEXT("EV-10-L1"), TEXT("이번엔미리안쪽으로다녀라"));
 			Hidden(TEXT("H10_FIRST"), 10, TEXT("EV-10-L1"), TEXT("이미안다"));
-			Hidden(TEXT("H10_LEFT"), 10, TEXT("EV-10-L2"), TEXT("장부의두줄가운데가진것이적힌줄이네줄이다빈줄은두고가라"));
 			// floor 8: 11조's letter, read in the green lamp's light
 			Hidden(TEXT("H8_GREEN"), 8, TEXT("EV-8-N7G"), TEXT("여덟층넷째는참"));
 			// floor 7's chalk letters are on the walls, not in a record: the floor's board stands for "has walked floor 7".

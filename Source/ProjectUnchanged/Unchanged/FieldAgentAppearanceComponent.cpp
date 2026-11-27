@@ -52,6 +52,19 @@ void UFieldAgentAppearanceComponent::BeginPlay()
  MirrorBody->SetCollisionEnabled(ECollisionEnabled::NoCollision);
  MirrorBody->SetLightingChannels(true,true,false);
  MirrorBody->RegisterComponent();
+ ShadowBody=NewObject<USkeletalMeshComponent>(Character,TEXT("FieldAgentShadowBody"));
+ ShadowBody->SetupAttachment(WorldMesh);
+ ShadowBody->SetSkeletalMesh(Mesh);
+ ShadowBody->SetLeaderPoseComponent(WorldMesh);
+ // never drawn in the picture, only into shadow maps
+ ShadowBody->SetRenderInMainPass(false);
+ ShadowBody->SetRenderInDepthPass(false);
+ ShadowBody->bVisibleInReflectionCaptures=false;
+
+ ShadowBody->SetCastShadow(false);
+ ShadowBody->bHiddenInSceneCapture=true;
+ ShadowBody->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+ ShadowBody->RegisterComponent();
  // the mirror camera draws the mirror body in every view mode, so the world body stays out of its picture
  WorldMesh->bHiddenInSceneCapture=true; WorldMesh->MarkRenderStateDirty();
  MirrorFill=NewObject<UPointLightComponent>(Character,TEXT("FieldAgentMirrorFill"));
@@ -100,9 +113,41 @@ void UFieldAgentAppearanceComponent::CycleView()
  // seen from outside it is an ordinary body; in first person it goes back to being the one only reflections and shadows show
  Character->GetMesh()->SetFirstPersonPrimitiveType(bExternal?EFirstPersonPrimitiveType::None:EFirstPersonPrimitiveType::WorldSpaceRepresentation);
  Character->GetMesh()->SetOwnerNoSee(!bExternal);
+ RefreshShadowBody();
  if(GEngine)GEngine->AddOnScreenDebugMessage(7901,4.f,FColor::Cyan,
   ViewMode==0?TEXT("V: First person"):ViewMode==1?TEXT("V: Third person - rear"):TEXT("V: Third person - front"));
  UE_LOG(LogTemp,Display,TEXT("FieldAgent view mode: %d"),ViewMode);
+}
+
+void UFieldAgentAppearanceComponent::SetWorldShadowHidden(bool bHidden)
+{
+ ACharacter* Character=Cast<ACharacter>(GetOwner());
+ if(!Character)return;
+ bWorldShadowHidden=bHidden;
+ RefreshShadowBody();
+ Character->GetMesh()->SetCastShadow(!bHidden);
+ // the belt on the world body: the same parts that throw a shadow when it is shown (BuildBeltEquipment)
+ for(int32 N=0;N<BeltEquipment.Num()&&N<8;++N)
+ {
+  if(UStaticMeshComponent* Part=BeltEquipment[N].Get())
+  {
+   Part->SetCastShadow(!bHidden&&N!=1);
+   for(auto Child:Part->GetAttachChildren())if(auto* Keeper=Cast<UStaticMeshComponent>(Child))Keeper->SetCastShadow(!bHidden);
+  }
+ }
+}
+
+void UFieldAgentAppearanceComponent::SetFirstPersonShadow(bool bOn)
+{
+ bFirstPersonShadow=bOn;
+ RefreshShadowBody();
+}
+
+void UFieldAgentAppearanceComponent::RefreshShadowBody()
+{
+ if(!ShadowBody)return;
+ const bool bCast=bFirstPersonShadow&&ViewMode==0&&!bWorldShadowHidden;
+ if(ShadowBody->CastShadow!=bCast)ShadowBody->SetCastShadow(bCast);
 }
 
 void UFieldAgentAppearanceComponent::SetMirrorAhead(float Cm)

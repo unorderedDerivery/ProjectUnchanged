@@ -10,6 +10,7 @@
 #include "UnchangedDeliverySubsystem.h"
 #include "UnchangedDemoContent.h"
 #include "UnchangedFloatingBox.h"
+#include "UnchangedWorkLamp.h"
 #include "UnchangedInteractables.h"
 #include "UnchangedMaze.h"
 #include "UnchangedPlayerController.h"
@@ -211,7 +212,7 @@ namespace
 		{ 13, -7, 15, -5 },     // the one elevator cabin
 	};
 	// Doors two metres apart along it, odd numbers on the west wall and even on the east, so that no two face each other.
-	// The board and the plan count nine (1001~1009); a tenth hangs in the last two metres, its plate blank until day 17
+	// The board counts nine (1001~1009); a tenth hangs in the last two metres, its plate blank until day 17
 	const float LineStart = -500.0f;
 	const float LineFirstDoor = -200.0f;
 	const float LineDoorPitch = 200.0f;
@@ -1750,14 +1751,10 @@ void AUnchangedVilla::BuildLineFloor(int32 FloorNumber)
 		AddLabel(FTransform(FRotator(0.0f, -90.0f, 0.0f), FVector(1600.0f, -900.0f, 420.0f) + Up), FString::Printf(TEXT("%dF"), FloorNumber), 140.0f);
 	}
 
-	// the board and the plan side by side on the right-hand wall, between the car and 1002: read on stepping out
+	// the board on the right-hand wall, between the car and 1002: read on stepping out. Floor 10 has no plan; the board says how to count the doors
 	if (AUnchangedNoticeBoard* Board = SpawnPart<AUnchangedNoticeBoard>(FVector(LineEastWall - 2.0f, LineStart + 100.0f, 0.0f) + Up, 180.0f))
 	{
 		Board->BoardId = FName(*FString::Printf(TEXT("F%d_BOARD"), FloorNumber));
-	}
-	if (AUnchangedFloorMapBoard* Map = SpawnPart<AUnchangedFloorMapBoard>(FVector(LineEastWall - 2.0f, LineStart + 230.0f, 0.0f) + Up, 180.0f))
-	{
-		Map->BoardId = FName(*FString::Printf(TEXT("F%d_MAP"), FloorNumber));
 	}
 	// the company's sheet, a step on toward 1002
 	if (AUnchangedNoticeBoard* Paper = SpawnPart<AUnchangedNoticeBoard>(FVector(LineEastWall - 2.0f, LineStart + 345.0f, 0.0f) + Up, 180.0f))
@@ -1778,13 +1775,9 @@ void AUnchangedVilla::BuildLineFloor(int32 FloorNumber)
 			{ TEXT("EV-10-L3"), FVector(EastNote, LineStart + 420.0f, 0.0f), 180.0f, nullptr },
 			{ TEXT("EV-10-N1"), FVector(WestNote, DoorY(1) + 75.0f, 0.0f), 0.0f, nullptr },
 			{ TEXT("EV-10-R1"), FVector(WestNote, DoorY(1) + 75.0f, 0.0f), 0.0f, TEXT("EV-10-N1") },
-			{ TEXT("EV-10-N2"), FVector(WestNote, DoorY(3) + 75.0f, 0.0f), 0.0f, nullptr },
 			{ TEXT("EV-10-M1"), FVector(WestNote, DoorY(3) - 75.0f, 0.0f), 0.0f, nullptr },
 			{ TEXT("EV-10-N3"), FVector(WestNote, DoorY(5) + 75.0f, 0.0f), 0.0f, nullptr },
-			{ TEXT("EV-10-N5"), FVector(EastNote, DoorY(6) + 75.0f, 0.0f), 180.0f, nullptr },
-			{ TEXT("EV-10-N4"), FVector(EastNote, DoorY(8) + 75.0f, 0.0f), 180.0f, nullptr },
-			{ TEXT("EV-10-L2"), FVector(EastNote, DoorY(10) - 75.0f, 0.0f), 180.0f, nullptr },
-			{ TEXT("EV-10-C1"), FVector(EastNote, DoorY(10) + 72.0f, 0.0f), 180.0f, nullptr },
+			{ TEXT("EV-10-N2"), FVector(WestNote, DoorY(7) + 75.0f, 0.0f), 0.0f, nullptr },
 		};
 		for (const auto& Spot : LineNotes)
 		{
@@ -1793,6 +1786,15 @@ void AUnchangedVilla::BuildLineFloor(int32 FloorNumber)
 				Note->AfterTaken = Spot.AfterTaken ? FName(Spot.AfterTaken) : NAME_None;
 				Note->SetEvidenceId(Spot.Id);
 			}
+		}
+	}
+
+	// the work lamps: each morning they take up the day's places and roles themselves (AUnchangedWorkLamp, UnchangedFloor10.h)
+	for (int32 Slot = 0; Slot < UnchangedFloor10::MaxLamps; ++Slot)
+	{
+		if (AUnchangedWorkLamp* Lamp = SpawnPart<AUnchangedWorkLamp>(FVector(1400.0f, LineStart, 0.0f) + Up, 0.0f))
+		{
+			Lamp->Init(Slot, Up.Z);
 		}
 	}
 
@@ -1834,8 +1836,8 @@ void AUnchangedVilla::RefreshLineFinish(int32 Day)
 		}
 	}
 
-	// the finished part keeps its panels, each a little off the next; over the bare part the panels were never fitted.
-	// One work lamp stands on the floor a stretch past where the finish stops (PlaceLineWorkLamp)
+	// the finished part keeps its panels, each a little off the next; over the bare part the panels were never fitted,
+	// and the work lamps light it
 	const FLinearColor Cold(0.92f, 0.97f, 1.0f);
 	for (int32 i = 0; i < LineLamps.Num(); ++i)
 	{
@@ -1850,7 +1852,8 @@ void AUnchangedVilla::RefreshLineFinish(int32 Day)
 		Lights[Lamp]->SetAttenuationRadius(380.0f);
 		Lights[Lamp]->SetIntensity(LightIntensities[Lamp] * LightScale);
 	}
-	PlaceLineWorkLamp(Finished + 1);
+	// the one lamp that stood past the finish is gone: floor 10's lamps are AUnchangedWorkLamp now
+	PlaceLineWorkLamp(-1);
 	UE_LOG(LogProjectUnchanged, Log, TEXT("Floor 10: finished as far as door %d of %d"), Finished, LineDoors);
 }
 
@@ -4464,6 +4467,7 @@ void AUnchangedVilla::Build()
 		// day 8, west wing: another report it put together, of floor 4's lines about shoes, on a floor that stands in water
 		{ TEXT("EV-5-C4"), FVector(198.0f, 600.0f, 0.0f), 180.0f },
 		{ TEXT("EV-5-C3"), FVector(2120.0f, 98.0f, 0.0f), -90.0f },     // day 8, beside where the case sheet hung that it took its line from
+		{ TEXT("EV-5-N11"), FVector(1600.0f, 98.0f, 0.0f), -90.0f },    // east of the plan: 09조's second hidden sheet, the board's fourth line in the words it wrote twice
 	};
 	for (const auto& Spot : Floor5Notes)
 	{

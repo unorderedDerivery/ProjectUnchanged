@@ -60,9 +60,13 @@ namespace
 	{
 		static const FLensLook Dust = { 0.35f, 0.9f, 0.14f, 0.42f, 0.25f, 0.08f, 2.0f };
 		static const FLensLook Water = { 0.3f, 0.9f, 0.1f, 0.4f, 0.2f, 0.06f, 1.5f };
+		// floor 10: its work lamps are turned on doors close by, so the lens keeps quiet round them and the air takes
+		// hardly any beam
+		static const FLensLook Line = { 0.12f, 1.4f, 0.14f, 0.42f, 0.1f, 0.0f, 0.5f };
 		switch (Floor)
 		{
-		case 3: case 4: case 7: case 8: case 10: return &Dust;
+		case 3: case 4: case 7: case 8: return &Dust;
+		case 10: return &Line;
 		case 5: case 6: return &Water;
 		default: return nullptr;
 		}
@@ -96,7 +100,7 @@ void AUnchangedVilla::RefreshFloorAir(int32 Floor)
 	{
 		S.bOverride_BloomIntensity = true; S.BloomIntensity = Lens->Bloom;
 		S.bOverride_BloomThreshold = true; S.BloomThreshold = Lens->Threshold;
-		S.bOverride_BloomSizeScale = true; S.BloomSizeScale = 3.0f;
+		S.bOverride_BloomSizeScale = true; S.BloomSizeScale = Floor == 10 ? 1.2f : 3.0f;
 		S.bOverride_LensFlareIntensity = true; S.LensFlareIntensity = Lens->Flare;
 		S.bOverride_FilmGrainIntensity = true; S.FilmGrainIntensity = Lens->Grain;
 		S.bOverride_FilmGrainIntensityShadows = true; S.FilmGrainIntensityShadows = 1.3f;
@@ -207,7 +211,9 @@ void AUnchangedVilla::RefreshFloorAir(int32 Floor)
 	// forward into beams
 	const int32 Look = DustLook();
 	const bool bDry = Air->Density < 3.0f;
-	const float Thick = !bDry ? 1.0f : Look == 7 || Look == 9 || Look == 11 ? 2.5f : Look == 10 ? 2.0f : Look == 8 ? 1.3f : 1.0f;
+	// floor 10 keeps its air thin whatever the sample: what is dark there is the lamps' doing, and the corridor has to be
+	// seen down to its end
+	const float Thick = Floor == 10 ? 0.7f : !bDry ? 1.0f : Look == 7 || Look == 9 || Look == 11 ? 2.5f : Look == 10 ? 2.0f : Look == 8 ? 1.3f : 1.0f;
 	FloorAir->SetFogDensity(Air->Density * Thick);
 	FloorAir->SetFogHeightFalloff(Air->Falloff);
 	FloorAir->SetFogInscatteringColor(Thick > 1.5f ? Air->Inscatter * 0.45f : Air->Inscatter);
@@ -240,11 +246,12 @@ void AUnchangedVilla::BuildFloorTenLook(const FVector& Up)
 	FPostProcessSettings& S = Look->Settings;
 	S.bOverride_FilmGrainIntensity = true; S.FilmGrainIntensity = 0.16f;
 	S.bOverride_FilmGrainIntensityShadows = true; S.FilmGrainIntensityShadows = 1.3f;
-	S.bOverride_SceneFringeIntensity = true; S.SceneFringeIntensity = 0.3f;
-	S.bOverride_BloomIntensity = true; S.BloomIntensity = 0.4f;
-	S.bOverride_BloomThreshold = true; S.BloomThreshold = 0.9f;
-	S.bOverride_BloomSizeScale = true; S.BloomSizeScale = 3.0f;
-	S.bOverride_LensFlareIntensity = true; S.LensFlareIntensity = 0.1f;
+	// the lens stays quiet: the lamps are turned on doors close by, and a wide bloom round them took the corridor away
+	S.bOverride_SceneFringeIntensity = true; S.SceneFringeIntensity = 0.1f;
+	S.bOverride_BloomIntensity = true; S.BloomIntensity = 0.12f;
+	S.bOverride_BloomThreshold = true; S.BloomThreshold = 1.4f;
+	S.bOverride_BloomSizeScale = true; S.BloomSizeScale = 1.2f;
+	S.bOverride_LensFlareIntensity = true; S.LensFlareIntensity = 0.0f;
 	S.bOverride_VignetteIntensity = true; S.VignetteIntensity = 0.48f;
 	S.bOverride_ColorSaturation = true; S.ColorSaturation = FVector4(0.8f, 0.8f, 0.8f, 1.0f);
 	S.bOverride_ColorContrast = true; S.ColorContrast = FVector4(1.06f, 1.06f, 1.06f, 1.0f);

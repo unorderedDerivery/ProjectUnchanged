@@ -538,11 +538,12 @@ FText AUnchangedNoticeBoard::GetPrompt(const APlayerController* PC) const
 
 void AUnchangedNoticeBoard::Interact(EUnchangedInput Input, APlayerController* PC)
 {
-	const UUnchangedDeliverySubsystem* Delivery = GetDelivery();
+	UUnchangedDeliverySubsystem* Delivery = GetDelivery();
 	AUnchangedPlayerController* Player = Cast<AUnchangedPlayerController>(PC);
 	if (Input == EUnchangedInput::Primary && Delivery && Player)
 	{
-		Player->OpenDocument(Delivery->ResolveBoard(BoardId));
+		// floor 10's board counts its readers (OpenBoard); every other board is just what is posted today
+		Player->OpenDocument(Delivery->OpenBoard(UUnchangedDeliverySubsystem::GetPlayerId(PC), BoardId));
 	}
 }
 
@@ -2446,6 +2447,31 @@ void AUnchangedElevatorCabin::Tick(float DeltaSeconds)
 		const TArray<APawn*> Inside = GatherPawnsInside();
 		InsideSeconds = Inside.IsEmpty() ? 0.0f : InsideSeconds + DeltaSeconds;
 		EmptyOpenSeconds = DoorOpen > 0.0f && Inside.IsEmpty() && !IsDoorwayBlocked() ? EmptyOpenSeconds + DeltaSeconds : 0.0f;
+		// Floor 10: the car stands open on the corridor while the worker is up there, except once a day when it shuts
+		// and is gone a while (board line 4: nothing goes down while its doors are shut)
+		if (UUnchangedDeliverySubsystem* Line = FloorNumber == 10 && !bEscort ? GetDelivery() : nullptr; Line && Line->GetCurrentDay() >= 16 && Inside.IsEmpty())
+		{
+			const APlayerController* Worker = GetWorld()->GetFirstPlayerController();
+			const bool bUpHere = Worker && Line->GetPlayerFloor(UUnchangedDeliverySubsystem::GetPlayerId(Worker)) == FName(TEXT("F10"));
+			if (Line->F10CarAway())
+			{
+				if (DoorOpen > 0.0f && !IsDoorwayBlocked())
+				{
+					GetWorldTimerManager().ClearTimer(HoldTimer);
+					State = EState::ClosingIdle;
+				}
+				break;
+			}
+			if (bUpHere)
+			{
+				if (DoorOpen < 1.0f)
+				{
+					State = EState::Opening;
+				}
+				EmptyOpenSeconds = 0.0f;
+				break;
+			}
+		}
 		if (!bEscort && EmptyOpenSeconds >= EmptyDoorHoldSeconds)
 		{
 			GetWorldTimerManager().ClearTimer(HoldTimer);

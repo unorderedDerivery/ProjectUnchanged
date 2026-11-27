@@ -38,7 +38,7 @@ protected:
 	/** Places on a delivery floor; every route between them runs through the bar in the middle */
 	enum class ESpot : uint8 { Cabin, Board, West, NorthEnd, NorthTip, SouthTip, SouthEnd, EastWing, EastNorthEnd, EastSouthEnd, EastNorthTip, EastSouthTip };
 
-	enum class EStep : uint8 { Goto, Look, Press, PressFloor, WaitElevator, Camera, Shutter, Wait, WaitReplyEnd, WaitDark, WaitQuiet, WaitPages, WaitShoesIn, Check, CheckHeight, OpenStairs, OpenNotebook, ShowPage, KeepRule, Write, WaitWritten, CycleView, Screenshot, Console, WaitRetried, CheckCarrying, WaitDoorSafe, Teleport, Shot, Key, CheckUi, Capture, ShowFloor, WaitFollower, ClickUi, DragRecord, CloseTablet, Hint, Settings, Title, Read, HowRead, StrikeLast, CheckDay, WaitSurge, LookBehind };
+	enum class EStep : uint8 { Goto, Look, Press, PressFloor, WaitElevator, Camera, Shutter, Wait, WaitReplyEnd, WaitDark, WaitQuiet, WaitPages, WaitShoesIn, Check, CheckHeight, OpenStairs, OpenNotebook, ShowPage, KeepRule, Write, WaitWritten, CycleView, Screenshot, Console, WaitRetried, CheckCarrying, WaitDoorSafe, Teleport, Shot, Key, CheckUi, Capture, ShowFloor, WaitFollower, ClickUi, DragRecord, CloseTablet, Hint, Settings, Title, Read, HowRead, StrikeLast, CheckDay, WaitSurge, LookBehind, TurnLamp, WaitCar };
 
 	struct FStep
 	{
@@ -140,6 +140,11 @@ protected:
 	void BuildAlleysQa();
 	/** floor 9, one day (-UnchangedFloor9Day=14 or 15): the manners kept, the photos taken, the office's box handed in */
 	void BuildFloor9Qa();
+	/** floor 10, one day (-UnchangedFloor10Day=16 or 17): the dark doors lit by the right lamp, the board read once; on
+	 *  day 17 the box of one's own carried out with the book. -UnchangedFloor10Break breaks three rules on purpose first */
+	void BuildFloor10Qa();
+	/** Floor 10: looks at the lamp across from LampDoor on Side and turns it until it faces Door (EStep::TurnLamp) */
+	void TurnLampTo(int32 LampDoor, int32 Side, int32 Door);
 
 	/** Saving, in two runs of the level: a new run taken to its second day and left for the title, then picked up from
 	 *  the title again. Stills in Saved/Shots/save_*.png. It keeps a save file of its own and deletes it when done */
@@ -254,6 +259,8 @@ protected:
 	/** The one in hand is nailed to the wall (floors 7 and 8): read, and not photographed */
 	bool bRecordNailed = false;
 	float RecordScanIn = 0.0f;
+	/** Floor 10: seconds until the next press of E on the lamp being turned */
+	float LampPressIn = 0.0f;
 	/** How often each was stopped for today: twice at most, photographed or not */
 	TMap<TWeakObjectPtr<AUnchangedInteractable>, int32> RecordsTried;
 	/** How many it has read where they hang today; the rest are read on the tablet */

@@ -94,6 +94,20 @@ namespace UnchangedRuleId
 	inline const FName NoPeeking(TEXT("R9_NO_PEEKING"));
 	inline const FName NoCameraWalking(TEXT("R9_NO_CAMERA_WALKING"));
 
+	// floor 10 (Docs/기획/확정_정리.md): the work lamps and what they light. Board 4 to 10, then the company sheet's own
+	// four. Judged in UnchangedDeliveryFloor10.cpp
+	inline const FName CarDoorsOpen(TEXT("R10_CAR_DOORS_OPEN"));
+	inline const FName DarkDoorLit(TEXT("R10_DARK_DOOR_LIT"));
+	inline const FName NoCableLamp(TEXT("R10_NO_CABLE_LAMP"));
+	inline const FName KeepTheLight(TEXT("R10_KEEP_THE_LIGHT"));
+	inline const FName NotTheTenth(TEXT("R10_NOT_THE_TENTH"));
+	inline const FName OwnShadow(TEXT("R10_OWN_SHADOW"));
+	inline const FName BoardOnce(TEXT("R10_BOARD_ONCE"));
+	inline const FName TwoShadows(TEXT("R10_TWO_SHADOWS"));
+	inline const FName OneLamp(TEXT("R10_ONE_LAMP"));
+	inline const FName PrintedNumber(TEXT("R10_PRINTED_NUMBER"));
+	inline const FName OwnBox(TEXT("R10_OWN_BOX"));
+
 	// the building's: a second chime means the doors opened before the car had really arrived
 	inline const FName DoubleChime(TEXT("REV_DOUBLE_CHIME"));
 	inline const FName ThreeFloors(TEXT("RST_THREE_FLOORS"));

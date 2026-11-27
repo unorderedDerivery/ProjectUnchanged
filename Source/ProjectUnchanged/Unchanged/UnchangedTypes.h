@@ -404,6 +404,15 @@ struct FUnchangedDelivery
 	UPROPERTY(EditAnywhere, BlueprintReadOnly)
 	bool bUnlisted = false;
 
+	/** Floor 10: the room on the waybill has been corrected in pen to this door. The printed one (DoorId) is right */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly)
+	FName CorrectedDoorId;
+
+	/** Floor 10, day 17: a box that seems to be the worker's own. It goes down at no door and not at the counter: it is
+	 *  carried out of the front door, and the day's work does not wait for it */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly)
+	bool bOwnBox = false;
+
 	UPROPERTY(EditAnywhere, BlueprintReadOnly)
 	FString AssignedPlayer;
 

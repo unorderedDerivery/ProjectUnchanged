@@ -7,7 +7,7 @@ import unreal
 
 SRC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "wav")
 DEST = "/Game/Unchanged/Audio"
-LOOPING = {"SW_Ambience", "SW_Follow", "SW_Dread", "SW_Wade"}
+LOOPING = {"SW_Ambience", "SW_Follow", "SW_Dread", "SW_Wade", "SW_LampHum"}
 # UNCHANGED_AUDIO_ONLY="SW_A,SW_B" imports just those, so sounds that didn't change keep their assets untouched
 ONLY = {name for name in os.environ.get("UNCHANGED_AUDIO_ONLY", "").split(",") if name}
 

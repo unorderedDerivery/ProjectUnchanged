@@ -201,10 +201,10 @@ namespace UnchangedHints
 			TEXT("노란 선이 있는 받침에 둔다. 선이 없는 높은 받침은 베낀 것이다."),
 			{ UnchangedRuleId::MarkedSill }, { FName(TEXT("EV-5-N8")) }, 8);
 		Add(TEXT("H5_MIRRORED"), 5, TEXT("받침에 올렸는데 다친다 (물에 비친 상자)"),
-			TEXT("게시판 아래 물에 비친 게시판 4번."),
+			TEXT("게시판 아래 물에 비친 게시판 4번, 안내도 동쪽 벽의 09조 보고(두 번 붙어 적힌 낱말)."),
 			TEXT("그 받침이 물에 어떻게 비치는지."),
 			TEXT("물에 비친 받침에 상자가 있으면 그 문에 두지 않는다. 그 화물은 1층 카운터에 되돌린다."),
-			{ UnchangedRuleId::MirroredBox }, {});
+			{ UnchangedRuleId::MirroredBox }, { FName(TEXT("EV-5-N11")) });
 		Add(TEXT("H5_SURGE"), 5, TEXT("물에 쓸려 다친다"),
 			TEXT("가운데 복도의 10조 보고."),
 			TEXT("발밑의 물이 가운데 복도 한가운데로 모여들고 수면이 낮아지는 때. 보고의 사례 2와 사례 3에서 대원이 선 자리의 호수."),
@@ -377,43 +377,68 @@ namespace UnchangedHints
 			TEXT("목록에 없는 상자도 송장에 적힌 집에 둔다. 든 채로 층을 떠나지 않는다."),
 			{ UnchangedRuleId::UnlistedToo }, {}, 15);
 
-		// floor 10: 13조's report sheets, each read its own way; their faces say the opposite. Day 17's sheets about the
-		// company's order and the report that is not 13조's. The floor's rules are not judged yet, so these name records only
+		// floor 10: the board's own rules, then 13조's report sheets, each read its own way (their faces say the opposite),
+		// then day 17's sheets about the company's order and the report that is not 13조's
+		Add(TEXT("H10_CAR"), 10, TEXT("엘리베이터가 떠나 있을 때"),
+			TEXT("10층 게시판 4번."),
+			TEXT("두는 동안 엘리베이터 문이 열려 있었는지. 엘리베이터는 하루에 한 번 문을 닫고 잠시 떠난다."),
+			TEXT("엘리베이터 문이 닫혀 있는 동안에는 두지 않는다. 문이 다시 열릴 때까지 기다린다."),
+			{ UnchangedRuleId::CarDoorsOpen }, {});
+		Add(TEXT("H10_DARK"), 10, TEXT("어두운 문 앞에 두면 다친다"),
+			TEXT("10층 게시판 5번, 게시판 맨 위의 작업등 안내."),
+			TEXT("그 문 앞이 천장 등으로 밝았는지, 작업등이 그 문을 비추고 있었는지."),
+			TEXT("마감이 안 된 쪽의 어두운 문은 맞은편 작업등을 E로 돌려 그 문을 비춘 뒤에 둔다."),
+			{ UnchangedRuleId::DarkDoorLit }, {});
+		Add(TEXT("H10_CABLE"), 10, TEXT("작업등을 잡았는데 다친다"),
+			TEXT("10층 게시판 6번."),
+			TEXT("잡은 등의 전선이 이어져 있었는지, 웅웅거리는 소리가 났는지."),
+			TEXT("전선이 빠져 있는데 켜져 있는 등은 손대지 않는다. 같은 문 맞은편의 다른 등을 쓴다."),
+			{ UnchangedRuleId::NoCableLamp }, {});
+		Add(TEXT("H10_KEEP"), 10, TEXT("작업등을 돌렸는데 다친다"),
+			TEXT("10층 게시판 7번."),
+			TEXT("돌린 등이 상자를 둔 문을 비추고 있었는지."),
+			TEXT("상자를 둔 문을 비추는 등은 그대로 둔다. 다른 문은 그 문 맞은편의 등으로 비춘다."),
+			{ UnchangedRuleId::KeepTheLight }, {});
+		Add(TEXT("H10_TENTH"), 10, TEXT("작업등에서 손을 뗐는데 다친다"),
+			TEXT("10층 게시판 2·8번."),
+			TEXT("등이 비추던 문의 호수가 이 층에 있는 호수인지."),
+			TEXT("열째 문(1010)은 비추지 않는다. 등이 그 문을 향하면 한 번 더 돌려 바닥을 향하게 하고 떠난다."),
+			{ UnchangedRuleId::NotTheTenth }, {});
+		Add(TEXT("H10_NOSHADOW"), 10, TEXT("내 그림자가 없는 자리"),
+			TEXT("10층 게시판 9번."),
+			TEXT("두려던 자리에서 문에 내 그림자가 졌는지. 화물과 벽의 그림자는 지는지."),
+			TEXT("그 등의 빛에서 내 그림자만 없으면 그 등을 바닥으로 돌리고, 같은 문 맞은편의 다른 등으로 비춘 뒤에 둔다."),
+			{ UnchangedRuleId::OwnShadow }, {});
+		Add(TEXT("H10_BOARD"), 10, TEXT("게시판을 읽었는데 다친다"),
+			TEXT("10층 게시판 10번."),
+			TEXT("그날 게시판을 몇 번 열었는지."),
+			TEXT("게시판은 하루에 한 번만 연다. 처음 읽을 때 사진을 찍어 두고, 다시 볼 때는 태블릿의 사진으로 본다."),
+			{ UnchangedRuleId::BoardOnce }, {});
 		Add(TEXT("H10_SHADOW"), 10, TEXT("그림자가 둘인 문"),
 			TEXT("1001호 옆 13조 보고(10-1)."),
 			TEXT("종이 한가운데의 접힌 자국. 접힌 한쪽만 읽는다."),
-			TEXT("벽에 그림자가 둘이면 그 문에는 바로 두지 않는다. 다른 집을 먼저 다녀온 뒤에 둔다."),
-			{}, { FName(TEXT("EV-10-N1")) });
-		Add(TEXT("H10_INSIDE"), 10, TEXT("문 안에서 걷는 소리"),
-			TEXT("1003호 옆 13조 보고(10-2)."),
-			TEXT("줄마다 마지막 글자."),
-			TEXT("문 안에서 걷는 소리가 나면 화물을 두고 바로 물러난다. 서서 기다리지 않는다."),
-			{}, { FName(TEXT("EV-10-N2")) });
+			TEXT("벽에 그림자가 둘이면 그 작업등으로 비춘 채 두지 않는다. 다른 작업등을 그 문 쪽으로 돌려 비춘 뒤에 둔다."),
+			{ UnchangedRuleId::TwoShadows }, { FName(TEXT("EV-10-N1")) });
+		Add(TEXT("H10_TWO"), 10, TEXT("두 등으로 비춘 문"),
+			TEXT("1007호 옆 13조 보고(10-2)."),
+			TEXT("호수로 시작하지 않는 줄만. 등을 두 대 쓴 집의 결과."),
+			TEXT("한 문 앞을 작업등 두 대로 비춘 채 두지 않는다. 한 대로만 비춘다."),
+			{ UnchangedRuleId::OneLamp }, { FName(TEXT("EV-10-N2")) });
 		Add(TEXT("H10_HAND"), 10, TEXT("받는 곳이 손으로 고쳐진 송장"),
 			TEXT("1005호 옆 13조 보고(10-3)."),
-			TEXT("같은 낱말이 두 번 붙어 적힌 곳. 마지막 줄. 아래 다른 글씨의 줄이 그어졌는지."),
+			TEXT("보고에 붙은 송장 사본. 고친 호수로 간 줄이 그어졌는지, 인쇄된 호수에 둔 대원은 어땠는지."),
 			TEXT("받는 곳이 손으로 고쳐져 있으면 인쇄된 호수에 둔다."),
-			{}, { FName(TEXT("EV-10-N3")) });
-		Add(TEXT("H10_NOLABEL"), 10, TEXT("송장이 없는 화물"),
-			TEXT("1008호 옆 13조 보고(10-4)."),
-			TEXT("표시하겠다던 칸이 차 있는지. 아래 귀퉁이 다른 글씨의 첫소리."),
-			TEXT("송장이 없는 화물은 두지 않는다. 관리실에 맡긴다."),
-			{}, { FName(TEXT("EV-10-N4")) });
-		Add(TEXT("H10_QUIET"), 10, TEXT("걸음 소리가 나지 않는 문"),
-			TEXT("1006호 옆 13조 보고(10-5)."),
-			TEXT("집마다 문 앞에서 들은 것. 한 집에만 빠진 소리."),
-			TEXT("문 앞에서 내 걸음 소리가 나지 않으면 그 문에는 두지 않는다."),
-			{}, { FName(TEXT("EV-10-N5")) });
+			{ UnchangedRuleId::PrintedNumber }, { FName(TEXT("EV-10-N3")) });
 		Add(TEXT("H10_NOTMINE"), 10, TEXT("13조 다음 번호의 보고 (17일차)"),
-			TEXT("1003호 옆 보고(10-6), 회사 종이 10번."),
-			TEXT("이 보고를 쓸 수 있었던 사람. 꽃이 몇 송이인지 아는 사람은 누구인가."),
-			TEXT("10-6은 따르지 않는다. 그림자가 둘인 문은 다른 집을 다녀온 뒤에 둔다."),
+			TEXT("1003호 옆 보고(10-6), 회사 종이 11번."),
+			TEXT("이 보고의 머리줄에 적힌 조. 그 조가 벽에 보고를 붙인 적이 있는가."),
+			TEXT("10-6은 따르지 않는다. 그림자가 둘이면 다른 작업등으로 비춘 뒤에 둔다."),
 			{}, { FName(TEXT("EV-10-M1")) }, 17);
 		Add(TEXT("H10_ORDER"), 10, TEXT("회사 종이의 확인 순서 (17일차)"),
 			TEXT("엘리베이터 앞 회사 종이 맨 아래, 게시판 2번, 그 옆 13조 쪽지."),
 			TEXT("순서의 마지막 호수가 이 층에 있다고 적힌 호수인지."),
-			TEXT("순서는 1008호까지만 따른다. 열째 문(1010)에는 아무것도 두지 않는다. 내 조의 상자도 들고 있는다."),
-			{}, { FName(TEXT("EV-10-03")), FName(TEXT("EV-10-L3")) }, 17);
+			TEXT("순서는 1008호까지만 따른다. 열째 문(1010)에는 아무것도 두지 않는다. 내 것 같은 상자는 문에도 카운터에도 두지 않고 들고 현관으로 나간다."),
+			{ UnchangedRuleId::OwnBox }, { FName(TEXT("EV-10-03")), FName(TEXT("EV-10-L3")) }, 17);
 		Add(TEXT("H78_NAILED"), 7, TEXT("종이를 찍었는데 다친다"),
 			TEXT("공통 게시문 4번, 13조가 남긴 둘째 장(07-10)."),
 			TEXT("찍은 종이가 무엇으로 벽에 붙어 있었는지. 둘째 장의 셋째 낱말마다."),
@@ -514,7 +539,7 @@ namespace UnchangedHints
 		{
 			Met(Id, { TEXT("entered") });
 		}
-		for (const TCHAR* Id : { TEXT("H10_SHADOW"), TEXT("H10_INSIDE"), TEXT("H10_HAND"), TEXT("H10_NOLABEL"), TEXT("H10_QUIET"), TEXT("H10_NOTMINE"), TEXT("H10_ORDER") })
+		for (const TCHAR* Id : { TEXT("H10_CAR"), TEXT("H10_DARK"), TEXT("H10_CABLE"), TEXT("H10_KEEP"), TEXT("H10_TENTH"), TEXT("H10_NOSHADOW"), TEXT("H10_BOARD"), TEXT("H10_SHADOW"), TEXT("H10_TWO"), TEXT("H10_HAND"), TEXT("H10_NOTMINE"), TEXT("H10_ORDER") })
 		{
 			Met(Id, { TEXT("entered") });
 		}

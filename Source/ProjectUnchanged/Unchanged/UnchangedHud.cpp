@@ -176,6 +176,11 @@ namespace
 		{
 			return FString::Printf(TEXT("%d층 · %s 화물"), Floor ? Floor->FloorNumber : 0, *D.LabelNote);
 		}
+		// floor 10: the waybill's number, and the one written over it in pen
+		if (const FUnchangedDoorDefinition* Pen = D.CorrectedDoorId.IsNone() ? nullptr : Delivery->FindDoor(D.CorrectedDoorId))
+		{
+			return FString::Printf(TEXT("%d층 · %s호 (볼펜으로 %s호)"), Floor ? Floor->FloorNumber : 0, Door ? *Door->RoomLabel : TEXT("?"), *Pen->RoomLabel);
+		}
 		return FString::Printf(TEXT("%d층 · %s호"), Floor ? Floor->FloorNumber : 0, Door ? *Door->RoomLabel : TEXT("?"));
 	}
 
@@ -1051,8 +1056,8 @@ void SUnchangedHud::Construct(const FArguments& InArgs)
 							? FText::Format(LOCTEXT("EpilogueTogether", "회사 기록: 탐사 {0}조  ·  회수 완료  ·  귀환 대원 2\n배정 화물 없음"), FText::AsNumber(UnchangedTeams::PlayerTeam))
 							// one who got to floor 10 is told one more thing about the sheet by its board, and only that
 							: Delivery && Delivery->GetCurrentDay() >= 17
-							? FText::Format(LOCTEXT("EpilogueFiledTen", "회사 기록: 탐사 {0}조  ·  귀환 처리함\n배정 화물 1건  ·  보내는 이: 탐사 {0}조\n10층 배포본: 발송 내역 없음\n\n\n그 뒤로 그 빌라에 들어가서 나온 사람은 없다."), FText::AsNumber(UnchangedTeams::PlayerTeam))
-							: FText::Format(LOCTEXT("EpilogueFiled", "회사 기록: 탐사 {0}조  ·  귀환 처리함\n배정 화물 1건  ·  보내는 이: 탐사 {0}조\n\n\n그 뒤로 그 빌라에 들어가서 나온 사람은 없다."), FText::AsNumber(UnchangedTeams::PlayerTeam));
+							? FText::Format(LOCTEXT("EpilogueFiledTen", "회사 기록: 탐사 {0}조  ·  귀환 처리함\n배정 화물 1건  ·  보내는 이: 탐사 {0}조\n10층 배포본: 발송 내역 없음"), FText::AsNumber(UnchangedTeams::PlayerTeam))
+							: FText::Format(LOCTEXT("EpilogueFiled", "회사 기록: 탐사 {0}조  ·  귀환 처리함\n배정 화물 1건  ·  보내는 이: 탐사 {0}조"), FText::AsNumber(UnchangedTeams::PlayerTeam));
 					})
 				]
 				// what was taken from the hint window, as a count and nothing more: no score, no grade

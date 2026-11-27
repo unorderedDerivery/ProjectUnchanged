@@ -37,7 +37,9 @@ bool UUnchangedDeliverySubsystem::HasErasedCargo(const FString& PlayerId) const
 {
 	return Deliveries.ContainsByPredicate([&](const FUnchangedDelivery& D)
 	{
-		return (D.bLabelErased || D.bToCounter || D.bMirroredBox) && D.Status == EUnchangedDeliveryStatus::Carrying && D.AssignedPlayer == PlayerId;
+		// floor 10: one's own box brought back down is offered at the counter (and refused there)
+		return (D.bLabelErased || D.bToCounter || D.bMirroredBox || (D.bOwnBox && F10Visited.Contains(PlayerId)))
+			&& D.Status == EUnchangedDeliveryStatus::Carrying && D.AssignedPlayer == PlayerId;
 	});
 }
 
@@ -46,6 +48,16 @@ void UUnchangedDeliverySubsystem::ReturnCargo(const FString& PlayerId)
 	if (!CanAct())
 	{
 		return;
+	}
+
+	// floor 10, company sheet 14: what seems to be one's own is not handed in either. It stays in hand
+	if (F10Visited.Contains(PlayerId) && Deliveries.ContainsByPredicate([&](const FUnchangedDelivery& D)
+	{
+		return D.bOwnBox && D.Status == EUnchangedDeliveryStatus::Carrying && D.AssignedPlayer == PlayerId;
+	}))
+	{
+		F10Judge(PlayerId, UnchangedRuleId::OwnBox, NAME_None, LOCTEXT("HarmedOwnBoxCounter",
+			"보내는 이 칸에 내 조가 적힌 상자를 카운터에 올렸다. 카운터 안쪽에서 아무도 받지 않았다. 상자는 다시 내 손에 있었다. 손목이 저렸다가 풀렸다.\n꽃 한 송이가 시들었다."));
 	}
 
 	for (FUnchangedDelivery& D : Deliveries)

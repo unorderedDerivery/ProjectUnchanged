@@ -20,6 +20,7 @@
 #include "Widgets/SWindow.h"
 #include "EngineUtils.h"
 #include "GameFramework/Pawn.h"
+#include "UnchangedWorkLamp.h"
 #include "Misc/App.h"
 #include "Misc/CommandLine.h"
 #include "Misc/DateTime.h"
@@ -3367,6 +3368,284 @@ void UUnchangedAutoPlay::BuildFloor9Qa()
 	}
 }
 
+void UUnchangedAutoPlay::TurnLampTo(int32 LampDoor, int32 Side, int32 Door)
+{
+	// the lamp stands against the wall across from its door, to one side of it (UnchangedFloor10::LampFoot)
+	const float Floor10 = AUnchangedVilla::DeckZ(10);
+	UnchangedFloor10::FLampSpec Where;
+	Where.Door = LampDoor;
+	Where.Side = Side;
+	const FVector2D Foot = UnchangedFloor10::LampFoot(Where);
+	Goto(1400.0f, Foot.Y - Side * 40.0f);
+	Look(Foot.X, Foot.Y, Floor10 + 110.0f);
+	Wait(0.4f);
+	FStep Turn;
+	Turn.Type = EStep::TurnLamp;
+	Turn.Floor = LampDoor;
+	Turn.Target = FVector(Door, Side, 0.0f);
+	Steps.Add(Turn);
+	Wait(1.0f);
+}
+
+void UUnchangedAutoPlay::BuildFloor10Qa()
+{
+	// Not a route through the game: one of floor 10's two days (-UnchangedFloor10Day=16 or 17), kept by its rules. The
+	// run needs -UnchangedLastDay=17
+	int32 Day = 16;
+	FParse::Value(FCommandLine::Get(), TEXT("UnchangedFloor10Day="), Day);
+	Day = FMath::Clamp(Day, 16, 17);
+	const bool bBreak = FParse::Param(FCommandLine::Get(), TEXT("UnchangedFloor10Break"));
+	const float Floor10 = AUnchangedVilla::DeckZ(10);
+
+	// stands in the corridor in front of door N and sets its box down (Press waits while the car is away)
+	const auto Deliver = [&](int32 Door)
+	{
+		const FVector2D Spot = UnchangedFloor10::DoorSpot(Door);
+		Goto(1400.0f, Spot.Y);
+		Look(Spot.X, Spot.Y, Floor10 + 105.0f);
+		Wait(0.6f);
+		Press(EUnchangedInput::Place, 1.8f);
+	};
+
+	const auto DoorShot = [&](int32 Door, const TCHAR* Name)
+	{
+		const FVector2D At = UnchangedFloor10::DoorSpot(Door);
+		Goto(UnchangedFloor10::IsWestDoor(Door) ? 1390.0f : 1410.0f, At.Y);
+		Look(At.X, At.Y, Floor10 + 120.0f);
+		Wait(1.2f);
+		ShotStep(Name, 0, NAME_None, 0.5f);
+		// and from behind (V once, then twice more back to first person)
+		FStep View;
+		View.Type = EStep::CycleView;
+		Steps.Add(View);
+		Wait(1.2f);
+		ShotStep(FString(Name) + TEXT("_behind"), 0, NAME_None, 0.5f);
+		Steps.Add(View);
+		Wait(0.3f);
+		Steps.Add(View);
+		Wait(0.8f);
+	};
+
+	Console(*FString::Printf(TEXT("Unchanged.Day %d"), Day));
+	Wait(7.0f);
+	Goto(700.0f, 230.0f);
+	Look(700.0f, 420.0f, 50.0f);
+	Press(EUnchangedInput::Primary, 2.5f);
+	OpenTablet(AUnchangedPlayerController::ETabletPage::Tasks, 3.0f);
+	CloseTablet(0.6f);
+	TakeElevator(10);
+	Goto(1400.0f, -380.0f);
+	Look(1400.0f, 1500.0f, Floor10 + 150.0f);
+	Wait(1.0f);
+	ShotStep(FString::Printf(TEXT("f10_%d_arrive"), Day), 0, NAME_None, 0.5f);
+
+	// the board, once, and its photo; the company's sheet beside it is photographed and not read
+	Look(1498.0f, -400.0f, Floor10 + 160.0f);
+	Wait(0.5f);
+	Press(EUnchangedInput::Primary, 3.0f);
+	Press(EUnchangedInput::Primary, 0.4f);
+	Photo();
+	Goto(1400.0f, -155.0f);
+	Look(1498.0f, -155.0f, Floor10 + 160.0f);
+	Wait(0.4f);
+	Photo();
+
+	// the break run: every one of the floor's rules broken on purpose, once each, the box always still in hand after
+	// (day 16: board 4, 5, 6, 7, 10 and the sheet's 11; day 17: board 9 and the sheet's 12, 13, 14 and board 8). The
+	// flowers are filled again halfway so that the day is walked to its end
+	const auto Refill = [&]()
+	{
+		Console(TEXT("Unchanged.Flowers"));
+		Wait(0.3f);
+	};
+
+	if (bBreak && Day == 16)
+	{
+		// board 10: the board read a second time
+		Goto(1400.0f, -380.0f);
+		Look(1498.0f, -400.0f, Floor10 + 160.0f);
+		Wait(0.5f);
+		Press(EUnchangedInput::Primary, 3.0f);
+		Press(EUnchangedInput::Primary, 0.4f);
+		// board 4: 1002's box set down while the car has gone with its doors shut, then again once it is back
+		const FVector2D Two = UnchangedFloor10::DoorSpot(2);
+		Goto(1400.0f, Two.Y);
+		Look(Two.X, Two.Y, Floor10 + 105.0f);
+		FStep Shut;
+		Shut.Type = EStep::WaitCar;
+		Shut.Floor = 1;
+		Steps.Add(Shut);
+		Wait(0.6f);
+		Press(EUnchangedInput::Place, 1.8f);
+		Steps[Steps.Num() - 2].Floor = 1;
+	}
+
+	if (Day == 16)
+	{
+		// 1002 and 1004 are under the ceiling's panels. 1007 and 1009 each from the lamp farther from the elevator
+		Deliver(2);
+		Deliver(4);
+		if (bBreak)
+		{
+			// board 5: the dark door with no lamp on it
+			Deliver(7);
+			// board 6: 1007's lamp nearer the elevator, the one whose cable lies loose on the floor
+			Goto(1400.0f, 1000.0f - 25.0f + 40.0f);
+			Look(UnchangedFloor10::EastWall - 42.0f, 1000.0f - 25.0f, Floor10 + 110.0f);
+			Wait(0.4f);
+			Press(EUnchangedInput::Primary, 3.5f);
+			Refill();
+		}
+		TurnLampTo(7, 1, 7);
+		DoorShot(7, TEXT("f10_16_door7"));
+		Deliver(7);
+		if (bBreak)
+		{
+			// board 7: the light taken off the box set down in it, and put back
+			TurnLampTo(7, 1, 0);
+			TurnLampTo(7, 1, 7);
+		}
+		// the lamp nearer the elevator first, for a still of what it does, then back to the floor before anything goes down
+		TurnLampTo(9, -1, 9);
+		DoorShot(9, TEXT("f10_16_door9_twoshadows"));
+		if (bBreak)
+		{
+			// the sheet's 11: set down in the light that puts a second shadow on the wall
+			Deliver(9);
+		}
+		TurnLampTo(9, -1, 0);
+		TurnLampTo(9, 1, 9);
+		DoorShot(9, TEXT("f10_16_door9"));
+		Deliver(9);
+	}
+	else
+	{
+		// 1001 and 1003 are under the panels. 1005 from its farther lamp, 1006 from its nearer one, 1008 from one of its
+		// two; the box from 탐사 14조 stays in hand
+		Deliver(1);
+		Deliver(3);
+		if (bBreak)
+		{
+			// the sheet's 13: 1005's box at 1007, the number written over it in pen
+			Deliver(7);
+		}
+		TurnLampTo(5, -1, 5);
+		DoorShot(5, TEXT("f10_17_door5_noshadow"));
+		if (bBreak)
+		{
+			// board 9: set down where the worker has no shadow
+			Deliver(5);
+		}
+		TurnLampTo(5, -1, 0);
+		TurnLampTo(5, 1, 5);
+		DoorShot(5, TEXT("f10_17_door5"));
+		Deliver(5);
+		TurnLampTo(6, -1, 6);
+		Deliver(6);
+		TurnLampTo(8, -1, 8);
+		if (bBreak)
+		{
+			// the sheet's 12: both of 1008's lamps on its door; the farther one goes back round to the floor (past the
+			// tenth door, with the worker still at its foot)
+			TurnLampTo(8, 1, 8);
+			Deliver(8);
+			TurnLampTo(8, 1, 0);
+			Refill();
+		}
+		Deliver(8);
+		if (bBreak)
+		{
+			// the sheet's 14: the box from 탐사 14조 set down at the tenth door
+			Deliver(10);
+			// board 8: the farther lamp turned onto the tenth door and walked away from, then back to the floor
+			TurnLampTo(8, 1, 10);
+			Goto(1400.0f, 700.0f);
+			Wait(1.0f);
+			TurnLampTo(8, 1, 0);
+
+			// the hint window on the floor, with every place it lists by now: the list, then two places to their answers
+			const auto Hint = [this](int32 Action, const TCHAR* HintId = nullptr)
+			{
+				FStep Step;
+				Step.Type = EStep::Hint;
+				Step.Floor = Action;
+				Step.DoorId = HintId ? FName(HintId) : FName();
+				Steps.Add(Step);
+				Wait(0.6f);
+			};
+			TapKey(TEXT("Escape"));
+			Hint(0);
+			Hint(1);
+			ShotStep(TEXT("f10_hint_list"), 10, NAME_None, 1.0f);
+			Hint(2, TEXT("H10_CAR"));
+			ShotStep(TEXT("f10_hint_car_1"), 10, NAME_None, 1.0f);
+			Hint(3);
+			Hint(3);
+			ShotStep(TEXT("f10_hint_car_3"), 10, NAME_None, 1.0f);
+			Hint(4);
+			Hint(2, TEXT("H10_NOSHADOW"));
+			Hint(1);
+			Hint(3);
+			Hint(3);
+			ShotStep(TEXT("f10_hint_noshadow_3"), 10, NAME_None, 1.0f);
+			Hint(4);
+			ShotStep(TEXT("f10_hint_list_after"), 10, NAME_None, 1.0f);
+			Hint(4);
+			TapKey(TEXT("M"));
+			Wait(1.0f);
+		}
+	}
+
+	// down to the lobby, as soon as the car is there with its doors open
+	FStep Car;
+	Car.Type = EStep::WaitCar;
+	Steps.Add(Car);
+	TakeElevator(1);
+
+	// the break run: what was made of the day, written in the notebook in the lobby (and a guess the day says no to)
+	if (bBreak && Day == 16)
+	{
+		Review(10, TEXT("어두운 문 앞에 작업등으로 비추지 않고 두면 다친다."), TEXT("같은 날 게시판을 두 번 읽으면 다친다."), false, TEXT("어두운 문을 작업등으로 비추지 않고 둬도 안전하다."));
+	}
+	else if (bBreak)
+	{
+		Review(10, TEXT("작업등 빛 속에 내 그림자가 없는 자리에 두면 다친다."), TEXT("한 문을 작업등 두 대로 비추고 두면 다친다."), false, TEXT("볼펜으로 고친 호수에 둬도 안전하다."));
+	}
+
+	if (Day == 16)
+	{
+		FStep Done;
+		Done.Type = EStep::Check;
+		Done.Stage = EUnchangedStage::DayDone;
+		Steps.Add(Done);
+		Goto(300.0f, -300.0f);
+		Look(300.0f, -498.0f, 110.0f);
+		Press(EUnchangedInput::Primary, 7.0f);
+		FStep Morning;
+		Morning.Type = EStep::CheckDay;
+		Morning.Floor = 17;
+		Steps.Add(Morning);
+		return;
+	}
+
+	// the last day: the book under the office's board, then out of the front door with it and the box still in hand
+	FStep All;
+	All.Type = EStep::Check;
+	All.Stage = EUnchangedStage::AllDelivered;
+	Steps.Add(All);
+	Goto(300.0f, 380.0f);
+	Look(300.0f, 462.0f, 5.0f);
+	Wait(0.5f);
+	Press(EUnchangedInput::Primary, 2.0f);
+	Goto(300.0f, -300.0f);
+	Look(300.0f, -498.0f, 110.0f);
+	Press(EUnchangedInput::Primary, 6.0f);
+	FStep Out;
+	Out.Type = EStep::Check;
+	Out.Stage = EUnchangedStage::Exited;
+	Steps.Add(Out);
+}
+
 static FAutoConsoleCommandWithWorldAndArgs GUnchangedPhotoFramedCommand(
 	TEXT("Unchanged.PhotoFramed"), TEXT("Unchanged.PhotoFramed [note]: logs whether floor 9's owed delivery photo would count as the view stands now"),
 	FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* World)
@@ -4845,6 +5124,10 @@ void UUnchangedAutoPlay::BeginPlay()
 	{
 		BuildFloor9Qa();
 	}
+	else if (Mode == TEXT("qafloor10"))
+	{
+		BuildFloor10Qa();
+	}
 	else if (Mode == TEXT("qasave"))
 	{
 		BuildSaveQa();
@@ -5251,6 +5534,12 @@ bool UUnchangedAutoPlay::RunStep(const FStep& Step, float DeltaTime)
 		{
 			return false;
 		}
+		// floor 10: nothing goes down while the car is away with its doors shut (Floor 1 on the step: the break run's
+		// press made on purpose while they are)
+		if (Step.Input == EUnchangedInput::Place && Step.Floor != 1 && PC->GetCurrentFloorNumber() == 10 && !Delivery->IsF10CarOpen())
+		{
+			return false;
+		}
 		if (Step.Input == EUnchangedInput::Primary)
 		{
 			PC->OnPrimary();
@@ -5260,6 +5549,41 @@ bool UUnchangedAutoPlay::RunStep(const FStep& Step, float DeltaTime)
 			PC->Interact(Step.Input);
 		}
 		return true;
+
+	case EStep::WaitCar:
+		// Floor 1: until the car has gone with its doors shut, otherwise until it stands open
+		return Delivery->IsF10CarOpen() == (Step.Floor != 1);
+
+	case EStep::TurnLamp:
+	{
+		AUnchangedWorkLamp* Lamp = nullptr;
+		for (TActorIterator<AUnchangedWorkLamp> It(GetWorld()); It; ++It)
+		{
+			if (It->IsActiveLamp() && It->GetDoor() == Step.Floor && It->GetSide() == FMath::RoundToInt32(Step.Target.Y))
+			{
+				Lamp = *It;
+			}
+		}
+		const int32 Door = FMath::RoundToInt32(Step.Target.X);
+		const int32 Presses = Lamp ? Lamp->PressesTo(Door) : -1;
+		if (Presses <= 0)
+		{
+			if (Presses < 0)
+			{
+				UE_LOG(LogProjectUnchanged, Warning, TEXT("AUTOPLAY lamp %d cannot be turned onto door %d"), Step.Floor, Door);
+			}
+			LampPressIn = 0.0f;
+			return true;
+		}
+		// one press of E at a time, as a hand on the lamp's head would
+		LampPressIn -= DeltaTime;
+		if (LampPressIn <= 0.0f)
+		{
+			LampPressIn = 0.7f;
+			Lamp->Interact(EUnchangedInput::Primary, PC);
+		}
+		return false;
+	}
 
 	case EStep::PressFloor:
 	case EStep::WaitElevator:

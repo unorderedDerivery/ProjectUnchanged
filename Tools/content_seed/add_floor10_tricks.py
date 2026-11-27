@@ -79,8 +79,9 @@ except ImportError:
 if unreal is None:
     with open(SEED_JSON, encoding="utf-8") as f:
         seed = json.load(f)
+    updated = apply(seed)  # before the file is opened for writing: a failed check must not empty it
     with open(SEED_JSON, "w", encoding="utf-8", newline=NL) as f:
-        json.dump(apply(seed), f, ensure_ascii=False, indent=2)
+        json.dump(updated, f, ensure_ascii=False, indent=2)
         f.write(NL)
     print("seed updated: floor 10 day 17 sheets. Now run this file in the editor.")
 else:

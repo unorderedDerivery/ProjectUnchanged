@@ -2446,6 +2446,15 @@ void UUnchangedDeliverySubsystem::StepOutOfElevator(const FString& PlayerId, int
 	}
 
 	const FName FloorId(*FString::Printf(TEXT("F%d"), Floor));
+	// floor 10: the car's day out counts from the first step onto the floor
+	if (Floor == 10 && GetWorld())
+	{
+		F10Visited.Add(PlayerId);
+		if (F10SteppedOutAt < 0.0)
+		{
+			F10SteppedOutAt = GetWorld()->GetTimeSeconds();
+		}
+	}
 	const FUnchangedRuleVerdict Verdict = UnchangedRules::EvaluateElevatorExit(Content.BuildingRuleIds, Chimes);
 
 	FUnchangedObservation& Obs = AddObservation(PlayerId, EUnchangedAction::LeaveElevator, FloorId, NAME_None);
@@ -2542,9 +2551,21 @@ void UUnchangedDeliverySubsystem::DeliverToDoor(const FString& PlayerId, FName D
 		Context.bLabelErased = Delivery != nullptr;
 	}
 
+	// floor 10: the door a waybill's number was corrected to in pen
+	if (!Delivery && IsFloor10Door(DoorId) && F10AtPennedDoor(PlayerId, DoorId))
+	{
+		return;
+	}
+
 	if (!Delivery)
 	{
 		Say(PlayerId, EUnchangedSpeaker::Field, LOCTEXT("NoCargoForDoor", "이 호실로 가는 화물을 가지고 있지 않습니다."));
+		return;
+	}
+
+	// floor 10's lamps, its car and the box of one's own, before anything goes down
+	if (IsFloor10Door(DoorId) && F10BeforePlacing(PlayerId, DoorId, *Delivery))
+	{
 		return;
 	}
 
@@ -2640,6 +2661,10 @@ void UUnchangedDeliverySubsystem::DeliverToDoor(const FString& PlayerId, FName D
 	{
 		Obs.Conditions.Add(TEXT("bellNotLast"), Context.bBellNotLast ? TEXT("true") : TEXT("false"));
 	}
+	if (IsFloor10Door(DoorId))
+	{
+		F10NoteSafePlacing(Obs, DoorId, *Delivery);
+	}
 	if (IsFloor9Door(DoorId))
 	{
 		Obs.Conditions.Add(TEXT("waybillUnread"), Context.bWaybillUnread ? TEXT("true") : TEXT("false"));
@@ -2725,6 +2750,10 @@ void UUnchangedDeliverySubsystem::DeliverToDoor(const FString& PlayerId, FName D
 		{
 			F9AfterPlacing(PlayerId, DoorId);
 		}
+		if (IsFloor10Door(DoorId))
+		{
+			F10AfterPlacing(DoorId);
+		}
 		if (Door->FloorId == FName(TEXT("F7")) || Door->FloorId == FName(TEXT("F8")))
 		{
 			MazeDayRooms.FindOrAdd(CurrentDay).Add(GetDoorLabel(DoorId));
@@ -2759,7 +2788,8 @@ void UUnchangedDeliverySubsystem::RefreshStage(const FString& PlayerId)
 
 	const bool bDeliveriesDone = !Deliveries.ContainsByPredicate([&](const FUnchangedDelivery& D)
 	{
-		return D.Day == CurrentDay && D.Status != EUnchangedDeliveryStatus::Delivered;
+		// floor 10's box of one's own is carried out of the front door: the day does not wait on it
+		return D.Day == CurrentDay && D.Status != EUnchangedDeliveryStatus::Delivered && !D.bOwnBox;
 	});
 
 	// records are for the player's own use: a day can end with some left behind
@@ -2924,6 +2954,12 @@ void UUnchangedDeliverySubsystem::ResetDayState()
 	{
 		DoubleChimeDay = 0;
 	}
+	// floor 10: the lamps stand where the morning has them again
+	++F10Serial;
+	F10SteppedOutAt = -1.0;
+	F10BoardRead.Reset();
+	F10Visited.Reset();
+	F10LitBoxes.Reset();
 	F9WaybillsRead.Reset();
 	F9PhotoOwed.Reset();
 	F9ShotDoors.Reset();
@@ -3073,6 +3109,18 @@ void UUnchangedDeliverySubsystem::TryExit(const FString& PlayerId)
 	{
 		Say(PlayerId, EUnchangedSpeaker::Company, LOCTEXT("NoBook", "1층의 회수품을 지참하지 않았습니다."));
 		return;
+	}
+
+	// floor 10, day 17: the box that seems to be one's own goes out of the door with whoever carries it
+	for (FUnchangedDelivery& D : Deliveries)
+	{
+		if (D.bOwnBox && D.Day == CurrentDay && D.Status == EUnchangedDeliveryStatus::Carrying && D.AssignedPlayer == PlayerId)
+		{
+			D.Status = EUnchangedDeliveryStatus::Delivered;
+			++D.Revision;
+			UE_LOG(LogProjectUnchanged, Log, TEXT("Floor 10: %s carried %s out of the front door"), *PlayerId, *D.CargoId.ToString());
+			NoteIncident(PlayerId, TEXT("F10"), D.DoorId, TEXT("ownBox"), false, false);
+		}
 	}
 
 	FUnchangedObservation& Obs = AddObservation(PlayerId, EUnchangedAction::Exit, TEXT("F1"), NAME_None);

@@ -226,6 +226,22 @@ public:
 	/** 0 or 1: the answer picked on the tablet */
 	void AnswerHeadOffice(const FString& PlayerId, int32 Answer);
 	bool IsFloor9Door(FName DoorId) const;
+
+	// --- floor 10 (UnchangedDeliveryFloor10.cpp) ---
+	bool IsFloor10Door(FName DoorId) const;
+	/** Bumped every morning (and when a day starts over): the work lamps take up the day's places from it */
+	int32 GetF10Serial() const { return F10Serial; }
+	/** E on a work lamp. False when it does not turn (the one with no cable); turning one off a box set down in its light hurts */
+	bool F10TurnLamp(const FString& PlayerId, class AUnchangedWorkLamp* Lamp);
+	/** The worker walked away from a lamp they had turned onto the tenth door */
+	void F10LeftOnTenth(const FString& PlayerId, class AUnchangedWorkLamp* Lamp);
+	/** Once a day the car shuts its doors on floor 10 and is gone a while (board line 4) */
+	bool F10CarAway() const;
+	/** Whether floor 10's car stands with its doors open now */
+	bool IsF10CarOpen() const;
+	/** E on a notice board: the record to show. Floor 10's board is read once a day; the second time it has a line more */
+	FName OpenBoard(const FString& PlayerId, FName BoardId);
+
 	/** Door awaiting its delivery photograph, if any. */
 	FName GetFloor9PhotoOwed(const FString& PlayerId) const { return F9PhotoOwed.FindRef(PlayerId); }
 	void CollectBook(const FString& PlayerId);
@@ -874,6 +890,25 @@ protected:
 	TMap<FString, FHeadOfficeQuestion> F9Questions;
 	bool F9Judge(const FString& PlayerId, FName RuleId, FName DoorId, const FText& Message);
 	void F9AfterPlacing(const FString& PlayerId, FName DoorId);
+
+	// floor 10, for the day: the lamps' serial, when the worker first stepped out on the floor, who has read its board,
+	// who has been up there (the counter only turns back a box of one's own after that), and which lamp lights each box
+	// set down in its light
+	int32 F10Serial = 0;
+	double F10SteppedOutAt = -1.0;
+	TSet<FString> F10BoardRead;
+	TSet<FString> F10Visited;
+	TMap<FName, TWeakObjectPtr<class AUnchangedWorkLamp>> F10LitBoxes;
+	bool F10Judge(const FString& PlayerId, FName RuleId, FName DoorId, const FText& Message);
+	/** Before a box goes down at a floor-10 door; true when it was refused with a hurt and the box is still in hand */
+	bool F10BeforePlacing(const FString& PlayerId, FName DoorId, const FUnchangedDelivery& Box);
+	void F10AfterPlacing(FName DoorId);
+	/** The notebook's memory of a box set down safely on floor 10: the floor's conditions there, each not so */
+	void F10NoteSafePlacing(struct FUnchangedObservation& Obs, FName DoorId, const FUnchangedDelivery& Box) const;
+	/** F at the door the pen wrote on a waybill: true when that hurt (nothing for this door was in hand) */
+	bool F10AtPennedDoor(const FString& PlayerId, FName DoorId);
+	/** Lamps standing today and lighting door N */
+	TArray<class AUnchangedWorkLamp*> F10LampsOn(int32 Door) const;
 
 	/** One player's way through the stairwells */
 	struct FStairSession
