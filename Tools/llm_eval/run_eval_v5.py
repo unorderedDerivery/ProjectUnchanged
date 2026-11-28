@@ -15,6 +15,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 MODEL = os.environ.get("V5_MODEL", "gemma4:e4b-it-q4_K_M")  # V5_MODEL=<name> measures another model with the same request
 # 127.0.0.1, as the game: "localhost" cost about two seconds a request on this PC (5-20), which every time measured before 2026-11-22 includes
 URL = "http://127.0.0.1:11434/api/chat"
+# V5_BACKEND=llama: the game's backend since 11-29, llama-server's /v1/chat/completions (run_llama_eval.ps1 starts it).
+# The same request as UnchangedLlm.cpp's MakeChatBody: json_schema, temperature 0, the seed, thinking off
+BACKEND = os.environ.get("V5_BACKEND", "ollama")
+LLAMA_URL = os.environ.get("V5_LLAMA_URL", "http://127.0.0.1:8095/v1/chat/completions")
 UNKNOWN = "모름"
 NL = chr(10)
 
@@ -171,19 +175,29 @@ VOTE = os.environ.get("V5_NOVOTE", "") != "1"
 WAIT = os.environ.get("V5_NOWAIT", "") != "1"
 
 
-def ask_side(sentence, cond, examples):
-    body = {
-        "model": MODEL, "stream": False, "think": THINK, "keep_alive": "10m",
-        "format": {"type": "object", "properties": {"side": {"type": "string", "enum": ["가", "나"]}}, "required": ["side"]},
-        "options": {"temperature": 0, "seed": 1, "num_ctx": 4096, "num_predict": 1500},
-        "messages": [
-            {"role": "system", "content": SIDE + (SIDE_EXAMPLES if examples else "")},
-            {"role": "user", "content": "문장: %s%s가: %s%s나: %s" % (sentence, NL, cond["yes"], NL, cond["no"])},
-        ],
-    }
-    req = urllib.request.Request(URL, data=json.dumps(body, ensure_ascii=False).encode("utf-8"), headers={"Content-Type": "application/json; charset=utf-8"})
+def chat(messages, shape, seed):
+    """The model's JSON answer to one chat request, from whichever backend is measured"""
+    if BACKEND == "llama":
+        body = {"stream": False, "temperature": 0, "seed": seed, "max_tokens": 1500, "json_schema": shape,
+                "chat_template_kwargs": {"enable_thinking": THINK}, "messages": messages}
+        url = LLAMA_URL
+    else:
+        body = {"model": MODEL, "stream": False, "think": THINK, "keep_alive": "10m", "format": shape,
+                "options": {"temperature": 0, "seed": seed, "num_ctx": 4096, "num_predict": 1500}, "messages": messages}
+        url = URL
+    req = urllib.request.Request(url, data=json.dumps(body, ensure_ascii=False).encode("utf-8"), headers={"Content-Type": "application/json; charset=utf-8"})
     with urllib.request.urlopen(req, timeout=300) as resp:
-        return json.loads(json.loads(resp.read().decode("utf-8"))["message"]["content"])["side"] == "가"
+        answer = json.loads(resp.read().decode("utf-8"))
+    return json.loads(answer["choices"][0]["message"]["content"] if BACKEND == "llama" else answer["message"]["content"])
+
+
+def ask_side(sentence, cond, examples):
+    shape = {"type": "object", "properties": {"side": {"type": "string", "enum": ["가", "나"]}}, "required": ["side"]}
+    messages = [
+        {"role": "system", "content": SIDE + (SIDE_EXAMPLES if examples else "")},
+        {"role": "user", "content": "문장: %s%s가: %s%s나: %s" % (sentence, NL, cond["yes"], NL, cond["no"])},
+    ]
+    return chat(messages, shape, 1)["side"] == "가"
 
 
 def vote_on_side(sentence, got):
@@ -203,17 +217,11 @@ SAFE_WORDS = ["괜찮", "무사", "아무 일", "안전", "된다", "멀쩡", "�
 
 
 def ask(case, seed):
-    body = {
-        "model": MODEL, "stream": False, "think": THINK, "keep_alive": "10m", "format": schema(case["floor"]),
-        "options": {"temperature": 0, "seed": seed, "num_ctx": 4096, "num_predict": 1500},
-        "messages": [
-            {"role": "system", "content": SYSTEM + extra_prompt(case["floor"])},
-            {"role": "user", "content": "검토 대상 층: %d층\n가설: %s\n\nJSON으로만 답하라." % (case["floor"], case["hypothesis"])},
-        ],
-    }
-    req = urllib.request.Request(URL, data=json.dumps(body, ensure_ascii=False).encode("utf-8"), headers={"Content-Type": "application/json; charset=utf-8"})
-    with urllib.request.urlopen(req, timeout=300) as resp:
-        got = json.loads(json.loads(resp.read().decode("utf-8"))["message"]["content"])
+    messages = [
+        {"role": "system", "content": SYSTEM + extra_prompt(case["floor"])},
+        {"role": "user", "content": "검토 대상 층: %d층\n가설: %s\n\nJSON으로만 답하라." % (case["floor"], case["hypothesis"])},
+    ]
+    got = chat(messages, schema(case["floor"]), seed)
 
     # as the game does after parsing: a sentence about one of the later floors' conditions is not about floor 2's
     # door light or reply, whatever those slots were filled with
@@ -283,7 +291,8 @@ def main():
     cases = read_json(testset)["cases"]
     if len(sys.argv) > 3:  # only some floors, e.g. 6 or 4,6
         cases = [c for c in cases if str(c["floor"]) in sys.argv[3].split(",")]
-    out = os.path.join(HERE, "results", "v5_%s_%s.json" % (os.path.splitext(testset)[0], time.strftime("%Y%m%d_%H%M%S")))
+    tag = "llama_" if BACKEND == "llama" else ""
+    out = os.path.join(HERE, "results", "v5_%s%s_%s.json" % (tag, os.path.splitext(testset)[0], time.strftime("%Y%m%d_%H%M%S")))
     rows = []
     for seed in seeds:
         for case in cases:
