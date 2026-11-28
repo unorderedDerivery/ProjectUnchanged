@@ -2112,6 +2112,11 @@ void UUnchangedAutoPlay::BuildFloor3LookQa()
 	TakeElevator(3);
 	Wait(1.0f);
 	ShotStep(TEXT("f3_01_car_arrived"), 1, NAME_None, 1.0f);
+	// the hall with both cars, the same finished hall and leaves as floors 1 and 2
+	Goto(1600.0f, -150.0f);
+	Look(1600.0f, -560.0f, Floor3 + 140.0f);
+	Wait(3.0f);
+	ShotStep(TEXT("f3_01b_hall_both_cars"), 1, NAME_None, 1.0f);
 
 	// the corridors as a whole: the bar from the elevator hall both ways, and the two wings end to end
 	StandOn(1500.0f, -60.0f, Floor3);

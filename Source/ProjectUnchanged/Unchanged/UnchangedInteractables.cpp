@@ -1624,6 +1624,12 @@ AUnchangedElevatorCabin::AUnchangedElevatorCabin()
 	HallSign = MakeText(TEXT("HallSign"), FVector(112.0f, 0.0f, 223.0f), 0.0f, 14.0f, FColor(220, 210, 190));
 	HallSign->SetText(FText::FromString(TEXT("ELEVATOR")));
 	HallIndicator = MakeText(TEXT("HallIndicator"), FVector(121.6f, 87.0f, 146.0f), 0.0f, 5.8f, FColor(255, 180, 88));
+	// the hall's floor number is a lit display: it shows on its own in a dark hall (floor 3) as it does in a bright one
+	static ConstructorHelpers::FObjectFinder<UMaterialInterface> LitDigits(TEXT("/Engine/EngineMaterials/UnlitText.UnlitText"));
+	if (LitDigits.Succeeded())
+	{
+		HallIndicator->SetTextMaterial(LitDigits.Object);
+	}
 	CabinLight = CreateDefaultSubobject<URectLightComponent>(TEXT("CabinLight"));
 	CabinLight->SetupAttachment(Root);
 	CabinLight->SetRelativeLocation(FVector(-7.5f, 0.0f, 223.8f));
@@ -1830,7 +1836,7 @@ void AUnchangedElevatorCabin::EndPlay(const EEndPlayReason::Type EndPlayReason)
 
 void AUnchangedElevatorCabin::ApplyLobbyFinish()
 {
-	// Every stop is the same car inside; floors 1 and 2 also share the finished hall and leaves.
+	// Every stop is the same car inside; floors 1 to 3 also share the finished hall and leaves.
 	TArray<UStaticMeshComponent*> InteriorParts;
 	GetComponents<UStaticMeshComponent>(InteriorParts);
 	for (UStaticMeshComponent* Part : InteriorParts)
@@ -1876,7 +1882,8 @@ void AUnchangedElevatorCabin::ApplyLobbyFinish()
 
 void AUnchangedElevatorCabin::Setup(int32 InFloor, int32 InCarIndex)
 {
-	bLobbyFinishRequested = InFloor == 1 || InFloor == 2;
+	// floor 3 has the same finished hall and leaves as 1 and 2 (the plain placeholder hall looked out of place there)
+	bLobbyFinishRequested = InFloor >= 1 && InFloor <= 3;
 	if (HasActorBegunPlay()) ApplyLobbyFinish();
 	FloorNumber = InFloor;
 	CarIndex = InCarIndex;
@@ -2368,6 +2375,22 @@ void AUnchangedElevatorCabin::Tick(float DeltaSeconds)
 		else if (State == EState::Idle && !bOccupied)
 		{
 			Seal();
+		}
+	}
+
+	// the car's own light is on while its doors are open or someone rides in it: lit behind shut doors, it showed as a
+	// thin bright line down the leaves' edge in a dark hall (floor 3)
+	{
+		bool bSomeoneIn = Riders.Num() > 0;
+		for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It && !bSomeoneIn; ++It)
+		{
+			const APawn* Pawn = It->IsValid() ? It->Get()->GetPawn() : nullptr;
+			bSomeoneIn = Pawn && IsInside(Pawn->GetActorLocation());
+		}
+		const bool bLit = bFloorActive && !bSealed && (DoorOpen > 0.01f || bSomeoneIn);
+		if (CabinLight->IsVisible() != bLit)
+		{
+			CabinLight->SetVisibility(bLit);
 		}
 	}
 

@@ -18,7 +18,9 @@ void AUnchangedVilla::BuildFloorThreeLights(const FVector& Up)
   {100,-1370,0,1.0f},{100,-650,0,0},{100,0,0,.3f},{100,650,0,0},{100,1370,0,1.15f},
   {3100,-1370,0,1.0f},{3100,-650,0,0},{3100,0,0,0},{3100,650,0,0},{3100,1370,0,1.0f},
   {600,1500,90,.72f},{600,-1500,90,.82f},{2600,1500,90,.75f},{2600,-1500,90,.72f},
-  {550,0,90,0},{1050,0,90,.85f},{1700,0,90,0},{2250,0,90,.72f},{2750,0,90,0},
+  // 1050 and 2250 turned down (.85, .72 before): the emergency light boxes above them on the bar's north wall carry
+  // part of the light there now (the lamps added after the fixtures)
+  {550,0,90,0},{1050,0,90,.45f},{1700,0,90,0},{2250,0,90,.38f},{2750,0,90,0},
   {1400,-300,0,.8f},{1800,-300,0,0},{1600,250,0,0}
  };
  auto* OnMaterial = LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Unchanged/Art/Floor03/Materials/M_F3_Tube"));
@@ -64,6 +66,15 @@ void AUnchangedVilla::BuildFloorThreeLights(const FVector& Up)
    }
   }
  }
+ // The two emergency light boxes on the bar's north wall (level actors F3_Guide_emergency_*, 220 cm up at x 1050 and
+ // 2250) give a little cold light of their own, a short way into the bar. They are floor lamps like the tubes: the
+ // blackout and lost lamps take them too, so the rules' darkness stays as it was
+ for (const float X : { 1050.0f, 2250.0f })
+ {
+  // 45 cm off the wall and soft: 15 cm off it burned a white patch round the box
+  AddLight(FVector(X,50,205)+Up,.3f,FLinearColor(.93f,.97f,1.0f),360,false);
+  Lights.Last()->SetSourceRadius(8.0f);Lights.Last()->SetVolumetricScatteringIntensity(1.0f);
+ }
  // the exit signs' green carries the stair doors on its own, wide enough to find the door and the floor in front of it
  for (const FVector& Exit : { FVector(1700,340,205), FVector(3150,0,205) })
  {
@@ -105,7 +116,8 @@ void AUnchangedVilla::BuildFloorThreeFinish(const FVector& Up)
   S.bOverride_BloomThreshold=true;S.BloomThreshold=1.4f;
   S.bOverride_BloomSizeScale=true;S.BloomSizeScale=1.2f;
   S.bOverride_LensFlareIntensity=true;S.LensFlareIntensity=0.f;
-  S.bOverride_SceneFringeIntensity=true;S.SceneFringeIntensity=.35f;
+  // no colour fringe (it was .35, set again after the 0 above): it split the thin light between the elevator leaves
+  // into a rainbow line
   S.bOverride_VignetteIntensity=true;S.VignetteIntensity=.45f;
   S.bOverride_ColorSaturation=true;S.ColorSaturation=FVector4(.84f,.84f,.84f,1);
   S.bOverride_ColorContrast=true;S.ColorContrast=FVector4(1.1f,1.1f,1.1f,1);
