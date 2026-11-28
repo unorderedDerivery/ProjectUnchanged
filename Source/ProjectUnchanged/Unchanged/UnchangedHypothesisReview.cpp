@@ -242,9 +242,9 @@ namespace UnchangedReview
 			{ TEXT("plateMismatch"), TEXT("문패다름"), TEXT("벽과 물의 문패가 다름"), TEXT("벽과 물의 문패가 같음"), TEXT("벽의 문패와 물에 비친 문패가 달랐다."), 5, 0 },
 			{ TEXT("sillLine"), TEXT("받침선"), TEXT("노란 선이 있는 받침"), TEXT("선이 없는 받침"), TEXT(""), 5, 0 },
 			{ TEXT("pickedFromWater"), TEXT("물에서주움"), TEXT("물에 떠 있는 것을 주움"), TEXT("물에 떠 있는 것을 그대로 두고 지나감"), TEXT("물에 떠 있는 것을 주웠다."), 5, 0 },
-			{ TEXT("lowShelf"), TEXT("낮은선반"), TEXT("물에 닿을 만큼 낮게 달린 선반"), TEXT("가슴 높이에 달린 높은 선반"), TEXT("낮은 선반에 올렸다."), 6, 0 },
-			{ TEXT("placedInWater"), TEXT("물에내려놓음"), TEXT("화물을 물에 내려놓음"), TEXT("화물을 물에 닿지 않게 선반에 올림"), TEXT("화물을 물에 내려놓았다."), 6, 0 },
-			{ TEXT("reflectionAway"), TEXT("비친모습떠남"), TEXT("물에 비친 내 모습이 발밑에 없고 딴 데 가 있음"), TEXT("물에 비친 내 모습이 발밑에 있음"), TEXT("물에 비친 내 모습이 발밑에 없었다."), 6, 0 },
+			{ TEXT("lowShelf"), TEXT("낮은선반"), TEXT("낮은 선반에 올림(무릎 높이, 물에 닿는 선반)"), TEXT("가슴 높이의 높은 선반에 올림"), TEXT("낮은 선반에 올렸다."), 6, 0 },
+			{ TEXT("placedInWater"), TEXT("물에내려놓음"), TEXT("선반 없이 화물을 바닥의 물에 바로 내려놓음"), TEXT("화물을 바닥의 물에 내려놓지 않음"), TEXT("화물을 물에 내려놓았다."), 6, 0 },
+			{ TEXT("reflectionAway"), TEXT("비친모습떠남"), TEXT("물에 비친 내 모습이 발밑을 떠나 다른 곳에 있음"), TEXT("물에 비친 내 모습이 발밑에 그대로 있음"), TEXT("물에 비친 내 모습이 발밑에 없었다."), 6, 0 },
 			{ TEXT("waterOverLine"), TEXT("빨간줄넘음"), TEXT("물이 빨간 줄을 넘음"), TEXT("물이 빨간 줄 아래에 있음"), TEXT("물이 빨간 줄을 넘어 있었다."), 6, 0 },
 			{ TEXT("tookShelfFlower"), TEXT("선반꽃집음"), TEXT("선반 위의 꽃을 집음"), TEXT("선반 위의 꽃을 그대로 둠"), TEXT("선반 위의 꽃을 집었다."), 6, 0 },
 			// Floors 7 to 9. The first of each pair is what the floor's rule warns of, so that a memory of it says

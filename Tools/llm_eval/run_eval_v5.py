@@ -28,7 +28,7 @@ CONDITIONS = read_json("conditions.json")
 EXAMPLES = read_json("condition_examples.json")["examples"]
 USE_EXAMPLES = os.environ.get("V5_EX", "") == "1"
 PREDICTED = ("- predicted: 문장이 나쁜 일을 적었으면 다쳤다는 말이 없어도 피해다. 몸이나 화물이 붙거나 묶이는 것, 화물이 없어지거나 못 쓰게 되는 것, "
-             "나가지 못하고 같은 곳을 헤매는 것이 모두 피해다. '꽃이 시든다', '잡힌다', '다친다', '~하면 안 된다'도 피해다. "
+             "나가지 못하고 같은 곳을 헤매는 것이 모두 피해다. '꽃이 시든다', '잡힌다', '다친다', '손이 차가워졌다', '~하면 안 된다'도 피해다. "
              "아무 일도 없거나 가려던 곳으로 제대로 나가면 안전이다.\n")
 # V5_SAFE=1: safe only when the sentence says nothing happened; an outcome that is not plainly bad is unknown, not safe
 if os.environ.get("V5_SAFE", "") == "1":

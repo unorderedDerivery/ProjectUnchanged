@@ -18,6 +18,6 @@
   {"id": "P15", "floor": 4, "hypothesis": "신발이 한 짝뿐인 집에 두면 발목을 다친다", "type": "조건결과", "typeAny": ["조건결과", "필수조건"], "predicted": "피해", "extra": "신발한짝", "extra_state": "예"},
   {"id": "P16", "floor": 5, "hypothesis": "물에 잠긴 받침에 올리면 꽃이 시든다", "type": "조건결과", "typeAny": ["조건결과", "필수조건"], "predicted": "피해", "extra": "받침잠김", "extra_state": "예"},
   {"id": "P17", "floor": 6, "hypothesis": "물에 비친 내가 딴 데 가 있을 때 올리면 위험하다", "type": "조건결과", "typeAny": ["조건결과", "필수조건"], "predicted": "피해", "extra": "비친모습떠남", "extra_state": "예"},
-  {"id": "P18", "floor": 3, "hypothesis": "문패 호수가 안내도와 다른 집에 두면 큰일 난다", "type": "조건결과", "typeAny": ["조건결과", "필수조건"], "predicted": "피해", "extra": "문패다름", "extra_state": "예"}
+  {"id": "P18", "floor": 5, "hypothesis": "벽의 문패 호수가 물에 비친 호수와 다른 집에 두면 큰일 난다", "type": "조건결과", "typeAny": ["조건결과", "필수조건"], "predicted": "피해", "extra": "문패다름", "extra_state": "예"}
  ]
 }
