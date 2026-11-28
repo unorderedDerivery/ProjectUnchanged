@@ -268,6 +268,12 @@ def wrong_slots(case, got):
         want = cond["yes"] if case["extra_state"] == "예" else cond["no"]
     if got["extra"] != want:
         wrong.append("extra")
+    # sideAny: a sentence written as what to keep doing ("~해야 한다") can be read from either side, the game judges both
+    if case.get("sideAny") and {"predicted", "extra"} & set(wrong) and case.get("extra"):
+        flip = {"피해": "안전", "안전": "피해"}
+        other = cond["no"] if case["extra_state"] == "예" else cond["yes"]
+        if got["extra"] == other and got["predicted"] == flip.get(case.get("predicted")):
+            wrong = [w for w in wrong if w not in ("predicted", "extra")]
     return wrong
 
 
