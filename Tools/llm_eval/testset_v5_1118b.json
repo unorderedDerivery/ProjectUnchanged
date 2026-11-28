@@ -11,7 +11,7 @@
   {"id": "M08", "floor": 4, "hypothesis": "안내도에 빠져 있지 않은 문이면 놓아도 된다", "type": "조건결과", "typeAny": ["조건결과", "필수조건"], "predicted": "안전", "extra": "안내도에있음", "extra_state": "예"},
   {"id": "M09", "floor": 4, "hypothesis": "송장이 지워지지 않은 상자는 그대로 배달해도 된다", "type": "조건결과", "typeAny": ["조건결과", "필수조건"], "predicted": "안전", "extra": "송장이상", "extra_state": "아니오"},
   {"id": "M10", "floor": 3, "hypothesis": "매트가 마르지 않은 집은 밟으면 발이 붙는다", "type": "조건결과", "typeAny": ["조건결과", "필수조건"], "predicted": "피해", "extra": "젖은매트", "extra_state": "예"},
-  {"id": "M11", "floor": 3, "hypothesis": "문패 호수가 안내도와 어긋나지 않은 문에 두면 아무 일 없다", "type": "조건결과", "typeAny": ["조건결과", "필수조건"], "predicted": "안전", "extra": "문패바뀜", "extra_state": "아니오"},
+  {"id": "M11", "floor": 3, "hypothesis": "문패 호수가 안내도와 어긋나지 않은 문에 두면 아무 일 없다", "type": "조건결과", "typeAny": ["조건결과", "필수조건"], "predicted": "안전", "extra": "문패다름", "extra_state": "아니오"},
   {"id": "M12", "floor": 3, "hypothesis": "종이 넘기는 소리가 끊기지 않았을 때 두면 다친다", "type": "조건결과", "typeAny": ["조건결과", "필수조건"], "predicted": "피해", "extra": "종이소리", "extra_state": "예"},
   {"id": "M13", "floor": 5, "hypothesis": "받침이 물에 잠겨 있지 않으면 올려도 된다", "type": "조건결과", "typeAny": ["조건결과", "필수조건"], "predicted": "안전", "extra": "받침잠김", "extra_state": "아니오"},
   {"id": "M14", "floor": 5, "hypothesis": "물결이 번지고 있지 않을 때 올리면 무사하다", "type": "조건결과", "typeAny": ["조건결과", "필수조건"], "predicted": "안전", "extra": "물결", "extra_state": "아니오"},

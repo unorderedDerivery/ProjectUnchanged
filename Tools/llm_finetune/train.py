@@ -55,6 +55,8 @@ def main():
     torch.cuda.set_per_process_memory_fraction(min(1.0, CAP_GB * 1e9 / torch.cuda.get_device_properties(0).total_memory))
     tokenizer, model = common.load(MODEL)
     model.config.use_cache = False
+    # loading leaves blocks reserved in pieces; E4B could not place its adapters in them (2026-11-28)
+    torch.cuda.empty_cache()
 
     # only the language model's own layers: the towers for pictures and sound are never used here
     targets = sorted({name for name, module in model.named_modules()
@@ -93,10 +95,13 @@ def main():
     def held_loss():
         model.eval()
         total, count = 0.0, 0
+        # one sentence at a time: a batch of eight long ones ran out of memory on the logits (2026-11-28)
+        torch.cuda.empty_cache()
         with torch.no_grad():
-            for i in range(0, len(held), BATCH):
-                ids, mask, labels = batch_of(held[i:i + BATCH])
-                total += model(input_ids=ids, attention_mask=mask, labels=labels).loss.item()
+            for row in held:
+                ids, mask, labels = batch_of([row])
+                with torch.autocast("cuda", dtype=torch.bfloat16):
+                    total += model(input_ids=ids, attention_mask=mask, labels=labels).loss.item()
                 count += 1
         model.train()
         return total / max(1, count)
@@ -139,6 +144,7 @@ def main():
             log.append({"step": step, "loss": round(loss.item(), 4)})
             if step % 25 == 0 or step <= 3:
                 print("step %d/%d loss %.4f  %.1f min in, %.2f GB" % (step, steps, loss.item(), (time.time() - start) / 60, torch.cuda.max_memory_allocated() / 1e9), flush=True)
+        model.save_pretrained(OUT)
         log.append({"step": step, "epoch": epoch + 1, "held_loss": round(held_loss(), 4)})
         print("epoch %d done, loss on the sentences kept back %.4f" % (epoch + 1, log[-1]["held_loss"]), flush=True)
         model.save_pretrained(OUT)

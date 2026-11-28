@@ -18,7 +18,8 @@ import run_eval_v5 as v5  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SERVER = os.path.join(ROOT, "Saved", "llm_server", "vulkan", "llama-server.exe")
-GGUF = os.path.join(ROOT, "Saved", "llm_server", "models", "gemma-4-E4B-it-tuned-Q4_K_M.gguf")
+# BENCH_GGUF=<file name in Saved/llm_server/models> measures another GGUF
+GGUF = os.path.join(ROOT, "Saved", "llm_server", "models", os.environ.get("BENCH_GGUF", "gemma-4-E4B-it-tuned-Q4_K_M.gguf"))
 PORT = 8093
 
 

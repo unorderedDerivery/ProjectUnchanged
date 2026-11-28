@@ -1,0 +1,482 @@
+{
+ "version": "v8-floor10",
+ "note": "2026-11-28. 10층 조건 11개(조건마다 세 문장 안팎), 재기 전에 씀.",
+ "cases": [
+  {
+   "id": "T01",
+   "floor": 10,
+   "group": "floor10",
+   "hypothesis": "엘리베이터가 문 닫고 가 버렸을 때 상자를 두면 다친다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "엘리베이터닫힘",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "T02",
+   "floor": 10,
+   "group": "floor10",
+   "hypothesis": "엘리베이터 문이 열려 있을 때만 두면 괜찮다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "엘리베이터닫힘",
+   "extra_state": "아니오",
+   "predicted": "안전"
+  },
+  {
+   "id": "T03",
+   "floor": 10,
+   "group": "floor10",
+   "hypothesis": "엘리베이터가 없는 동안엔 화물 내려놓지 마",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "엘리베이터닫힘",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "T04",
+   "floor": 10,
+   "group": "floor10",
+   "hypothesis": "엘리베이터가 떠나면 돌아와서 문이 열릴 때까지 기다렸다가 둔다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "엘리베이터닫힘",
+   "extra_state": "아니오",
+   "predicted": "안전"
+  },
+  {
+   "id": "T05",
+   "floor": 10,
+   "group": "floor10",
+   "hypothesis": "어두운 문 앞에 그냥 두면 다친다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "어두운문안비춤",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "T06",
+   "floor": 10,
+   "group": "floor10",
+   "hypothesis": "작업등으로 문을 비추고 나서 두면 무사하다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "어두운문안비춤",
+   "extra_state": "아니오",
+   "predicted": "안전"
+  },
+  {
+   "id": "T07",
+   "floor": 10,
+   "group": "floor10",
+   "hypothesis": "불 꺼진 문 앞에 등을 안 돌리고 뒀더니 손등이 차가워졌다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "어두운문안비춤",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "T08",
+   "floor": 10,
+   "group": "floor10",
+   "hypothesis": "선이 빠진 작업등을 만지면 다친다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "전선빠진등",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "T09",
+   "floor": 10,
+   "group": "floor10",
+   "hypothesis": "전선이 릴에 꽂힌 등만 돌리면 괜찮다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "전선빠진등",
+   "extra_state": "아니오",
+   "predicted": "안전"
+  },
+  {
+   "id": "T10",
+   "floor": 10,
+   "group": "floor10",
+   "hypothesis": "코드 안 꽂혔는데 켜진 등은 손대지 말 것",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "전선빠진등",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "T11",
+   "floor": 10,
+   "group": "floor10",
+   "hypothesis": "상자를 비추던 등을 다른 데로 돌리면 다친다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "빛거둠",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "T12",
+   "floor": 10,
+   "group": "floor10",
+   "hypothesis": "상자를 둔 문의 등은 그대로 두면 무사하다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "빛거둠",
+   "extra_state": "아니오",
+   "predicted": "안전"
+  },
+  {
+   "id": "T13",
+   "floor": 10,
+   "group": "floor10",
+   "hypothesis": "화물 비추던 불빛을 치웠더니 상자 끌려가는 소리가 났다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "빛거둠",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "T14",
+   "floor": 10,
+   "group": "floor10",
+   "hypothesis": "1010호 문을 비춘 채로 등에서 떠나면 다친다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "열째문비춤",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "T15",
+   "floor": 10,
+   "group": "floor10",
+   "hypothesis": "열째 문은 등으로 비추지 않으면 괜찮다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "열째문비춤",
+   "extra_state": "아니오",
+   "predicted": "안전"
+  },
+  {
+   "id": "T16",
+   "floor": 10,
+   "group": "floor10",
+   "hypothesis": "없는 호수 문에 불 비추면 안 된다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "열째문비춤",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "T17",
+   "floor": 10,
+   "group": "floor10",
+   "hypothesis": "빛 속에 내 그림자가 안 보이는데 두면 다친다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "내그림자없음",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "T18",
+   "floor": 10,
+   "group": "floor10",
+   "hypothesis": "문에 내 그림자가 지는 걸 보고 두면 안전하다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "내그림자없음",
+   "extra_state": "아니오",
+   "predicted": "안전"
+  },
+  {
+   "id": "T19",
+   "floor": 10,
+   "group": "floor10",
+   "hypothesis": "내 그림자만 없는 등 앞에서는 두지 마",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "내그림자없음",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "T20",
+   "floor": 10,
+   "group": "floor10",
+   "hypothesis": "게시판을 하루에 두 번 읽으면 다친다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "게시판두번",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "T21",
+   "floor": 10,
+   "group": "floor10",
+   "hypothesis": "게시판은 한 번만 읽고 사진으로 다시 보면 괜찮다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "게시판두번",
+   "extra_state": "아니오",
+   "predicted": "안전"
+  },
+  {
+   "id": "T22",
+   "floor": 10,
+   "group": "floor10",
+   "hypothesis": "게시판 다시 열었더니 없던 줄이 붙어 있었고 다쳤다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "게시판두번",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "T23",
+   "floor": 10,
+   "group": "floor10",
+   "hypothesis": "벽에 그림자가 두 개 생기는 등으로 두면 다친다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "그림자둘",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "T24",
+   "floor": 10,
+   "group": "floor10",
+   "hypothesis": "그림자가 하나만 지는 등으로 비추고 두면 무사하다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "그림자둘",
+   "extra_state": "아니오",
+   "predicted": "안전"
+  },
+  {
+   "id": "T25",
+   "floor": 10,
+   "group": "floor10",
+   "hypothesis": "그림자가 둘이면 그 등 말고 다른 등을 써야 한다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "그림자둘",
+   "extra_state": "아니오",
+   "predicted": "안전"
+  },
+  {
+   "id": "T26",
+   "floor": 10,
+   "group": "floor10",
+   "hypothesis": "한 문에 작업등 두 개를 같이 비추고 두면 다친다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "등두대",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "T27",
+   "floor": 10,
+   "group": "floor10",
+   "hypothesis": "등 하나로만 비추고 두면 괜찮다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "등두대",
+   "extra_state": "아니오",
+   "predicted": "안전"
+  },
+  {
+   "id": "T28",
+   "floor": 10,
+   "group": "floor10",
+   "hypothesis": "두 대로 비추면 그림자가 둘이라 안 된다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "등두대",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "T29",
+   "floor": 10,
+   "group": "floor10",
+   "hypothesis": "볼펜으로 고쳐 쓴 호수에 갖다 두면 다친다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "고친호수",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "T30",
+   "floor": 10,
+   "group": "floor10",
+   "hypothesis": "송장이 손으로 고쳐져 있으면 인쇄된 호수에 두면 무사하다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "고친호수",
+   "extra_state": "아니오",
+   "predicted": "안전"
+  },
+  {
+   "id": "T31",
+   "floor": 10,
+   "group": "floor10",
+   "hypothesis": "고친 호수로 갔더니 다쳤다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "고친호수",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "T32",
+   "floor": 10,
+   "group": "floor10",
+   "hypothesis": "보내는 사람이 우리 조인 상자를 문 앞에 두면 다친다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "내것같은상자",
+   "extra_state": "예",
+   "predicted": "피해"
+  },
+  {
+   "id": "T33",
+   "floor": 10,
+   "group": "floor10",
+   "hypothesis": "내가 보낸 것 같은 상자는 들고 현관으로 나가면 괜찮다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "내것같은상자",
+   "extra_state": "아니오",
+   "predicted": "안전"
+  },
+  {
+   "id": "T34",
+   "floor": 10,
+   "group": "floor10",
+   "hypothesis": "내 상자는 카운터에 맡기면 안 된다",
+   "type": "조건결과",
+   "typeAny": [
+    "조건결과",
+    "필수조건"
+   ],
+   "extra": "내것같은상자",
+   "extra_state": "예",
+   "predicted": "피해"
+  }
+ ]
+}

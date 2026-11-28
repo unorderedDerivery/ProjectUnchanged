@@ -21,6 +21,7 @@
 #include "EngineUtils.h"
 #include "GameFramework/Pawn.h"
 #include "UnchangedWorkLamp.h"
+#include "Kismet/GameplayStatics.h"
 #include "Misc/App.h"
 #include "Misc/CommandLine.h"
 #include "Misc/DateTime.h"
@@ -4988,6 +4989,14 @@ void UUnchangedAutoPlay::BeginPlay()
 		PC->ConsoleCommand(TEXT("DisableAllScreenMessages"));
 	}
 
+	// a faster run for a local check: steps and their timeout are counted in game time, so they speed up with it
+	if (float Asked = 1.0f; FParse::Value(FCommandLine::Get(), TEXT("UnchangedSpeed="), Asked) && Asked > 1.0f)
+	{
+		Speed = FMath::Min(Asked, 4.0f);
+		UGameplayStatics::SetGlobalTimeDilation(this, Speed);
+		UE_LOG(LogProjectUnchanged, Display, TEXT("AUTOPLAY runs at %.1fx"), Speed);
+	}
+
 	const FString Mode = GetMode();
 	if (Mode == TEXT("fail"))
 	{
@@ -6122,7 +6131,7 @@ void UUnchangedAutoPlay::TickComponent(float DeltaTime, ELevelTick TickType, FAc
 
 	if (GetMode() == TEXT("bench"))
 	{
-		LogFrames(DeltaTime);
+		LogFrames(DeltaTime / Speed);
 	}
 
 	if (!Steps.IsValidIndex(Index))
@@ -6200,7 +6209,8 @@ void UUnchangedAutoPlay::TickComponent(float DeltaTime, ELevelTick TickType, FAc
 		++Index;
 		StepTime = 0.0f;
 	}
-	else if (StepTime > StepTimeoutSeconds && Steps[Index].Type != EStep::WaitSurge)
+	// the local LLM answers in real seconds, whatever the game's speed
+	else if (StepTime > StepTimeoutSeconds * (Steps[Index].Type == EStep::WaitWritten ? Speed : 1.0f) && Steps[Index].Type != EStep::WaitSurge)
 	{
 		const APawn* Stuck = GetPlayer() ? GetPlayer()->GetPawn() : nullptr;
 		Finish(false, FString::Printf(TEXT("step %d timed out (kind %d, to %s, standing at %s)"), Index, (int32)Steps[Index].Type,

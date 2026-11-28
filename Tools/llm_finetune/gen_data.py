@@ -101,7 +101,7 @@ def matches(spec, got):
         return got["type"] == "불분명"
     if got["type"] == "불분명":
         return False
-    rooms = sorted(r for r in ("".join(ch for ch in str(x) if ch.isdigit()) for x in got["rooms"]) if len(r) == 3)
+    rooms = sorted(r for r in ("".join(ch for ch in str(x) if ch.isdigit()) for x in got["rooms"]) if len(r) in (3, 4))  # 10층은 네 자리
     if rooms != sorted(spec.get("rooms", [])):
         return False
     if got["extra"] != want.get("extra", "없음") or got["predicted"] != want.get("predicted", UNKNOWN):
@@ -122,7 +122,7 @@ def specs():
         spec["id"] = "%d|%s|%s|%s|%s" % (floor, situation, predicted, form, ",".join(spec["rooms"]))
         out.append(spec)
 
-    # floors 3 to 6: each condition, either way round, with either outcome, put every way
+    # floors 3 to 10: each condition, either way round, with either outcome, put every way
     for c in ev.CONDITIONS:
         for floor in [f for f in (c["floor"], c["also"]) if f]:
             for state, other in ((c["yes"], c["no"]), (c["no"], c["yes"])):

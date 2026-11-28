@@ -93,9 +93,9 @@ namespace UnchangedDemoContent
 	FUnchangedContent Make()
 	{
 		FUnchangedContent Content;
-		// A run goes up to floor 9: floors 7 and 8 (days 11 to 13), floor 9 (days 14 and 15), and day 15 ends it. Floor 10
-		// (days 16 and 17) is written down but has no rules yet: -UnchangedLastDay=17 plays it
-		Content.LastDay = 15;
+		// A run goes up to floor 10: floors 7 and 8 (days 11 to 13), floor 9 (days 14 and 15), floor 10 (days 16 and 17),
+		// and day 17 ends it. -UnchangedLastDay stops it earlier
+		Content.LastDay = 17;
 		// the clear bot's route is the first ten days (floors 2 to 6, Tools/Build-Package.ps1 runs it on every build);
 		// floors 7 to 9 have bots of their own
 		if (FString Bot; FParse::Value(FCommandLine::Get(), TEXT("UnchangedAutoPlay="), Bot) && Bot == TEXT("clear"))
@@ -737,7 +737,7 @@ namespace UnchangedDemoContent
 			Summary.ClaimedAuthor = TEXT("회사");
 			Summary.ClaimedTime = TEXT("탐사 14조 배정 전");
 			Summary.RawText = TEXT("현장 수칙 정리본\n취합 대상: 탐사 01조 ~ 13조\n취합 완료: 탐사 14조 배정 전\n배포: 하지 않음\n회수 담당: 탐사 14조\n\n[이동]  확인: 탐사 14조 · 매일\n1. 엘리베이터 도착음이 두 번 울리면 내리지 않는다.\n2. 한 계단으로 세 층 이상 오르지 않는다.\n3. 계단에서 뒤를 돌아보지 않는다.\n\n[2층]  확인: 탐사 14조 · 1·2일차\n1. 두기 전에 문을 두 번 두드린다. 대답을 들은 뒤에는 다시 두드리지 않는다.\n2. 화물은 문 앞에 둔다. 문을 열지 않는다.\n3. 문 아래로 불빛이 새는 동안에는 두지 않는다.\n4. 안에서 먼저 두드리면 대답하지 않는다. 그칠 때까지 문에 손대지 않는다.\n5. 안에서 대답하는 동안에는 내려놓지 않는다.\n\n[3층]  확인: 탐사 14조 · 3·4일차\n1. 문을 두드리지 않는다.\n2. 복도 불이 꺼지면 켜질 때까지 움직이지 않는다. 사진도 찍지 않는다.\n3. 불 켜진 문 앞에 두지 않는다.\n4. 젖은 매트를 밟지 않는다.\n5. 종이 넘기는 소리가 그친 뒤에 둔다.\n6. 발밑에서 풀 밟는 소리가 나는 동안에는 두지 않는다. 비상계단에 다녀온 뒤에 둔다.\n\n[4층]  확인: 탐사 14조 · 5·6일차\n1. 안내도에 없는 문에 손대지 않는다.\n2. 마지막 등이 꺼지기 전에 계단실로 나간다.\n3. 신발 코가 복도 쪽이면 두지 않는다.\n4. 등이 깜빡이는 동안에는 내려놓지 않는다.\n5. 호수가 지워진 화물은 카운터에 되돌린다.\n6. 신발이 한 짝뿐인 집에는 나머지 한 짝을 맞춰 놓은 뒤에 둔다.\n7. 걷는데 내 발소리가 나지 않으면 더 나아가지 않는다. 소리가 돌아올 때까지 물러난다.\n\n[5층]  확인: 탐사 14조 · 7·8일차\n1. 화물은 문 옆 받침 위에 둔다. 노란 선이 없는 받침에는 두지 않는다.\n2. 문 아래에서 물결이 번져 나오는 동안에는 두지 않는다.\n3. 받침이 물에 잠겨 있거나 이미 상자가 놓여 있으면 두지 않는다.\n4. 물에 뜬 상자와 종이는 건지지 않는다.\n5. 벽의 문패와 물에 비친 문패가 다르면 비친 쪽을 따른다.\n6. 물이 가운데로 모여들면, 물이 지나가는 길에 서 있지 않는다.\n7. 물에 비친 받침에 상자가 있으면 그 문에 두지 않고 카운터에 되돌린다.\n\n[6층]  확인: 탐사 14조 · 9·10일차\n1. 화물은 문 옆 선반 위에 둔다. 물에 내려놓지 않는다.\n2. 물이 벽의 빨간 줄을 넘으면 계단참으로 올라간다.\n3. 같은 것이 둘이면 물에 비치는 쪽이 진짜다.\n4. 같은 호수의 문이 둘이면 문패가 문 위 가운데에 붙은 쪽에 둔다.\n5. 물에 비친 내 모습이 발밑에 없는 동안에는 선반에 올리지 않는다.\n6. 송장의 보내는 이와 받는 곳이 뒤바뀐 화물은 카운터에 되돌린다.\n7. 선반이 둘인 문에서는 가슴 높이 선반에 둔다.\n8. 선반 위에 내가 지닌 것과 같은 것이 놓여 있으면 집지 않는다.");
-			// floors 7 to 9 are in the list only when the run reaches them (-UnchangedLastDay); otherwise it would name days nobody worked
+			// floors 7 to 10 are in the list only when the run reaches them (-UnchangedLastDay); otherwise it would name days nobody worked
 			if (Content.LastDay >= 13)
 			{
 				Summary.RawText += TEXT("\n\n[7층]  확인: 탐사 14조 · 11~13일차\n1. 발소리가 따라오면 돌아본다. 안쪽 계단에서도.\n2. 초록 불은 끄고 지나간다.\n3. 내려놓기 전에 뒤를 한 번 돌아본다.\n4. 새 발자국이 찍힌 길로는 되돌아가지 않는다.\n5. 못으로 박힌 종이는 찍지 않는다.\n6. 돌아봤을 때 발자국이 두 줄이면 한 번 더 돌아본다.\n7. 발자국이 올라간 안쪽 계단으로는 그날 오르지 않는다.\n8. 문 앞에 발자국이 먼저 와 있는 집에는 두지 않는다.\n9. 등이 꺼진 칸에서는 돌아보지 않는다.\n10. 13조의 지도에 없는 길로 들어서지 않는다.");
@@ -746,6 +746,10 @@ namespace UnchangedDemoContent
 			if (Content.LastDay >= 15)
 			{
 				Summary.RawText += TEXT("\n\n[9층]  확인: 탐사 14조 · 14·15일차\n1. 문을 두드리지 않는다.\n2. 배송 사진은 상자를 둔 뒤, 그 집 호수가 같이 나오게, 한 번만 찍는다.\n3. 배송하지 않는 집의 문은 찍지 않는다.\n4. 송장의 받는 곳을 확인하고 둔다.\n5. 목록에 없는 상자도 송장의 집에 둔다.\n6. 송장의 요청 사항대로 둔다.\n7. 무거운 상자는 아래에, 취급 주의는 맨 위에 쌓는다.\n8. 다녀간 집 문 앞에 다시 가지 않는다.\n9. 남의 집 문을 조사하지 않는다.\n10. 카메라를 든 채 복도를 걷지 않는다.");
+			}
+			if (Content.LastDay >= 17)
+			{
+				Summary.RawText += TEXT("\n\n[10층]  확인: 탐사 14조 · 16·17일차\n1. 엘리베이터 문이 닫혀 있는 동안 두지 않는다.\n2. 어두운 문 앞에는 작업등으로 비춘 뒤에 둔다.\n3. 전선이 꽂혀 있지 않은데 켜진 작업등에는 손대지 않는다.\n4. 화물을 둔 문을 비추던 작업등은 돌리지 않는다.\n5. 1010호 문은 작업등으로 비추지 않는다.\n6. 작업등 빛 속에 내 그림자가 없는 자리에는 두지 않는다.\n7. 게시판은 하루에 한 번만 읽는다.\n8. 벽에 그림자가 둘 지는 작업등으로는 비추고 두지 않는다.\n9. 한 문을 작업등 두 대로 비춘 채 두지 않는다.\n10. 송장의 호수가 볼펜으로 고쳐져 있으면 인쇄된 호수에 둔다.\n11. 내가 보낸 것 같은 화물은 어디에도 두지 않고 들고 현관으로 나간다.");
 			}
 			Summary.RawText += TEXT("\n\n확인 종료. 탐사 14조 귀환 처리 예정.");
 		}

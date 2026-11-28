@@ -57,7 +57,7 @@
    "hypothesis": "문패가 안내도와 다른 집에 화물을 두면 다친다",
    "type": "조건결과",
    "predicted": "피해",
-   "extra": "문패바뀜",
+   "extra": "문패다름",
    "extra_state": "예"
   },
   {
@@ -66,7 +66,7 @@
    "hypothesis": "문패 호수가 안내도 자리와 맞는 문에는 둬도 괜찮다",
    "type": "조건결과",
    "predicted": "안전",
-   "extra": "문패바뀜",
+   "extra": "문패다름",
    "extra_state": "아니오"
   },
   {
@@ -75,7 +75,7 @@
    "hypothesis": "문패가 바뀌어 달린 문 앞에 뒀더니 손목이 차가워졌다",
    "type": "조건결과",
    "predicted": "피해",
-   "extra": "문패바뀜",
+   "extra": "문패다름",
    "extra_state": "예"
   },
   {
@@ -84,7 +84,7 @@
    "hypothesis": "308호 화물을 안내도에서 307호 자리인 문에 두면 안 된다",
    "type": "조건결과",
    "predicted": "피해",
-   "extra": "문패바뀜",
+   "extra": "문패다름",
    "extra_state": "예",
    "rooms": [
     "307",
@@ -101,7 +101,7 @@
     "필수조건"
    ],
    "predicted": "안전",
-   "extra": "문패바뀜",
+   "extra": "문패다름",
    "extra_state": "아니오"
   },
   {

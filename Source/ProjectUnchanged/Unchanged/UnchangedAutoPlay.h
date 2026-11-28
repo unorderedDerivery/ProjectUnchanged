@@ -195,6 +195,8 @@ protected:
 	TArray<FStep> Steps;
 	int32 Index = 0;
 	float StepTime = 0.0f;
+	// -UnchangedSpeed=N: the whole game runs N times faster for the bot (never for a person, a recording or Jenkins)
+	float Speed = 1.0f;
 	bool bSawLit = false;
 	bool bSawProbe = false;
 

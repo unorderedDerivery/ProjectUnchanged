@@ -24,7 +24,8 @@ MODEL = sys.argv[1] if len(sys.argv) > 1 else "google/gemma-4-E2B-it"
 OUT = os.path.join(ROOT, "Saved", "llm_finetune", "out", MODEL.split("/")[-1])
 ADAPTER = sys.argv[2] if len(sys.argv) > 2 else OUT
 SETS = ["testset_v5.json", "testset_v5_validation.json", "testset_v5_holdout.json", "testset_v5_holdout2.json", "testset_v5_1117.json",
-        "testset_v5_1118.json", "testset_v5_1118b.json", "testset_v5_1118c.json", "testset_v5_1119.json", "testset_v4.json"]
+        "testset_v5_1118.json", "testset_v5_1118b.json", "testset_v5_1118c.json", "testset_v5_1119.json", "testset_v4.json",
+        "testset_v6_floors789.json", "testset_v7_sides.json", "testset_v8_floor10.json"]
 # a third argument scores only those sets (comma between them) and writes eval_<first set>.json, leaving eval.json alone
 ONLY = [s for s in (sys.argv[3].split(",") if len(sys.argv) > 3 else []) if s]
 if ONLY:
