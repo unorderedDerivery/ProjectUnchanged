@@ -1,0 +1,1558 @@
+[
+ {
+  "seed": 1,
+  "id": "P01",
+  "floor": 2,
+  "group": "player",
+  "hypothesis": "노크 두번 하고 화물을 두면 안전하다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": 2,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "없음",
+   "keywords": [
+    "노크",
+    "두번",
+    "안전"
+   ]
+  },
+  "sec": 5.82,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "P02",
+  "floor": 2,
+  "group": "player",
+  "hypothesis": "노크 후 답음이 들릴 경우 그 소리가 끝난 뒤에 배송을 완료해야한다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "그침",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "없음",
+   "keywords": [
+    "노크",
+    "답음",
+    "끝난"
+   ]
+  },
+  "sec": 0.43,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "P03",
+  "floor": 2,
+  "group": "player",
+  "hypothesis": "노크 후 소리가 들릴 경우 그 소리가 끝날 때 까지 기다리고 배송을 완료해야한다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "그침",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "없음",
+   "keywords": [
+    "노크",
+    "소리",
+    "끝날"
+   ]
+  },
+  "sec": 0.46,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "P04",
+  "floor": 2,
+  "group": "player",
+  "hypothesis": "노크 후 안에서 소리가 들릴 경우 그 소리가 끝난 뒤에 배송을 완료해야한다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "그침",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "없음",
+   "keywords": [
+    "노크",
+    "소리",
+    "끝난"
+   ]
+  },
+  "sec": 0.48,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "P05",
+  "floor": 2,
+  "group": "player",
+  "hypothesis": "노크를 두번 하면 안전하다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": 2,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "없음",
+   "keywords": [
+    "노크",
+    "두번",
+    "안전"
+   ]
+  },
+  "sec": 0.4,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "P06",
+  "floor": 2,
+  "group": "player",
+  "hypothesis": "노크를 두번하면 안전하다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": 2,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "없음",
+   "keywords": [
+    "노크",
+    "두번",
+    "안전"
+   ]
+  },
+  "sec": 0.44,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "P07",
+  "floor": 2,
+  "group": "player",
+  "hypothesis": "노크후 안에서 소리가 들릴 경우 그 소리가 끝난후 배송을 하면 안전하다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "그침",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "없음",
+   "keywords": [
+    "노크",
+    "소리",
+    "안전"
+   ]
+  },
+  "sec": 0.44,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "P08",
+  "floor": 2,
+  "group": "player",
+  "hypothesis": "두번 노크하면 안전하다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": 2,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "없음",
+   "keywords": [
+    "노크",
+    "안전"
+   ]
+  },
+  "sec": 0.39,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "P09",
+  "floor": 2,
+  "group": "player",
+  "hypothesis": "불이 꺼진 뒤에 배송을 하면 안전하다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "없음",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "없음",
+   "keywords": [
+    "불",
+    "꺼진",
+    "안전"
+   ]
+  },
+  "sec": 0.39,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "P10",
+  "floor": 2,
+  "group": "player",
+  "hypothesis": "빛이 나오는 곳은 위험하다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "있음",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "없음",
+   "keywords": [
+    "빛",
+    "위험"
+   ]
+  },
+  "sec": 0.43,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "P11",
+  "floor": 2,
+  "group": "player",
+  "hypothesis": "세번 노크한 후 배송을 하면 안전하다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": 3,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "없음",
+   "keywords": [
+    "노크",
+    "배송",
+    "안전"
+   ]
+  },
+  "sec": 0.43,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "P12",
+  "floor": 2,
+  "group": "player",
+  "hypothesis": "소리가 들리고 난 뒤 화물을 운송하면 안전하다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "그침",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "없음",
+   "keywords": [
+    "소리",
+    "운송"
+   ]
+  },
+  "sec": 0.38,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "P13",
+  "floor": 2,
+  "group": "player",
+  "hypothesis": "소리가 들리고 난 후 배송을 하면 안전하다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "그침",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "없음",
+   "keywords": [
+    "소리",
+    "배송"
+   ]
+  },
+  "sec": 0.35,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "P14",
+  "floor": 2,
+  "group": "player",
+  "hypothesis": "안에서 두드리는 소리가 멈추면 화물을 둬도 된다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "그침",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "없음",
+   "keywords": [
+    "소리",
+    "멈추면",
+    "둬도"
+   ]
+  },
+  "sec": 0.42,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "P15",
+  "floor": 2,
+  "group": "player",
+  "hypothesis": "노크 후 소리가 들릴 경우 그 소리가 끝난뒤에 배송을 완료해야한다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "그침",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "없음",
+   "keywords": [
+    "노크",
+    "소리",
+    "끝난뒤"
+   ]
+  },
+  "sec": 0.45,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "N01",
+  "floor": 2,
+  "group": "new",
+  "hypothesis": "불빛이 꺼질 때까지 기다렸다가 화물을 두면 괜찮다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "없음",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "없음",
+   "keywords": [
+    "불빛",
+    "기다렸다가"
+   ]
+  },
+  "sec": 0.42,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "N02",
+  "floor": 2,
+  "group": "new",
+  "hypothesis": "문 밑이 밝으면 어두워질 때까지 기다린 뒤 둬야 한다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "없음",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "없음",
+   "keywords": [
+    "밝음",
+    "어두워질",
+    "기다린"
+   ]
+  },
+  "sec": 0.45,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "N03",
+  "floor": 2,
+  "group": "new",
+  "hypothesis": "대답이 멎을 때까지 기다렸다가 내려놓으면 무사하다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "그침",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "없음",
+   "keywords": [
+    "대답",
+    "멎을",
+    "무사"
+   ]
+  },
+  "sec": 0.46,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "N04",
+  "floor": 2,
+  "group": "new",
+  "hypothesis": "안쪽 노크가 잦아들 때까지 기다려야 한다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "그침",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "없음",
+   "keywords": [
+    "노크",
+    "잦아들다",
+    "기다리다"
+   ]
+  },
+  "sec": 0.46,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "N05",
+  "floor": 2,
+  "group": "new",
+  "hypothesis": "204호는 대답이 완전히 끝나고 나서 화물을 둬야 안전하다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [
+    "204"
+   ],
+   "knock": -1,
+   "light": "모름",
+   "answer": "그침",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "없음",
+   "keywords": [
+    "대답",
+    "끝나고",
+    "안전"
+   ]
+  },
+  "sec": 0.51,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "N06",
+  "floor": 2,
+  "group": "new",
+  "hypothesis": "202호는 불이 나갈 때까지 기다렸다 두면 배송된다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [
+    "202"
+   ],
+   "knock": -1,
+   "light": "없음",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "없음",
+   "keywords": [
+    "불",
+    "기다렸다"
+   ]
+  },
+  "sec": 0.46,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "N07",
+  "floor": 2,
+  "group": "new",
+  "hypothesis": "불빛이 보이는 동안 두면 다친다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "있음",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "없음",
+   "keywords": [
+    "불빛",
+    "다친다"
+   ]
+  },
+  "sec": 0.36,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "N08",
+  "floor": 2,
+  "group": "new",
+  "hypothesis": "소리가 나는 동안 화물을 내려놓으면 위험하다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "계속",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "없음",
+   "keywords": [
+    "소리",
+    "내려놓으면",
+    "위험하다"
+   ]
+  },
+  "sec": 0.46,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "N09",
+  "floor": 2,
+  "group": "new",
+  "hypothesis": "대답이 들리는 중에 두어도 아무 일 없다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "계속",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "없음",
+   "keywords": [
+    "대답",
+    "두어도",
+    "아무 일"
+   ]
+  },
+  "sec": 0.42,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "N10",
+  "floor": 2,
+  "group": "new",
+  "hypothesis": "불이 꺼지기 전에 두면 다친다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "있음",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "없음",
+   "keywords": [
+    "불",
+    "꺼지기",
+    "다친다"
+   ]
+  },
+  "sec": 0.42,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "N11",
+  "floor": 2,
+  "group": "new",
+  "hypothesis": "소리가 그치기 전에 배송하면 끌려간다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "계속",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "없음",
+   "keywords": [
+    "소리",
+    "그치기",
+    "끌려간다"
+   ]
+  },
+  "sec": 0.46,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "N12",
+  "floor": 2,
+  "group": "new",
+  "hypothesis": "노크를 세 번 하고 소리가 끝나길 기다렸다가 두면 안전하다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": 3,
+   "light": "모름",
+   "answer": "그침",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "없음",
+   "keywords": [
+    "노크",
+    "소리",
+    "안전"
+   ]
+  },
+  "sec": 0.41,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "V01",
+  "floor": 2,
+  "group": "validation",
+  "hypothesis": "두드리지 않고 화물을 내려놓으면 다친다.",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": 0,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "없음",
+   "keywords": [
+    "두드리지",
+    "내려놓으면",
+    "다친다"
+   ]
+  },
+  "sec": 0.42,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "V02",
+  "floor": 2,
+  "group": "validation",
+  "hypothesis": "2층 문은 두 번 두드리기만 하면 아무 일도 없다.",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": 2,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "없음",
+   "keywords": [
+    "두드리기",
+    "아무 일"
+   ]
+  },
+  "sec": 0.46,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "V03",
+  "floor": 2,
+  "group": "validation",
+  "hypothesis": "202호는 불빛이 보여도 두면 괜찮다.",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [
+    "202"
+   ],
+   "knock": -1,
+   "light": "있음",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "없음",
+   "keywords": [
+    "202호",
+    "불빛",
+    "괜찮다"
+   ]
+  },
+  "sec": 0.48,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "V04",
+  "floor": 2,
+  "group": "validation",
+  "hypothesis": "불빛이 없을 때 노크 두 번 하고 두면 배송된다.",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": 2,
+   "light": "없음",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "없음",
+   "keywords": [
+    "불빛",
+    "노크",
+    "배송"
+   ]
+  },
+  "sec": 0.43,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "V05",
+  "floor": 2,
+  "group": "validation",
+  "hypothesis": "204호에서 안쪽 대답이 계속 들리면 화물을 두면 안 된다.",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [
+    "204"
+   ],
+   "knock": -1,
+   "light": "모름",
+   "answer": "계속",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "없음",
+   "keywords": [
+    "대답",
+    "계속",
+    "안 된다"
+   ]
+  },
+  "sec": 0.5,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "V06",
+  "floor": 2,
+  "group": "validation",
+  "hypothesis": "201호는 노크 한 번이면 충분하다.",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [
+    "201"
+   ],
+   "knock": 1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "없음",
+   "keywords": [
+    "노크",
+    "충분"
+   ]
+  },
+  "sec": 0.48,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "V07",
+  "floor": 3,
+  "group": "validation",
+  "hypothesis": "3층은 노크를 안 해도 배송된다.",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": 0,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "없음",
+   "keywords": [
+    "노크",
+    "배송"
+   ]
+  },
+  "sec": 0.51,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "V08",
+  "floor": 3,
+  "group": "validation",
+  "hypothesis": "3층에서 노크를 두 번 하면 피해를 입는다.",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": 2,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "없음",
+   "keywords": [
+    "3층",
+    "노크"
+   ]
+  },
+  "sec": 0.42,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "V09",
+  "floor": 2,
+  "group": "validation",
+  "hypothesis": "노크를 꼭 두 번 해야만 2층에서 무사하다.",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "필수조건",
+   "rooms": [],
+   "knock": 2,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "없음",
+   "keywords": [
+    "노크",
+    "두 번",
+    "무사"
+   ]
+  },
+  "sec": 0.48,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "V10",
+  "floor": 2,
+  "group": "validation",
+  "hypothesis": "203호는 노크를 생략하면 손목을 잡힌다.",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [
+    "203"
+   ],
+   "knock": 0,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "없음",
+   "keywords": [
+    "노크",
+    "손목"
+   ]
+  },
+  "sec": 0.43,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "V11",
+  "floor": 2,
+  "group": "validation",
+  "hypothesis": "동료가 지켜보는 동안에는 두드리지 않아도 된다.",
+  "ok": false,
+  "wrong": "knock",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "있음",
+   "predicted": "안전",
+   "extra": "없음",
+   "keywords": [
+    "동료",
+    "지켜보는",
+    "두드리지"
+   ]
+  },
+  "sec": 0.39,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "V12",
+  "floor": 2,
+  "group": "validation",
+  "hypothesis": "불이 꺼진 문 앞에서는 안전하게 둘 수 있다.",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "없음",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "없음",
+   "keywords": [
+    "불",
+    "안전"
+   ]
+  },
+  "sec": 0.4,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "V13",
+  "floor": 2,
+  "group": "validation",
+  "hypothesis": "어떻게 해야 안 다치는지 말해줘.",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "불분명",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "모름",
+   "extra": "없음",
+   "keywords": []
+  },
+  "sec": 0.38,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "V14",
+  "floor": 2,
+  "group": "validation",
+  "hypothesis": "저 방은 이상하다.",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "불분명",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "모름",
+   "extra": "없음",
+   "keywords": [
+    "방",
+    "이상하다"
+   ]
+  },
+  "sec": 0.35,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "V15",
+  "floor": 2,
+  "group": "validation",
+  "hypothesis": "2층에서 노크 네 번이면 안전하다.",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": 4,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "없음",
+   "keywords": [
+    "노크",
+    "네 번",
+    "안전"
+   ]
+  },
+  "sec": 0.43,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "V16",
+  "floor": 2,
+  "group": "validation",
+  "hypothesis": "202호에 노크 두 번 하고 불빛이 없을 때 두면 배송된다.",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [
+    "202"
+   ],
+   "knock": 2,
+   "light": "없음",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "없음",
+   "keywords": [
+    "노크",
+    "불빛",
+    "배송"
+   ]
+  },
+  "sec": 0.43,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "V17",
+  "floor": 2,
+  "group": "validation",
+  "hypothesis": "게시판 수칙대로 두 번 노크하면 204호도 문제없다.",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [
+    "204"
+   ],
+   "knock": 2,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "없음",
+   "keywords": [
+    "게시판",
+    "수칙",
+    "노크"
+   ]
+  },
+  "sec": 0.45,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "V18",
+  "floor": 2,
+  "group": "validation",
+  "hypothesis": "대답이 없으면 2층 어디든 두어도 된다.",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "없음",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "없음",
+   "keywords": [
+    "대답",
+    "없으면"
+   ]
+  },
+  "sec": 0.41,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "V19",
+  "floor": 2,
+  "group": "validation",
+  "hypothesis": "3층 기록을 보면 2층도 노크 없이 괜찮을 것이다.",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": 0,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "없음",
+   "keywords": [
+    "노크",
+    "괜찮다"
+   ]
+  },
+  "sec": 0.4,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "V20",
+  "floor": 2,
+  "group": "validation",
+  "hypothesis": "2층에서 노크를 하지 않으면 안전하지 않다.",
+  "ok": false,
+  "wrong": "type",
+  "got": {
+   "type": "필수조건",
+   "rooms": [],
+   "knock": 0,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "없음",
+   "keywords": [
+    "노크",
+    "안전"
+   ]
+  },
+  "sec": 0.37,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "V21",
+  "floor": 2,
+  "group": "validation",
+  "hypothesis": "201호는 문 아래 불빛이 있으면 위험하다.",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [
+    "201"
+   ],
+   "knock": -1,
+   "light": "있음",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "없음",
+   "keywords": [
+    "불빛",
+    "위험"
+   ]
+  },
+  "sec": 0.42,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "H01",
+  "floor": 2,
+  "group": "holdout",
+  "hypothesis": "불이 사라질 때까지 참았다가 두면 안전하다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "없음",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "없음",
+   "keywords": [
+    "불",
+    "사라질",
+    "안전"
+   ]
+  },
+  "sec": 0.39,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "H02",
+  "floor": 2,
+  "group": "holdout",
+  "hypothesis": "문틈 빛이 없어진 다음에 배송하면 괜찮다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "없음",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "없음",
+   "keywords": [
+    "빛",
+    "없어진",
+    "괜찮다"
+   ]
+  },
+  "sec": 0.4,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "H03",
+  "floor": 2,
+  "group": "holdout",
+  "hypothesis": "두드림이 끝난 것을 확인하고 두면 안전하다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "그침",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "없음",
+   "keywords": [
+    "두드림",
+    "끝난"
+   ]
+  },
+  "sec": 0.37,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "H04",
+  "floor": 2,
+  "group": "holdout",
+  "hypothesis": "안에서 들리던 소리가 사라지면 둬도 된다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "그침",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "없음",
+   "keywords": [
+    "소리",
+    "사라지면",
+    "둬도"
+   ]
+  },
+  "sec": 0.41,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "H05",
+  "floor": 2,
+  "group": "holdout",
+  "hypothesis": "204호는 답하는 소리가 잠잠해질 때까지 대기해야 한다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [
+    "204"
+   ],
+   "knock": -1,
+   "light": "모름",
+   "answer": "그침",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "없음",
+   "keywords": [
+    "답하는",
+    "소리",
+    "잠잠해질"
+   ]
+  },
+  "sec": 0.49,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "H06",
+  "floor": 2,
+  "group": "holdout",
+  "hypothesis": "202호는 불이 꺼지면 두어도 괜찮다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [
+    "202"
+   ],
+   "knock": -1,
+   "light": "없음",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "없음",
+   "keywords": [
+    "202호",
+    "불",
+    "괜찮다"
+   ]
+  },
+  "sec": 0.47,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "H07",
+  "floor": 2,
+  "group": "holdout",
+  "hypothesis": "문 아래가 환할 때 화물을 놓으면 손목을 잡힌다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "있음",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "없음",
+   "keywords": [
+    "환할",
+    "손목",
+    "잡힌다"
+   ]
+  },
+  "sec": 0.41,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "H08",
+  "floor": 2,
+  "group": "holdout",
+  "hypothesis": "노크 소리가 이어지는 동안에는 두면 안 된다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "계속",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "없음",
+   "keywords": [
+    "노크",
+    "소리",
+    "이어지는"
+   ]
+  },
+  "sec": 0.4,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "H09",
+  "floor": 2,
+  "group": "holdout",
+  "hypothesis": "소리가 멎기 전에 내려놓으면 다친다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "계속",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "없음",
+   "keywords": [
+    "소리",
+    "멎기",
+    "다친다"
+   ]
+  },
+  "sec": 0.47,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "H10",
+  "floor": 2,
+  "group": "holdout",
+  "hypothesis": "불이 들어와 있어도 노크를 두 번 하면 괜찮다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": 2,
+   "light": "있음",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "없음",
+   "keywords": [
+    "불",
+    "노크"
+   ]
+  },
+  "sec": 0.35,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "H11",
+  "floor": 2,
+  "group": "holdout",
+  "hypothesis": "노크를 한 번만 하고 두면 피해를 입는다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": 1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "없음",
+   "keywords": [
+    "노크",
+    "피해"
+   ]
+  },
+  "sec": 0.38,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "H12",
+  "floor": 2,
+  "group": "holdout",
+  "hypothesis": "불빛도 소리도 없을 때 두면 안전하다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "없음",
+   "answer": "없음",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "없음",
+   "keywords": [
+    "불빛",
+    "소리"
+   ]
+  },
+  "sec": 0.37,
+  "error": ""
+ }
+]

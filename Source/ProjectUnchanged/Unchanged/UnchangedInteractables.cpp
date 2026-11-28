@@ -155,8 +155,9 @@ void AUnchangedDeliveryDoor::ConfigureFloorThreeFinish()
 	}
 	if (FloorTwoGapLight)
 	{
-		FloorTwoGapLight->SetIntensity(0.45f);
-		FloorTwoGapLight->SetAttenuationRadius(85.0f);
+		// as bright as floor 2's: the rule is read from this light alone, under a dark corridor
+		FloorTwoGapLight->SetIntensity(2.2f);
+		FloorTwoGapLight->SetAttenuationRadius(125.0f);
 	}
 }
 
@@ -463,7 +464,8 @@ FName AUnchangedCargoCounter::GetAimedCargo(const APlayerController* PC) const
 }
 FText AUnchangedCargoCounter::GetPrompt(const APlayerController* PC) const
 {
- if(!GetAimedCargo(PC).IsNone())return LOCTEXT("CounterWaybillPrompt","E 송장 보기 · F 화물 수령");
+ // E always takes the parcels: reading one box's waybill is G (OnWaybill), so E never brings the tablet up
+ if(!GetAimedCargo(PC).IsNone())return LOCTEXT("CounterWaybillPrompt","E 화물 수령 · G 송장 보기");
 	const UUnchangedDeliverySubsystem* Delivery = GetDelivery();
 	return Delivery && Delivery->HasErasedCargo(UUnchangedDeliverySubsystem::GetPlayerId(PC))
 		? LOCTEXT("CounterReturnPrompt", "E 문에 둘 수 없는 화물 되돌려 놓기")
@@ -472,11 +474,6 @@ FText AUnchangedCargoCounter::GetPrompt(const APlayerController* PC) const
 
 void AUnchangedCargoCounter::Interact(EUnchangedInput Input, APlayerController* PC)
 {
- if(Input==EUnchangedInput::Primary)
- {
-  const FName Id=GetAimedCargo(PC);
-  if(!Id.IsNone())if(auto* C=Cast<AUnchangedPlayerController>(PC)){C->OpenWaybill(Id);return;}
- }
  	if (Input == EUnchangedInput::Primary || Input == EUnchangedInput::Place)
 	{
 		if (UUnchangedDeliverySubsystem* Delivery = GetDelivery())
@@ -1115,6 +1112,7 @@ void AUnchangedDoorMat::SetDoorId(FName Id)
 			Mesh->SetStaticMesh(Model); Mesh->SetRelativeScale3D(FVector(1)); Mesh->SetRelativeLocation(FVector::ZeroVector);
 			Mesh->EmptyOverrideMaterials(); Material = Mesh->CreateDynamicMaterialInstance(0);
 		}
+
 	}
 	Refresh();
 }
@@ -2738,8 +2736,8 @@ void AUnchangedStairDoor::Open(const FVector* From)
 	{
 		// the leaf lies along the actor's Y from the hinge; a positive turn carries it toward -X, away from someone standing on +X
 		const float Side = FVector::DotProduct(*From - GetActorLocation(), GetActorForwardVector());
-		// The repaired fire door has a rebate and opens into the stair foyer from either side.
-		SwingYaw = Tags.Contains(TEXT("RepairedLobbyDoor")) ? -FMath::Abs(SwingYaw) : FMath::Abs(SwingYaw) * (Side >= 0.0f ? 1.0f : -1.0f);
+		// every stair door is pushed: it swings away from whoever opens it, from either side
+		SwingYaw = FMath::Abs(SwingYaw) * (Side >= 0.0f ? 1.0f : -1.0f);
 		if (USoundBase* Push = LoadObject<USoundBase>(nullptr, TEXT("/Game/Unchanged/Audio/SW_StairDoor.SW_StairDoor")))
 		{
 			UGameplayStatics::PlaySoundAtLocation(this, Push, GetActorLocation() + FVector(0.0f, 0.0f, 105.0f));
@@ -2755,7 +2753,21 @@ void AUnchangedStairDoor::Open(const FVector* From)
 	{
 		SetActorEnableCollision(false);
 	}
+	SetBlocksWalker(false);
 	SetActorTickEnabled(true);
+}
+
+void AUnchangedStairDoor::SetBlocksWalker(bool bBlocks)
+{
+	// an open leaf never stands in the way: the player walks through its swing; shut, it is a wall again
+	TInlineComponentArray<UPrimitiveComponent*> Parts(this);
+	for (UPrimitiveComponent* Part : Parts)
+	{
+		if (Part && Part->GetCollisionEnabled() != ECollisionEnabled::NoCollision)
+		{
+			Part->SetCollisionResponseToChannel(ECC_Pawn, bBlocks ? ECR_Block : ECR_Ignore);
+		}
+	}
 }
 
 void AUnchangedStairDoor::Close()
@@ -2771,6 +2783,7 @@ void AUnchangedStairDoor::Close()
 	SetActorRotation(FRotator(0.0f, ClosedYaw, 0.0f));
 	UpdateCloser();
 	SetActorEnableCollision(true);
+	SetBlocksWalker(true);
 	SetActorTickEnabled(false);
 }
 
@@ -2785,7 +2798,7 @@ void AUnchangedStairDoor::Tick(float DeltaSeconds)
 		{
 			return;
 		}
-		Swung = FMath::Max(Swung - 1.2f * DeltaSeconds, 0.0f);
+		Swung = FMath::Max(Swung - 2.2f * DeltaSeconds, 0.0f);
 		SetActorRotation(FRotator(0.0f, ClosedYaw + SwingYaw * Swung, 0.0f));
 	UpdateCloser();
 		if (Swung <= 0.0f)
@@ -2795,6 +2808,7 @@ void AUnchangedStairDoor::Tick(float DeltaSeconds)
 			// a propped door shut by hand is a door again
 			bPropped = false;
 			SetActorEnableCollision(true);
+			SetBlocksWalker(true);
 			SetActorTickEnabled(false);
 		}
 		return;
@@ -2817,9 +2831,9 @@ void AUnchangedStairDoor::Tick(float DeltaSeconds)
 	// Measured from the middle of the doorway, so standing in it holds the door
 	const FVector Doorway = GetActorLocation() + FRotator(0.0f, ClosedYaw, 0.0f).RotateVector(FVector(0.0f, 55.0f, 0.0f));
 	const APawn* Player = UGameplayStatics::GetPlayerPawn(this, 0);
-	const bool bAway = !Player || FVector::Dist2D(Player->GetActorLocation(), Doorway) > 220.0f || FMath::Abs(Player->GetActorLocation().Z - Doorway.Z) > 250.0f;
+	const bool bAway = !Player || (FVector::Dist2D(Player->GetActorLocation(), Doorway) > 110.0f && !IsPlayerInSwing()) || FMath::Abs(Player->GetActorLocation().Z - Doorway.Z) > 250.0f;
 	AwayTime = bAway ? AwayTime + DeltaSeconds : 0.0f;
-	if (AwayTime > 1.5f)
+	if (AwayTime > 0.25f)
 	{
 		bClosing = true;
 		if (USoundBase* Push = LoadObject<USoundBase>(nullptr, TEXT("/Game/Unchanged/Audio/SW_StairDoor.SW_StairDoor")))

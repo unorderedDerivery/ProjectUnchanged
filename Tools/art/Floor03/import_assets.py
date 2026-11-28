@@ -35,10 +35,9 @@ surface('M_F3_Floor','''float2 e=min(frac(P.xy/60),1-frac(P.xy/60))*60;float sea
 float speck=fn.v(P*1.9);float3 base=float3(.205,.21,.197)*(.86+.24*speck+.05*fn.v(P*.025));
 return lerp(base,float3(.1,.105,.095),seam*.6);''','.65')
 surface('M_F3_Scuff','return float3(.31,.30,.267)*(.85+.22*fn.v(P*5));','.92')
-surface('M_F3_Mat','''float edge=min(min(UV.x,1-UV.x),min(UV.y,1-UV.y));float binding=1-smoothstep(.022,.038,edge);
-float weave=.5+.5*sin(UV.x*440)*sin(UV.y*620);float grain=.85+.22*fn.v(P*9)+.1*weave;
-float3 fibre=lerp(float3(.32,.245,.15),float3(.205,.158,.095),Wet)*grain;
-return lerp(fibre,float3(.018,.019,.015),binding);''','lerp(.93,.16+.12*fn.v(P*2),Wet)','.08')
+# The reviewed wet/dry map and 303 slit material live in WetMatHandoff.
+import runpy
+runpy.run_path(str(O/'WetMatHandoff'/'import_mat_shadow_materials.py'))
 for name,emission in [('M_F3_Tube',.65),('M_F3_TubeOff',0)]:
  m=new(name);c=ml.create_material_expression(m,unreal.MaterialExpressionConstant3Vector,-500,0);c.constant=unreal.LinearColor(.42,.46,.42,1);ml.connect_material_property(c,'',unreal.MaterialProperty.MP_BASE_COLOR)
  v=ml.create_material_expression(m,unreal.MaterialExpressionScalarParameter,-500,200);v.set_editor_property('parameter_name','EmissiveStrength');v.set_editor_property('default_value',emission)

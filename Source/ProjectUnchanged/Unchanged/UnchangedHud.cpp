@@ -5614,7 +5614,7 @@ void SUnchangedHud::RebuildSettings()
 				Lines->AddSlot().AutoHeight().Padding(0.0f, 2.0f, 0.0f, 0.0f)
 				[
 					SNew(STextBlock).Font(SmallFont).ColorAndOpacity(Dim)
-					.Text(FText::Format(LOCTEXT("SettingsModelPull", "받는 명령:   ollama pull {0}"), FText::FromString(Name)))
+					.Text(FText::Format(LOCTEXT("SettingsModelFile", "게임 폴더의 LlmServer/models에 {0} 파일이 있어야 합니다"), FText::FromString(Name)))
 				];
 			}
 

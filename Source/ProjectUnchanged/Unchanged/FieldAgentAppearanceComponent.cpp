@@ -306,7 +306,9 @@ void UFieldAgentAppearanceComponent::UpdateBeltEquipment()
   const int32 B=N/8,I=N%8;
   Part->SetOwnerNoSee(B==0 && ViewMode==0);
   Part->SetFirstPersonPrimitiveType(B==1?EFirstPersonPrimitiveType::FirstPerson:(B==0&&ViewMode==0?EFirstPersonPrimitiveType::WorldSpaceRepresentation:EFirstPersonPrimitiveType::None));
-  const bool Visible=B==0 || (B==1?ViewMode==0:MirrorBody&&MirrorBody->IsVisible());
+  // the first-person copy (B==1) is never drawn: the first-person body is hidden, and a belt with no body floats. The
+  // world copy (B==0) still carries the lantern's light and the shadows; the tablet's flower picture uses the mirror copy
+  const bool Visible=B==0 || (B==1?false:MirrorBody&&MirrorBody->IsVisible());
   if(Part->IsVisible()!=Visible)Part->SetVisibility(Visible);
   for(auto Child:Part->GetAttachChildren())if(auto* Keeper=Cast<UStaticMeshComponent>(Child))
   {

@@ -1,0 +1,18 @@
+{
+  "dimensions_cm": [
+    70.0,
+    100.0,
+    1.2
+  ],
+  "origin_m": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "vertices": 152,
+  "triangles": 300,
+  "uv_layers": 1,
+  "material_slots": [
+    "M_DoorMat_Wet"
+  ]
+}

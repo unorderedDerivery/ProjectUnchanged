@@ -2159,7 +2159,13 @@ void UUnchangedAutoPlay::BuildFloor3LookQa()
 	StandOn(300.0f, 0.0f, Floor3);
 	Look(2.0f, 0.0f, Floor3 + 60.0f);
 	Wait(2.0f);
-	ShotStep(TEXT("f3_12_303_door"), 1, NAME_None, 1.2f);
+	{
+		FStep Lit;
+		Lit.Type = EStep::WaitLit;
+		Lit.DoorId = TEXT("F3_303");
+		Steps.Add(Lit);
+	}
+	ShotStep(TEXT("f3_12_303_door"), 1, NAME_None, 0.3f);
 	{
 		FStep Dark;
 		Dark.Type = EStep::WaitDark;
@@ -5667,6 +5673,10 @@ bool UUnchangedAutoPlay::RunStep(const FStep& Step, float DeltaTime)
 			return true;
 		}
 		return false;
+
+	case EStep::WaitLit:
+		// the light under the door on, for a picture of it
+		return Delivery->IsDoorLit(Step.DoorId);
 
 	case EStep::WaitQuiet:
 		// the same for a door knocking first: start the moment it stops

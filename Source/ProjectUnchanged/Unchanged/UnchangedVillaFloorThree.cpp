@@ -12,9 +12,10 @@ void AUnchangedVilla::BuildFloorThreeLights(const FVector& Up)
  // The approved dark variant: familiar fittings, separated pools, no corridor fill.
  // Broken fittings are visual only; working fittings still follow the actual blackout rule.
  // The fittings by the two stair doors (3100,0 and 1600,250) are dead: there only the exit sign's green lights the way.
+ // The one over 303 (100,0) is weak, so the light under 303's door can be told on and off from the corridor.
  struct FFixture { float X, Y, Yaw, Strength; };
  const FFixture Fixtures[] = {
-  {100,-1370,0,1.0f},{100,-650,0,0},{100,0,0,.85f},{100,650,0,0},{100,1370,0,1.15f},
+  {100,-1370,0,1.0f},{100,-650,0,0},{100,0,0,.3f},{100,650,0,0},{100,1370,0,1.15f},
   {3100,-1370,0,1.0f},{3100,-650,0,0},{3100,0,0,0},{3100,650,0,0},{3100,1370,0,1.0f},
   {600,1500,90,.72f},{600,-1500,90,.82f},{2600,1500,90,.75f},{2600,-1500,90,.72f},
   {550,0,90,0},{1050,0,90,.85f},{1700,0,90,0},{2250,0,90,.72f},{2750,0,90,0},
@@ -85,32 +86,35 @@ void AUnchangedVilla::BuildFloorThreeFinish(const FVector& Up)
  // Local damage beside records, not uniform ruined walls or flooded floors.
  AddArt(TEXT("/Game/Unchanged/Art/Floor03/Meshes/SM_F3_WallScuffs"),FVector(915,98,130)+Up,-90,false);
  AddArt(TEXT("/Game/Unchanged/Art/Floor03/Meshes/SM_F3_WallScuffs"),FVector(198,1120,126)+Up,180,false);
+ // One box over the whole floor here; BuildFloor splits it into a box to each piece of the plan, the stairwells left
+ // out (SplitLookByPlan in UnchangedVilla.cpp)
  auto* Bounds=MakeComponent<UBoxComponent>(); Bounds->SetupAttachment(RootComponent);
  Bounds->SetRelativeLocation(FVector(1600,0,117.5f)+Up);Bounds->SetBoxExtent(FVector(1610,1610,117.5f));
  Bounds->SetCollisionEnabled(ECollisionEnabled::NoCollision);Bounds->RegisterComponent();
  auto* Look=MakeComponent<UPostProcessComponent>();Look->SetupAttachment(Bounds);
- Look->bUnbound=false;Look->Priority=11;Look->BlendRadius=30;Look->ComponentTags.Add(TEXT("Floor3Look"));
- auto& S=Look->Settings;
- S.bOverride_AutoExposureMethod=true;S.AutoExposureMethod=AEM_Manual;
- S.bOverride_AutoExposureApplyPhysicalCameraExposure=true;S.AutoExposureApplyPhysicalCameraExposure=false;
- S.bOverride_AutoExposureBias=true;S.AutoExposureBias=.25f;
- S.bOverride_FilmGrainIntensity=true;S.FilmGrainIntensity=.2f;
- S.bOverride_FilmGrainIntensityShadows=true;S.FilmGrainIntensityShadows=1.2f;
- S.bOverride_SceneFringeIntensity=true;S.SceneFringeIntensity=0;
- S.bOverride_BloomIntensity=true;S.BloomIntensity=.4f;
- S.bOverride_BloomThreshold=true;S.BloomThreshold=.9f;
- S.bOverride_BloomSizeScale=true;S.BloomSizeScale=3.f;
- S.bOverride_LensFlareIntensity=true;S.LensFlareIntensity=.08f;
- S.bOverride_SceneFringeIntensity=true;S.SceneFringeIntensity=.35f;
- S.bOverride_VignetteIntensity=true;S.VignetteIntensity=.45f;
- S.bOverride_ColorSaturation=true;S.ColorSaturation=FVector4(.74f,.74f,.74f,1);
- S.bOverride_ColorContrast=true;S.ColorContrast=FVector4(.97f,.97f,.97f,1);
- S.bOverride_ColorGainShadows=true;S.ColorGainShadows=FVector4(.965f,1,.975f,1);
- S.bOverride_ColorGainHighlights=true;S.ColorGainHighlights=FVector4(1,.97,.86f,1);
- // stale air: midtones sallow, a faint milky lift in the shadows rather than clean black
- S.bOverride_ColorGainMidtones=true;S.ColorGainMidtones=FVector4(1,.97f,.88f,1);
- S.bOverride_ColorOffsetShadows=true;S.ColorOffsetShadows=FVector4(.004f,.0035f,.002f,0);
- S.bOverride_IndirectLightingIntensity=true;S.IndirectLightingIntensity=.35f;
+ Look->bUnbound=false;Look->Priority=11;Look->BlendRadius=0;Look->ComponentTags.Add(TEXT("Floor3Look"));
+ {
+  auto& S=Look->Settings;
+  S.bOverride_AutoExposureMethod=true;S.AutoExposureMethod=AEM_Manual;
+  S.bOverride_AutoExposureApplyPhysicalCameraExposure=true;S.AutoExposureApplyPhysicalCameraExposure=false;
+  S.bOverride_AutoExposureBias=true;S.AutoExposureBias=.25f;
+  S.bOverride_FilmGrainIntensity=true;S.FilmGrainIntensity=.08f;
+  S.bOverride_FilmGrainIntensityShadows=true;S.FilmGrainIntensityShadows=.5f;
+  S.bOverride_SceneFringeIntensity=true;S.SceneFringeIntensity=0;
+  S.bOverride_BloomIntensity=true;S.BloomIntensity=.13f;
+  S.bOverride_BloomThreshold=true;S.BloomThreshold=1.4f;
+  S.bOverride_BloomSizeScale=true;S.BloomSizeScale=1.2f;
+  S.bOverride_LensFlareIntensity=true;S.LensFlareIntensity=0.f;
+  S.bOverride_SceneFringeIntensity=true;S.SceneFringeIntensity=.35f;
+  S.bOverride_VignetteIntensity=true;S.VignetteIntensity=.45f;
+  S.bOverride_ColorSaturation=true;S.ColorSaturation=FVector4(.84f,.84f,.84f,1);
+  S.bOverride_ColorContrast=true;S.ColorContrast=FVector4(1.1f,1.1f,1.1f,1);
+  S.bOverride_ColorGainShadows=true;S.ColorGainShadows=FVector4(.965f,1,.975f,1);
+  S.bOverride_ColorGainHighlights=true;S.ColorGainHighlights=FVector4(1,.97,.86f,1);
+  // stale air: midtones sallow; the shadows stay dark (a milky lift there made the whole floor look hazy)
+  S.bOverride_ColorGainMidtones=true;S.ColorGainMidtones=FVector4(1,.97f,.88f,1);
+  S.bOverride_IndirectLightingIntensity=true;S.IndirectLightingIntensity=.35f;
+ }
  Look->RegisterComponent();
 
  // the dust hanging in the air is the floor's air (RefreshFloorAir)

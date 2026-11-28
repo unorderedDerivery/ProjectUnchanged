@@ -924,13 +924,25 @@ void AUnchangedVilla::RefreshFloorLights()
 
 	for (int32 i = 0; i < Lights.Num(); ++i)
 	{
-		// a lobby fixture's tube light hangs under its lamp as a child, so it goes with it
-		Lights[i]->SetVisibility(LightFloors[i] >= Lowest && LightFloors[i] <= Highest, true);
+		// a lobby fixture's tube light hangs under its lamp as a child, so it goes with it. The well's bulbs reach one floor
+		// further each way: switched with their floor, the next one's came on all at once as the feet reached the flight
+		const int32 Reach = StairLights.Contains(i) ? 1 : 0;
+		Lights[i]->SetVisibility(LightFloors[i] >= Lowest - Reach && LightFloors[i] <= Highest + Reach, true);
 	}
 
 	// the air belongs to the floor the feet are nearest
-	RefreshFloorAir(FMath::Clamp(1 + FMath::RoundToInt32(Feet / StoreyHeight), 1, 10));
-	PlaceFloorMotes(Pawn, FMath::Clamp(1 + FMath::RoundToInt32(Feet / StoreyHeight), 1, 10));
+	// ...but not inside a stairwell: the well has no floor's air, lens or dust of its own. Taken from the nearest floor,
+	// the look changed halfway up a flight (floor 3's dust and lens all at once); now it changes at the stair door
+	const FVector AirAt = GetActorTransform().InverseTransformPosition(Pawn->GetActorLocation());
+	const auto AirInWell = [&AirAt](const FCellRect& Rect)
+	{
+		return AirAt.X >= Rect.X0 * Cell && AirAt.X < Rect.X1 * Cell && AirAt.Y >= Rect.Y0 * Cell && AirAt.Y < Rect.Y1 * Cell;
+	};
+	// floor 10's corridor runs over the central well (the same test as the stairs' below)
+	const bool bAirInWell = Lowest < LineFloor && (AirInWell(Stairwell) || AirInWell(EastStairwell));
+	const int32 AirFloor = bAirInWell ? 0 : FMath::Clamp(1 + FMath::RoundToInt32(Feet / StoreyHeight), 1, 10);
+	RefreshFloorAir(AirFloor);
+	PlaceFloorMotes(Pawn, AirFloor);
 
 	// Emergency signs stay lit on the occupied floor even after its corridor lamps fail.
 	// Cull only distant light spill; retain the emissive signs as stairway landmarks.
@@ -1598,7 +1610,47 @@ void AUnchangedVilla::BuildFloor(int32 FloorNumber, bool bBright)
 	AddStairDoor(StairDoorSpot(true, 55.0f) + Landing, 180.0f, -90.0f, true);
 	BuildFloorLights(Up, bBright, Landing);
 	if (FloorNumber == 2) BuildFloorTwoFinish(Up);
-	if (FloorNumber == 3) BuildFloorThreeFinish(Up);
+	if (FloorNumber == 3)
+	{
+		BuildFloorThreeFinish(Up);
+		// The floor's look was one box over the whole floor, and the stairwell inside it took the look alone of the
+		// whole well the moment the stairs reached floor 3. Here it becomes a box to each piece of the plan but the
+		// stairwells, with the same settings
+		TInlineComponentArray<UPostProcessComponent*> Looks(this);
+		for (UPostProcessComponent* Whole : Looks)
+		{
+			UBoxComponent* WholeBox = Whole ? Cast<UBoxComponent>(Whole->GetAttachParent()) : nullptr;
+			if (!WholeBox || !Whole->ComponentTags.Contains(TEXT("Floor3Look")) || Whole->ComponentTags.Contains(TEXT("Floor3LookPiece")))
+			{
+				continue;
+			}
+			for (const FCellRect& Rect : FloorPlan)
+			{
+				if (IsStairCell(Rect.X0, Rect.Y0))
+				{
+					continue;
+				}
+				// a little over each piece's own size, so neighbouring boxes meet without a seam
+				UBoxComponent* Piece = MakeComponent<UBoxComponent>();
+				Piece->SetupAttachment(RootComponent);
+				Piece->SetRelativeLocation(FVector((Rect.X0 + Rect.X1) * 0.5f * Cell, (Rect.Y0 + Rect.Y1) * 0.5f * Cell, 117.5f) + Up);
+				Piece->SetBoxExtent(FVector((Rect.X1 - Rect.X0) * 0.5f * Cell + 5.0f, (Rect.Y1 - Rect.Y0) * 0.5f * Cell + 5.0f, 117.5f));
+				Piece->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+				Piece->RegisterComponent();
+				UPostProcessComponent* Look = MakeComponent<UPostProcessComponent>();
+				Look->SetupAttachment(Piece);
+				Look->bUnbound = false;
+				Look->Priority = Whole->Priority;
+				// no blend radius: it would reach from a corridor into the well beside it
+				Look->BlendRadius = 0.0f;
+				Look->Settings = Whole->Settings;
+				Look->ComponentTags = { TEXT("Floor3Look"), TEXT("Floor3LookPiece") };
+				Look->RegisterComponent();
+			}
+			Whole->DestroyComponent();
+			WholeBox->DestroyComponent();
+		}
+	}
 
 	// exit signs over both stair doors and the floor number facing the elevators; floor 4's stutter
 	{

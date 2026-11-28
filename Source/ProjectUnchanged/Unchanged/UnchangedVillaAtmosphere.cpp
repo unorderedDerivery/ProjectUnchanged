@@ -58,7 +58,8 @@ namespace
 	struct FLensLook { float Bloom; float Threshold; float Grain; float Vignette; float Fringe; float Flare; float Beams; };
 	const FLensLook* LensOf(int32 Floor)
 	{
-		static const FLensLook Dust = { 0.35f, 0.9f, 0.14f, 0.42f, 0.25f, 0.08f, 2.0f };
+		// the beams kept low (0.7): at 2.0 every tube lit a cloud round itself and the light read as haze, not as light
+		static const FLensLook Dust = { 0.35f, 0.9f, 0.07f, 0.42f, 0.25f, 0.08f, 0.45f };
 		static const FLensLook Water = { 0.3f, 0.9f, 0.1f, 0.4f, 0.2f, 0.06f, 1.5f };
 		// floor 10: its work lamps are turned on doors close by, so the lens keeps quiet round them and the air takes
 		// hardly any beam
@@ -103,7 +104,8 @@ void AUnchangedVilla::RefreshFloorAir(int32 Floor)
 		S.bOverride_BloomSizeScale = true; S.BloomSizeScale = Floor == 10 ? 1.2f : 3.0f;
 		S.bOverride_LensFlareIntensity = true; S.LensFlareIntensity = Lens->Flare;
 		S.bOverride_FilmGrainIntensity = true; S.FilmGrainIntensity = Lens->Grain;
-		S.bOverride_FilmGrainIntensityShadows = true; S.FilmGrainIntensityShadows = 1.3f;
+		// grain heavy in the shadows read as haze over the dark: kept light there
+		S.bOverride_FilmGrainIntensityShadows = true; S.FilmGrainIntensityShadows = 0.5f;
 		S.bOverride_VignetteIntensity = true; S.VignetteIntensity = Lens->Vignette;
 		S.bOverride_SceneFringeIntensity = true; S.SceneFringeIntensity = Lens->Fringe;
 		if (DustLook() == 9)
@@ -124,6 +126,14 @@ void AUnchangedVilla::RefreshFloorAir(int32 Floor)
 			S.FilmGrainIntensity = 0.12f;
 			S.SceneFringeIntensity = 0.35f;
 		}
+	}
+	// Keep floor 3 highlights tight even when a high-priority dust look is selected.
+	if (Floor == 3 && Lens)
+	{
+		S.BloomIntensity = 0.13f;
+		S.BloomThreshold = 1.4f;
+		S.BloomSizeScale = 1.2f;
+		S.LensFlareIntensity = 0.0f;
 	}
 	// every lamp on the floor throws its light into the air as a beam, not only onto the walls
 	for (int32 i = 0; i < Lights.Num(); ++i)
@@ -213,10 +223,12 @@ void AUnchangedVilla::RefreshFloorAir(int32 Floor)
 	const bool bDry = Air->Density < 3.0f;
 	// floor 10 keeps its air thin whatever the sample: what is dark there is the lamps' doing, and the corridor has to be
 	// seen down to its end
-	const float Thick = Floor == 10 ? 0.7f : !bDry ? 1.0f : Look == 7 || Look == 9 || Look == 11 ? 2.5f : Look == 10 ? 2.0f : Look == 8 ? 1.3f : 1.0f;
+	// sample K (11) is 1.3, not 2.5: at 2.5 the dry floors turned milky and the lamps lost their edge
+	const float Thick = Floor == 10 ? 0.7f : !bDry ? 1.0f : Look == 11 ? 0.9f : Look == 7 || Look == 9 ? 2.5f : Look == 10 ? 2.0f : Look == 8 ? 1.3f : 1.0f;
 	FloorAir->SetFogDensity(Air->Density * Thick);
 	FloorAir->SetFogHeightFalloff(Air->Falloff);
-	FloorAir->SetFogInscatteringColor(Thick > 1.5f ? Air->Inscatter * 0.45f : Air->Inscatter);
+	// the fog's own glow (lit by nothing) is what turns a dark corridor milky: on the dry floors only a third of it is kept
+	FloorAir->SetFogInscatteringColor(Thick > 1.5f ? Air->Inscatter * 0.45f : bDry ? Air->Inscatter * 0.35f : Air->Inscatter);
 	FloorAir->SetVolumetricFogScatteringDistribution(bDry && Look == 8 ? 0.85f : Air->Scattering);
 	FloorAir->SetVolumetricFogAlbedo(Air->Albedo);
 	FloorAir->SetVolumetricFogExtinctionScale(Air->Extinction * (Thick > 1.5f ? 1.4f : 1.0f));

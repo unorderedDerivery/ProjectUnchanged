@@ -127,7 +127,7 @@ KNOCK_FORBIDDEN = ["두드리지 마", "두드리지 말", "노크하지 마", "
 
 COUNT_WORDS = ["번", "회", "차례"]
 # as UnchangedLlm::ForbiddenMeansHarm: a sentence that ends by forbidding says harm, when the model left the result open
-FORBID_ENDINGS = ["지 마", "지마", "지 마라", "지마라", "지 말 것", "지 말라", "지 마시오", "지 마십시오", "면 안 된다", "면 안된다", "면 안 돼", "면 안돼", "금지"]
+FORBID_ENDINGS = ["지 마", "지마", "지 마라", "지마라", "지 말 것", "지 말라", "지 마시오", "지 마십시오", "면 안 된다", "면 안된다", "면 안 돼", "면 안돼", "금지", "안됨", "안 됨", "마셈", "말것", "ㄴㄴ", " x", " X"]
 
 
 def knocked_however_often(sentence, got):
@@ -199,7 +199,7 @@ def vote_on_side(sentence, got):
     got["extra"] = cond["yes"] if so else cond["no"]
 
 
-SAFE_WORDS = ["괜찮", "무사", "아무 일", "안전", "된다", "멀쩡", "문제없", "문제가 없", "문제 없", "탈 없", "탈이 없", "별일", "별 일", "다치지 않", "배송됐", "배송된", "좋다", "상관없", "이상 없", "아무렇지", "끄떡없", "충분", "야 ", "야만", "야한", "야된", "야함"]  # as UnchangedLlm::DoubtUnsaidSafe
+SAFE_WORDS = ["괜찮", "무사", "아무 일", "안전", "된다", "멀쩡", "문제없", "문제가 없", "문제 없", "탈 없", "탈이 없", "별일", "별 일", "다치지 않", "배송됐", "배송된", "좋다", "상관없", "이상 없", "아무렇지", "끄떡없", "충분", "야 ", "야만", "야한", "야된", "야함", "도 됨", "도됨", "도 돼", "도돼", "ㄱㄱ", "ㅇㅋ"]  # as UnchangedLlm::DoubtUnsaidSafe
 
 
 def ask(case, seed):

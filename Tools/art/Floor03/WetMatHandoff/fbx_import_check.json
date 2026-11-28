@@ -1,0 +1,12 @@
+{
+  "imported_mesh": "SM_DoorMat",
+  "dimensions_m": [
+    1.0,
+    0.7,
+    0.012
+  ],
+  "uv_layers": 1,
+  "slots": [
+    "M_DoorMat_Wet"
+  ]
+}

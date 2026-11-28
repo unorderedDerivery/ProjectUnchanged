@@ -295,6 +295,7 @@ protected:
 
 	/** The player stands where the leaf would swing through on its way shut */
 	bool IsPlayerInSwing() const;
+	void SetBlocksWalker(bool bBlocks);
 };
 
 /** A record left by a previous explorer. Not part of any rulebook. */

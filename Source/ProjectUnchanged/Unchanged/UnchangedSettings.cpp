@@ -14,7 +14,7 @@
 namespace
 {
 	const TCHAR* Section = TEXT("Unchanged.Settings");
-	const TCHAR* DefaultModel = TEXT("gemma4:e4b-it-q4_K_M");
+	const TCHAR* DefaultModel = TEXT("gemma-4-E4B-it-tuned-run2-Q4_K_M.gguf");
 
 	// The display gamma of the game's window, one per step; 2.2 is the picture as it was made. The whole screen moves
 	// with it, the tablet included, and nothing in the scene does: lights, exposure and the water's mirror capture
@@ -109,8 +109,8 @@ namespace UnchangedSettings
 	{
 		static const TArray<FModelChoice> Models =
 		{
+			// the 12B left with Ollama: graphics memory to spare on an 8GB card comes first (11-29)
 			{ DefaultModel, LOCTEXT("ModelLight", "기본 · 가벼움") },
-			{ TEXT("gemma4:12b-it-q4_K_M"), LOCTEXT("ModelExact", "정확 · 그래픽 메모리 12GB 이상") },
 		};
 		return Models;
 	}

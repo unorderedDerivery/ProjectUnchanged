@@ -1,6 +1,6 @@
 // ProjectUnchanged - local LLM that turns a notebook sentence into hypothesis slots.
 // The model only fills slots; UnchangedReview decides. Runs on the player's PC, never on the server.
-// Development backend: Ollama on localhost. Shipping plan: bundle llama.cpp's llama-server and only change this file's .cpp.
+// Backend: llama.cpp's llama-server with a GGUF, shipped beside the game (LlmServer) and started by it on localhost.
 
 #pragma once
 
@@ -18,19 +18,19 @@ namespace UnchangedLlm
 	/** Asks the model to fill slots for one sentence about the given floor */
 	void FillSlots(const FString& Sentence, int32 FloorNumber, FOnSlotsFilled OnDone);
 
-	/** Loads the model in the background so the first notebook entry doesn't wait for it */
+	/** Starts the server and loads the model in the background so the first notebook entry doesn't wait for it */
 	void WarmUp();
 
 	/** The model the next sentence is read by (Unchanged.Llm.Model) */
 	FString GetModel();
 
-	/** Reads with another model from the next sentence on, and asks the server to let go of the one before. Does not load the new one: WarmUp does */
+	/** Reads with another model from the next sentence on, and stops the server holding the one before. Does not load the new one: WarmUp does */
 	void SetModel(const FString& Name);
 
 	/** Called on the game thread. bReachable is false when the server did not answer; Names are the models this PC has */
 	using FOnModelsListed = TFunction<void(bool bReachable, const TArray<FString>& Names)>;
 
-	/** Asks the local server which models are on this PC (Ollama /api/tags) */
+	/** Which models are on this PC: the GGUF files beside the server. bReachable is false when the server itself is missing */
 	void ListInstalledModels(FOnModelsListed OnDone);
 
 	/** Maps the model's JSON answer onto slots; false if it isn't the expected shape */

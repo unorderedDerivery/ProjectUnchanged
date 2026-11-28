@@ -1,0 +1,310 @@
+[
+ {
+  "seed": 1,
+  "id": "Z01",
+  "floor": 3,
+  "group": "",
+  "hypothesis": "어두울 때 사진을 찍으면 안 된다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "복도 불이 나감(정전)",
+   "keywords": [
+    "어두울 때",
+    "사진"
+   ]
+  },
+  "sec": 1.01,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "Z02",
+  "floor": 3,
+  "group": "",
+  "hypothesis": "깜깜할 때 걸어 다니면 꽃이 시든다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "복도 불이 나감(정전)",
+   "keywords": [
+    "깜깜할 때",
+    "걸어 다니면",
+    "꽃이 시든다"
+   ]
+  },
+  "sec": 1.0,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "Z03",
+  "floor": 3,
+  "group": "",
+  "hypothesis": "어둠 속에서 가만히 서 있으면 아무 일도 없다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "복도 불이 나감(정전)",
+   "keywords": [
+    "어둠",
+    "가만히"
+   ]
+  },
+  "sec": 0.93,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "Z04",
+  "floor": 3,
+  "group": "",
+  "hypothesis": "캄캄해졌을 때 카메라 셔터를 눌렀다가 손등을 맞았다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "복도 불이 나감(정전)",
+   "keywords": [
+    "캄캄해졌을 때",
+    "카메라 셔터"
+   ]
+  },
+  "sec": 1.02,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "Z05",
+  "floor": 3,
+  "group": "",
+  "hypothesis": "어두워지면 밝아질 때까지 움직이지 말아야 한다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "복도 불이 나감(정전)",
+   "keywords": [
+    "어두워지면",
+    "움직이지"
+   ]
+  },
+  "sec": 0.99,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "Z06",
+  "floor": 5,
+  "group": "",
+  "hypothesis": "벽의 문패와 물에 비친 문패가 다른 집에 화물을 두면 다친다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "벽과 물의 문패가 다름",
+   "keywords": [
+    "문패",
+    "물"
+   ]
+  },
+  "sec": 0.99,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "Z07",
+  "floor": 5,
+  "group": "",
+  "hypothesis": "벽의 문패와 물에 비친 숫자가 같은 문에는 둬도 괜찮다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "벽과 물의 문패가 같음",
+   "keywords": [
+    "문패",
+    "숫자"
+   ]
+  },
+  "sec": 0.9,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "Z08",
+  "floor": 5,
+  "group": "",
+  "hypothesis": "물에 비친 문패가 벽과 다른 문 앞에 뒀더니 손목이 차가워졌다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "벽과 물의 문패가 다름",
+   "keywords": [
+    "문패",
+    "벽"
+   ]
+  },
+  "sec": 1.04,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "Z09",
+  "floor": 5,
+  "group": "",
+  "hypothesis": "507호 화물을 벽 문패는 507인데 물에 비친 문패는 505인 문에 두면 안 된다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [
+    "507",
+    "505"
+   ],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "벽과 물의 문패가 다름",
+   "keywords": [
+    "507",
+    "505",
+    "문패"
+   ]
+  },
+  "sec": 1.21,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "Z10",
+  "floor": 5,
+  "group": "",
+  "hypothesis": "벽과 물의 문패가 같은 집에만 둬야 한다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "벽과 물의 문패가 같음",
+   "keywords": [
+    "벽",
+    "물",
+    "문패"
+   ]
+  },
+  "sec": 0.99,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "Z11",
+  "floor": 5,
+  "group": "",
+  "hypothesis": "파도가 지나갈 때 복도 가운데 있으면 꽃이 진다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "솟은 물이 지나갈 때 복도에 서 있음",
+   "keywords": [
+    "파도",
+    "복도",
+    "꽃"
+   ]
+  },
+  "sec": 0.95,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "Z12",
+  "floor": 5,
+  "group": "",
+  "hypothesis": "물이 솟으면 복도 끝 막다른 곳으로 피해야 한다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "솟은 물이 지나갈 때 복도에 서 있음",
+   "keywords": [
+    "물",
+    "솟으면",
+    "막다른 곳"
+   ]
+  },
+  "sec": 1.08,
+  "error": ""
+ }
+]

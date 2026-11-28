@@ -13,7 +13,11 @@ param(
     [switch]$SkipBuild,
     [switch]$SmokeTest,
     [string]$Since = $env:GIT_PREVIOUS_SUCCESSFUL_COMMIT,
-    [switch]$AllFloors
+    [switch]$AllFloors,
+    # llama-server (vulkan) and the GGUF the notebook reads with; not in git. Jenkins builds in its own workspace, so the
+    # developer's copy on this PC is looked at too
+    [string]$LlmDir = $env:UNCHANGED_LLM_DIR,
+    [string]$LlmModel = "gemma-4-E4B-it-tuned-run2-Q4_K_M.gguf"
 )
 
 $ErrorActionPreference = "Stop"
@@ -39,6 +43,17 @@ if (-not $SkipBuild) {
 }
 
 Copy-Item (Join-Path $PSScriptRoot "package\README.txt") (Join-Path $Game "README.txt") -Force
+
+# the notebook's reader: the game starts LlmServer\llama-server.exe itself (UnchangedLlm.cpp), from beside its content
+$LlmFrom = @($LlmDir, (Join-Path $Root "Saved\llm_server"), (Join-Path $env:USERPROFILE "Desktop\unreal\ProjectUnchanged\Saved\llm_server")) |
+    Where-Object { $_ -and (Test-Path (Join-Path $_ "vulkan\llama-server.exe")) -and (Test-Path (Join-Path $_ "models\$LlmModel")) } | Select-Object -First 1
+if (-not $LlmFrom) { throw "llama-server or $LlmModel not found: set -LlmDir to the folder holding vulkan\ and models\" }
+$LlmTo = Join-Path $Game "ProjectUnchanged\LlmServer"
+if (Test-Path $LlmTo) { Remove-Item $LlmTo -Recurse -Force }
+New-Item -ItemType Directory (Join-Path $LlmTo "models") | Out-Null
+Copy-Item (Join-Path $LlmFrom "vulkan\llama-server.exe"), (Join-Path $LlmFrom "vulkan\*.dll"), (Join-Path $LlmFrom "vulkan\LICENSE*") $LlmTo
+Copy-Item (Join-Path $LlmFrom "models\$LlmModel") (Join-Path $LlmTo "models")
+"LLM: $LlmModel from $LlmFrom"
 
 if (Test-Path $Zip) { Remove-Item $Zip }
 # tar handles archives over 2 GB, Compress-Archive on PowerShell 5.1 does not

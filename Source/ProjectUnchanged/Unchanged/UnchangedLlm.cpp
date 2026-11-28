@@ -1,7 +1,18 @@
-// ProjectUnchanged - local LLM slot filling (Ollama backend)
+// ProjectUnchanged - local LLM slot filling (llama.cpp's llama-server, started by the game)
 
 #include "UnchangedLlm.h"
+#include "Async/Async.h"
+#include "Containers/Ticker.h"
+#include "HAL/FileManager.h"
 #include "HAL/IConsoleManager.h"
+#include "HAL/PlatformProcess.h"
+#include "Misc/CoreDelegates.h"
+#include "Misc/Paths.h"
+#if PLATFORM_WINDOWS
+#include "Windows/AllowWindowsPlatformTypes.h"
+#include <windows.h>
+#include "Windows/HideWindowsPlatformTypes.h"
+#endif
 #include "HttpModule.h"
 #include "Interfaces/IHttpRequest.h"
 #include "Interfaces/IHttpResponse.h"
@@ -16,11 +27,17 @@ namespace
 	TAutoConsoleVariable<bool> CVarEnabled(TEXT("Unchanged.Llm.Enabled"), true,
 		TEXT("Fill notebook slots from the sentence with the local LLM. Off: the player picks every slot."));
 
-	TAutoConsoleVariable<FString> CVarUrl(TEXT("Unchanged.Llm.Url"), TEXT("http://127.0.0.1:11434/api/chat"),
+	// 8094, not the 8093 Tools/llm_eval/bench_backends.py uses, so a measurement running beside the game is not answered by it
+	TAutoConsoleVariable<FString> CVarUrl(TEXT("Unchanged.Llm.Url"), TEXT("http://127.0.0.1:8094/v1/chat/completions"),
 		TEXT("Chat endpoint of the local LLM server"));
 
-	TAutoConsoleVariable<FString> CVarModel(TEXT("Unchanged.Llm.Model"), TEXT("gemma4:e4b-it-q4_K_M"),
-		TEXT("Model name on the local LLM server"));
+	// the LoRA-tuned E4B (11-20): on the same 60 sentences 59 right against the stock E4B's 55 under Ollama, and 3.3GB of
+	// graphics memory against 4.7GB, at about 0.7 s more a sentence (Docs/측정/로컬LLM_평가_진행상태.md)
+	TAutoConsoleVariable<FString> CVarModel(TEXT("Unchanged.Llm.Model"), TEXT("gemma-4-E4B-it-tuned-run2-Q4_K_M.gguf"),
+		TEXT("GGUF file the local LLM server loads (LlmServer/models in a package, Saved/llm_server/models in development)"));
+
+	TAutoConsoleVariable<bool> CVarStartServer(TEXT("Unchanged.Llm.StartServer"), true,
+		TEXT("Start the bundled llama-server when the notebook first needs it. Off: use whatever already answers at Unchanged.Llm.Url"));
 
 	// thinking gained nothing on 60 sentences with right slots and took six times as long (Docs/측정/로컬LLM_평가_진행상태.md 5-6)
 	TAutoConsoleVariable<bool> CVarThink(TEXT("Unchanged.Llm.Think"), false,
@@ -159,30 +176,27 @@ namespace
 		return Message;
 	}
 
-	/** Ollama /api/chat body. Sampling matches the eval: deterministic, same seed. */
-	FString MakeChatBody(const TArray<TSharedPtr<FJsonValue>>& Messages, bool bWithSchema, const TSharedPtr<FJsonObject>& OtherShape = nullptr)
+	/** llama-server /v1/chat/completions body, as bench_backends.py sends it. Sampling matches the eval: deterministic, same seed. */
+	FString MakeChatBody(const TArray<TSharedPtr<FJsonValue>>& Messages, bool bWithSchema, const TSharedPtr<FJsonObject>& OtherShape = nullptr, int32 MaxTokens = 1500)
 	{
-		TSharedRef<FJsonObject> Options = MakeShared<FJsonObject>();
-		Options->SetNumberField(TEXT("temperature"), 0);
-		Options->SetNumberField(TEXT("seed"), 1);
-		Options->SetNumberField(TEXT("num_ctx"), 4096);
-		Options->SetNumberField(TEXT("num_predict"), 1500);
+		TSharedRef<FJsonObject> Template = MakeShared<FJsonObject>();
+		Template->SetBoolField(TEXT("enable_thinking"), CVarThink.GetValueOnGameThread());
 
 		TSharedRef<FJsonObject> Body = MakeShared<FJsonObject>();
-		Body->SetStringField(TEXT("model"), CVarModel.GetValueOnGameThread());
 		Body->SetBoolField(TEXT("stream"), false);
-		Body->SetBoolField(TEXT("think"), CVarThink.GetValueOnGameThread());
-		// keep the model loaded through a play session
-		Body->SetStringField(TEXT("keep_alive"), TEXT("30m"));
-		Body->SetObjectField(TEXT("options"), Options);
+		Body->SetNumberField(TEXT("temperature"), 0);
+		Body->SetNumberField(TEXT("seed"), 1);
+		Body->SetNumberField(TEXT("max_tokens"), MaxTokens);
+		Body->SetObjectField(TEXT("chat_template_kwargs"), Template);
 		Body->SetArrayField(TEXT("messages"), Messages);
+		// the server is forced to answer in this shape
 		if (bWithSchema)
 		{
-			Body->SetObjectField(TEXT("format"), MakeSlotSchema());
+			Body->SetObjectField(TEXT("json_schema"), MakeSlotSchema());
 		}
 		else if (OtherShape.IsValid())
 		{
-			Body->SetObjectField(TEXT("format"), OtherShape);
+			Body->SetObjectField(TEXT("json_schema"), OtherShape);
 		}
 
 		FString Out;
@@ -207,14 +221,251 @@ namespace
 		return Value == TEXT("있음") ? EUnchangedSlot::Yes : Value == TEXT("없음") ? EUnchangedSlot::No : EUnchangedSlot::Unspecified;
 	}
 
-	/** The content of a chat answer: the model's own JSON, as text */
+	/** The content of a chat answer (choices[0].message.content): the model's own JSON, as text */
 	bool ReadContent(const FHttpResponsePtr& Response, bool bConnected, FString& OutContent)
 	{
 		TSharedPtr<FJsonObject> Root;
+		const TArray<TSharedPtr<FJsonValue>>* Choices = nullptr;
+		const TSharedPtr<FJsonObject>* Choice = nullptr;
 		const TSharedPtr<FJsonObject>* Message = nullptr;
 		return bConnected && Response.IsValid() && EHttpResponseCodes::IsOk(Response->GetResponseCode())
 			&& FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Response->GetContentAsString()), Root) && Root.IsValid()
-			&& Root->TryGetObjectField(TEXT("message"), Message) && (*Message)->TryGetStringField(TEXT("content"), OutContent);
+			&& Root->TryGetArrayField(TEXT("choices"), Choices) && Choices->Num() > 0 && (*Choices)[0].IsValid()
+			&& (*Choices)[0]->TryGetObject(Choice) && (*Choice)->TryGetObjectField(TEXT("message"), Message)
+			&& (*Message)->TryGetStringField(TEXT("content"), OutContent);
+	}
+
+	// ---- the server: llama-server.exe beside the game, started the first time the notebook needs it ----
+
+	FProcHandle ServerProcess;
+	/** The GGUF the running server was started with */
+	FString ServerModel;
+	bool bServerReady = false;
+	double ServerStartedAt = 0.0;
+	FTSTicker::FDelegateHandle HealthTicker;
+	bool bHealthAsked = false;
+	/** What waits for the server to finish loading the model; run once it answers, or once it is given up on */
+	TArray<TFunction<void()>> WaitingForServer;
+	// loading 5 GB from a slow disk can take a while; past this the notebook falls back to picking slots by hand
+	constexpr double ServerLoadSeconds = 120.0;
+
+	/** A packaged game carries the server in LlmServer beside its content; in development it is in Saved/llm_server */
+	FString FindServerDir()
+	{
+		for (const FString& Dir : { FPaths::Combine(FPaths::ProjectDir(), TEXT("LlmServer")), FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("llm_server"), TEXT("vulkan")) })
+		{
+			if (FPaths::FileExists(FPaths::Combine(Dir, TEXT("llama-server.exe"))))
+			{
+				return FPaths::ConvertRelativePathToFull(Dir);
+			}
+		}
+		return FString();
+	}
+
+	TArray<FString> ModelDirs()
+	{
+		return { FPaths::Combine(FPaths::ProjectDir(), TEXT("LlmServer"), TEXT("models")), FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("llm_server"), TEXT("models")) };
+	}
+
+	FString FindModelFile(const FString& Name)
+	{
+		for (const FString& Dir : ModelDirs())
+		{
+			const FString Path = FPaths::Combine(Dir, Name);
+			if (FPaths::FileExists(Path))
+			{
+				return FPaths::ConvertRelativePathToFull(Path);
+			}
+		}
+		return FString();
+	}
+
+	/** http://host:port of the chat endpoint */
+	FString ServerRoot()
+	{
+		const FString Url = CVarUrl.GetValueOnGameThread();
+		const int32 Scheme = Url.Find(TEXT("://"));
+		const int32 Path = Url.Find(TEXT("/"), ESearchCase::CaseSensitive, ESearchDir::FromStart, Scheme == INDEX_NONE ? 0 : Scheme + 3);
+		return Path == INDEX_NONE ? Url : Url.Left(Path);
+	}
+
+	int32 ServerPort()
+	{
+		const FString Root = ServerRoot();
+		int32 Colon = INDEX_NONE;
+		Root.FindLastChar(TEXT(':'), Colon);
+		const int32 Port = Colon != INDEX_NONE ? FCString::Atoi(*Root.Mid(Colon + 1)) : 0;
+		return Port > 0 ? Port : 8094;
+	}
+
+	void FlushWaiting()
+	{
+		TArray<TFunction<void()>> Ready = MoveTemp(WaitingForServer);
+		for (TFunction<void()>& Run : Ready)
+		{
+			Run();
+		}
+	}
+
+	void StopServer()
+	{
+		if (HealthTicker.IsValid())
+		{
+			FTSTicker::GetCoreTicker().RemoveTicker(HealthTicker);
+			HealthTicker.Reset();
+		}
+		if (ServerProcess.IsValid())
+		{
+			// the server would otherwise keep the model in graphics memory after the game is gone
+			FPlatformProcess::TerminateProc(ServerProcess, true);
+			FPlatformProcess::CloseProc(ServerProcess);
+			ServerProcess.Reset();
+		}
+		bServerReady = false;
+		ServerModel.Reset();
+	}
+
+	/** Asks /health every half second until the model is loaded (llama-server says 503 while it loads) */
+	bool PollHealth(float)
+	{
+		if (bHealthAsked)
+		{
+			return true;
+		}
+		const bool bExited = ServerProcess.IsValid() && !FPlatformProcess::IsProcRunning(ServerProcess);
+		if (bExited || FPlatformTime::Seconds() - ServerStartedAt > ServerLoadSeconds)
+		{
+			UE_LOG(LogProjectUnchanged, Warning, TEXT("Local LLM server %s; the notebook falls back to picking slots by hand"),
+				bExited ? TEXT("exited while loading") : TEXT("did not finish loading in time"));
+			HealthTicker.Reset();
+			FlushWaiting();
+			return false;
+		}
+		bHealthAsked = true;
+		TSharedRef<IHttpRequest, ESPMode::ThreadSafe> Request = FHttpModule::Get().CreateRequest();
+		Request->SetURL(ServerRoot() + TEXT("/health"));
+		Request->SetVerb(TEXT("GET"));
+		Request->SetTimeout(2.0f);
+		Request->OnProcessRequestComplete().BindLambda([](FHttpRequestPtr, FHttpResponsePtr Response, bool bConnected)
+		{
+			bHealthAsked = false;
+			if (bConnected && Response.IsValid() && EHttpResponseCodes::IsOk(Response->GetResponseCode()) && HealthTicker.IsValid())
+			{
+				UE_LOG(LogProjectUnchanged, Log, TEXT("Local LLM server ready with %s in %.1fs"), *ServerModel, FPlatformTime::Seconds() - ServerStartedAt);
+				FTSTicker::GetCoreTicker().RemoveTicker(HealthTicker);
+				HealthTicker.Reset();
+				bServerReady = true;
+				FlushWaiting();
+			}
+		});
+		Request->ProcessRequest();
+		return true;
+	}
+
+	/** Starts the server with the chosen model if it is not running with it already */
+	void EnsureServer()
+	{
+		const FString Model = CVarModel.GetValueOnGameThread();
+		if (ServerProcess.IsValid() && FPlatformProcess::IsProcRunning(ServerProcess) && ServerModel == Model)
+		{
+			return;
+		}
+		StopServer();
+
+		const FString Dir = FindServerDir();
+		const FString ModelPath = FindModelFile(Model);
+		if (Dir.IsEmpty() || ModelPath.IsEmpty())
+		{
+			UE_LOG(LogProjectUnchanged, Warning, TEXT("Local LLM server not found (%s%s); the notebook falls back to picking slots by hand"),
+				Dir.IsEmpty() ? TEXT("no llama-server.exe") : TEXT("no model "), Dir.IsEmpty() ? TEXT("") : *Model);
+			FlushWaiting();
+			return;
+		}
+
+		static bool bExitHooked = false;
+		if (!bExitHooked)
+		{
+			bExitHooked = true;
+			FCoreDelegates::OnEnginePreExit.AddStatic(&StopServer);
+
+			// a server left by an earlier run (one from before the job below, or one the job could not hold) still has its
+			// model in graphics memory and the port: the game's own copies of llama-server.exe are stopped before starting
+			const FString OwnExe = FPaths::ConvertRelativePathToFull(FPaths::Combine(Dir, TEXT("llama-server.exe")));
+			FPlatformProcess::FProcEnumerator Procs;
+			while (Procs.MoveNext())
+			{
+				FPlatformProcess::FProcEnumInfo Info = Procs.GetCurrent();
+				if (!Info.GetName().Equals(TEXT("llama-server.exe"), ESearchCase::IgnoreCase))
+				{
+					continue;
+				}
+				FString Path = Info.GetFullPath();
+				FPaths::NormalizeFilename(Path);
+				FString Own = OwnExe;
+				FPaths::NormalizeFilename(Own);
+				if (Path.Equals(Own, ESearchCase::IgnoreCase))
+				{
+					FProcHandle Left = FPlatformProcess::OpenProcess(Info.GetPID());
+					if (Left.IsValid())
+					{
+						UE_LOG(LogProjectUnchanged, Warning, TEXT("Stopping a local LLM server left by an earlier run (pid %u)"), Info.GetPID());
+						FPlatformProcess::TerminateProc(Left, true);
+						FPlatformProcess::CloseProc(Left);
+					}
+				}
+			}
+		}
+
+		// the same flags the backends were measured with (bench_backends.py): every layer on the graphics card, one slot
+		const FString Args = FString::Printf(TEXT("-m \"%s\" -ngl 99 -c 4096 -np 1 --host 127.0.0.1 --port %d"), *ModelPath, ServerPort());
+		ServerProcess = FPlatformProcess::CreateProc(*FPaths::Combine(Dir, TEXT("llama-server.exe")), *Args, false, true, true, nullptr, 0, *Dir, nullptr);
+		if (!ServerProcess.IsValid())
+		{
+			UE_LOG(LogProjectUnchanged, Warning, TEXT("Could not start the local LLM server in %s"), *Dir);
+			FlushWaiting();
+			return;
+		}
+#if PLATFORM_WINDOWS
+		// a game that is killed or crashes never reaches OnEnginePreExit: the job closes with the game's process whatever
+		// way it ends, and takes the server with it (left behind, each one kept its model in graphics memory)
+		static HANDLE Job = nullptr;
+		if (!Job)
+		{
+			Job = CreateJobObjectW(nullptr, nullptr);
+			JOBOBJECT_EXTENDED_LIMIT_INFORMATION Limits = {};
+			Limits.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
+			if (Job && !SetInformationJobObject(Job, JobObjectExtendedLimitInformation, &Limits, sizeof(Limits)))
+			{
+				CloseHandle(Job);
+				Job = nullptr;
+			}
+		}
+		if (!Job || !AssignProcessToJobObject(Job, ServerProcess.Get()))
+		{
+			UE_LOG(LogProjectUnchanged, Warning, TEXT("Local LLM server is not tied to the game's process; it may outlive a crash"));
+		}
+#endif
+		ServerModel = Model;
+		ServerStartedAt = FPlatformTime::Seconds();
+		bHealthAsked = false;
+		HealthTicker = FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateStatic(&PollHealth), 0.5f);
+	}
+
+	/** Runs Then once the server can answer, or at once if the game does not start one */
+	void WhenServerReady(TFunction<void()> Then)
+	{
+		if (!CVarStartServer.GetValueOnGameThread())
+		{
+			Then();
+			return;
+		}
+		EnsureServer();
+		if (bServerReady || !HealthTicker.IsValid())
+		{
+			Then();
+			return;
+		}
+		WaitingForServer.Add(MoveTemp(Then));
 	}
 
 	/** The second question: of the condition the first reading picked, which side? "가" is the condition being so */
@@ -421,7 +672,7 @@ namespace UnchangedLlm
 		}
 		// the same words as Tools/llm_eval/run_eval_v5.py (SAFE_WORDS): change both together. "야 ", "야만", "야한" and the like are the
 		// endings of "~해야 한다": what must be done is what is safe
-		for (const TCHAR* Word : { TEXT("괜찮"), TEXT("무사"), TEXT("아무 일"), TEXT("안전"), TEXT("된다"), TEXT("멀쩡"), TEXT("문제없"), TEXT("문제가 없"), TEXT("문제 없"), TEXT("탈 없"), TEXT("탈이 없"), TEXT("별일"), TEXT("별 일"), TEXT("다치지 않"), TEXT("배송됐"), TEXT("배송된"), TEXT("좋다"), TEXT("상관없"), TEXT("이상 없"), TEXT("아무렇지"), TEXT("끄떡없"), TEXT("충분"), TEXT("야 "), TEXT("야만"), TEXT("야한"), TEXT("야된"), TEXT("야함") })
+		for (const TCHAR* Word : { TEXT("괜찮"), TEXT("무사"), TEXT("아무 일"), TEXT("안전"), TEXT("된다"), TEXT("멀쩡"), TEXT("문제없"), TEXT("문제가 없"), TEXT("문제 없"), TEXT("탈 없"), TEXT("탈이 없"), TEXT("별일"), TEXT("별 일"), TEXT("다치지 않"), TEXT("배송됐"), TEXT("배송된"), TEXT("좋다"), TEXT("상관없"), TEXT("이상 없"), TEXT("아무렇지"), TEXT("끄떡없"), TEXT("충분"), TEXT("야 "), TEXT("야만"), TEXT("야한"), TEXT("야된"), TEXT("야함"), TEXT("도 됨"), TEXT("도됨"), TEXT("도 돼"), TEXT("도돼"), TEXT("ㄱㄱ"), TEXT("ㅇㅋ") })
 		{
 			if (Sentence.Contains(Word))
 			{
@@ -478,7 +729,8 @@ namespace UnchangedLlm
 			Said.LeftChopInline(1);
 		}
 		for (const TCHAR* Ending : { TEXT("지 마"), TEXT("지마"), TEXT("지 마라"), TEXT("지마라"), TEXT("지 말 것"), TEXT("지 말라"), TEXT("지 마시오"), TEXT("지 마십시오"),
-			TEXT("면 안 된다"), TEXT("면 안된다"), TEXT("면 안 돼"), TEXT("면 안돼"), TEXT("금지") })
+			TEXT("면 안 된다"), TEXT("면 안된다"), TEXT("면 안 돼"), TEXT("면 안돼"), TEXT("금지"),
+			TEXT("안됨"), TEXT("안 됨"), TEXT("마셈"), TEXT("말것"), TEXT("ㄴㄴ"), TEXT(" x"), TEXT(" X") })
 		{
 			if (Said.EndsWith(Ending))
 			{
@@ -526,12 +778,8 @@ namespace UnchangedLlm
 				return;
 			}
 
-			TSharedPtr<FJsonObject> Root;
-			const TSharedPtr<FJsonObject>* Message = nullptr;
 			FString Content;
-			const bool bShaped = FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Response->GetContentAsString()), Root) && Root.IsValid()
-				&& Root->TryGetObjectField(TEXT("message"), Message) && (*Message)->TryGetStringField(TEXT("content"), Content);
-			if (!bShaped || !ParseSlotsJson(Content, Slots))
+			if (!ReadContent(Response, bConnected, Content) || !ParseSlotsJson(Content, Slots))
 			{
 				OnDone(false, Slots, FString::Printf(TEXT("unexpected answer: %s"), *Content.Left(200)));
 				return;
@@ -562,22 +810,27 @@ namespace UnchangedLlm
 			}
 			Finish(Slots);
 		});
-		Request->ProcessRequest();
+		// a sentence written while the model is still loading waits for it: the notebook shows it is reading meanwhile
+		WhenServerReady([Request]() { Request->ProcessRequest(); });
 	}
 
 	void WarmUp()
 	{
-		const TArray<TSharedPtr<FJsonValue>> Messages = { MakeShared<FJsonValueObject>(MakeMessage(TEXT("user"), TEXT("준비"))) };
-		TSharedRef<IHttpRequest, ESPMode::ThreadSafe> Request = MakeRequest(MakeChatBody(Messages, false));
-		Request->OnProcessRequestComplete().BindLambda([](FHttpRequestPtr, FHttpResponsePtr Response, bool bConnected)
+		// starting the server loads the model; one tiny answer after that also fills the server's caches
+		WhenServerReady([]()
 		{
-			if (!bConnected || !Response.IsValid() || !EHttpResponseCodes::IsOk(Response->GetResponseCode()))
+			const TArray<TSharedPtr<FJsonValue>> Messages = { MakeShared<FJsonValueObject>(MakeMessage(TEXT("user"), TEXT("준비"))) };
+			TSharedRef<IHttpRequest, ESPMode::ThreadSafe> Request = MakeRequest(MakeChatBody(Messages, false, nullptr, 1));
+			Request->OnProcessRequestComplete().BindLambda([](FHttpRequestPtr, FHttpResponsePtr Response, bool bConnected)
 			{
-				UE_LOG(LogProjectUnchanged, Warning, TEXT("Local LLM is not reachable at %s; the notebook falls back to picking slots by hand"),
-					*CVarUrl.GetValueOnGameThread());
-			}
+				if (!bConnected || !Response.IsValid() || !EHttpResponseCodes::IsOk(Response->GetResponseCode()))
+				{
+					UE_LOG(LogProjectUnchanged, Warning, TEXT("Local LLM is not reachable at %s; the notebook falls back to picking slots by hand"),
+						*CVarUrl.GetValueOnGameThread());
+				}
+			});
+			Request->ProcessRequest();
 		});
-		Request->ProcessRequest();
 	}
 
 	FString GetModel()
@@ -593,54 +846,30 @@ namespace UnchangedLlm
 			return;
 		}
 
-		// two models held at once is more graphics memory than the game leaves: an empty chat with keep_alive 0 unloads one
-		TSharedRef<FJsonObject> Body = MakeShared<FJsonObject>();
-		Body->SetStringField(TEXT("model"), Before);
-		Body->SetArrayField(TEXT("messages"), TArray<TSharedPtr<FJsonValue>>());
-		Body->SetNumberField(TEXT("keep_alive"), 0);
-		FString Out;
-		const TSharedRef<TJsonWriter<>> Writer = TJsonWriterFactory<>::Create(&Out);
-		FJsonSerializer::Serialize(Body, Writer);
-		MakeRequest(Out)->ProcessRequest();
-
 		CVarModel->Set(*Name, ECVF_SetByConsole);
+		// two models held at once is more graphics memory than the game leaves: the server holds one, and is started again
+		// with the new one by the next WarmUp or sentence
+		if (ServerProcess.IsValid())
+		{
+			StopServer();
+		}
 	}
 
 	void ListInstalledModels(FOnModelsListed OnDone)
 	{
-		// the list lives beside the chat endpoint: .../api/chat -> .../api/tags
-		FString Url = CVarUrl.GetValueOnGameThread();
-		const int32 Api = Url.Find(TEXT("/api/"), ESearchCase::IgnoreCase, ESearchDir::FromEnd);
-		Url = (Api != INDEX_NONE ? Url.Left(Api) : Url) + TEXT("/api/tags");
-
-		TSharedRef<IHttpRequest, ESPMode::ThreadSafe> Request = FHttpModule::Get().CreateRequest();
-		Request->SetURL(Url);
-		Request->SetVerb(TEXT("GET"));
-		// a server that is there answers this at once; one that is not should not keep the settings screen waiting
-		Request->SetTimeout(4.0f);
-		Request->OnProcessRequestComplete().BindLambda([OnDone](FHttpRequestPtr, FHttpResponsePtr Response, bool bConnected)
+		// the models are the GGUF files beside the server; without the server none of them can be read
+		const bool bServer = !CVarStartServer.GetValueOnGameThread() || !FindServerDir().IsEmpty();
+		TArray<FString> Names;
+		for (const FString& Dir : ModelDirs())
 		{
-			TArray<FString> Names;
-			TSharedPtr<FJsonObject> Root;
-			const TArray<TSharedPtr<FJsonValue>>* Models = nullptr;
-			if (!bConnected || !Response.IsValid() || !EHttpResponseCodes::IsOk(Response->GetResponseCode())
-				|| !FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Response->GetContentAsString()), Root) || !Root.IsValid()
-				|| !Root->TryGetArrayField(TEXT("models"), Models))
+			TArray<FString> Files;
+			IFileManager::Get().FindFiles(Files, *FPaths::Combine(Dir, TEXT("*.gguf")), true, false);
+			for (const FString& File : Files)
 			{
-				OnDone(false, Names);
-				return;
+				Names.AddUnique(File);
 			}
-			for (const TSharedPtr<FJsonValue>& Model : *Models)
-			{
-				const TSharedPtr<FJsonObject>* Object = nullptr;
-				FString Name;
-				if (Model.IsValid() && Model->TryGetObject(Object) && (*Object)->TryGetStringField(TEXT("name"), Name))
-				{
-					Names.Add(Name);
-				}
-			}
-			OnDone(true, Names);
-		});
-		Request->ProcessRequest();
+		}
+		// answered on a later tick, as the server used to: callers set up their waiting state after asking
+		AsyncTask(ENamedThreads::GameThread, [OnDone, bServer, Names]() { OnDone(bServer, Names); });
 	}
 }

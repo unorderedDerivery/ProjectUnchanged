@@ -1,0 +1,455 @@
+[
+ {
+  "seed": 1,
+  "id": "M01",
+  "floor": 4,
+  "group": "",
+  "hypothesis": "신발이 복도 쪽으로 돌려져 있지 않은 집에는 놓아도 된다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "신발이 문 쪽 그대로 놓여 있음",
+   "keywords": [
+    "신발",
+    "복도"
+   ]
+  },
+  "sec": 0.99,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "M02",
+  "floor": 4,
+  "group": "",
+  "hypothesis": "신발 코가 바깥을 보고 있지 않을 때 두면 아무 일 없다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "신발이 문 쪽 그대로 놓여 있음",
+   "keywords": [
+    "신발"
+   ]
+  },
+  "sec": 0.86,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "M03",
+  "floor": 4,
+  "group": "",
+  "hypothesis": "신발이 뒤돌아 있지 않은 문 앞에 뒀더니 괜찮았다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "신발이 문 쪽 그대로 놓여 있음",
+   "keywords": [
+    "신발",
+    "문",
+    "괜찮았다"
+   ]
+  },
+  "sec": 0.93,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "M04",
+  "floor": 4,
+  "group": "",
+  "hypothesis": "신발이 문 쪽을 향하지 않은 집에 두면 다친다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "신발이 바깥(복도) 쪽으로 돌아가 있음",
+   "keywords": [
+    "신발",
+    "다친다"
+   ]
+  },
+  "sec": 0.94,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "M05",
+  "floor": 4,
+  "group": "",
+  "hypothesis": "신발이 한 짝만 있는 게 아니면 놓아도 된다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "문 앞 신발이 두 짝 다 있음",
+   "keywords": [
+    "신발"
+   ]
+  },
+  "sec": 0.97,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "M06",
+  "floor": 4,
+  "group": "",
+  "hypothesis": "신발 짝이 모자라지 않은 집은 안전하다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "문 앞 신발이 두 짝 다 있음",
+   "keywords": [
+    "신발",
+    "짝",
+    "안전"
+   ]
+  },
+  "sec": 0.87,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "M07",
+  "floor": 4,
+  "group": "",
+  "hypothesis": "등이 깜빡이지 않을 때 내려놓으면 무사하다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "등의 깜빡임이 멎음",
+   "keywords": [
+    "등",
+    "깜빡임",
+    "내려놓으면"
+   ]
+  },
+  "sec": 1.02,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "M08",
+  "floor": 4,
+  "group": "",
+  "hypothesis": "안내도에 빠져 있지 않은 문이면 놓아도 된다",
+  "ok": false,
+  "wrong": "extra",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "안내도에 없는 문",
+   "keywords": [
+    "안내도",
+    "문"
+   ]
+  },
+  "sec": 0.93,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "M09",
+  "floor": 4,
+  "group": "",
+  "hypothesis": "송장이 지워지지 않은 상자는 그대로 배달해도 된다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "송장이 멀쩡한 화물",
+   "keywords": [
+    "송장",
+    "지워지지 않은",
+    "배달"
+   ]
+  },
+  "sec": 0.98,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "M10",
+  "floor": 3,
+  "group": "",
+  "hypothesis": "매트가 마르지 않은 집은 밟으면 발이 붙는다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "매트가 젖어 있음",
+   "keywords": [
+    "매트",
+    "발"
+   ]
+  },
+  "sec": 0.97,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "M11",
+  "floor": 3,
+  "group": "",
+  "hypothesis": "문패 호수가 안내도와 어긋나지 않은 문에 두면 아무 일 없다",
+  "ok": false,
+  "wrong": "extra",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "없음",
+   "keywords": [
+    "문패",
+    "호수"
+   ]
+  },
+  "sec": 0.48,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "M12",
+  "floor": 3,
+  "group": "",
+  "hypothesis": "종이 넘기는 소리가 끊기지 않았을 때 두면 다친다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "문 안에서 종이 넘기는 소리가 남",
+   "keywords": [
+    "종이",
+    "소리",
+    "다친다"
+   ]
+  },
+  "sec": 0.93,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "M13",
+  "floor": 5,
+  "group": "",
+  "hypothesis": "받침이 물에 잠겨 있지 않으면 올려도 된다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "받침이 물 밖에 있음",
+   "keywords": [
+    "받침",
+    "물"
+   ]
+  },
+  "sec": 1.11,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "M14",
+  "floor": 5,
+  "group": "",
+  "hypothesis": "물결이 번지고 있지 않을 때 올리면 무사하다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "문 아래 물결이 멎음",
+   "keywords": [
+    "물결",
+    "무사"
+   ]
+  },
+  "sec": 0.85,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "M15",
+  "floor": 5,
+  "group": "",
+  "hypothesis": "받침이 비어 있지 않으면 올리면 안 된다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "받침에 다른 상자가 이미 있음",
+   "keywords": [
+    "받침",
+    "올리면"
+   ]
+  },
+  "sec": 0.88,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "M16",
+  "floor": 6,
+  "group": "",
+  "hypothesis": "물속의 내가 발밑을 떠나 있지 않을 때 올리면 괜찮다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "물에 비친 내 모습이 발밑에 있음",
+   "keywords": [
+    "물속",
+    "발밑"
+   ]
+  },
+  "sec": 0.97,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "M17",
+  "floor": 6,
+  "group": "",
+  "hypothesis": "물이 빨간 줄을 넘지 않았을 때는 지나가도 된다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "물이 빨간 줄 아래에 있음",
+   "keywords": [
+    "물",
+    "빨간 줄"
+   ]
+  },
+  "sec": 0.97,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "M18",
+  "floor": 6,
+  "group": "",
+  "hypothesis": "선반이 낮게 달려 있지 않은 집은 올려도 무사하다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "가슴 높이에 달린 높은 선반",
+   "keywords": [
+    "선반",
+    "낮게"
+   ]
+  },
+  "sec": 0.84,
+  "error": ""
+ }
+]

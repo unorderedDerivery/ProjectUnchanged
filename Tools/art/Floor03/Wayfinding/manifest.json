@@ -1,0 +1,61 @@
+[
+  {
+    "name": "SM_F3Guide_Arrow_R",
+    "bounds_cm": [
+      1.76,
+      24.0,
+      10.4
+    ],
+    "triangles": 369,
+    "materials": [
+      "M_F3Guide_Enamel",
+      "M_F3Guide_Phosphor",
+      "M_F3Guide_Aluminum"
+    ],
+    "collision": false
+  },
+  {
+    "name": "SM_F3Guide_Arrow_L",
+    "bounds_cm": [
+      1.76,
+      24.0,
+      10.4
+    ],
+    "triangles": 369,
+    "materials": [
+      "M_F3Guide_Enamel",
+      "M_F3Guide_Phosphor",
+      "M_F3Guide_Aluminum"
+    ],
+    "collision": false
+  },
+  {
+    "name": "SM_F3Guide_EmergencyLight",
+    "bounds_cm": [
+      6.525,
+      24.0,
+      8.0
+    ],
+    "triangles": 744,
+    "materials": [
+      "M_F3Guide_White",
+      "M_F3Guide_Aluminum",
+      "M_F3Guide_Lens"
+    ],
+    "collision": false
+  },
+  {
+    "name": "SM_F3Guide_RedLamp",
+    "bounds_cm": [
+      2.5,
+      3.6,
+      3.6
+    ],
+    "triangles": 184,
+    "materials": [
+      "M_F3Guide_Aluminum",
+      "M_F3Guide_Red"
+    ],
+    "collision": false
+  }
+]

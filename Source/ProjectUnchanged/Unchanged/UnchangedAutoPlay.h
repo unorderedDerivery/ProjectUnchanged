@@ -38,7 +38,7 @@ protected:
 	/** Places on a delivery floor; every route between them runs through the bar in the middle */
 	enum class ESpot : uint8 { Cabin, Board, West, NorthEnd, NorthTip, SouthTip, SouthEnd, EastWing, EastNorthEnd, EastSouthEnd, EastNorthTip, EastSouthTip };
 
-	enum class EStep : uint8 { Goto, Look, Press, PressFloor, WaitElevator, Camera, Shutter, Wait, WaitReplyEnd, WaitDark, WaitQuiet, WaitPages, WaitShoesIn, Check, CheckHeight, OpenStairs, OpenNotebook, ShowPage, KeepRule, Write, WaitWritten, CycleView, Screenshot, Console, WaitRetried, CheckCarrying, WaitDoorSafe, Teleport, Shot, Key, CheckUi, Capture, ShowFloor, WaitFollower, ClickUi, DragRecord, CloseTablet, Hint, Settings, Title, Read, HowRead, StrikeLast, CheckDay, WaitSurge, LookBehind, TurnLamp, WaitCar };
+	enum class EStep : uint8 { Goto, Look, Press, PressFloor, WaitElevator, Camera, Shutter, Wait, WaitReplyEnd, WaitDark, WaitLit, WaitQuiet, WaitPages, WaitShoesIn, Check, CheckHeight, OpenStairs, OpenNotebook, ShowPage, KeepRule, Write, WaitWritten, CycleView, Screenshot, Console, WaitRetried, CheckCarrying, WaitDoorSafe, Teleport, Shot, Key, CheckUi, Capture, ShowFloor, WaitFollower, ClickUi, DragRecord, CloseTablet, Hint, Settings, Title, Read, HowRead, StrikeLast, CheckDay, WaitSurge, LookBehind, TurnLamp, WaitCar };
 
 	struct FStep
 	{
@@ -239,7 +239,7 @@ protected:
 	/** A step that only waits: for a time, or for a door to be safe. A detour that ends on one goes back to the look before it */
 	static bool IsWaitingStep(EStep Type)
 	{
-		return Type == EStep::Wait || Type == EStep::WaitDoorSafe || Type == EStep::WaitShoesIn || Type == EStep::WaitDark
+		return Type == EStep::Wait || Type == EStep::WaitDoorSafe || Type == EStep::WaitShoesIn || Type == EStep::WaitDark || Type == EStep::WaitLit
 			|| Type == EStep::WaitPages || Type == EStep::WaitQuiet || Type == EStep::WaitReplyEnd;
 	}
 
