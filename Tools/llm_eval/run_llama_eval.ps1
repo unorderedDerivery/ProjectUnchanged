@@ -7,7 +7,11 @@ param(
     [string]$Model = "gemma-4-E4B-it-tuned-run2-Q4_K_M.gguf",
     [int]$Port = 8095,
     # only these sets (comma list), e.g. testset_v9_messy.json; all of them when empty
-    [string]$Only = ""
+    [string]$Only = "",
+    # sentences at a time: llama-server gets as many slots (-np) and context for each; 1 is how the 11-29 scores were taken
+    [int]$Jobs = 1,
+    # added to the log and summary names, e.g. "_jobs4"
+    [string]$Tag2 = ""
 )
 
 $ErrorActionPreference = "Stop"
@@ -18,7 +22,7 @@ $Server = Join-Path $Root "Saved\llm_server\vulkan\llama-server.exe"
 $Gguf = Join-Path $Root "Saved\llm_server\models\$Model"
 $Name = [IO.Path]::GetFileNameWithoutExtension($Model)
 # a run of only some sets keeps its own log and summary, beside the whole run's
-$Tag = if ($Only) { "_" + [IO.Path]::GetFileNameWithoutExtension($Only.Split(",")[0]) } else { "" }
+$Tag = $(if ($Only) { "_" + [IO.Path]::GetFileNameWithoutExtension($Only.Split(",")[0]) } else { "" }) + $Tag2
 $Log = Join-Path $Root "Saved\llm_eval_llama_$Name$Tag.log"
 $Summary = Join-Path $Root "Saved\llm_eval_llama_summary_$Name$Tag.txt"
 $Sets = @("testset_v4.json", "testset_v5.json", "testset_v5_validation.json", "testset_v5_holdout.json", "testset_v5_holdout2.json",
@@ -28,7 +32,7 @@ $Sets = @("testset_v4.json", "testset_v5.json", "testset_v5_validation.json", "t
 if ($Only) { $Sets = $Only.Split(",") }
 "llama eval started $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss'), seeds $Seeds, $Model" | Set-Content $Log -Encoding utf8
 $Started = Get-Date
-$Proc = Start-Process $Server -PassThru -WindowStyle Hidden -ArgumentList "-m `"$Gguf`" -ngl 99 -c 4096 -np 1 --host 127.0.0.1 --port $Port"
+$Proc = Start-Process $Server -PassThru -WindowStyle Hidden -ArgumentList "-m `"$Gguf`" -ngl 99 -c $(4096 * $Jobs) -np $Jobs --host 127.0.0.1 --port $Port"
 try {
     $Ready = $false
     for ($i = 0; $i -lt 240 -and -not $Ready; $i++) {
@@ -40,6 +44,7 @@ try {
     $env:V5_BACKEND = "llama"
     $env:V5_LLAMA_URL = "http://127.0.0.1:$Port/v1/chat/completions"
     $env:PYTHONIOENCODING = "utf-8"
+    $env:V5_JOBS = "$Jobs"
     foreach ($Set in $Sets) {
         "== $Set $(Get-Date -Format 'HH:mm:ss')" | Add-Content $Log -Encoding utf8
         & $Python -I (Join-Path $Here "run_eval_v5.py") $Set $Seeds 2>&1 | Add-Content $Log -Encoding utf8

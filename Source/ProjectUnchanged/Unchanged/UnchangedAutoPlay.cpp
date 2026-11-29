@@ -2745,7 +2745,7 @@ void UUnchangedAutoPlay::BuildEndingQa()
 		Key.Sentence = TEXT("E");
 		Key.Floor = 1;
 		Steps.Add(Key);
-		Wait(2.6f);
+		Wait(2.6f * Speed); // the strike counts real seconds (FPlatformTime), the bot's waits are game seconds
 		Key.Floor = 0;
 		Steps.Add(Key);
 		Wait(1.0f);

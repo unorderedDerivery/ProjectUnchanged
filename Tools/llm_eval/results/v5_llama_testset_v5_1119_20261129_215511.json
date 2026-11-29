@@ -1,0 +1,473 @@
+[
+ {
+  "seed": 1,
+  "id": "Q01",
+  "floor": 2,
+  "group": "",
+  "hypothesis": "두드렸는데 안에서 똑같이 두드리면, 그게 멈춘 다음에 내려놓아야 한다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "그침",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "없음",
+   "keywords": [
+    "두드리면",
+    "멈춘",
+    "내려놓아야"
+   ]
+  },
+  "sec": 1.15,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "Q02",
+  "floor": 2,
+  "group": "",
+  "hypothesis": "안에서 답이 오면 답이 다 끝나고 나서 두면 괜찮다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "그침",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "없음",
+   "keywords": [
+    "답",
+    "끝나고",
+    "괜찮다"
+   ]
+  },
+  "sec": 0.99,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "Q03",
+  "floor": 2,
+  "group": "",
+  "hypothesis": "대답 소리가 날 경우엔 조용해진 뒤 배송하면 무사하다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "그침",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "없음",
+   "keywords": [
+    "대답",
+    "조용",
+    "무사"
+   ]
+  },
+  "sec": 1.02,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "Q04",
+  "floor": 2,
+  "group": "",
+  "hypothesis": "문 안쪽 두드림이 이어지는 경우, 끝나기를 기다렸다가 놓으면 된다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "그침",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "없음",
+   "keywords": [
+    "두드림",
+    "기다렸다가"
+   ]
+  },
+  "sec": 0.98,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "Q05",
+  "floor": 2,
+  "group": "",
+  "hypothesis": "안에서 소리가 날 때는 다 끝난 후에 내려놔야 안전하다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "그침",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "없음",
+   "keywords": [
+    "소리",
+    "끝난",
+    "안전"
+   ]
+  },
+  "sec": 1.01,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "Q06",
+  "floor": 2,
+  "group": "",
+  "hypothesis": "대답이 멎기 전에 내려놓으면 손을 다친다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "계속",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "없음",
+   "keywords": [
+    "대답",
+    "멎기",
+    "다친다"
+   ]
+  },
+  "sec": 1.0,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "Q07",
+  "floor": 2,
+  "group": "",
+  "hypothesis": "안쪽 소리가 아직 안 끝났는데 두면 다친다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "계속",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "없음",
+   "keywords": [
+    "소리",
+    "끝나다",
+    "다치다"
+   ]
+  },
+  "sec": 1.06,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "Q08",
+  "floor": 2,
+  "group": "",
+  "hypothesis": "두드리는 소리가 그치기 전에 상자를 놓았더니 다쳤다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "계속",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "없음",
+   "keywords": [
+    "두드리는 소리",
+    "그치기 전",
+    "다쳤다"
+   ]
+  },
+  "sec": 1.07,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "Q09",
+  "floor": 2,
+  "group": "",
+  "hypothesis": "문 밑 불빛이 사라지기 전에 두면 위험하다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "있음",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "없음",
+   "keywords": [
+    "불빛",
+    "사라지기",
+    "위험"
+   ]
+  },
+  "sec": 1.06,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "Q10",
+  "floor": 2,
+  "group": "",
+  "hypothesis": "문 아래가 환할 때는 꺼질 때까지 서 있다가 두면 괜찮다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "없음",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "없음",
+   "keywords": [
+    "환할 때",
+    "꺼질 때",
+    "서 있다가"
+   ]
+  },
+  "sec": 0.99,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "Q11",
+  "floor": 2,
+  "group": "",
+  "hypothesis": "불빛이 새면, 그 불이 나간 다음에 내려놓아야 한다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "없음",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "없음",
+   "keywords": [
+    "불빛",
+    "나간",
+    "내려놓아야"
+   ]
+  },
+  "sec": 1.05,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "Q12",
+  "floor": 2,
+  "group": "",
+  "hypothesis": "문틈 불이 아직 켜져 있는데 놓으면 다친다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "있음",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "없음",
+   "keywords": [
+    "문틈",
+    "불",
+    "다친다"
+   ]
+  },
+  "sec": 1.0,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "Q13",
+  "floor": 3,
+  "group": "",
+  "hypothesis": "303호는 문 아래 불이 꺼진 뒤에 두면 무사하다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [
+    "303"
+   ],
+   "knock": -1,
+   "light": "없음",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "없음",
+   "keywords": [
+    "303호",
+    "불",
+    "무사"
+   ]
+  },
+  "sec": 1.32,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "Q14",
+  "floor": 3,
+  "group": "",
+  "hypothesis": "문 밑이 밝은 동안, 그러니까 꺼지기 전에 두면 다친다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "있음",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "없음",
+   "keywords": [
+    "문 밑",
+    "밝은",
+    "다친다"
+   ]
+  },
+  "sec": 1.02,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "Q15",
+  "floor": 2,
+  "group": "",
+  "hypothesis": "204호는 안에서 따라 두드리는 게 끝난 뒤에 놓아야 한다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [
+    "204"
+   ],
+   "knock": -1,
+   "light": "모름",
+   "answer": "그침",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "없음",
+   "keywords": [
+    "204호",
+    "두드리는",
+    "끝난"
+   ]
+  },
+  "sec": 1.33,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "Q16",
+  "floor": 2,
+  "group": "",
+  "hypothesis": "안쪽 대답이 계속되는 동안에 두면 다친다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "계속",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "없음",
+   "keywords": [
+    "대답",
+    "계속",
+    "다친다"
+   ]
+  },
+  "sec": 1.02,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "Q17",
+  "floor": 2,
+  "group": "",
+  "hypothesis": "안에서 소리가 들리면 끝날 때까지 기다린다. 그 뒤에 두면 안전하다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "그침",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "없음",
+   "keywords": [
+    "소리",
+    "기다린다",
+    "안전"
+   ]
+  },
+  "sec": 1.04,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "Q18",
+  "floor": 2,
+  "group": "",
+  "hypothesis": "대답이 끝나기도 전에 급하게 내려놓은 대원이 다쳤다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "계속",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "없음",
+   "keywords": [
+    "대답",
+    "급하게",
+    "다쳤다"
+   ]
+  },
+  "sec": 1.0,
+  "error": ""
+ }
+]

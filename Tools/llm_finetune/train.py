@@ -31,6 +31,12 @@ CAP_GB = float(os.environ.get("FT_CAP_GB", "9.5"))
 # the most tokens (sentences x the longest of them) that go through the model at once
 TOKENS = int(os.environ.get("FT_TOKENS", "240"))
 EMPTY = os.environ.get("FT_EMPTY", "") == "1"
+# a short follow-up run instead of the whole set again: FT_INIT continues from an adapter already trained,
+# FT_FORMS (comma list, e.g. "forbid_alt,ask_aside") trains on those forms only, with FT_REPLAY sentences of the
+# other forms mixed back in so what the adapter learned before is not lost
+INIT = os.environ.get("FT_INIT", "")
+FORMS = [f for f in os.environ.get("FT_FORMS", "").split(",") if f]
+REPLAY = int(os.environ.get("FT_REPLAY", "0"))
 OUT = os.path.join(ROOT, "Saved", "llm_finetune", "out", MODEL.split("/")[-1])
 
 
@@ -43,6 +49,12 @@ def load_rows():
     # one in twenty is kept back, to see the loss on sentences the adapter has not been shown
     cut = max(1, len(rows) // 20)
     held, train = rows[:cut], rows[cut:]
+    if FORMS:
+        wanted = [r for r in train if r.get("form") in FORMS]
+        others = [r for r in train if r.get("form") not in FORMS]
+        train = wanted + others[:REPLAY]
+        random.Random(2).shuffle(train)
+        held = [r for r in held if r.get("form") in FORMS] or held
     if MAX:
         train = train[:MAX]
     return train, held
@@ -63,7 +75,12 @@ def main():
                       if isinstance(module, torch.nn.Linear) and name.split(".")[-1] in ("q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj")
                       and "vision" not in name and "audio" not in name})
     print("adapting %d layers, e.g. %s" % (len(targets), targets[:2]), flush=True)
-    model = get_peft_model(model, LoraConfig(r=RANK, lora_alpha=RANK * 2, lora_dropout=0.05, target_modules=targets, task_type="CAUSAL_LM"))
+    if INIT:
+        from peft import PeftModel
+        model = PeftModel.from_pretrained(model, INIT, is_trainable=True)
+        print("continuing from %s" % INIT, flush=True)
+    else:
+        model = get_peft_model(model, LoraConfig(r=RANK, lora_alpha=RANK * 2, lora_dropout=0.05, target_modules=targets, task_type="CAUSAL_LM"))
     model.print_trainable_parameters()
 
     def encode(row):

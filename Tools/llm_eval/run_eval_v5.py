@@ -293,18 +293,28 @@ def main():
         cases = [c for c in cases if str(c["floor"]) in sys.argv[3].split(",")]
     tag = "llama_" if BACKEND == "llama" else ""
     out = os.path.join(HERE, "results", "v5_%s%s_%s.json" % (tag, os.path.splitext(testset)[0], time.strftime("%Y%m%d_%H%M%S")))
+    def one(seed, case):
+        start = time.time()
+        got, error = None, ""
+        try:
+            got = ask(case, seed)
+            wrong = wrong_slots(case, got)
+        except Exception as e:  # a failed request is a miss, and the run goes on
+            wrong, error = ["error"], str(e)
+        return {"seed": seed, "id": case["id"], "floor": case["floor"], "group": case.get("group", ""), "hypothesis": case["hypothesis"],
+                "ok": not wrong, "wrong": ",".join(wrong), "got": got, "sec": round(time.time() - start, 2), "error": error}
+
+    # V5_JOBS sentences at a time (llama-server started with as many slots, -np); the rows keep the cases' order
+    jobs = max(1, int(os.environ.get("V5_JOBS", "1")))
     rows = []
     for seed in seeds:
-        for case in cases:
-            start = time.time()
-            got, error = None, ""
-            try:
-                got = ask(case, seed)
-                wrong = wrong_slots(case, got)
-            except Exception as e:  # a failed request is a miss, and the run goes on
-                wrong, error = ["error"], str(e)
-            rows.append({"seed": seed, "id": case["id"], "floor": case["floor"], "group": case.get("group", ""), "hypothesis": case["hypothesis"],
-                         "ok": not wrong, "wrong": ",".join(wrong), "got": got, "sec": round(time.time() - start, 2), "error": error})
+        if jobs == 1:
+            done = (one(seed, case) for case in cases)
+        else:
+            from concurrent.futures import ThreadPoolExecutor
+            done = ThreadPoolExecutor(jobs).map(lambda case: one(seed, case), cases)
+        for row in done:
+            rows.append(row)
             with io.open(out, "w", encoding="utf-8", newline="\n") as f:
                 json.dump(rows, f, ensure_ascii=False, indent=1)
 

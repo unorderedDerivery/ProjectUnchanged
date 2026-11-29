@@ -55,6 +55,12 @@ FORMS = {
     "messy": "게임하다 급히 친 반말 한 줄. 오타 한두 개, 띄어쓰기 생략, 'ㅇㅇ', 'ㄴㄴ', 'x', 'ㄱㄱ', 'ㅇㅋ', 'ㅠㅠ', '~함', '~됨', '~셈' 같은 줄임말이나 "
              "감탄('아', '헐', '와')을 섞는다. 앞뒤에 짧은 딴소리가 붙어도 된다. 뜻(상황과 결과)은 그대로여야 한다. "
              "예: '비올때 두면 다침 ㅠㅠ', '비 그치고 두면 ㅇㅋ', '아 비맞으면 안됨 x'.",
+    # 2026-11-29: the tuned model's misses on testset_v9_messy. After a "don't" the player adds what to do instead, and the
+    # model picked that instead ('발자국 계단 안됨 딴 계단 ㄱㄱ'); a question with an aside after it was read as 모름
+    "forbid_alt": "급히 친 반말 한 줄. 먼저 위의 상황을 하지 말라고 적고('~하면 안됨', '~하지마', '~x'), 이어서 대신 할 일을 짧게 덧붙인다: %s. "
+                  "덧붙인 말은 대신 할 일일 뿐, 문장이 말하는 상황은 앞의 하지 말라는 그 일이다. 예: '비맞으면서 두면 안됨 그치고 두기', '비 맞지마 처마 밑 ㄱㄱ'.",
+    "ask_aside": "급히 친 반말 물음 한 줄. 위의 상황에서 위의 결과가 되는지 묻고('~하면 다치나?', '~해도 됨??'), 뒤에 짧은 딴소리나 혼잣말을 붙인다"
+                 "('일단 보기만 하자', '그런 데 없던데', '모르겠다 ㅠ'). 묻는 것이 그 결과라는 짐작이다. 예: '비올때 두면 다치나?? 일단 기다림', '비 그치면 둬도 됨? 잘 모르겠네'.",
 }
 
 STYLES = [
@@ -86,7 +92,7 @@ def write(spec, count, seed):
     lines = ["다음 뜻의 가설 문장을 %d개 쓴다. 문장마다 말투와 낱말을 다르게 한다." % count,
              "상황: %s" % spec["situation"],
              "결과: %s" % spec["outcome"],
-             "문장 꼴: %s" % FORMS[spec["form"]]]
+             "문장 꼴: %s" % (FORMS[spec["form"]] % spec["alt"] if spec.get("alt") else FORMS[spec["form"]])]
     if spec.get("rooms"):
         lines.append("호실: 문장 안에 '%s호'를 넣는다." % spec["rooms"][0])
     lines.append("상황을 적은 위의 글귀를 그대로 베끼지 말고, 같은 뜻의 다른 말로 쓴다. 한 문장에 한 줄.")
@@ -121,9 +127,9 @@ def specs():
     out = []
     harm, safe = "다친다 (피해를 입는다)", "무사하다 (아무 일도 없다)"
 
-    def add(floor, situation, predicted, form, want, rooms=None):
+    def add(floor, situation, predicted, form, want, rooms=None, alt=""):
         spec = {"floor": floor, "situation": situation, "outcome": harm if predicted == "피해" else safe, "form": form,
-                "want": dict(want, predicted=predicted), "rooms": rooms or []}
+                "want": dict(want, predicted=predicted), "rooms": rooms or [], "alt": alt}
         spec["id"] = "%d|%s|%s|%s|%s" % (floor, situation, predicted, form, ",".join(spec["rooms"]))
         out.append(spec)
 
@@ -190,6 +196,13 @@ def specs():
     for situation, want in simple:
         for predicted in ("피해", "안전"):
             add(2, situation, predicted, "messy", want)
+    # the two shapes testset_v9_messy still missed: a "don't" with what to do instead, and a question with an aside
+    for c in ev.CONDITIONS:
+        for floor in [f for f in (c["floor"], c["also"]) if f]:
+            for state, other in ((c["yes"], c["no"]), (c["no"], c["yes"])):
+                add(floor, state, "피해", "forbid_alt", {"extra": state}, alt="'%s'" % other)
+                for predicted in ("피해", "안전"):
+                    add(floor, state, predicted, "ask_aside", {"extra": state})
 
     # a flat alone, with no situation at all
     for floor in (2, 3, 4, 5, 6):

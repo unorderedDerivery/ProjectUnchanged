@@ -1053,16 +1053,16 @@ void SUnchangedHud::Construct(const FArguments& InArgs)
 						// day 15's door-open button: filed as complete, with two who came back. Who the second was is not said
 						const UUnchangedDeliverySubsystem* Delivery = GetDelivery();
 						// the last day's ledger: which of the two team lines was struck before the front door. Both struck
-						// is the same as going down together on day 15. The wording of the two new ones waits for approval
+						// is the same as going down together on day 15
 						const bool bMineStruck = Delivery && Delivery->IsLedgerLineStruck(0);
 						const bool bItsStruck = Delivery && Delivery->IsLedgerLineStruck(1);
 						if (Delivery && !Delivery->HasLeftTogether() && bMineStruck != bItsStruck)
 						{
 							return bMineStruck
-								// the player's line only: nobody is filed, nobody is sent next
-								? LOCTEXT("EpilogueStruckMine", "회사 기록: 해당 조 없음\n배송 접수: 중지됨  ·  다음 배정 없음")
-								// its line only: it is let out, and the record has the player going back as before
-								: FText::Format(LOCTEXT("EpilogueStruckIts", "회사 기록: 탐사 {0}조  ·  귀환 완료  ·  귀환 대원 1\n배정 화물 없음"), FText::AsNumber(UnchangedTeams::PlayerTeam));
+								// the player's line only: the record ends at the team before, and the pickup has no team to go to
+								? FText::Format(LOCTEXT("EpilogueStruckMine", "회사 기록: 마지막 기록  탐사 {0}조  ·  귀환 처리함\n회수 의뢰: 받는 조 없음  ·  종료"), FText::AsNumber(UnchangedTeams::PlayerTeam - 1))
+								// its line only: one came back, and the parcel from the player's team is there as when nothing is struck
+								: FText::Format(LOCTEXT("EpilogueStruckIts", "회사 기록: 탐사 {0}조  ·  귀환 완료  ·  귀환 대원 1\n배정 화물 1건  ·  보내는 이: 탐사 {0}조"), FText::AsNumber(UnchangedTeams::PlayerTeam));
 						}
 						return Delivery && (Delivery->HasLeftTogether() || (bMineStruck && bItsStruck))
 							? FText::Format(LOCTEXT("EpilogueTogether", "회사 기록: 탐사 {0}조  ·  회수 완료  ·  귀환 대원 2\n배정 화물 없음"), FText::AsNumber(UnchangedTeams::PlayerTeam))
