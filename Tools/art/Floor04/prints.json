@@ -1,0 +1,128 @@
+[
+  {
+    "id": "EV-4-01",
+    "suffix": "01",
+    "texture": "T_F4_Note_01",
+    "material": "M_F4_Note_01",
+    "name": "SM_F4_Note_01",
+    "medium": "PostedNotice",
+    "font_px": 50
+  },
+  {
+    "id": "EV-4-02",
+    "suffix": "02",
+    "texture": "T_F4_Note_02",
+    "material": "M_F4_Note_02",
+    "name": "SM_F4_Note_02",
+    "medium": "PostedNotice",
+    "font_px": 50
+  },
+  {
+    "id": "EV-4-N1",
+    "suffix": "N1",
+    "texture": "T_F4_Note_N1",
+    "material": "M_F4_Note_N1",
+    "name": "SM_F4_Note_N1",
+    "medium": "HandNote",
+    "font_px": 50
+  },
+  {
+    "id": "EV-4-N2",
+    "suffix": "N2",
+    "texture": "T_F4_Note_N2",
+    "material": "M_F4_Note_N2",
+    "name": "SM_F4_Note_N2",
+    "medium": "HandNote",
+    "font_px": 50
+  },
+  {
+    "id": "EV-4-N3",
+    "suffix": "N3",
+    "texture": "T_F4_Note_N3",
+    "material": "M_F4_Note_N3",
+    "name": "SM_F4_Note_N3",
+    "medium": "HandNote",
+    "font_px": 50
+  },
+  {
+    "id": "EV-4-T1",
+    "suffix": "T1",
+    "texture": "T_F4_Note_T1",
+    "material": "M_F4_Note_T1",
+    "name": "SM_F4_Note_T1",
+    "medium": "TornPage",
+    "font_px": 50
+  },
+  {
+    "id": "EV-4-T2",
+    "suffix": "T2",
+    "texture": "T_F4_Note_T2",
+    "material": "M_F4_Note_T2",
+    "name": "SM_F4_Note_T2",
+    "medium": "TornPage",
+    "font_px": 50
+  },
+  {
+    "id": "EV-4-T3",
+    "suffix": "T3",
+    "texture": "T_F4_Note_T3",
+    "material": "M_F4_Note_T3",
+    "name": "SM_F4_Note_T3",
+    "medium": "TornPage",
+    "font_px": 50
+  },
+  {
+    "id": "EV-4-N4",
+    "suffix": "N4",
+    "texture": "T_F4_Note_N4",
+    "material": "M_F4_Note_N4",
+    "name": "SM_F4_Note_N4",
+    "medium": "HandNote",
+    "font_px": 50
+  },
+  {
+    "id": "EV-4-N7",
+    "suffix": "N7",
+    "texture": "T_F4_Note_N7",
+    "material": "M_F4_Note_N7",
+    "name": "SM_F4_Note_N7",
+    "medium": "HandNote",
+    "font_px": 50
+  },
+  {
+    "id": "EV-4-T4",
+    "suffix": "T4",
+    "texture": "T_F4_Note_T4",
+    "material": "M_F4_Note_T4",
+    "name": "SM_F4_Note_T4",
+    "medium": "TornPage",
+    "font_px": 50
+  },
+  {
+    "id": "EV-4-T5",
+    "suffix": "T5",
+    "texture": "T_F4_Note_T5",
+    "material": "M_F4_Note_T5",
+    "name": "SM_F4_Note_T5",
+    "medium": "TornPage",
+    "font_px": 50
+  },
+  {
+    "id": "EV-4-N5",
+    "suffix": "N5",
+    "texture": "T_F4_Note_N5",
+    "material": "M_F4_Note_N5",
+    "name": "SM_F4_Note_N5",
+    "medium": "HandNote",
+    "font_px": 50
+  },
+  {
+    "id": "EV-4-N6",
+    "suffix": "N6",
+    "texture": "T_F4_Note_N6",
+    "material": "M_F4_Note_N6",
+    "name": "SM_F4_Note_N6",
+    "medium": "HandNote",
+    "font_px": 50
+  }
+]

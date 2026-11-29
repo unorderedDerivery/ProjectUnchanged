@@ -508,7 +508,7 @@ AUnchangedNoticeBoard::AUnchangedNoticeBoard()
 
 void AUnchangedNoticeBoard::ConfigureFloorThreeBoard()
 {
- SetVisualArt(TEXT("/Game/Unchanged/Art/Floor03/Meshes/SM_F3_NoticeBoard"), FVector(0,0,160));
+ SetVisualArt(BoardId == TEXT("F4_BOARD") ? TEXT("/Game/Unchanged/Art/Floor04/Meshes/SM_F4_NoticeBoard") : TEXT("/Game/Unchanged/Art/Floor03/Meshes/SM_F3_NoticeBoard"), FVector(0,0,160));
  if (auto* Delivery=GetDelivery())
   NoticeStateHandle=Delivery->OnStateChanged.AddUObject(this,&AUnchangedNoticeBoard::RefreshFloorThreePosting);
  RefreshFloorThreePosting();
@@ -516,13 +516,15 @@ void AUnchangedNoticeBoard::ConfigureFloorThreeBoard()
 
 void AUnchangedNoticeBoard::RefreshFloorThreePosting()
 {
- if (!Art || BoardId!=TEXT("F3_BOARD")) return;
+ if (!Art || (BoardId != TEXT("F3_BOARD") && BoardId != TEXT("F4_BOARD"))) return;
  const auto* Delivery=GetDelivery();
- const bool bDamaged=Delivery && Delivery->ResolveBoard(BoardId)==TEXT("EV-3-02");
- auto* Material=LoadObject<UMaterialInterface>(nullptr,bDamaged?TEXT("/Game/Unchanged/Art/Floor03/Materials/M_F3_Note_02"):TEXT("/Game/Unchanged/Art/Floor03/Materials/M_F3_Note_01"));
+ const bool bFloorFour=BoardId==TEXT("F4_BOARD");
+ const bool bDamaged=Delivery && Delivery->ResolveBoard(BoardId)==(bFloorFour ? TEXT("EV-4-02") : TEXT("EV-3-02"));
+ const TCHAR* Path = bFloorFour ? (bDamaged ? TEXT("/Game/Unchanged/Art/Floor04/Materials/M_F4_Note_02") : TEXT("/Game/Unchanged/Art/Floor04/Materials/M_F4_Note_01")) : (bDamaged ? TEXT("/Game/Unchanged/Art/Floor03/Materials/M_F3_Note_02") : TEXT("/Game/Unchanged/Art/Floor03/Materials/M_F3_Note_01"));
+ auto* Material=LoadObject<UMaterialInterface>(nullptr,Path);
  if (!Material) return;
  for(int32 i=0;i<Art->GetNumMaterials();++i)
-  if(auto* Existing=Art->GetMaterial(i);Existing && Existing->GetName().StartsWith(TEXT("M_F3_Note_"))) Art->SetMaterial(i,Material);
+  if(auto* Existing=Art->GetMaterial(i);Existing && (Existing->GetName().StartsWith(TEXT("M_F3_Note_")) || Existing->GetName().StartsWith(TEXT("M_F4_Note_")))) Art->SetMaterial(i,Material);
 }
 
 void AUnchangedNoticeBoard::EndPlay(const EEndPlayReason::Type EndPlayReason)
@@ -865,7 +867,9 @@ void AUnchangedDeliveryDoor::Tick(float DeltaSeconds)
 			bOn = FMath::Fmod(GetWorld()->GetTimeSeconds(), 0.6) > 0.25;
 		}
 		DoorLamp->SetVisibility(bHasLamp);
-		DoorLamp->SetIntensity(bOn ? 2.2f : 0.0f);
+		// a dim bulb: floor 4 is darker than floor 3, and nine lit doors at full strength made the corridor bright
+		DoorLamp->SetIntensity(bOn ? 0.7f : 0.0f);
+		DoorLamp->SetAttenuationRadius(170.0f);
 		DoorLampBulb->SetVisibility(bHasLamp);
 		if (bOn != bDoorLampShownOn || !DoorLampMaterial)
 		{
@@ -938,10 +942,11 @@ AUnchangedExplorerNote::AUnchangedExplorerNote()
 void AUnchangedExplorerNote::SetEvidenceId(FName Id)
 {
 	EvidenceId = Id;
-	if (Id.ToString().StartsWith(TEXT("EV-3-")))
+	if (Id.ToString().StartsWith(TEXT("EV-3-")) || Id.ToString().StartsWith(TEXT("EV-4-")))
 	{
 		const FString Suffix = Id.ToString().RightChop(5);
-		const FString Path = FString::Printf(TEXT("/Game/Unchanged/Art/Floor03/Meshes/SM_F3_Note_%s"), *Suffix);
+		const int32 Floor = Id.ToString().StartsWith(TEXT("EV-4-")) ? 4 : 3;
+		const FString Path = FString::Printf(TEXT("/Game/Unchanged/Art/Floor%02d/Meshes/SM_F%d_Note_%s"), Floor, Floor, *Suffix);
 		SetVisualArt(*Path, IsA<AUnchangedTornPage>() ? FVector::ZeroVector : FVector(0,0,140));
 		if (Art) { Mesh->SetCastShadow(false); Art->SetCastShadow(false); }
 	}
@@ -1981,7 +1986,7 @@ void AUnchangedElevatorCabin::EndPlay(const EEndPlayReason::Type EndPlayReason)
 
 void AUnchangedElevatorCabin::ApplyLobbyFinish()
 {
-	// Every stop is the same car inside; floors 1 to 3 also share the finished hall and leaves.
+	// The same finished hall and car are used through floor 4; floor 4 has damaged leaves.
 	TArray<UStaticMeshComponent*> InteriorParts;
 	GetComponents<UStaticMeshComponent>(InteriorParts);
 	for (UStaticMeshComponent* Part : InteriorParts)
@@ -2009,8 +2014,8 @@ void AUnchangedElevatorCabin::ApplyLobbyFinish()
 				Part->EmptyOverrideMaterials();
 			}
 		};
-		ReplaceMesh(LeftDoor, TEXT("/Game/Unchanged/Art/LobbyC/Meshes/SM_LobbyLiftLeaf_D"));
-		ReplaceMesh(RightDoor, TEXT("/Game/Unchanged/Art/LobbyC/Meshes/SM_LobbyLiftLeaf_D"));
+		ReplaceMesh(LeftDoor, FloorNumber == 4 ? TEXT("/Game/Unchanged/Art/Floor04/Meshes/SM_F4_LiftLeaf_Left") : TEXT("/Game/Unchanged/Art/LobbyC/Meshes/SM_LobbyLiftLeaf_D"));
+		ReplaceMesh(RightDoor, FloorNumber == 4 ? TEXT("/Game/Unchanged/Art/Floor04/Meshes/SM_F4_LiftLeaf_Right") : TEXT("/Game/Unchanged/Art/LobbyC/Meshes/SM_LobbyLiftLeaf_D"));
 		TArray<UStaticMeshComponent*> Parts;
 		GetComponents<UStaticMeshComponent>(Parts);
 		for (UStaticMeshComponent* Part : Parts)
@@ -2027,11 +2032,11 @@ void AUnchangedElevatorCabin::ApplyLobbyFinish()
 
 void AUnchangedElevatorCabin::Setup(int32 InFloor, int32 InCarIndex)
 {
-	// floor 3 has the same finished hall and leaves as 1 and 2 (the plain placeholder hall looked out of place there)
-	bLobbyFinishRequested = InFloor >= 1 && InFloor <= 3;
-	if (HasActorBegunPlay()) ApplyLobbyFinish();
+	// Floors 1 to 4 share the finished hall; floor 4 has its own damaged leaves.
+	bLobbyFinishRequested = InFloor >= 1 && InFloor <= 4;
 	FloorNumber = InFloor;
 	CarIndex = InCarIndex;
+	if (HasActorBegunPlay()) ApplyLobbyFinish();
 	if (HallUpButton) { HallUpButton->SetActorHiddenInGame(InFloor == ButtonCount); HallUpButton->SetActorEnableCollision(InFloor != ButtonCount); }
 	if (HallDownButton) { HallDownButton->SetActorHiddenInGame(InFloor == 1); HallDownButton->SetActorEnableCollision(InFloor != 1); }
 	FloorId = FName(*FString::Printf(TEXT("F%d"), InFloor));
@@ -2092,6 +2097,18 @@ void AUnchangedElevatorCabin::Seal()
 			Tape->SetVisibility(true);
 		}
 		return;
+	}
+
+	if (FloorNumber == 4)
+	{
+		if (auto* SealArt = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Unchanged/Art/Floor04/Meshes/SM_F4_LiftSeal")))
+		{
+			auto* SealPart = NewObject<UStaticMeshComponent>(this);
+			SealPart->SetupAttachment(Root); SealPart->SetStaticMesh(SealArt);
+			SealPart->SetRelativeLocation(FVector(111.5f, 0.0f, 0.0f));
+			SealPart->SetCollisionEnabled(ECollisionEnabled::NoCollision); SealPart->SetCastShadow(false); SealPart->RegisterComponent();
+			Tapes.Add(SealPart); return;
+		}
 	}
 
 	// two strips of warning tape across the doorway and one straight over them, a little crooked, on the hall side of the frame

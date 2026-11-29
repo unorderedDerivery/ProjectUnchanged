@@ -1,0 +1,30 @@
+[
+  {
+    "name": "SM_F4_DamagedDoorFrame",
+    "materials": [
+      "M_F2_FramePaint",
+      "M_F2_Dark",
+      "M_F2_Metal"
+    ],
+    "bounds_cm": [
+      8.5,
+      115.96,
+      217.0
+    ],
+    "vertices": 3744
+  },
+  {
+    "name": "SM_F4_PaintDebris",
+    "materials": [
+      "M_F4_ChipLight",
+      "M_F4_ChipGreen",
+      "M_F4_ChipPlaster"
+    ],
+    "bounds_cm": [
+      44.98,
+      70.05,
+      0.29
+    ],
+    "vertices": 472
+  }
+]

@@ -1,0 +1,43 @@
+[
+  {
+    "name": "SM_F4_LiftLeaf_Left",
+    "materials": [
+      "M_Lobby_BrushedD",
+      "M_Lobby_EnamelD"
+    ],
+    "bounds_cm": [
+      5.64,
+      56.0,
+      212.0
+    ],
+    "vertices": 2372
+  },
+  {
+    "name": "SM_F4_LiftLeaf_Right",
+    "materials": [
+      "M_Lobby_BrushedD",
+      "M_Lobby_EnamelD"
+    ],
+    "bounds_cm": [
+      5.6,
+      56.0,
+      212.0
+    ],
+    "vertices": 2372
+  },
+  {
+    "name": "SM_F4_LiftSeal",
+    "materials": [
+      "M_F4_TapeYellow",
+      "M_F4_TapeDark",
+      "M_F4_SealPaper",
+      "M_F4_SealInk"
+    ],
+    "bounds_cm": [
+      0.8,
+      127.6,
+      103.38
+    ],
+    "vertices": 360
+  }
+]

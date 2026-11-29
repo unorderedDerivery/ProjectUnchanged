@@ -1949,6 +1949,21 @@ void UUnchangedAutoPlay::BuildFloors4To9LookQa()
 		At(TEXT("f6_d10_605x_door"), Floor6, 2700.0f, 80.0f, 2700.0f, -98.0f, 110.0f);
 		return;
 	}
+	if (Only == 4)
+	{
+		// floor 4 alone: the usual looks, its wayfinding (hydrant lamps, arrows), and the corridor again after lamps
+		// have gone out
+		Day(5);
+		Plain(TEXT("f4_d5"), Floor4, true);
+		At(TEXT("f4_d5_guide_west"), Floor4, 100.0f, 420.0f, 193.0f, 650.0f, 110.0f);
+		At(TEXT("f4_d5_guide_cross"), Floor4, 420.0f, -70.0f, 360.0f, 93.0f, 100.0f);
+		At(TEXT("f4_d5_guide_east"), Floor4, 2550.0f, -40.0f, 2750.0f, 93.0f, 100.0f);
+		Wait(35.0f);
+		Wait(35.0f);
+		At(TEXT("f4_d5_dim_bar"), Floor4, 300.0f, 0.0f, 3000.0f, 0.0f, 120.0f);
+		At(TEXT("f4_d5_dim_west"), Floor4, 100.0f, -200.0f, 100.0f, 1400.0f, 120.0f);
+		return;
+	}
 
 	Day(5);  Plain(TEXT("f4_d5"), Floor4, true);
 	Day(6);  Plain(TEXT("f4_d6"), Floor4, false);

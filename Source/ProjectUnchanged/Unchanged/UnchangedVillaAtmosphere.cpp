@@ -96,7 +96,8 @@ void AUnchangedVilla::RefreshFloorAir(int32 Floor)
 			{
 				if (Glow && Glow->GetFName() == TEXT("FieldLanternGlow"))
 				{
-					Glow->SetIntensity(Floor == 3 || Floor == 4 ? 0.5f : 0.27f);
+					// floor 4 is the darker of the two (its lamps go out one by one)
+					Glow->SetIntensity(Floor == 3 ? 0.5f : Floor == 4 ? 0.4f : 0.27f);
 				}
 			}
 		}

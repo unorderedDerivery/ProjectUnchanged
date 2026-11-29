@@ -27,6 +27,7 @@
 #include "FieldAgentCharacter.h"
 #include "Components/AudioComponent.h"
 #include "Components/BoxComponent.h"
+#include "Components/DecalComponent.h"
 #include "Components/DirectionalLightComponent.h"
 #include "Components/PointLightComponent.h"
 #include "Components/PostProcessComponent.h"
@@ -1137,7 +1138,7 @@ void AUnchangedVilla::ApplyLightScale(float Scale)
 			{
 				// floor 3's tubes carry more of the fitting's light than the lobby's
 				const bool bFloorThree = Tube->ComponentHasTag(TEXT("Floor3CeilingLight"));
-				Tube->SetIntensity(Intensity * (bFloorThree ? FloorThreeTubeShare / FloorThreeGlowShare : LobbyTubeShare / LobbyGlowShare));
+				Tube->SetIntensity(Intensity * (Tube->ComponentHasTag(TEXT("Floor4GuideLight")) ? 0.12f : bFloorThree ? FloorThreeTubeShare / FloorThreeGlowShare : LobbyTubeShare / LobbyGlowShare));
 			}
 		}
 	}
@@ -1387,9 +1388,9 @@ void AUnchangedVilla::BuildFloorShell(const FVector& Up, float StairSill)
 			const FVector Center((Run.X + Run.Y) * Cell * 0.5f, (Row.Key.X + 0.5f) * Cell, 0.0f);
 			const FVector Size((Run.Y - Run.X) * Cell, Cell, WallThickness);
 			AddBox(Center + FVector(0.0f, 0.0f, -WallThickness * 0.5f) + Up, Size, FloorMaterial);
-			if (!IsPreview() || LightBuildFloor == 2 || LightBuildFloor == 3)
+			if (!IsPreview() || LightBuildFloor == 2 || LightBuildFloor == 3 || LightBuildFloor == 4)
 			{
-				UMaterialInterface* Ceiling = LightBuildFloor == 3 ? LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Unchanged/Art/Floor03/Materials/M_F3_Ceiling")) : LightBuildFloor == 2 ? LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Unchanged/Art/Floor02/Materials/M_F2_Ceiling")) : nullptr;
+				UMaterialInterface* Ceiling = LightBuildFloor == 4 ? LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Unchanged/Art/Floor04/Materials/M_F4_Ceiling")) : LightBuildFloor == 3 ? LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Unchanged/Art/Floor03/Materials/M_F3_Ceiling")) : LightBuildFloor == 2 ? LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Unchanged/Art/Floor02/Materials/M_F2_Ceiling")) : nullptr;
 				AddBox(Center + FVector(0.0f, 0.0f, Row.Key.Y + WallThickness * 0.5f) + Up, Size, Ceiling ? Ceiling : WallMaterial.Get());
 			}
 		}
@@ -1507,9 +1508,9 @@ void AUnchangedVilla::BuildFloorLights(const FVector& Up, bool bBright, const FV
 	const FLinearColor Green(0.15f, 1.0f, 0.35f);
 
 	ExitLights.Add(Lights.Num());
-	AddLight(StairDoorSpot(false, 0.0f, 60.0f, 200.0f) + Up, 1.5f, Green, 380.0f);
+	AddLight(StairDoorSpot(false, 0.0f, 60.0f, 200.0f) + Up, LightBuildFloor == 4 ? 0.4f : 1.5f, Green, 380.0f);
 	ExitLights.Add(Lights.Num());
-	AddLight(StairDoorSpot(true, 0.0f, 50.0f, 200.0f) + Up, 1.5f, Green, 380.0f);
+	AddLight(StairDoorSpot(true, 0.0f, 50.0f, 200.0f) + Up, LightBuildFloor == 4 ? 0.4f : 1.5f, Green, 380.0f);
 
 	// even light to learn the plan by, or a faint fill so shapes stay readable between the real lights
 	const float Spacing = bBright ? 6.0f : 8.0f;
@@ -1526,7 +1527,8 @@ void AUnchangedVilla::BuildFloorLights(const FVector& Up, bool bBright, const FV
 		{
 			const float T = (i + 0.5f) / (Steps + 1);
 			const FVector Location(FMath::Lerp<float>(Rect.X0, Rect.X1, T) * Cell, FMath::Lerp<float>(Rect.Y0, Rect.Y1, T) * Cell, 210.0f);
-			AddLight(Location + Up, bBright ? 3.5f : 0.25f, Fill, bBright ? 650.0f : 500.0f, bBright);
+			// floor 4 (the floor whose lamps go out) is darker than floor 3: its fill is a third
+			AddLight(Location + Up, bBright ? 3.5f : LightBuildFloor == 4 ? 0.08f : 0.25f, Fill, bBright ? 650.0f : 500.0f, bBright);
 		}
 	}
 
@@ -1554,8 +1556,50 @@ void AUnchangedVilla::BuildFloorLights(const FVector& Up, bool bBright, const FV
 	TArray<int32>& Lamps = FloorLamps.FindOrAdd(LightBuildFloor);
 	for (const FSpot& Spot : Ordered)
 	{
-		Lamps.Add(Lights.Num());
-		AddLight(FVector(Spot.X, Spot.Y, 215.0f) + Up, Spot.Candelas, Sick, Spot.Radius);
+		const int32 LampIndex = Lights.Num();
+		Lamps.Add(LampIndex);
+		// floor 4 is darker than floor 3: each lamp a pool around itself, the stretches between them dark
+		AddLight(FVector(Spot.X, Spot.Y, 215.0f) + Up, LightBuildFloor == 4 ? Spot.Candelas * 0.4f : Spot.Candelas, Sick, LightBuildFloor == 4 ? Spot.Radius * 0.75f : Spot.Radius);
+		if (LightBuildFloor == 4)
+		{
+			// The fixture and small wall light share this lamp's state. When the rule switches the lamp off,
+			// both their light and their visible diffuser go dark as well.
+			UMaterialInstanceDynamic* Diffuser = nullptr;
+			const float Yaw = FMath::Abs(Spot.Y) < 1.0f || FMath::Abs(Spot.Y) > 1000.0f ? 90.0f : 0.0f;
+			if (auto* Fixture = AddArt(TEXT("/Game/Unchanged/Art/LobbyC/Meshes/SM_LobbyFluorescent_E"), FVector(Spot.X, Spot.Y, 234.5f) + Up, Yaw, false))
+			{
+				Fixture->SetCastShadow(false);
+				for (int32 Slot = 0; Slot < Fixture->GetNumMaterials(); ++Slot)
+				{
+					auto* Existing = Fixture->GetMaterial(Slot);
+					if (Existing && Existing->GetName().Contains(TEXT("Tube")))
+					{
+						if (auto* TubeMaterial = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Unchanged/Art/Floor03/Materials/M_F3_Tube")))
+						{
+							Fixture->SetMaterial(Slot, TubeMaterial);
+							Diffuser = Fixture->CreateDynamicMaterialInstance(Slot);
+							if (Diffuser) FloorThreeTubeMaterials.Add(LampIndex, Diffuser);
+						}
+					}
+				}
+			}
+			if (FMath::IsNearlyEqual(Spot.Y, 0.0f) && (FMath::IsNearlyEqual(Spot.X, 800.0f) || FMath::IsNearlyEqual(Spot.X, 2400.0f)))
+			{
+				if (auto* Guide = AddArt(TEXT("/Game/Unchanged/Art/Floor04/Meshes/SM_F4_LowGuide"), FVector(Spot.X, 98.0f, 35.0f) + Up, -90.0f, false))
+				{
+					for (int32 Slot = 0; Slot < Guide->GetNumMaterials(); ++Slot)
+						if (Diffuser && Guide->GetMaterial(Slot) && Guide->GetMaterial(Slot)->GetName().Contains(TEXT("Tube"))) Guide->SetMaterial(Slot, Diffuser);
+				}
+				auto* Beam = MakeComponent<URectLightComponent>();
+				Beam->SetupAttachment(Lights[LampIndex]);
+				Beam->ComponentTags.Add(TEXT("Floor4GuideLight"));
+				Beam->SetRelativeTransform(FTransform(FRotator(-4.0f, -90.0f, 0.0f), FVector(Spot.X, 88.0f, 35.0f) + Up).GetRelativeTransform(Lights[LampIndex]->GetRelativeTransform()));
+				Beam->SetIntensityUnits(ELightUnits::Candelas); Beam->SetIntensity(Spot.Candelas * .4f * .12f);
+				Beam->SetLightColor(FLinearColor(.88f, .91f, .83f)); Beam->SetAttenuationRadius(150.0f);
+				Beam->SetSourceWidth(15.0f); Beam->SetSourceHeight(5.0f);
+				Beam->SetCastShadows(false); Beam->SetMobility(EComponentMobility::Movable); Beam->RegisterComponent();
+			}
+		}
 	}
 }
 
@@ -1582,6 +1626,11 @@ void AUnchangedVilla::BuildFloor(int32 FloorNumber, bool bBright)
 	{
 		if (auto* Finish = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Unchanged/Art/Floor03/Materials/M_F3_Wall"))) WallMaterial = Finish;
 		if (auto* Finish = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Unchanged/Art/Floor03/Materials/M_F3_Floor"))) FloorMaterial = Finish;
+	}
+	if (FloorNumber == 4)
+	{
+		if (auto* Finish = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Unchanged/Art/Floor04/Materials/M_F4_WallV5"))) WallMaterial = Finish;
+		if (auto* Finish = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Unchanged/Art/Floor04/Materials/M_F4_DryTile"))) FloorMaterial = Finish;
 	}
 	const bool bNoStairs = FloorNumber >= 9;
 	ShellCeiling = CeilingOf(FloorNumber);
@@ -1652,6 +1701,88 @@ void AUnchangedVilla::BuildFloor(int32 FloorNumber, bool bBright)
 		}
 	}
 
+	if (FloorNumber == 4)
+	{
+		AddArt(TEXT("/Game/Unchanged/Art/Floor02/Meshes/SM_F2_Skirting"), Up, 0, false);
+		AddArt(TEXT("/Game/Unchanged/Art/Floor02/Meshes/SM_F2_CeilingTrim"), Up, 0, false);
+		AddArt(TEXT("/Game/Unchanged/Art/Floor02/Meshes/SM_F2_ServicePanel"), FVector(199,-450,50)+Up, 180, false);
+		AddArt(TEXT("/Game/Unchanged/Art/Floor02/Meshes/SM_F2_ServicePanel"), FVector(3001,450,50)+Up, 0, false);
+		// Thin three-dimensional dry flakes, with no collision; kept off the centre of the walking route.
+		AddArt(TEXT("/Game/Unchanged/Art/Floor04/Meshes/SM_F4_PaintDebris"), FVector(37,-60,0)+Up, 18, false);
+		AddArt(TEXT("/Game/Unchanged/Art/Floor04/Meshes/SM_F4_PaintDebris"), FVector(790,55,0)+Up, 172, false);
+		// Localized marks imply deliberate force. They are placed clear of the real notes, plan and room numbers.
+		// Two different patterns and sizes avoid repeating a single claw-shaped mark along the whole corridor.
+		struct FDamageMark { const TCHAR* Material; FVector Location; FRotator Rotation; FVector Size; };
+		const FDamageMark Marks[] = {
+			{ TEXT("/Game/Unchanged/Art/Floor04/Materials/M_F4_Gouges_01"), FVector(790,98,150), FRotator(0,90,0), FVector(8,110,55) },
+			{ TEXT("/Game/Unchanged/Art/Floor04/Materials/M_F4_Impact_02"), FVector(1850,98,75), FRotator(0,90,0), FVector(8,65,30) },
+			{ TEXT("/Game/Unchanged/Art/Floor04/Materials/M_F4_Gouges_01"), FVector(2900,-98,125), FRotator(0,-90,0), FVector(8,80,40) },
+			{ TEXT("/Game/Unchanged/Art/Floor04/Materials/M_F4_Impact_02"), FVector(2,-500,145), FRotator(0,0,0), FVector(8,85,40) }
+		};
+		for (const FDamageMark& Mark : Marks)
+		{
+			if (auto* Material = LoadObject<UMaterialInterface>(nullptr, Mark.Material))
+			{
+				auto* Decal = MakeComponent<UDecalComponent>(); Decal->SetupAttachment(RootComponent);
+				Decal->SetDecalMaterial(Material); Decal->DecalSize = Mark.Size;
+				Decal->SetRelativeLocation(Mark.Location + Up); Decal->SetRelativeRotation(Mark.Rotation);
+				Decal->RegisterComponent();
+			}
+		}
+		if (auto* Plate = AddArt(TEXT("/Game/Unchanged/Art/Floor02/Meshes/SM_F2_NumberPlate"), FVector(1201,-300,160)+Up, 0, false)) Plate->SetRelativeScale3D(FVector(1.8f));
+		AddLabel(FTransform(FRotator::ZeroRotator, FVector(1203,-300,160)+Up), TEXT("4F"), 10);
+		// Wayfinding as on floor 3 (Tools/art/Floor03/Wayfinding): red-lit hydrant cabinets and glow arrows where the
+		// corridors meet, two emergency-light housings. They stay lit when the floor's lamps go out one by one, so the
+		// way to the stairs can still be found in the dark; they are not lamps and the rule does not count them
+		{
+			const FLinearColor Red(1.0f, 0.055f, 0.025f);
+			const struct { const TCHAR* Arrow; FVector Wall; float Yaw; FVector2D Out; } Guides[] = {
+				{ TEXT("SM_F3Guide_Arrow_R"), FVector(193, 650, 0), 180, FVector2D(-1, 0) },
+				{ TEXT("SM_F3Guide_Arrow_L"), FVector(193, -650, 0), 180, FVector2D(-1, 0) },
+				// floor 3 had one at x 550; on floor 4 that wall is the off-plan door 410, which must stay clear
+				{ TEXT("SM_F3Guide_Arrow_L"), FVector(360, 93, 0), -90, FVector2D(0, -1) },
+				{ TEXT("SM_F3Guide_Arrow_L"), FVector(2750, 93, 0), -90, FVector2D(0, -1) },
+			};
+			for (const auto& G : Guides)
+			{
+				AddArt(*FString::Printf(TEXT("/Game/Unchanged/Art/Floor03/Meshes/%s"), G.Arrow), G.Wall + FVector(0, 0, 14) + Up, G.Yaw, false);
+				const FVector Cabinet = G.Wall + FVector(G.Out.X * 5.0f, G.Out.Y * 5.0f, 50.0f);
+				AddArt(TEXT("/Game/Unchanged/Art/LobbyTripoReview/Meshes/SM_Tripo_22_hydrant_box"), Cabinet + Up, G.Yaw, false);
+				const FVector Lamp = Cabinet + FVector(G.Out.X * 11.0f, G.Out.Y * 11.0f, 64.0f);
+				AddArt(TEXT("/Game/Unchanged/Art/Floor03/Meshes/SM_F3Guide_RedLamp"), Lamp + Up, G.Yaw, false);
+				AddLight(Lamp + FVector(G.Out.X * 4.0f, G.Out.Y * 4.0f, 0.0f) + Up, 0.025f, Red, 105.0f, false);
+			}
+			AddArt(TEXT("/Game/Unchanged/Art/Floor03/Meshes/SM_F3Guide_EmergencyLight"), FVector(1050, 93, 220) + Up, -90, false);
+			AddArt(TEXT("/Game/Unchanged/Art/Floor03/Meshes/SM_F3Guide_EmergencyLight"), FVector(2250, 93, 220) + Up, -90, false);
+		}
+		// Keep the floor look out of the stairwell so walking upstairs does not change the whole stairwell's exposure.
+		for (const FCellRect& Rect : FloorPlan)
+		{
+			if (IsStairCell(Rect.X0, Rect.Y0)) continue;
+			auto* Bounds = MakeComponent<UBoxComponent>(); Bounds->SetupAttachment(RootComponent);
+			Bounds->SetRelativeLocation(FVector((Rect.X0+Rect.X1)*.5f*Cell, (Rect.Y0+Rect.Y1)*.5f*Cell, 117.5f)+Up);
+			Bounds->SetBoxExtent(FVector((Rect.X1-Rect.X0)*.5f*Cell+5, (Rect.Y1-Rect.Y0)*.5f*Cell+5, 117.5f));
+			Bounds->SetCollisionEnabled(ECollisionEnabled::NoCollision); Bounds->RegisterComponent();
+			auto* Look = MakeComponent<UPostProcessComponent>(); Look->SetupAttachment(Bounds);
+			Look->bUnbound=false; Look->Priority=11; Look->BlendRadius=0; Look->ComponentTags.Add(TEXT("Floor4Look"));
+			auto& S=Look->Settings;
+			S.bOverride_AutoExposureMethod=true; S.AutoExposureMethod=AEM_Manual;
+			S.bOverride_AutoExposureApplyPhysicalCameraExposure=true; S.AutoExposureApplyPhysicalCameraExposure=false;
+			S.bOverride_AutoExposureBias=true; S.AutoExposureBias=-.1f;
+			S.bOverride_FilmGrainIntensity=true; S.FilmGrainIntensity=.08f;
+			S.bOverride_SceneFringeIntensity=true; S.SceneFringeIntensity=0;
+			S.bOverride_BloomIntensity=true; S.BloomIntensity=.13f;
+			S.bOverride_BloomThreshold=true; S.BloomThreshold=1.4f;
+			S.bOverride_BloomSizeScale=true; S.BloomSizeScale=1.2f;
+			S.bOverride_LensFlareIntensity=true; S.LensFlareIntensity=0;
+			S.bOverride_VignetteIntensity=true; S.VignetteIntensity=.45f;
+			S.bOverride_ColorSaturation=true; S.ColorSaturation=FVector4(.82f,.82f,.82f,1);
+			S.bOverride_ColorContrast=true; S.ColorContrast=FVector4(1.08f,1.08f,1.08f,1);
+			S.bOverride_IndirectLightingIntensity=true; S.IndirectLightingIntensity=.30f;
+			Look->RegisterComponent();
+		}
+	}
+
 	// exit signs over both stair doors and the floor number facing the elevators; floor 4's stutter
 	{
 		const FLinearColor Cyan(0.2f, 0.85f, 1.0f);
@@ -1662,7 +1793,7 @@ void AUnchangedVilla::BuildFloor(int32 FloorNumber, bool bBright)
 		AddExitSign(StairDoorSpot(false, 0.0f, WallThickness * 0.5f + 0.5f) + Landing, -90.0f, OverDoor, ExitFlicker);
 		AddExitSign(StairDoorSpot(true, 0.0f, WallThickness * 0.5f + 0.5f) + Landing, 180.0f, OverDoor, ExitFlicker);
 		const FString Sign = FString::Printf(TEXT("SM_FloorSign%d"), FloorNumber);
-		if (FloorNumber != 2 && FloorNumber != 3)
+		if (FloorNumber != 2 && FloorNumber != 3 && FloorNumber != 4)
 		AddNeon(*Sign, FVector(1201.0f, -300.0f, 160.0f) + Up, 0.0f, Cyan, 2.0f, FloorNumber >= 4 ? 0.07f : FloorNumber == 3 ? 0.01f : 0.0f);
 	}
 
@@ -1677,7 +1808,7 @@ void AUnchangedVilla::BuildFloor(int32 FloorNumber, bool bBright)
 	if (AUnchangedNoticeBoard* Board = (FloorNumber == 2 && IsPreview()) ? nullptr : SpawnPart<AUnchangedNoticeBoard>(FVector(1000.0f, 98.0f, 0.0f) + Up, -90.0f))
 	{
 		Board->BoardId = FName(*FString::Printf(TEXT("F%d_BOARD"), FloorNumber));
-		if (FloorNumber == 3) Board->ConfigureFloorThreeBoard();
+		if (FloorNumber == 3 || FloorNumber == 4) Board->ConfigureFloorThreeBoard();
 		if (FloorNumber == 2) Board->SetVisualArt(TEXT("/Game/Unchanged/Art/Floor02/Meshes/SM_F2_NoticeBoard"), FVector(0,0,160));
 	}
 
@@ -1685,6 +1816,7 @@ void AUnchangedVilla::BuildFloor(int32 FloorNumber, bool bBright)
 	{
 		Map->BoardId = FName(*FString::Printf(TEXT("F%d_MAP"), FloorNumber));
 		if (FloorNumber == 3) Map->SetVisualArt(TEXT("/Game/Unchanged/Art/Floor03/Meshes/SM_F3_Map"), FVector(0,0,160));
+		if (FloorNumber == 4) Map->SetVisualArt(TEXT("/Game/Unchanged/Art/Floor04/Meshes/SM_F4_Map"), FVector(0,0,160));
 		if (FloorNumber == 2) Map->SetVisualArt(TEXT("/Game/Unchanged/Art/Floor02/Meshes/SM_F2_MapApproved"), FVector(0,0,160));
 	}
 
@@ -1704,8 +1836,8 @@ void AUnchangedVilla::BuildFloor(int32 FloorNumber, bool bBright)
 		{
 			Door->DoorId = FName(*FString::Printf(TEXT("F%d_%s"), FloorNumber, *RoomLabel));
 			Door->SetLabel(RoomLabel);
-			if (FloorNumber == 2 || FloorNumber == 3) Door->ConfigureFloorTwoDoor(false);
-			if (FloorNumber == 3) Door->ConfigureFloorThreeFinish();
+			if (FloorNumber == 2 || FloorNumber == 3 || FloorNumber == 4) Door->ConfigureFloorTwoDoor(false);
+			if (FloorNumber == 3 || FloorNumber == 4) Door->ConfigureFloorThreeFinish();
 		}
 
 		// every door gets one; the content decides which are really there

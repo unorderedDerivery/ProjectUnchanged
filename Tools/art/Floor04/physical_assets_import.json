@@ -1,0 +1,47 @@
+[
+  {
+    "name": "SM_F4_DamagedDoorFrame",
+    "bounds_cm": [
+      9.39,
+      117.25,
+      217.0
+    ],
+    "slots": 3
+  },
+  {
+    "name": "SM_F4_PaintDebris",
+    "bounds_cm": [
+      44.98,
+      70.05,
+      0.29
+    ],
+    "slots": 3
+  },
+  {
+    "name": "SM_F4_LiftLeaf_Left",
+    "bounds_cm": [
+      5.64,
+      56.0,
+      212.0
+    ],
+    "slots": 2
+  },
+  {
+    "name": "SM_F4_LiftLeaf_Right",
+    "bounds_cm": [
+      5.6,
+      56.0,
+      212.0
+    ],
+    "slots": 2
+  },
+  {
+    "name": "SM_F4_LiftSeal",
+    "bounds_cm": [
+      0.8,
+      127.6,
+      103.38
+    ],
+    "slots": 4
+  }
+]
