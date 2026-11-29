@@ -13,6 +13,9 @@
 #include "Components/PointLightComponent.h"
 #include "Components/RectLightComponent.h"
 #include "Components/BoxComponent.h"
+#include "Components/WidgetComponent.h"
+#include "UnchangedFont.h"
+#include "Widgets/Text/STextBlock.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "HAL/IConsoleManager.h"
@@ -1061,6 +1064,148 @@ void AUnchangedLedger::OnPhotographed(APlayerController* PC)
 	{
 		Player->SetCameraRaised(false);
 		Player->OpenDocument(EvidenceId);
+	}
+}
+
+// ---------------------------------------------------------------------------
+
+AUnchangedLedgerLine::AUnchangedLedgerLine()
+{
+	PrimaryActorTick.bCanEverTick = true;
+	// a strip the size of the written line, lying on the page: aimed at, not seen
+	SetBox(FVector(2.4f, 16.0f, 0.4f), FLinearColor(0.1f, 0.1f, 0.1f));
+	Mesh->SetVisibility(false);
+	Label->SetText(FText::GetEmpty());
+	// the ink, lying on the page (LayOnPage turns it): 640 x 64 at a scale that makes it a written line, 15 cm long
+	Ink = CreateDefaultSubobject<UWidgetComponent>(TEXT("Ink"));
+	Ink->SetupAttachment(Root);
+	Ink->SetRelativeLocation(FVector(0.0f, 0.0f, 0.3f));
+	Ink->SetWidgetSpace(EWidgetSpace::World);
+	Ink->SetWidgetClass(UUnchangedLedgerInk::StaticClass());
+	Ink->SetDrawSize(FVector2D(640.0f, 64.0f));
+	Ink->SetRelativeScale3D(FVector(0.024f));
+	Ink->SetBlendMode(EWidgetBlendMode::Transparent);
+	Ink->SetTwoSided(false);
+	Ink->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	DisplayName = LOCTEXT("LedgerLineName", "세대 대장");
+}
+
+void AUnchangedLedgerLine::LayOnPage(const FVector& TowardReader)
+{
+	// a text render faces its +X and its lines run along its -Y: +X up off the page, and its own up away from the reader
+	const FVector Away = -TowardReader.GetSafeNormal2D();
+	// the strip that is aimed at lies along the line too
+	SetActorRotation(FRotationMatrix::MakeFromXZ(TowardReader.GetSafeNormal2D(), FVector::UpVector).Rotator());
+	// a world widget, like a text render, faces its +X with its top along +Z
+	Ink->SetWorldRotation(FRotationMatrix::MakeFromXZ(FVector::UpVector, Away).Rotator());
+}
+
+TSharedRef<SWidget> UUnchangedLedgerInk::RebuildWidget()
+{
+	// dark ink, left to right, in the game's typeface
+	const TWeakObjectPtr<AUnchangedLedgerLine> Weak = Line;
+	return SNew(STextBlock)
+		.Font(UnchangedFont::Get("Regular", 34.0f))
+		.ColorAndOpacity(FLinearColor(0.05f, 0.04f, 0.035f))
+		.Text_Lambda([this]() { return Line.IsValid() ? Line->GetInkText() : FText::GetEmpty(); });
+}
+
+void AUnchangedLedgerLine::BeginPlay()
+{
+	Super::BeginPlay();
+	Refresh();
+}
+
+void AUnchangedLedgerLine::Refresh()
+{
+	const UUnchangedDeliverySubsystem* Delivery = GetDelivery();
+	const bool bShown = Delivery && Delivery->AreLedgerTwinsShown();
+	InkText = FText::FromString(bShown ? Delivery->GetLedgerLineText(Line) : FString());
+	if (UUnchangedLedgerInk* Widget = Cast<UUnchangedLedgerInk>(Ink->GetWidget()))
+	{
+		Widget->Line = this;
+	}
+	if (Ink->IsVisible() != bShown)
+	{
+		Ink->SetVisibility(bShown);
+	}
+	if (GetActorEnableCollision() != bShown)
+	{
+		SetActorEnableCollision(bShown);
+	}
+}
+
+bool AUnchangedLedgerLine::IsInteractable() const
+{
+	const UUnchangedDeliverySubsystem* Delivery = GetDelivery();
+	return Delivery && Delivery->AreLedgerTwinsShown();
+}
+
+FText AUnchangedLedgerLine::GetPrompt(const APlayerController* PC) const
+{
+	const UUnchangedDeliverySubsystem* Delivery = GetDelivery();
+	if (!Delivery || !Delivery->CanStrikeLedger() || Delivery->IsLedgerLineStruck(Line))
+	{
+		return LOCTEXT("LedgerLineRead", "E 읽기");
+	}
+	if (Holder.Get() == PC && PC)
+	{
+		const float Done = FMath::Clamp((float)((FPlatformTime::Seconds() - HoldStartedAt) / StrikeSeconds), 0.0f, 1.0f);
+		const int32 Marks = FMath::RoundToInt32(Done * 5.0f);
+		return FText::Format(LOCTEXT("LedgerLineStriking", "줄을 지우는 중  {0}"), FText::FromString(FString::ChrN(Marks, TEXT('■')) + FString::ChrN(5 - Marks, TEXT('□'))));
+	}
+	return LOCTEXT("LedgerLineStrike", "E 읽기  ·  E 길게 누르기: 이 줄 지우기");
+}
+
+void AUnchangedLedgerLine::Interact(EUnchangedInput Input, APlayerController* PC)
+{
+	if (Input != EUnchangedInput::Primary || !PC)
+	{
+		return;
+	}
+	const UUnchangedDeliverySubsystem* Delivery = GetDelivery();
+	if (Delivery && Delivery->CanStrikeLedger() && !Delivery->IsLedgerLineStruck(Line))
+	{
+		// held long enough it strikes, let go at once it reads (Tick)
+		Holder = PC;
+		HoldStartedAt = FPlatformTime::Seconds();
+		return;
+	}
+	if (AUnchangedPlayerController* Player = Cast<AUnchangedPlayerController>(PC))
+	{
+		Player->OpenDocument(UUnchangedDeliverySubsystem::LedgerId);
+	}
+}
+
+void AUnchangedLedgerLine::Tick(float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+	Refresh();
+	APlayerController* PC = Holder.Get();
+	if (!PC)
+	{
+		return;
+	}
+	const AUnchangedPlayerController* Player = Cast<AUnchangedPlayerController>(PC);
+	const double Held = FPlatformTime::Seconds() - HoldStartedAt;
+	const bool bStill = PC->IsInputKeyDown(EKeys::E) && Player && Player->GetFocused() == this;
+	if (!bStill)
+	{
+		Holder.Reset();
+		// a tap is the ledger's own E: the page opens
+		if (Held < 0.35 && Player)
+		{
+			const_cast<AUnchangedPlayerController*>(Player)->OpenDocument(UUnchangedDeliverySubsystem::LedgerId);
+		}
+		return;
+	}
+	if (Held >= StrikeSeconds)
+	{
+		Holder.Reset();
+		if (UUnchangedDeliverySubsystem* Delivery = GetDelivery())
+		{
+			Delivery->StrikeLedgerLine(UUnchangedDeliverySubsystem::GetPlayerId(PC), Line);
+		}
 	}
 }
 

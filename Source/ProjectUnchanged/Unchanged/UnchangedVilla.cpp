@@ -4340,6 +4340,41 @@ void AUnchangedVilla::Build()
 	{
 		Ledger->SetEvidenceId(UUnchangedDeliverySubsystem::LedgerId);
 		Ledger->SetLabel(TEXT(""));
+		// from day 16 the team is on the page twice, written at the foot of the right-hand page where the delivery line
+		// is: the first line a little further from the reader, the second under it. Measured on the open book itself
+		// (its art), which the reader faces from the office's open side (+Y)
+		FBox Book(ForceInit);
+		TInlineComponentArray<UStaticMeshComponent*> BookParts(Ledger);
+		for (const UStaticMeshComponent* Part : BookParts)
+		{
+			if (Part && Part->GetStaticMesh() && Part->GetStaticMesh()->GetName().Contains(TEXT("Ledger")))
+			{
+				Book += Part->Bounds.GetBox();
+			}
+		}
+		if (!Book.IsValid)
+		{
+			Book = Ledger->GetComponentsBoundingBox(true);
+		}
+		const FVector TowardReader = GetActorTransform().TransformVectorNoScale(FVector(0.0f, 1.0f, 0.0f));
+		const FVector ReaderRight = FVector::CrossProduct(FVector::UpVector, TowardReader).GetSafeNormal() * -1.0f;
+		for (int32 Line = 0; Line < 2; ++Line)
+		{
+			const FVector Centre = Book.GetCenter();
+			// the art's box takes in the binders standing on the desk too: the page is a book's thickness over the desk
+			const FVector OnPage = FVector(Centre.X, Centre.Y, Book.Min.Z + 4.5f) + ReaderRight * 9.0f + TowardReader * (Line == 0 ? 2.6f : 6.0f);
+			FActorSpawnParameters Params;
+			Params.Owner = this;
+			// it lies in the book's own box
+			Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+			if (AUnchangedLedgerLine* Written = GetWorld()->SpawnActor<AUnchangedLedgerLine>(OnPage, Ledger->GetActorRotation(), Params))
+			{
+				Written->Line = Line;
+				Written->LayOnPage(TowardReader);
+				Written->AttachToActor(Ledger, FAttachmentTransformRules::KeepWorldTransform);
+				UE_LOG(LogProjectUnchanged, Log, TEXT("Ledger line %d at %s (book %s)"), Line, *OnPage.ToString(), *Book.ToString());
+			}
+		}
 	}
 	// the front door on the south wall, away from the stair door on the east wall
 	if (IsPreview())

@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "Blueprint/UserWidget.h"
 #include "UnchangedInteractables.generated.h"
 
 class UStaticMeshComponent;
@@ -351,6 +352,62 @@ public:
 	AUnchangedLedger();
 	virtual FText GetPrompt(const APlayerController* PC) const override;
 	virtual void OnPhotographed(APlayerController* PC) override;
+};
+
+/**
+ * One of the two "탐사 14조" lines on the office ledger's open page, from day 16. Aimed at, E held for two seconds strikes
+ * it (on the last day only); a short press reads the ledger as the book itself does. Line 0 is the player's, 1 is its
+ */
+UCLASS()
+class PROJECTUNCHANGED_API AUnchangedLedgerLine : public AUnchangedInteractable
+{
+	GENERATED_BODY()
+
+public:
+	AUnchangedLedgerLine();
+
+	UPROPERTY(EditAnywhere, Category="Unchanged")
+	int32 Line = 0;
+
+	virtual FText GetPrompt(const APlayerController* PC) const override;
+	virtual void Interact(EUnchangedInput Input, APlayerController* PC) override;
+	virtual bool IsInteractable() const override;
+	virtual void Tick(float DeltaSeconds) override;
+
+	/** Lays the ink flat on the page, its top away from whoever reads it, running to their right */
+	void LayOnPage(const FVector& TowardReader);
+
+	/** What the line reads now, for its ink */
+	FText GetInkText() const { return InkText; }
+
+	static constexpr float StrikeSeconds = 2.0f;
+
+protected:
+	virtual void BeginPlay() override;
+
+	/** The handwriting: a small world widget in the game's own typeface (the text renders' font has no Hangul) */
+	UPROPERTY(VisibleAnywhere, Category="Components")
+	TObjectPtr<class UWidgetComponent> Ink;
+	FText InkText;
+
+	/** Who is holding E on this line, and since when */
+	TWeakObjectPtr<APlayerController> Holder;
+	double HoldStartedAt = 0.0;
+
+	void Refresh();
+};
+
+/** The ink of one ledger line: its text in the game's typeface, read off the line every frame */
+UCLASS()
+class PROJECTUNCHANGED_API UUnchangedLedgerInk : public UUserWidget
+{
+	GENERATED_BODY()
+
+public:
+	TWeakObjectPtr<AUnchangedLedgerLine> Line;
+
+protected:
+	virtual TSharedRef<SWidget> RebuildWidget() override;
 };
 
 /** A doormat in front of a door. Not interactable: walking onto it is the only thing it reacts to. */

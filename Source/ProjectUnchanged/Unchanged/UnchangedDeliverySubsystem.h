@@ -219,6 +219,25 @@ public:
 	void RideDeparted(const FString& PlayerId, int32 FromFloor);
 	/** The button was pressed: whatever was let in has come down too, and the game ends at the front door */
 	bool HasLeftTogether() const { return !RodeDownWith.IsEmpty(); }
+
+	/** From this day the office ledger has the player's team twice: the second line is it, imitating them (11-21, 11-29) */
+	static constexpr int32 LedgerTwinsFromDay = 16;
+	bool AreLedgerTwinsShown() const { return CurrentDay >= LedgerTwinsFromDay && Content.LastDay >= LedgerTwinsFromDay; }
+	/**
+	 * Only on the last day, until the front door: what is struck stays struck until the run ends (a day started over
+	 * brings both back). The book is collected and the round done before the office is passed on the way out
+	 */
+	bool CanStrikeLedger() const { return AreLedgerTwinsShown() && CurrentDay >= Content.LastDay && Stage != EUnchangedStage::Exited && Stage != EUnchangedStage::Failed; }
+	/** Line 0 is the player's own, line 1 is its */
+	bool IsLedgerLineStruck(int32 Line) const { return Line >= 0 && Line < 2 && LedgerStruck[Line]; }
+	void StrikeLedgerLine(const FString& PlayerId, int32 Line);
+	/** The line as it reads on the page: the team and the parcels its holder has taken, or the marks over it */
+	FString GetLedgerLineText(int32 Line) const;
+	/**
+	 * Parcels taken from the counter so far, the days before included. Its line counts the way it counted on floor 9:
+	 * what was on the list, not the box that was not ("금일 수령 화물은 N건입니다")
+	 */
+	int32 GetReceivedTotal(bool bListedOnly) const;
 	/** Floor 9 and up: the tablet shows no service. Messages still come */
 	bool IsOffline(const FString& PlayerId) const;
 	/** The question still waiting for this player's answer, if any (only while offline: it is floor 9's) */
@@ -886,6 +905,11 @@ protected:
 	TSet<FString> F9RideOffered;
 	FString RodeDownWith;
 	bool bRideFiled = false;
+	// the last day's ledger: which of the two team lines has been struck, and the page as the data has it
+	bool LedgerStruck[2] = { false, false };
+	FString LedgerOriginalText;
+	/** Writes the ledger's page for the day: one team line before day 16, two after, with the counts and the strikes */
+	void RefreshLedgerText();
 	/** by player: the one offline question still unanswered. A newer one takes its place; the night ends it */
 	TMap<FString, FHeadOfficeQuestion> F9Questions;
 	bool F9Judge(const FString& PlayerId, FName RuleId, FName DoorId, const FText& Message);

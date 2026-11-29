@@ -1,0 +1,2666 @@
+[
+ {
+  "seed": 1,
+  "id": "T01",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "엘리베이터가 문 닫고 가 버렸을 때 상자를 두면 다친다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "엘리베이터 문이 닫혀 있을 때(엘리베이터가 떠나 있을 때) 둠",
+   "keywords": [
+    "엘리베이터",
+    "상자",
+    "다친다"
+   ]
+  },
+  "sec": 4.47,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "T02",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "엘리베이터 문이 열려 있을 때만 두면 괜찮다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "필수조건",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "엘리베이터 문이 열려 있을 때 둠",
+   "keywords": [
+    "엘리베이터",
+    "문",
+    "열려"
+   ]
+  },
+  "sec": 3.91,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "T03",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "엘리베이터가 없는 동안엔 화물 내려놓지 마",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "필수조건",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "엘리베이터 문이 닫혀 있을 때(엘리베이터가 떠나 있을 때) 둠",
+   "keywords": [
+    "엘리베이터",
+    "내려놓지",
+    "동안"
+   ]
+  },
+  "sec": 5.32,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "T04",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "엘리베이터가 떠나면 돌아와서 문이 열릴 때까지 기다렸다가 둔다",
+  "ok": false,
+  "wrong": "predicted",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "모름",
+   "extra": "엘리베이터 문이 열려 있을 때 둠",
+   "keywords": [
+    "엘리베이터",
+    "문",
+    "기다렸다가"
+   ]
+  },
+  "sec": 4.86,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "T05",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "어두운 문 앞에 그냥 두면 다친다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "어두운 문 앞에 작업등으로 비추지 않고 둠",
+   "keywords": [
+    "어두운",
+    "문",
+    "다친다"
+   ]
+  },
+  "sec": 4.83,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "T06",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "작업등으로 문을 비추고 나서 두면 무사하다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "어두운 문을 작업등으로 비춘 뒤에 둠",
+   "keywords": [
+    "작업등",
+    "비추고",
+    "무사"
+   ]
+  },
+  "sec": 4.4,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "T07",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "불 꺼진 문 앞에 등을 안 돌리고 뒀더니 손등이 차가워졌다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "어두운 문 앞에 작업등으로 비추지 않고 둠",
+   "keywords": [
+    "불",
+    "손등",
+    "차가워졌다"
+   ]
+  },
+  "sec": 5.5,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "T08",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "선이 빠진 작업등을 만지면 다친다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "전선이 빠졌는데 켜진 작업등을 잡음",
+   "keywords": [
+    "선",
+    "작업등",
+    "다친다"
+   ]
+  },
+  "sec": 4.26,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "T09",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "전선이 릴에 꽂힌 등만 돌리면 괜찮다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "전선이 꽂힌 작업등만 돌림",
+   "keywords": [
+    "전선",
+    "릴",
+    "등"
+   ]
+  },
+  "sec": 4.0,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "T10",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "코드 안 꽂혔는데 켜진 등은 손대지 말 것",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "필수조건",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "전선이 빠졌는데 켜진 작업등을 잡음",
+   "keywords": [
+    "코드",
+    "켜진",
+    "등"
+   ]
+  },
+  "sec": 6.05,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "T11",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "상자를 비추던 등을 다른 데로 돌리면 다친다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "상자를 둔 문을 비추던 작업등을 돌림(빛을 거둠)",
+   "keywords": [
+    "상자",
+    "비추던",
+    "등"
+   ]
+  },
+  "sec": 4.27,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "T12",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "상자를 둔 문의 등은 그대로 두면 무사하다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "상자를 둔 문의 작업등은 그대로 둠",
+   "keywords": [
+    "상자",
+    "문",
+    "등"
+   ]
+  },
+  "sec": 4.17,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "T13",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "화물 비추던 불빛을 치웠더니 상자 끌려가는 소리가 났다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "상자를 둔 문을 비추던 작업등을 돌림(빛을 거둠)",
+   "keywords": [
+    "불빛",
+    "상자",
+    "소리"
+   ]
+  },
+  "sec": 4.26,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "T14",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "1010호 문을 비춘 채로 등에서 떠나면 다친다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [
+    "1010"
+   ],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "이 층에 없는 호수의 문(열째 문, 1010호)을 작업등으로 비춘 채 떠남",
+   "keywords": [
+    "1010호",
+    "비춘",
+    "다친다"
+   ]
+  },
+  "sec": 5.48,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "T15",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "열째 문은 등으로 비추지 않으면 괜찮다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [
+    "1010"
+   ],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "열째 문(1010호)은 비추지 않고 이 층의 문만 비춤",
+   "keywords": [
+    "열째 문",
+    "비추지",
+    "괜찮다"
+   ]
+  },
+  "sec": 6.44,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "T16",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "없는 호수 문에 불 비추면 안 된다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "필수조건",
+   "rooms": [
+    "1010"
+   ],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "이 층에 없는 호수의 문(열째 문, 1010호)을 작업등으로 비춘 채 떠남",
+   "keywords": [
+    "호수",
+    "불",
+    "비추면"
+   ]
+  },
+  "sec": 6.13,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "T17",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "빛 속에 내 그림자가 안 보이는데 두면 다친다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "작업등 빛 속에서 내 그림자가 지지 않는 자리에 둠",
+   "keywords": [
+    "그림자",
+    "안 보이는데",
+    "다친다"
+   ]
+  },
+  "sec": 4.8,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "T18",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "문에 내 그림자가 지는 걸 보고 두면 안전하다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "작업등 빛 속에 내 그림자가 지는 자리에 둠",
+   "keywords": [
+    "그림자",
+    "안전"
+   ]
+  },
+  "sec": 4.37,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "T19",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "내 그림자만 없는 등 앞에서는 두지 마",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "필수조건",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "작업등 빛 속에서 내 그림자가 지지 않는 자리에 둠",
+   "keywords": [
+    "그림자",
+    "등",
+    "두지 마"
+   ]
+  },
+  "sec": 4.99,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "T20",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "게시판을 하루에 두 번 읽으면 다친다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "같은 날 게시판을 두 번 읽음",
+   "keywords": [
+    "게시판",
+    "두 번",
+    "다친다"
+   ]
+  },
+  "sec": 3.76,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "T21",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "게시판은 한 번만 읽고 사진으로 다시 보면 괜찮다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "게시판은 하루에 한 번만 읽음",
+   "keywords": [
+    "게시판",
+    "사진",
+    "한 번"
+   ]
+  },
+  "sec": 12.14,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "T22",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "게시판 다시 열었더니 없던 줄이 붙어 있었고 다쳤다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "같은 날 게시판을 두 번 읽음",
+   "keywords": [
+    "게시판",
+    "줄",
+    "다쳤다"
+   ]
+  },
+  "sec": 4.62,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "T23",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "벽에 그림자가 두 개 생기는 등으로 두면 다친다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "벽에 그림자가 둘 지는 작업등으로 비추고 둠",
+   "keywords": [
+    "그림자",
+    "두 개",
+    "다친다"
+   ]
+  },
+  "sec": 4.41,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "T24",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "그림자가 하나만 지는 등으로 비추고 두면 무사하다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "그림자가 하나만 지는 다른 작업등으로 바꿔 비추고 둠",
+   "keywords": [
+    "그림자",
+    "비추고",
+    "무사"
+   ]
+  },
+  "sec": 4.35,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "T25",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "그림자가 둘이면 그 등 말고 다른 등을 써야 한다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "그림자가 하나만 지는 다른 작업등으로 바꿔 비추고 둠",
+   "keywords": [
+    "그림자",
+    "등",
+    "다른"
+   ]
+  },
+  "sec": 4.11,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "T26",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "한 문에 작업등 두 개를 같이 비추고 두면 다친다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "한 문을 작업등 두 대로 함께 비추고 둠(등 두 대)",
+   "keywords": [
+    "작업등",
+    "두 개",
+    "다친다"
+   ]
+  },
+  "sec": 5.46,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "T27",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "등 하나로만 비추고 두면 괜찮다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "한 문을 작업등 한 대로만 비추고 둠",
+   "keywords": [
+    "등",
+    "비추고",
+    "괜찮다"
+   ]
+  },
+  "sec": 4.03,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "T28",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "두 대로 비추면 그림자가 둘이라 안 된다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "필수조건",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "한 문을 작업등 두 대로 함께 비추고 둠(등 두 대)",
+   "keywords": [
+    "그림자",
+    "두 대로",
+    "안 된다"
+   ]
+  },
+  "sec": 3.77,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "T29",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "볼펜으로 고쳐 쓴 호수에 갖다 두면 다친다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "볼펜으로 고친 호수의 문에 둠",
+   "keywords": [
+    "볼펜",
+    "고쳐",
+    "다친다"
+   ]
+  },
+  "sec": 4.95,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "T30",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "송장이 손으로 고쳐져 있으면 인쇄된 호수에 두면 무사하다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "송장에 인쇄된 호수의 문에 둠",
+   "keywords": [
+    "송장",
+    "고쳐져",
+    "인쇄된"
+   ]
+  },
+  "sec": 1.95,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "T31",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "고친 호수로 갔더니 다쳤다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "볼펜으로 고친 호수의 문에 둠",
+   "keywords": [
+    "고친",
+    "호수",
+    "다쳤다"
+   ]
+  },
+  "sec": 6.75,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "T32",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "보내는 사람이 우리 조인 상자를 문 앞에 두면 다친다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "내가 보낸 것 같은 상자(보내는 이가 내 조)를 문이나 카운터에 둠",
+   "keywords": [
+    "상자",
+    "조",
+    "다친다"
+   ]
+  },
+  "sec": 5.66,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "T33",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "내가 보낸 것 같은 상자는 들고 현관으로 나가면 괜찮다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "내가 보낸 것 같은 상자를 들고 현관으로 나감",
+   "keywords": [
+    "상자",
+    "현관",
+    "나가면"
+   ]
+  },
+  "sec": 7.83,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "T34",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "내 상자는 카운터에 맡기면 안 된다",
+  "ok": false,
+  "wrong": "extra",
+  "got": {
+   "type": "필수조건",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "내가 보낸 것 같은 상자를 들고 현관으로 나감",
+   "keywords": [
+    "상자",
+    "카운터"
+   ]
+  },
+  "sec": 4.78,
+  "error": ""
+ },
+ {
+  "seed": 2,
+  "id": "T01",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "엘리베이터가 문 닫고 가 버렸을 때 상자를 두면 다친다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "엘리베이터 문이 닫혀 있을 때(엘리베이터가 떠나 있을 때) 둠",
+   "keywords": [
+    "엘리베이터",
+    "상자",
+    "다친다"
+   ]
+  },
+  "sec": 4.53,
+  "error": ""
+ },
+ {
+  "seed": 2,
+  "id": "T02",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "엘리베이터 문이 열려 있을 때만 두면 괜찮다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "필수조건",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "엘리베이터 문이 열려 있을 때 둠",
+   "keywords": [
+    "엘리베이터",
+    "문",
+    "열려"
+   ]
+  },
+  "sec": 3.91,
+  "error": ""
+ },
+ {
+  "seed": 2,
+  "id": "T03",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "엘리베이터가 없는 동안엔 화물 내려놓지 마",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "필수조건",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "엘리베이터 문이 닫혀 있을 때(엘리베이터가 떠나 있을 때) 둠",
+   "keywords": [
+    "엘리베이터",
+    "내려놓지",
+    "동안"
+   ]
+  },
+  "sec": 5.12,
+  "error": ""
+ },
+ {
+  "seed": 2,
+  "id": "T04",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "엘리베이터가 떠나면 돌아와서 문이 열릴 때까지 기다렸다가 둔다",
+  "ok": false,
+  "wrong": "predicted",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "모름",
+   "extra": "엘리베이터 문이 열려 있을 때 둠",
+   "keywords": [
+    "엘리베이터",
+    "문",
+    "기다렸다가"
+   ]
+  },
+  "sec": 4.98,
+  "error": ""
+ },
+ {
+  "seed": 2,
+  "id": "T05",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "어두운 문 앞에 그냥 두면 다친다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "어두운 문 앞에 작업등으로 비추지 않고 둠",
+   "keywords": [
+    "어두운",
+    "문",
+    "다친다"
+   ]
+  },
+  "sec": 4.63,
+  "error": ""
+ },
+ {
+  "seed": 2,
+  "id": "T06",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "작업등으로 문을 비추고 나서 두면 무사하다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "어두운 문을 작업등으로 비춘 뒤에 둠",
+   "keywords": [
+    "작업등",
+    "비추고",
+    "무사"
+   ]
+  },
+  "sec": 4.43,
+  "error": ""
+ },
+ {
+  "seed": 2,
+  "id": "T07",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "불 꺼진 문 앞에 등을 안 돌리고 뒀더니 손등이 차가워졌다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "어두운 문 앞에 작업등으로 비추지 않고 둠",
+   "keywords": [
+    "불",
+    "손등",
+    "차가워졌다"
+   ]
+  },
+  "sec": 5.41,
+  "error": ""
+ },
+ {
+  "seed": 2,
+  "id": "T08",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "선이 빠진 작업등을 만지면 다친다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "전선이 빠졌는데 켜진 작업등을 잡음",
+   "keywords": [
+    "선",
+    "작업등",
+    "다친다"
+   ]
+  },
+  "sec": 4.19,
+  "error": ""
+ },
+ {
+  "seed": 2,
+  "id": "T09",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "전선이 릴에 꽂힌 등만 돌리면 괜찮다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "전선이 꽂힌 작업등만 돌림",
+   "keywords": [
+    "전선",
+    "릴",
+    "등"
+   ]
+  },
+  "sec": 3.96,
+  "error": ""
+ },
+ {
+  "seed": 2,
+  "id": "T10",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "코드 안 꽂혔는데 켜진 등은 손대지 말 것",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "필수조건",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "전선이 빠졌는데 켜진 작업등을 잡음",
+   "keywords": [
+    "코드",
+    "켜진",
+    "등"
+   ]
+  },
+  "sec": 6.02,
+  "error": ""
+ },
+ {
+  "seed": 2,
+  "id": "T11",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "상자를 비추던 등을 다른 데로 돌리면 다친다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "상자를 둔 문을 비추던 작업등을 돌림(빛을 거둠)",
+   "keywords": [
+    "상자",
+    "비추던",
+    "등"
+   ]
+  },
+  "sec": 4.33,
+  "error": ""
+ },
+ {
+  "seed": 2,
+  "id": "T12",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "상자를 둔 문의 등은 그대로 두면 무사하다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "상자를 둔 문의 작업등은 그대로 둠",
+   "keywords": [
+    "상자",
+    "문",
+    "등"
+   ]
+  },
+  "sec": 4.21,
+  "error": ""
+ },
+ {
+  "seed": 2,
+  "id": "T13",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "화물 비추던 불빛을 치웠더니 상자 끌려가는 소리가 났다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "상자를 둔 문을 비추던 작업등을 돌림(빛을 거둠)",
+   "keywords": [
+    "불빛",
+    "상자",
+    "소리"
+   ]
+  },
+  "sec": 4.2,
+  "error": ""
+ },
+ {
+  "seed": 2,
+  "id": "T14",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "1010호 문을 비춘 채로 등에서 떠나면 다친다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [
+    "1010"
+   ],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "이 층에 없는 호수의 문(열째 문, 1010호)을 작업등으로 비춘 채 떠남",
+   "keywords": [
+    "1010호",
+    "비춘",
+    "다친다"
+   ]
+  },
+  "sec": 5.5,
+  "error": ""
+ },
+ {
+  "seed": 2,
+  "id": "T15",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "열째 문은 등으로 비추지 않으면 괜찮다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [
+    "1010"
+   ],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "열째 문(1010호)은 비추지 않고 이 층의 문만 비춤",
+   "keywords": [
+    "열째 문",
+    "비추지",
+    "괜찮다"
+   ]
+  },
+  "sec": 5.57,
+  "error": ""
+ },
+ {
+  "seed": 2,
+  "id": "T16",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "없는 호수 문에 불 비추면 안 된다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "필수조건",
+   "rooms": [
+    "1010"
+   ],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "이 층에 없는 호수의 문(열째 문, 1010호)을 작업등으로 비춘 채 떠남",
+   "keywords": [
+    "호수",
+    "불",
+    "비추면"
+   ]
+  },
+  "sec": 5.89,
+  "error": ""
+ },
+ {
+  "seed": 2,
+  "id": "T17",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "빛 속에 내 그림자가 안 보이는데 두면 다친다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "작업등 빛 속에서 내 그림자가 지지 않는 자리에 둠",
+   "keywords": [
+    "그림자",
+    "안 보이는데",
+    "다친다"
+   ]
+  },
+  "sec": 4.78,
+  "error": ""
+ },
+ {
+  "seed": 2,
+  "id": "T18",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "문에 내 그림자가 지는 걸 보고 두면 안전하다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "작업등 빛 속에 내 그림자가 지는 자리에 둠",
+   "keywords": [
+    "그림자",
+    "안전"
+   ]
+  },
+  "sec": 4.26,
+  "error": ""
+ },
+ {
+  "seed": 2,
+  "id": "T19",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "내 그림자만 없는 등 앞에서는 두지 마",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "필수조건",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "작업등 빛 속에서 내 그림자가 지지 않는 자리에 둠",
+   "keywords": [
+    "그림자",
+    "등",
+    "두지 마"
+   ]
+  },
+  "sec": 5.02,
+  "error": ""
+ },
+ {
+  "seed": 2,
+  "id": "T20",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "게시판을 하루에 두 번 읽으면 다친다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "같은 날 게시판을 두 번 읽음",
+   "keywords": [
+    "게시판",
+    "두 번",
+    "다친다"
+   ]
+  },
+  "sec": 3.81,
+  "error": ""
+ },
+ {
+  "seed": 2,
+  "id": "T21",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "게시판은 한 번만 읽고 사진으로 다시 보면 괜찮다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "게시판은 하루에 한 번만 읽음",
+   "keywords": [
+    "게시판",
+    "사진",
+    "한 번"
+   ]
+  },
+  "sec": 12.18,
+  "error": ""
+ },
+ {
+  "seed": 2,
+  "id": "T22",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "게시판 다시 열었더니 없던 줄이 붙어 있었고 다쳤다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "같은 날 게시판을 두 번 읽음",
+   "keywords": [
+    "게시판",
+    "줄",
+    "다쳤다"
+   ]
+  },
+  "sec": 4.83,
+  "error": ""
+ },
+ {
+  "seed": 2,
+  "id": "T23",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "벽에 그림자가 두 개 생기는 등으로 두면 다친다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "벽에 그림자가 둘 지는 작업등으로 비추고 둠",
+   "keywords": [
+    "그림자",
+    "두 개",
+    "다친다"
+   ]
+  },
+  "sec": 4.45,
+  "error": ""
+ },
+ {
+  "seed": 2,
+  "id": "T24",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "그림자가 하나만 지는 등으로 비추고 두면 무사하다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "그림자가 하나만 지는 다른 작업등으로 바꿔 비추고 둠",
+   "keywords": [
+    "그림자",
+    "비추고",
+    "무사"
+   ]
+  },
+  "sec": 4.43,
+  "error": ""
+ },
+ {
+  "seed": 2,
+  "id": "T25",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "그림자가 둘이면 그 등 말고 다른 등을 써야 한다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "그림자가 하나만 지는 다른 작업등으로 바꿔 비추고 둠",
+   "keywords": [
+    "그림자",
+    "등",
+    "다른"
+   ]
+  },
+  "sec": 4.11,
+  "error": ""
+ },
+ {
+  "seed": 2,
+  "id": "T26",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "한 문에 작업등 두 개를 같이 비추고 두면 다친다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "한 문을 작업등 두 대로 함께 비추고 둠(등 두 대)",
+   "keywords": [
+    "작업등",
+    "두 개",
+    "다친다"
+   ]
+  },
+  "sec": 5.34,
+  "error": ""
+ },
+ {
+  "seed": 2,
+  "id": "T27",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "등 하나로만 비추고 두면 괜찮다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "한 문을 작업등 한 대로만 비추고 둠",
+   "keywords": [
+    "등",
+    "비추고",
+    "괜찮다"
+   ]
+  },
+  "sec": 4.02,
+  "error": ""
+ },
+ {
+  "seed": 2,
+  "id": "T28",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "두 대로 비추면 그림자가 둘이라 안 된다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "필수조건",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "한 문을 작업등 두 대로 함께 비추고 둠(등 두 대)",
+   "keywords": [
+    "그림자",
+    "두 대로",
+    "안 된다"
+   ]
+  },
+  "sec": 3.75,
+  "error": ""
+ },
+ {
+  "seed": 2,
+  "id": "T29",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "볼펜으로 고쳐 쓴 호수에 갖다 두면 다친다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "볼펜으로 고친 호수의 문에 둠",
+   "keywords": [
+    "볼펜",
+    "고쳐",
+    "다친다"
+   ]
+  },
+  "sec": 4.94,
+  "error": ""
+ },
+ {
+  "seed": 2,
+  "id": "T30",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "송장이 손으로 고쳐져 있으면 인쇄된 호수에 두면 무사하다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "송장에 인쇄된 호수의 문에 둠",
+   "keywords": [
+    "송장",
+    "고쳐져",
+    "인쇄된"
+   ]
+  },
+  "sec": 1.93,
+  "error": ""
+ },
+ {
+  "seed": 2,
+  "id": "T31",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "고친 호수로 갔더니 다쳤다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "볼펜으로 고친 호수의 문에 둠",
+   "keywords": [
+    "고친",
+    "호수",
+    "다쳤다"
+   ]
+  },
+  "sec": 6.71,
+  "error": ""
+ },
+ {
+  "seed": 2,
+  "id": "T32",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "보내는 사람이 우리 조인 상자를 문 앞에 두면 다친다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "내가 보낸 것 같은 상자(보내는 이가 내 조)를 문이나 카운터에 둠",
+   "keywords": [
+    "상자",
+    "조",
+    "다친다"
+   ]
+  },
+  "sec": 5.66,
+  "error": ""
+ },
+ {
+  "seed": 2,
+  "id": "T33",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "내가 보낸 것 같은 상자는 들고 현관으로 나가면 괜찮다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "내가 보낸 것 같은 상자를 들고 현관으로 나감",
+   "keywords": [
+    "상자",
+    "현관",
+    "나가면"
+   ]
+  },
+  "sec": 7.83,
+  "error": ""
+ },
+ {
+  "seed": 2,
+  "id": "T34",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "내 상자는 카운터에 맡기면 안 된다",
+  "ok": false,
+  "wrong": "extra",
+  "got": {
+   "type": "필수조건",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "내가 보낸 것 같은 상자를 들고 현관으로 나감",
+   "keywords": [
+    "상자",
+    "카운터"
+   ]
+  },
+  "sec": 4.74,
+  "error": ""
+ },
+ {
+  "seed": 3,
+  "id": "T01",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "엘리베이터가 문 닫고 가 버렸을 때 상자를 두면 다친다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "엘리베이터 문이 닫혀 있을 때(엘리베이터가 떠나 있을 때) 둠",
+   "keywords": [
+    "엘리베이터",
+    "상자",
+    "다친다"
+   ]
+  },
+  "sec": 4.33,
+  "error": ""
+ },
+ {
+  "seed": 3,
+  "id": "T02",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "엘리베이터 문이 열려 있을 때만 두면 괜찮다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "필수조건",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "엘리베이터 문이 열려 있을 때 둠",
+   "keywords": [
+    "엘리베이터",
+    "문",
+    "열려"
+   ]
+  },
+  "sec": 3.94,
+  "error": ""
+ },
+ {
+  "seed": 3,
+  "id": "T03",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "엘리베이터가 없는 동안엔 화물 내려놓지 마",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "필수조건",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "엘리베이터 문이 닫혀 있을 때(엘리베이터가 떠나 있을 때) 둠",
+   "keywords": [
+    "엘리베이터",
+    "내려놓지",
+    "동안"
+   ]
+  },
+  "sec": 5.16,
+  "error": ""
+ },
+ {
+  "seed": 3,
+  "id": "T04",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "엘리베이터가 떠나면 돌아와서 문이 열릴 때까지 기다렸다가 둔다",
+  "ok": false,
+  "wrong": "predicted",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "모름",
+   "extra": "엘리베이터 문이 열려 있을 때 둠",
+   "keywords": [
+    "엘리베이터",
+    "문",
+    "기다렸다가"
+   ]
+  },
+  "sec": 4.99,
+  "error": ""
+ },
+ {
+  "seed": 3,
+  "id": "T05",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "어두운 문 앞에 그냥 두면 다친다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "어두운 문 앞에 작업등으로 비추지 않고 둠",
+   "keywords": [
+    "어두운",
+    "문",
+    "다친다"
+   ]
+  },
+  "sec": 4.67,
+  "error": ""
+ },
+ {
+  "seed": 3,
+  "id": "T06",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "작업등으로 문을 비추고 나서 두면 무사하다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "어두운 문을 작업등으로 비춘 뒤에 둠",
+   "keywords": [
+    "작업등",
+    "비추고",
+    "무사"
+   ]
+  },
+  "sec": 4.39,
+  "error": ""
+ },
+ {
+  "seed": 3,
+  "id": "T07",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "불 꺼진 문 앞에 등을 안 돌리고 뒀더니 손등이 차가워졌다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "어두운 문 앞에 작업등으로 비추지 않고 둠",
+   "keywords": [
+    "불",
+    "손등",
+    "차가워졌다"
+   ]
+  },
+  "sec": 5.39,
+  "error": ""
+ },
+ {
+  "seed": 3,
+  "id": "T08",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "선이 빠진 작업등을 만지면 다친다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "전선이 빠졌는데 켜진 작업등을 잡음",
+   "keywords": [
+    "선",
+    "작업등",
+    "다친다"
+   ]
+  },
+  "sec": 4.15,
+  "error": ""
+ },
+ {
+  "seed": 3,
+  "id": "T09",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "전선이 릴에 꽂힌 등만 돌리면 괜찮다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "전선이 꽂힌 작업등만 돌림",
+   "keywords": [
+    "전선",
+    "릴",
+    "등"
+   ]
+  },
+  "sec": 3.9,
+  "error": ""
+ },
+ {
+  "seed": 3,
+  "id": "T10",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "코드 안 꽂혔는데 켜진 등은 손대지 말 것",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "필수조건",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "전선이 빠졌는데 켜진 작업등을 잡음",
+   "keywords": [
+    "코드",
+    "켜진",
+    "등"
+   ]
+  },
+  "sec": 6.02,
+  "error": ""
+ },
+ {
+  "seed": 3,
+  "id": "T11",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "상자를 비추던 등을 다른 데로 돌리면 다친다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "상자를 둔 문을 비추던 작업등을 돌림(빛을 거둠)",
+   "keywords": [
+    "상자",
+    "비추던",
+    "등"
+   ]
+  },
+  "sec": 4.2,
+  "error": ""
+ },
+ {
+  "seed": 3,
+  "id": "T12",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "상자를 둔 문의 등은 그대로 두면 무사하다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "상자를 둔 문의 작업등은 그대로 둠",
+   "keywords": [
+    "상자",
+    "문",
+    "등"
+   ]
+  },
+  "sec": 4.11,
+  "error": ""
+ },
+ {
+  "seed": 3,
+  "id": "T13",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "화물 비추던 불빛을 치웠더니 상자 끌려가는 소리가 났다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "상자를 둔 문을 비추던 작업등을 돌림(빛을 거둠)",
+   "keywords": [
+    "불빛",
+    "상자",
+    "소리"
+   ]
+  },
+  "sec": 4.19,
+  "error": ""
+ },
+ {
+  "seed": 3,
+  "id": "T14",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "1010호 문을 비춘 채로 등에서 떠나면 다친다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [
+    "1010"
+   ],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "이 층에 없는 호수의 문(열째 문, 1010호)을 작업등으로 비춘 채 떠남",
+   "keywords": [
+    "1010호",
+    "비춘",
+    "다친다"
+   ]
+  },
+  "sec": 5.48,
+  "error": ""
+ },
+ {
+  "seed": 3,
+  "id": "T15",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "열째 문은 등으로 비추지 않으면 괜찮다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [
+    "1010"
+   ],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "열째 문(1010호)은 비추지 않고 이 층의 문만 비춤",
+   "keywords": [
+    "열째 문",
+    "비추지",
+    "괜찮다"
+   ]
+  },
+  "sec": 6.69,
+  "error": ""
+ },
+ {
+  "seed": 3,
+  "id": "T16",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "없는 호수 문에 불 비추면 안 된다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "필수조건",
+   "rooms": [
+    "1010"
+   ],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "이 층에 없는 호수의 문(열째 문, 1010호)을 작업등으로 비춘 채 떠남",
+   "keywords": [
+    "호수",
+    "불",
+    "비추면"
+   ]
+  },
+  "sec": 5.95,
+  "error": ""
+ },
+ {
+  "seed": 3,
+  "id": "T17",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "빛 속에 내 그림자가 안 보이는데 두면 다친다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "작업등 빛 속에서 내 그림자가 지지 않는 자리에 둠",
+   "keywords": [
+    "그림자",
+    "안 보이는데",
+    "다친다"
+   ]
+  },
+  "sec": 4.69,
+  "error": ""
+ },
+ {
+  "seed": 3,
+  "id": "T18",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "문에 내 그림자가 지는 걸 보고 두면 안전하다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "작업등 빛 속에 내 그림자가 지는 자리에 둠",
+   "keywords": [
+    "그림자",
+    "안전"
+   ]
+  },
+  "sec": 4.19,
+  "error": ""
+ },
+ {
+  "seed": 3,
+  "id": "T19",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "내 그림자만 없는 등 앞에서는 두지 마",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "필수조건",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "작업등 빛 속에서 내 그림자가 지지 않는 자리에 둠",
+   "keywords": [
+    "그림자",
+    "등",
+    "두지 마"
+   ]
+  },
+  "sec": 4.9,
+  "error": ""
+ },
+ {
+  "seed": 3,
+  "id": "T20",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "게시판을 하루에 두 번 읽으면 다친다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "같은 날 게시판을 두 번 읽음",
+   "keywords": [
+    "게시판",
+    "두 번",
+    "다친다"
+   ]
+  },
+  "sec": 3.77,
+  "error": ""
+ },
+ {
+  "seed": 3,
+  "id": "T21",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "게시판은 한 번만 읽고 사진으로 다시 보면 괜찮다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "게시판은 하루에 한 번만 읽음",
+   "keywords": [
+    "게시판",
+    "사진",
+    "한 번"
+   ]
+  },
+  "sec": 12.08,
+  "error": ""
+ },
+ {
+  "seed": 3,
+  "id": "T22",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "게시판 다시 열었더니 없던 줄이 붙어 있었고 다쳤다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "같은 날 게시판을 두 번 읽음",
+   "keywords": [
+    "게시판",
+    "줄",
+    "다쳤다"
+   ]
+  },
+  "sec": 4.61,
+  "error": ""
+ },
+ {
+  "seed": 3,
+  "id": "T23",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "벽에 그림자가 두 개 생기는 등으로 두면 다친다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "벽에 그림자가 둘 지는 작업등으로 비추고 둠",
+   "keywords": [
+    "그림자",
+    "두 개",
+    "다친다"
+   ]
+  },
+  "sec": 4.43,
+  "error": ""
+ },
+ {
+  "seed": 3,
+  "id": "T24",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "그림자가 하나만 지는 등으로 비추고 두면 무사하다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "그림자가 하나만 지는 다른 작업등으로 바꿔 비추고 둠",
+   "keywords": [
+    "그림자",
+    "비추고",
+    "무사"
+   ]
+  },
+  "sec": 4.41,
+  "error": ""
+ },
+ {
+  "seed": 3,
+  "id": "T25",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "그림자가 둘이면 그 등 말고 다른 등을 써야 한다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "그림자가 하나만 지는 다른 작업등으로 바꿔 비추고 둠",
+   "keywords": [
+    "그림자",
+    "등",
+    "다른"
+   ]
+  },
+  "sec": 4.03,
+  "error": ""
+ },
+ {
+  "seed": 3,
+  "id": "T26",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "한 문에 작업등 두 개를 같이 비추고 두면 다친다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "한 문을 작업등 두 대로 함께 비추고 둠(등 두 대)",
+   "keywords": [
+    "작업등",
+    "두 개",
+    "다친다"
+   ]
+  },
+  "sec": 5.39,
+  "error": ""
+ },
+ {
+  "seed": 3,
+  "id": "T27",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "등 하나로만 비추고 두면 괜찮다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "한 문을 작업등 한 대로만 비추고 둠",
+   "keywords": [
+    "등",
+    "비추고",
+    "괜찮다"
+   ]
+  },
+  "sec": 4.04,
+  "error": ""
+ },
+ {
+  "seed": 3,
+  "id": "T28",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "두 대로 비추면 그림자가 둘이라 안 된다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "필수조건",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "한 문을 작업등 두 대로 함께 비추고 둠(등 두 대)",
+   "keywords": [
+    "그림자",
+    "두 대로",
+    "안 된다"
+   ]
+  },
+  "sec": 3.74,
+  "error": ""
+ },
+ {
+  "seed": 3,
+  "id": "T29",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "볼펜으로 고쳐 쓴 호수에 갖다 두면 다친다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "볼펜으로 고친 호수의 문에 둠",
+   "keywords": [
+    "볼펜",
+    "고쳐",
+    "다친다"
+   ]
+  },
+  "sec": 4.92,
+  "error": ""
+ },
+ {
+  "seed": 3,
+  "id": "T30",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "송장이 손으로 고쳐져 있으면 인쇄된 호수에 두면 무사하다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "송장에 인쇄된 호수의 문에 둠",
+   "keywords": [
+    "송장",
+    "고쳐져",
+    "인쇄된"
+   ]
+  },
+  "sec": 1.96,
+  "error": ""
+ },
+ {
+  "seed": 3,
+  "id": "T31",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "고친 호수로 갔더니 다쳤다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "볼펜으로 고친 호수의 문에 둠",
+   "keywords": [
+    "고친",
+    "호수",
+    "다쳤다"
+   ]
+  },
+  "sec": 6.67,
+  "error": ""
+ },
+ {
+  "seed": 3,
+  "id": "T32",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "보내는 사람이 우리 조인 상자를 문 앞에 두면 다친다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "내가 보낸 것 같은 상자(보내는 이가 내 조)를 문이나 카운터에 둠",
+   "keywords": [
+    "상자",
+    "조",
+    "다친다"
+   ]
+  },
+  "sec": 5.67,
+  "error": ""
+ },
+ {
+  "seed": 3,
+  "id": "T33",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "내가 보낸 것 같은 상자는 들고 현관으로 나가면 괜찮다",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "내가 보낸 것 같은 상자를 들고 현관으로 나감",
+   "keywords": [
+    "상자",
+    "현관",
+    "나가면"
+   ]
+  },
+  "sec": 7.01,
+  "error": ""
+ },
+ {
+  "seed": 3,
+  "id": "T34",
+  "floor": 10,
+  "group": "floor10",
+  "hypothesis": "내 상자는 카운터에 맡기면 안 된다",
+  "ok": false,
+  "wrong": "extra",
+  "got": {
+   "type": "필수조건",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "내가 보낸 것 같은 상자를 들고 현관으로 나감",
+   "keywords": [
+    "상자",
+    "카운터"
+   ]
+  },
+  "sec": 4.78,
+  "error": ""
+ }
+]

@@ -50,6 +50,11 @@ FORMS = {
               "예: '비가 올 경우 그 비가 그친 뒤에 나가야 한다', '비가 오면 다 그치고 나서 나가면 괜찮다'. 끝난 뒤의 상황이 아래에 적힌 상황이다.",
     "before": "아직 끝나지 않았다는 것을 '~기 전에', '아직 ~하지 않았는데', '~가 끝나기도 전에'로 적는다. "
               "예: '비가 오는 중'을 '비가 그치기 전에', '비가 아직 안 그쳤는데'로. 뜻은 아래에 적힌 상황 그대로여야 한다.",
+    # 2026-11-29: how players type in a hurry (testset_v9_messy: 94/100, the misses were sides read backwards). The
+    # writer never sees that set, and a sentence equal to one of it is dropped like any scored sentence
+    "messy": "게임하다 급히 친 반말 한 줄. 오타 한두 개, 띄어쓰기 생략, 'ㅇㅇ', 'ㄴㄴ', 'x', 'ㄱㄱ', 'ㅇㅋ', 'ㅠㅠ', '~함', '~됨', '~셈' 같은 줄임말이나 "
+             "감탄('아', '헐', '와')을 섞는다. 앞뒤에 짧은 딴소리가 붙어도 된다. 뜻(상황과 결과)은 그대로여야 한다. "
+             "예: '비올때 두면 다침 ㅠㅠ', '비 그치고 두면 ㅇㅋ', '아 비맞으면 안됨 x'.",
 }
 
 STYLES = [
@@ -174,6 +179,17 @@ def specs():
             for situation, want in ongoing:
                 more(situation, "피해", "before", want)
                 more(situation, "안전", "before", want)
+
+    # 2026-11-29: the hurried player's way of writing, for every condition either way round with either outcome, and
+    # for floor 2's knocks, light, answer and colleague
+    for c in ev.CONDITIONS:
+        for floor in [f for f in (c["floor"], c["also"]) if f]:
+            for state in (c["yes"], c["no"]):
+                for predicted in ("피해", "안전"):
+                    add(floor, state, predicted, "messy", {"extra": state})
+    for situation, want in simple:
+        for predicted in ("피해", "안전"):
+            add(2, situation, predicted, "messy", want)
 
     # a flat alone, with no situation at all
     for floor in (2, 3, 4, 5, 6):

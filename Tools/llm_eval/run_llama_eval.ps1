@@ -1,11 +1,13 @@
-# Scores the notebook reader on the game's backend (llama-server + the tuned E4B, 11-29) over the 503 sentences the
-# game model was scored on (13 sets) and the 100 messy player sentences, with seeds 1,2,3. Runs on its own, outside
-# Claude Code; sends a Discord message at the end. Summary: Saved\llm_eval_llama_summary.txt
-#   powershell -NoProfile -ExecutionPolicy Bypass -File Tools\llm_eval\run_llama_eval.ps1 [-Seeds 1,2,3]
+﻿# Scores the notebook reader on the game's backend (llama-server + the tuned E4B, 11-29) over the 503 sentences the
+# game model was scored on (13 sets) and the 100 messy player sentences, with seed 1 (temperature 0: the seeds gave the same answers, 11-29). Runs on its own, outside
+# Claude Code; sends a Discord message at the end. Summary: Saved\llm_eval_llama_summary_<model>.txt
+#   powershell -NoProfile -ExecutionPolicy Bypass -File Tools\llm_eval\run_llama_eval.ps1 [-Seeds 1] [-Only testset_v9_messy.json]
 param(
-    [string]$Seeds = "1,2,3",
+    [string]$Seeds = "1",
     [string]$Model = "gemma-4-E4B-it-tuned-run2-Q4_K_M.gguf",
-    [int]$Port = 8095
+    [int]$Port = 8095,
+    # only these sets (comma list), e.g. testset_v9_messy.json; all of them when empty
+    [string]$Only = ""
 )
 
 $ErrorActionPreference = "Stop"
@@ -14,12 +16,16 @@ $Here = $PSScriptRoot
 $Python = "C:\Users\c9606\AppData\Local\Programs\Python\Python312\python.exe"
 $Server = Join-Path $Root "Saved\llm_server\vulkan\llama-server.exe"
 $Gguf = Join-Path $Root "Saved\llm_server\models\$Model"
-$Log = Join-Path $Root "Saved\llm_eval_llama.log"
-$Summary = Join-Path $Root "Saved\llm_eval_llama_summary.txt"
+$Name = [IO.Path]::GetFileNameWithoutExtension($Model)
+# a run of only some sets keeps its own log and summary, beside the whole run's
+$Tag = if ($Only) { "_" + [IO.Path]::GetFileNameWithoutExtension($Only.Split(",")[0]) } else { "" }
+$Log = Join-Path $Root "Saved\llm_eval_llama_$Name$Tag.log"
+$Summary = Join-Path $Root "Saved\llm_eval_llama_summary_$Name$Tag.txt"
 $Sets = @("testset_v4.json", "testset_v5.json", "testset_v5_validation.json", "testset_v5_holdout.json", "testset_v5_holdout2.json",
     "testset_v5_1117.json", "testset_v5_1118.json", "testset_v5_1118b.json", "testset_v5_1118c.json", "testset_v5_1119.json",
     "testset_v6_floors789.json", "testset_v7_sides.json", "testset_v8_floor10.json", "testset_v9_messy.json")
 
+if ($Only) { $Sets = $Only.Split(",") }
 "llama eval started $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss'), seeds $Seeds, $Model" | Set-Content $Log -Encoding utf8
 $Started = Get-Date
 $Proc = Start-Process $Server -PassThru -WindowStyle Hidden -ArgumentList "-m `"$Gguf`" -ngl 99 -c 4096 -np 1 --host 127.0.0.1 --port $Port"
@@ -71,4 +77,4 @@ $Code | & $Python -I - $Here $Since $Summary 2>&1 | Add-Content $Log -Encoding u
 "finished $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') ($([int]((Get-Date) - $Started).TotalMinutes) min)" | Add-Content $Log -Encoding utf8
 
 $Last = (Get-Content $Summary -Encoding utf8 | Select-Object -Last 1)
-& (Join-Path $Root "Tools\Send-Discord.ps1") "llama-server 재측정 끝: $Last (Saved\llm_eval_llama_summary.txt)"
+& (Join-Path $Root "Tools\Send-Discord.ps1") "llama-server 재측정 끝 ($Name): $Last"

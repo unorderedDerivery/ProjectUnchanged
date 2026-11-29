@@ -7,6 +7,7 @@
 #include "HAL/IConsoleManager.h"
 #include "HAL/PlatformProcess.h"
 #include "Misc/CoreDelegates.h"
+#include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #if PLATFORM_WINDOWS
 #include "Windows/AllowWindowsPlatformTypes.h"
@@ -307,6 +308,12 @@ namespace
 		}
 	}
 
+	/** Where the game writes down the server it started, so a later run can stop it if this one could not */
+	FString ServerPidFile()
+	{
+		return FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("LlmServer.pid"));
+	}
+
 	void StopServer()
 	{
 		if (HealthTicker.IsValid())
@@ -320,6 +327,7 @@ namespace
 			FPlatformProcess::TerminateProc(ServerProcess, true);
 			FPlatformProcess::CloseProc(ServerProcess);
 			ServerProcess.Reset();
+			IFileManager::Get().Delete(*ServerPidFile());
 		}
 		bServerReady = false;
 		ServerModel.Reset();
@@ -388,37 +396,36 @@ namespace
 			bExitHooked = true;
 			FCoreDelegates::OnEnginePreExit.AddStatic(&StopServer);
 
-			// a server left by an earlier run (one from before the job below, or one the job could not hold) still has its
-			// model in graphics memory and the port: the game's own copies of llama-server.exe are stopped before starting
-			const FString OwnExe = FPaths::ConvertRelativePathToFull(FPaths::Combine(Dir, TEXT("llama-server.exe")));
-			FPlatformProcess::FProcEnumerator Procs;
-			while (Procs.MoveNext())
+			// a server this game started on an earlier run and never stopped (from before the job below, or one the job could
+			// not hold) still has its model in graphics memory and the port. Only that one, by the number the game wrote down:
+			// every llama-server.exe from the same folder was stopped before, and that took down a scoring run beside the game
+			FString Written;
+			if (FFileHelper::LoadFileToString(Written, *ServerPidFile()))
 			{
-				FPlatformProcess::FProcEnumInfo Info = Procs.GetCurrent();
-				if (!Info.GetName().Equals(TEXT("llama-server.exe"), ESearchCase::IgnoreCase))
+				const uint32 LeftPid = (uint32)FCString::Atoi64(*Written.TrimStartAndEnd());
+				const FString LeftName = LeftPid ? FPaths::GetCleanFilename(FPlatformProcess::GetApplicationName(LeftPid)) : FString();
+				if (LeftName.Equals(TEXT("llama-server.exe"), ESearchCase::IgnoreCase))
 				{
-					continue;
-				}
-				FString Path = Info.GetFullPath();
-				FPaths::NormalizeFilename(Path);
-				FString Own = OwnExe;
-				FPaths::NormalizeFilename(Own);
-				if (Path.Equals(Own, ESearchCase::IgnoreCase))
-				{
-					FProcHandle Left = FPlatformProcess::OpenProcess(Info.GetPID());
+					FProcHandle Left = FPlatformProcess::OpenProcess(LeftPid);
 					if (Left.IsValid())
 					{
-						UE_LOG(LogProjectUnchanged, Warning, TEXT("Stopping a local LLM server left by an earlier run (pid %u)"), Info.GetPID());
+						UE_LOG(LogProjectUnchanged, Warning, TEXT("Stopping the local LLM server an earlier run left (pid %u)"), LeftPid);
 						FPlatformProcess::TerminateProc(Left, true);
 						FPlatformProcess::CloseProc(Left);
 					}
 				}
+				IFileManager::Get().Delete(*ServerPidFile());
 			}
 		}
 
 		// the same flags the backends were measured with (bench_backends.py): every layer on the graphics card, one slot
 		const FString Args = FString::Printf(TEXT("-m \"%s\" -ngl 99 -c 4096 -np 1 --host 127.0.0.1 --port %d"), *ModelPath, ServerPort());
-		ServerProcess = FPlatformProcess::CreateProc(*FPaths::Combine(Dir, TEXT("llama-server.exe")), *Args, false, true, true, nullptr, 0, *Dir, nullptr);
+		uint32 ServerPid = 0;
+		ServerProcess = FPlatformProcess::CreateProc(*FPaths::Combine(Dir, TEXT("llama-server.exe")), *Args, false, true, true, &ServerPid, 0, *Dir, nullptr);
+		if (ServerProcess.IsValid() && ServerPid)
+		{
+			FFileHelper::SaveStringToFile(FString::FromInt((int32)ServerPid), *ServerPidFile());
+		}
 		if (!ServerProcess.IsValid())
 		{
 			UE_LOG(LogProjectUnchanged, Warning, TEXT("Could not start the local LLM server in %s"), *Dir);

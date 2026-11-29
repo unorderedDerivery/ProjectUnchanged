@@ -70,6 +70,8 @@ protected:
 	/** Saves a still; see EStep::Shot */
 	void ShotStep(const FString& Name, int32 Floor = 0, FName Record = NAME_None, float After = 0.0f);
 	void Look(float X, float Y, float Z);
+	/** Look, held until the aim is within a tenth or so of a degree: for things a few centimetres apart (the ledger's lines) */
+	void LookClose(float X, float Y, float Z);
 	void Press(EUnchangedInput Input, float After = 0.7f);
 	void Wait(float Seconds);
 	void Photo();

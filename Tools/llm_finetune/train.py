@@ -92,6 +92,17 @@ def main():
             mask[i, :n] = 1
         return ids.cuda(), mask.cuda(), labels.cuda()
 
+    def answer_loss(ids, mask, labels):
+        # the vocabulary is 262k words, so scores for every position of a 424-token request took 0.5 GB at once and
+        # E4B ran out on the first step (11-29). Only the positions that predict the answer get scored.
+        width = ids.shape[1]
+        first = int((labels != -100).float().argmax(dim=1).min().item())
+        keep = width - first + 1
+        logits = model(input_ids=ids, attention_mask=mask, logits_to_keep=keep).logits
+        logits = logits[:, :-1].float()
+        target = labels[:, first:]
+        return torch.nn.functional.cross_entropy(logits.reshape(-1, logits.shape[-1]), target.reshape(-1), ignore_index=-100)
+
     def held_loss():
         model.eval()
         total, count = 0.0, 0
@@ -101,7 +112,7 @@ def main():
             for row in held:
                 ids, mask, labels = batch_of([row])
                 with torch.autocast("cuda", dtype=torch.bfloat16):
-                    total += model(input_ids=ids, attention_mask=mask, labels=labels).loss.item()
+                    total += answer_loss(ids, mask, labels).item()
                 count += 1
         model.train()
         return total / max(1, count)
@@ -126,7 +137,7 @@ def main():
             for group in groups:
                 ids, mask, labels = batch_of(group)
                 with torch.autocast("cuda", dtype=torch.bfloat16):
-                    part = model(input_ids=ids, attention_mask=mask, labels=labels).loss * len(group) / len(rows)
+                    part = answer_loss(ids, mask, labels) * len(group) / len(rows)
                 (part / ACCUM).backward()
                 loss = loss + part.detach()
                 # FT_EMPTY=1: hand back the cached blocks after every sentence. Slower, but on Windows the allocator cannot grow

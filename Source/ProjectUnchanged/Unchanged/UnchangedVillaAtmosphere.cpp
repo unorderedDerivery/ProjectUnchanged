@@ -85,6 +85,23 @@ void AUnchangedVilla::RefreshFloorAir(int32 Floor)
 	}
 	FloorAirFloor = Floor;
 
+	// the belt lantern gives more on floors 3 and 4, the dark ones with the fewest lamps (11-29: "3~4층에서 좀 모자란 거
+	// 같은데"). Near things show better; the corridor's far end stays dark. Elsewhere, the stairwells included, as made
+	if (const APlayerController* PC = GetWorld() ? GetWorld()->GetFirstPlayerController() : nullptr)
+	{
+		if (const APawn* Pawn = PC->GetPawn())
+		{
+			TInlineComponentArray<UPointLightComponent*> PawnLights(Pawn);
+			for (UPointLightComponent* Glow : PawnLights)
+			{
+				if (Glow && Glow->GetFName() == TEXT("FieldLanternGlow"))
+				{
+					Glow->SetIntensity(Floor == 3 || Floor == 4 ? 0.5f : 0.27f);
+				}
+			}
+		}
+	}
+
 	// the lens: one unbound volume under the floors' own, set for the floor the worker is on
 	if (!FloorLens)
 	{

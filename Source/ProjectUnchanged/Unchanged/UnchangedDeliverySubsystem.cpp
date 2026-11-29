@@ -3,6 +3,7 @@
 #include "UnchangedDeliverySubsystem.h"
 #include "UnchangedFloorRules.h"
 #include "UnchangedRuleIds.h"
+#include "UnchangedTeams.h"
 #include "GameFramework/Controller.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/PlayerState.h"
@@ -1111,6 +1112,9 @@ void UUnchangedDeliverySubsystem::PickupCargo(const FString& PlayerId)
 			}
 		}
 	}
+
+	// the ledger's counts go up with what the counter hands over
+	RefreshLedgerText();
 
 	if (Picked.IsEmpty())
 	{
@@ -2970,6 +2974,9 @@ void UUnchangedDeliverySubsystem::ResetDayState()
 	F9RideOffered.Reset();
 	RodeDownWith.Reset();
 	bRideFiled = false;
+	// the ledger as the morning has it: a day started over brings back what was struck
+	LedgerStruck[0] = LedgerStruck[1] = false;
+	RefreshLedgerText();
 	F9CameraFrom.Reset();
 	F9CameraJudged.Reset();
 	F9CameraToldAt.Reset();
@@ -3132,3 +3139,65 @@ void UUnchangedDeliverySubsystem::TryExit(const FString& PlayerId)
 }
 
 #undef LOCTEXT_NAMESPACE
+
+int32 UUnchangedDeliverySubsystem::GetReceivedTotal(bool bListedOnly) const
+{
+	int32 Count = 0;
+	for (const FUnchangedDelivery& D : Deliveries)
+	{
+		if (D.Day < CurrentDay || (D.Day == CurrentDay && D.Status != EUnchangedDeliveryStatus::Pending))
+		{
+			Count += bListedOnly && D.bUnlisted ? 0 : 1;
+		}
+	}
+	return Count;
+}
+
+FString UUnchangedDeliverySubsystem::GetLedgerLineText(int32 Line) const
+{
+	// struck with the same marks the day-15 ride strikes the team with, and the office's own manager line has
+	if (IsLedgerLineStruck(Line))
+	{
+		return TEXT("■■ ■■■    ■■ ■■ ■■");
+	}
+	return FString::Printf(TEXT("탐사 %d조    수령 확인 %d건"), UnchangedTeams::PlayerTeam, GetReceivedTotal(Line == 1));
+}
+
+void UUnchangedDeliverySubsystem::RefreshLedgerText()
+{
+	FUnchangedEvidence* Ledger = Content.Evidence.FindByPredicate([](const FUnchangedEvidence& E) { return E.EvidenceId == LedgerId; });
+	if (!Ledger)
+	{
+		return;
+	}
+	if (LedgerOriginalText.IsEmpty())
+	{
+		LedgerOriginalText = Ledger->RawText;
+	}
+	if (!AreLedgerTwinsShown())
+	{
+		// before day 16 the page is the data's; only a day's start puts it back (the day-15 ride strikes it later)
+		if (Stage != EUnchangedStage::Working || !RodeDownWith.IsEmpty())
+		{
+			return;
+		}
+		Ledger->RawText = LedgerOriginalText;
+		return;
+	}
+	const FString Block = FString::Printf(TEXT("배송 담당\n탐사 %d조"), UnchangedTeams::PlayerTeam);
+	const FString Twins = FString::Printf(TEXT("배송 담당\n%s\n%s\n\n인원이 맞지 않습니다."), *GetLedgerLineText(0), *GetLedgerLineText(1));
+	Ledger->RawText = LedgerOriginalText.Contains(Block) ? LedgerOriginalText.Replace(*Block, *Twins) : LedgerOriginalText + TEXT("\n\n") + Twins;
+}
+
+void UUnchangedDeliverySubsystem::StrikeLedgerLine(const FString& PlayerId, int32 Line)
+{
+	if (!CanStrikeLedger() || Line < 0 || Line > 1 || LedgerStruck[Line])
+	{
+		return;
+	}
+	// nothing brings a struck line back: which were struck decides how the run is filed at the front door
+	LedgerStruck[Line] = true;
+	UE_LOG(LogProjectUnchanged, Log, TEXT("Ledger: %s struck the %s line on day %d"), *PlayerId, Line == 0 ? TEXT("player's") : TEXT("other"), CurrentDay);
+	RefreshLedgerText();
+	OnStateChanged.Broadcast();
+}

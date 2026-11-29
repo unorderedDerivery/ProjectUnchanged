@@ -203,6 +203,16 @@ void UUnchangedAutoPlay::Look(float X, float Y, float Z)
 	Steps.Add(Step);
 }
 
+void UUnchangedAutoPlay::LookClose(float X, float Y, float Z)
+{
+	FStep Step;
+	Step.Type = EStep::Look;
+	Step.Target = FVector(X, Y, Z);
+	// the tolerance in degrees; a plain Look stops within one
+	Step.Seconds = 0.12f;
+	Steps.Add(Step);
+}
+
 void UUnchangedAutoPlay::Press(EUnchangedInput Input, float After)
 {
 	FStep Step;
@@ -2705,11 +2715,56 @@ void UUnchangedAutoPlay::BuildEndingQa()
 	OpenTablet(ETabletPage::Records, 0.3f);
 	ShowTabletFloor(TEXT("F1"), 2.0f);
 	ClickUi(TEXT("row"), TEXT("EV-C-14"), 0, 7.0f);
+	// the tasks page: the parcels received so far, the count the ledger's own line has
+	ShowTabletPage(ETabletPage::Tasks, 1.5f);
+	ShotStep(TEXT("end_tablet_tasks"), 1, NAME_None, 0.5f);
 	CloseTablet(0.6f);
 
+	// -UnchangedLedgerStrike=mine|its|both (needs -UnchangedLastDay=17): the office ledger's two team lines, looked at, and
+	// the chosen ones struck by holding the real E key on them, as a player does
+	FString Strike;
+	FParse::Value(FCommandLine::Get(), TEXT("UnchangedLedgerStrike="), Strike);
+	// into the office by its door, the gap at x 1100 to 1210 in its north wall
+	Goto(1155.0f, -100.0f);
+	Goto(1155.0f, -300.0f);
+	Goto(1200.0f, -345.0f);
+	// the two lines lie on the right-hand page at (1259, -427.4) and (1259, -424), 79.5 cm up (UnchangedVilla logs them)
+	Look(1259.0f, -426.0f, 79.6f);
+	Wait(1.5f);
+	ShotStep(TEXT("end_ledger_lines"), 1, NAME_None, 1.0f);
+	for (int32 Line = 0; Line < 2; ++Line)
+	{
+		if (Strike != TEXT("both") && Strike != (Line == 0 ? TEXT("mine") : TEXT("its")))
+		{
+			continue;
+		}
+		LookClose(1259.0f, Line == 0 ? -427.4f : -424.0f, 79.6f);
+		Wait(1.0f);
+		FStep Key;
+		Key.Type = EStep::Key;
+		Key.Sentence = TEXT("E");
+		Key.Floor = 1;
+		Steps.Add(Key);
+		Wait(2.6f);
+		Key.Floor = 0;
+		Steps.Add(Key);
+		Wait(1.0f);
+	}
+	if (!Strike.IsEmpty())
+	{
+		Look(1259.0f, -426.0f, 79.6f);
+		Wait(1.0f);
+		ShotStep(TEXT("end_ledger_struck"), 1, NAME_None, 1.0f);
+	}
+
+	// back out by the office door: straight to the front door runs into the office wall
+	Goto(1155.0f, -300.0f);
+	Goto(1155.0f, -100.0f);
 	Goto(300.0f, -300.0f);
 	Look(300.0f, -498.0f, 110.0f);
 	Press(EUnchangedInput::Primary, 9.0f);
+	// the ending card, for the four ways the ledger can be left
+	ShotStep(TEXT("end_card"), 1, NAME_None, 1.0f);
 }
 
 namespace
@@ -5542,8 +5597,24 @@ bool UUnchangedAutoPlay::RunStep(const FStep& Step, float DeltaTime)
 	case EStep::Look:
 	{
 		const FRotator Wanted = (Step.Target - ViewLocation).Rotation();
+		const float Within = Step.Seconds > 0.0f ? Step.Seconds : 1.0f;
+		if (Within < 1.0f && (Wanted - PC->GetControlRotation()).GetNormalized().Euler().GetAbsMax() < 2.0f)
+		{
+			// the fine aim (LookClose) goes by the camera itself, which follows the control rotation not quite all the
+			// way (the head's pitch): what is left between the two is taken off the control rotation until it is on it
+			FVector CameraAt;
+			FRotator CameraLooks;
+			PC->GetPlayerViewPoint(CameraAt, CameraLooks);
+			const FRotator Off = ((Step.Target - CameraAt).Rotation() - CameraLooks).GetNormalized();
+			if (Off.Euler().GetAbsMax() < Within)
+			{
+				return true;
+			}
+			PC->SetControlRotation((PC->GetControlRotation() + Off * 0.6f).GetNormalized());
+			return false;
+		}
 		PC->SetControlRotation(FMath::RInterpTo(PC->GetControlRotation(), Wanted, DeltaTime, 7.0f));
-		return (Wanted - PC->GetControlRotation()).GetNormalized().Euler().GetAbsMax() < 1.0f;
+		return (Wanted - PC->GetControlRotation()).GetNormalized().Euler().GetAbsMax() < Within;
 	}
 
 	case EStep::Press:

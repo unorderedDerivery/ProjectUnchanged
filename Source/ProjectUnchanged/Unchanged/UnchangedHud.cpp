@@ -1052,7 +1052,19 @@ void SUnchangedHud::Construct(const FArguments& InArgs)
 					{
 						// day 15's door-open button: filed as complete, with two who came back. Who the second was is not said
 						const UUnchangedDeliverySubsystem* Delivery = GetDelivery();
-						return Delivery && Delivery->HasLeftTogether()
+						// the last day's ledger: which of the two team lines was struck before the front door. Both struck
+						// is the same as going down together on day 15. The wording of the two new ones waits for approval
+						const bool bMineStruck = Delivery && Delivery->IsLedgerLineStruck(0);
+						const bool bItsStruck = Delivery && Delivery->IsLedgerLineStruck(1);
+						if (Delivery && !Delivery->HasLeftTogether() && bMineStruck != bItsStruck)
+						{
+							return bMineStruck
+								// the player's line only: nobody is filed, nobody is sent next
+								? LOCTEXT("EpilogueStruckMine", "회사 기록: 해당 조 없음\n배송 접수: 중지됨  ·  다음 배정 없음")
+								// its line only: it is let out, and the record has the player going back as before
+								: FText::Format(LOCTEXT("EpilogueStruckIts", "회사 기록: 탐사 {0}조  ·  귀환 완료  ·  귀환 대원 1\n배정 화물 없음"), FText::AsNumber(UnchangedTeams::PlayerTeam));
+						}
+						return Delivery && (Delivery->HasLeftTogether() || (bMineStruck && bItsStruck))
 							? FText::Format(LOCTEXT("EpilogueTogether", "회사 기록: 탐사 {0}조  ·  회수 완료  ·  귀환 대원 2\n배정 화물 없음"), FText::AsNumber(UnchangedTeams::PlayerTeam))
 							// one who got to floor 10 is told one more thing about the sheet by its board, and only that
 							: Delivery && Delivery->GetCurrentDay() >= 17
@@ -1949,6 +1961,17 @@ void SUnchangedHud::RebuildTasksList()
 			MakeGroup(Steps)
 		];
 	}
+
+	// every parcel the counter has handed over since the first day, the one the list did not have too: what the
+	// ledger's own line counts from day 16 (the other line counts as it counted on floor 9, the list only)
+	if (const int32 Received = Delivery->GetReceivedTotal(false); Received > 0)
+	{
+		TasksList->AddSlot().AutoHeight().Padding(0.0f, 0.0f, 0.0f, Px(6.0f))
+		[
+			MakeGroup(MakeCell(false, false, TEXT("지금까지 받은 화물"), FString(), FString::Printf(TEXT("%d건"), Received), EPillTone::Neutral))
+		];
+	}
+
 
 	// only today's list; later days stay hidden and earlier days are done
 	{
@@ -4608,6 +4631,11 @@ FText SUnchangedHud::GetTabletPageText() const
 			Out += FString::Printf(TEXT("%s   %s → %s   %s\n      %s%s%s%s\n\n"), *D.DeliveryId.ToString(), *D.CargoId.ToString(),
 				*RoomOf(Delivery, D), StatusText(D.Status), *D.CargoDescription, D.bHeavy ? TEXT(" · 무거움") : TEXT(""),
 				D.bFragile ? TEXT(" · 취급 주의") : TEXT(""), D.bToCounter ? TEXT(" · 요청 사항: 부재 시 관리실에 맡겨 주세요") : TEXT(""));
+		}
+
+		if (const int32 Received = Delivery->GetReceivedTotal(false); Received > 0)
+		{
+			Out += FString::Printf(TEXT("지금까지 받은 화물   %d건\n\n"), Received);
 		}
 
 		int32 Found = 0, Total = 0;
