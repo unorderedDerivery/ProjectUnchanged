@@ -196,6 +196,7 @@ void AUnchangedFakeSill::MakeShelf()
 	bShelf = true;
 	Mesh->SetRelativeScale3D(FVector(0.28f, 0.44f, 0.04f));
 	Mesh->SetRelativeLocation(FVector(0.0f, 0.0f, 44.0f));
+	SetVisualArt(TEXT("/Game/Unchanged/Art/Floor06/Meshes/SM_F6_WallShelf"), FVector(0.0f, 0.0f, 44.0f));
 	DisplayName = LOCTEXT("FakeShelfName", "선반");
 }
 

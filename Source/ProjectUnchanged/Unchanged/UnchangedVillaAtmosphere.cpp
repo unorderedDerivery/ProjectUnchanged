@@ -86,7 +86,7 @@ void AUnchangedVilla::RefreshFloorAir(int32 Floor)
 	FloorAirFloor = Floor;
 
 	// the belt lantern gives more on floors 3 and 4, the dark ones with the fewest lamps (11-29: "3~4층에서 좀 모자란 거
-	// 같은데"). Near things show better; the corridor's far end stays dark. Elsewhere, the stairwells included, as made
+	// 같은데"). Near things show better; the corridor's far end stays dark. Elsewhere as made
 	if (const APlayerController* PC = GetWorld() ? GetWorld()->GetFirstPlayerController() : nullptr)
 	{
 		if (const APawn* Pawn = PC->GetPawn())
@@ -96,8 +96,10 @@ void AUnchangedVilla::RefreshFloorAir(int32 Floor)
 			{
 				if (Glow && Glow->GetFName() == TEXT("FieldLanternGlow"))
 				{
-					// floor 4 is the darker of the two (its lamps go out one by one)
-					Glow->SetIntensity(Floor == 3 ? 0.5f : Floor == 4 ? 0.4f : 0.27f);
+					// floor 4 is the darker of the two (its lamps go out one by one); the water floors 5 and 6 need more than the
+					// plain floors (the water swallows the light). Floor 0 is inside a stairwell: since the well stopped taking
+					// the nearest floor's air (11-29) it fell to the plain floors' glow and the upper flights went dark
+					Glow->SetIntensity(Floor == 3 ? 0.5f : Floor == 4 ? 0.4f : Floor == 0 ? 0.7f : Floor == 5 || Floor == 6 ? 0.45f : 0.27f);
 				}
 			}
 		}

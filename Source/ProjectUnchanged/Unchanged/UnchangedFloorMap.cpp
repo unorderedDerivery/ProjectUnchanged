@@ -21,34 +21,53 @@ namespace
 void SUnchangedFloorMap::Construct(const FArguments& InArgs)
 {
 	FloorNumber = InArgs._FloorNumber;
-	FloorTwoTexture.Reset(LoadObject<UTexture2D>(nullptr, TEXT("/Game/Unchanged/Art/Floor02/Textures/T_F2_DirectoryApproved")));
-	if (FloorTwoTexture.IsValid())
+}
+
+const FSlateBrush* SUnchangedFloorMap::PrintFor(int32 Floor) const
+{
+	if (const FSlateBrush* Known = PrintBrushes.Find(Floor))
 	{
-		FloorTwoBrush.SetResourceObject(FloorTwoTexture.Get());
-		FloorTwoBrush.ImageSize = FVector2D(FloorTwoTexture->GetSizeX(), FloorTwoTexture->GetSizeY());
-		FloorTwoBrush.DrawAs = ESlateBrushDrawType::Image;
+		return Known->GetResourceObject() ? Known : nullptr;
 	}
+	// the same images the plan boards on the walls carry (Tools/art/FloorNN)
+	const TCHAR* Path = Floor == 2 ? TEXT("/Game/Unchanged/Art/Floor02/Textures/T_F2_DirectoryApproved")
+		: Floor == 3 ? TEXT("/Game/Unchanged/Art/Floor03/Textures/T_F3_Directory")
+		: Floor == 4 ? TEXT("/Game/Unchanged/Art/Floor04/Textures/T_F4_Directory")
+		: Floor == 5 ? TEXT("/Game/Unchanged/Art/Floor05/Textures/T_F5_Directory")
+		: Floor == 6 ? TEXT("/Game/Unchanged/Art/Floor06/Textures/T_F6_Directory")
+		: nullptr;
+	UTexture2D* Texture = Path ? LoadObject<UTexture2D>(nullptr, Path) : nullptr;
+	FSlateBrush& Brush = PrintBrushes.Add(Floor);
+	if (Texture)
+	{
+		Prints.Add(Floor).Reset(Texture);
+		Brush.SetResourceObject(Texture);
+		Brush.ImageSize = FVector2D(Texture->GetSizeX(), Texture->GetSizeY());
+		Brush.DrawAs = ESlateBrushDrawType::Image;
+		return &Brush;
+	}
+	return nullptr;
 }
 
 FVector2D SUnchangedFloorMap::ComputeDesiredSize(float LayoutScaleMultiplier) const
 {
-	if (FloorNumber.Get() == 2 && FloorTwoTexture.IsValid())
-		return FVector2D(620.0f, 620.0f * FloorTwoBrush.ImageSize.Y / FloorTwoBrush.ImageSize.X);
+	if (const FSlateBrush* Print = PrintFor(FloorNumber.Get()))
+		return FVector2D(620.0f, 620.0f * Print->ImageSize.Y / Print->ImageSize.X);
 	return FVector2D(620.0f, 400.0f);
 }
 
 int32 SUnchangedFloorMap::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry, const FSlateRect& MyCullingRect, FSlateWindowElementList& OutDrawElements,
 	int32 LayerId, const FWidgetStyle& InWidgetStyle, bool bParentEnabled) const
 {
-	if (FloorNumber.Get() == 2 && FloorTwoTexture.IsValid())
+	if (const FSlateBrush* Print = PrintFor(FloorNumber.Get()))
 	{
 		const FVector2D Available = AllottedGeometry.GetLocalSize();
-		const FVector2D ImageSize(FloorTwoBrush.ImageSize);
+		const FVector2D ImageSize(Print->ImageSize);
 		const float Fit = FMath::Min(Available.X / ImageSize.X, Available.Y / ImageSize.Y);
 		const FVector2D Size = ImageSize * Fit;
 		FSlateDrawElement::MakeBox(OutDrawElements, LayerId, AllottedGeometry.ToPaintGeometry(
 			FVector2f(Size), FSlateLayoutTransform(FVector2f((Available - Size) * 0.5f))),
-			&FloorTwoBrush, ESlateDrawEffect::None, FLinearColor::White);
+			Print, ESlateDrawEffect::None, FLinearColor::White);
 		return LayerId + 1;
 	}
 	const FUnchangedFloorMap Plan = AUnchangedVilla::GetFloorMap(FloorNumber.Get());

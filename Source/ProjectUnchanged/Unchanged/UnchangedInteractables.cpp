@@ -105,9 +105,10 @@ void AUnchangedDeliveryDoor::ConfigureFloorTwoDoor(bool bDigital, bool bUseFloor
   }
  };
  // floor 4's off-plan door looks like the rest, but its plate is a hand lower ("문패가 다른 집보다 한 뼘쯤 낮게")
- const float PlateZ = DoorId == TEXT("F4_X") ? 160.0f : 180.0f;
+ const bool bSidePlate = DoorId == TEXT("F6_X");
+ const float PlateZ = bSidePlate ? 150.0f : DoorId == TEXT("F4_X") ? 160.0f : 180.0f;
  Detail(TEXT("SM_F2_DoorFrame"), FVector::ZeroVector);
- Detail(TEXT("SM_F2_NumberPlate"), FVector(5.1f,0,PlateZ));
+ Detail(TEXT("SM_F2_NumberPlate"), FVector(5.1f,bSidePlate ? -68.0f : 0.0f,PlateZ));
  Detail(TEXT("SM_F2_Doorbell"), FVector(-1.0f,-65,135));
  PlaceLabel(PlateZ, 6.2f, 6.5f);
 
@@ -553,6 +554,21 @@ void AUnchangedNoticeBoard::ConfigureFloorFiveBoard()
     Art->MarkRenderStateDirty();
 }
 
+void AUnchangedNoticeBoard::ConfigureFloorSixBoard()
+{
+    SetVisualArt(TEXT("/Game/Unchanged/Art/Floor03/Meshes/SM_F3_NoticeBoard"), FVector(0, 0, 160));
+    const TCHAR* Path = BoardId == TEXT("F6_BOARD2")
+        ? TEXT("/Game/Unchanged/Art/Floor06/Materials/M_F6_Note_02")
+        : TEXT("/Game/Unchanged/Art/Floor06/Materials/M_F6_Note_01");
+    UMaterialInterface* Print = LoadObject<UMaterialInterface>(nullptr, Path);
+    if (!Art || !Print) return;
+    for (int32 i = 0; i < Art->GetNumMaterials(); ++i)
+    {
+        const UMaterialInterface* Existing = Art->GetMaterial(i);
+        if (Existing && Existing->GetName().StartsWith(TEXT("M_F3_Note_"))) Art->SetMaterial(i, Print);
+    }
+}
+
 void AUnchangedNoticeBoard::RefreshFloorThreePosting()
 {
  if (!Art || (BoardId != TEXT("F3_BOARD") && BoardId != TEXT("F4_BOARD"))) return;
@@ -952,7 +968,7 @@ void AUnchangedDeliveryDoor::Tick(float DeltaSeconds)
 		// a copy made by something that doesn't know where things go: the plate hangs beside the door, not over it
 		if (Delivery->HasShelf(DoorId))
 		{
-			Label->SetRelativeLocation(FVector(5.0f, -68.0f, 150.0f));
+			Label->SetRelativeLocation(FVector(Art ? 6.2f : 5.0f, -68.0f, 150.0f));
 		}
 		if (UMaterialInstanceDynamic* MID = Cast<UMaterialInstanceDynamic>(Mesh->GetMaterial(0)))
 		{
@@ -992,6 +1008,40 @@ void AUnchangedExplorerNote::SetEvidenceId(FName Id)
 		const FString Path = FString::Printf(TEXT("/Game/Unchanged/Art/Floor%02d/Meshes/SM_F%d_Note_%s"), Floor, Floor, *Suffix);
 		SetVisualArt(*Path, IsA<AUnchangedTornPage>() ? FVector::ZeroVector : FVector(0,0,140));
 		if (Art) { Mesh->SetCastShadow(false); Art->SetCastShadow(false); }
+	}
+	// Floor 5 records have individual prints; N8 uses its real photo pair.
+	if (Id.ToString().StartsWith(TEXT("EV-5-")))
+	{
+		const FString Suffix = Id.ToString().RightChop(5);
+		const FString Path = FString::Printf(TEXT("/Game/Unchanged/Art/Floor05/Materials/M_F5_Note_%s"), *Suffix);
+		if (UMaterialInterface* Print = LoadObject<UMaterialInterface>(nullptr, *Path))
+		{
+			SetVisualArt(TEXT("/Game/Unchanged/Art/Floor03/Meshes/SM_F3_Note_N1"), FVector(0,0,140));
+			if (Art)
+			{
+				Art->SetMaterial(0, Print);
+				if (Id == TEXT("EV-5-N8")) Art->SetRelativeScale3D(FVector(1.0f, 1.25f, 0.5f));
+				Mesh->SetCastShadow(false);
+				Art->SetCastShadow(false);
+			}
+		}
+	}
+	// The paired floor-6 notes share the real printed records; the caller keeps
+	// copied notes out of the water capture after all components are created.
+	if (Id.ToString().StartsWith(TEXT("EV-6-")))
+	{
+		const FString Suffix = Id.ToString().RightChop(5);
+		const FString Path = FString::Printf(TEXT("/Game/Unchanged/Art/Floor06/Materials/M_F6_Note_%s"), *Suffix);
+		if (UMaterialInterface* Print = LoadObject<UMaterialInterface>(nullptr, *Path))
+		{
+			SetVisualArt(TEXT("/Game/Unchanged/Art/Floor03/Meshes/SM_F3_Note_N1"), FVector(0,0,140));
+			if (Art)
+			{
+				Art->SetMaterial(0, Print);
+				Mesh->SetCastShadow(false);
+				Art->SetCastShadow(false);
+			}
+		}
 	}
 	// The printed text comes from the same evidence rows used by the tablet.
 	// Keep the original aiming box, photo point and collection behaviour.
@@ -3123,3 +3173,33 @@ void AUnchangedExitDoor::Interact(EUnchangedInput Input, APlayerController* PC)
 }
 
 #undef LOCTEXT_NAMESPACE
+
+// Unchanged.CheckNotes: every record in the world, where its picture is against the wall behind it and above the floor
+// under it. A record more than a few centimetres off its wall, or high in the air, is logged as FLOATING
+static FAutoConsoleCommandWithWorld GCheckNotes(TEXT("Unchanged.CheckNotes"), TEXT("Log records whose art is off the wall or floating"),
+	FConsoleCommandWithWorldDelegate::CreateLambda([](UWorld* World)
+	{
+		if (!World) return;
+		int32 Count = 0, Bad = 0;
+		for (TActorIterator<AUnchangedExplorerNote> It(World); It; ++It)
+		{
+			AUnchangedExplorerNote* Note = *It;
+			const UStaticMeshComponent* Pic = Note->GetArtComponent();
+			const FBox Box = Pic && Pic->IsVisible() ? Pic->Bounds.GetBox() : Note->GetComponentsBoundingBox(false);
+			const FVector Centre = Box.GetCenter();
+			FCollisionQueryParams Params(TEXT("CheckNotes"), false, Note);
+			FHitResult Back, Down;
+			const FVector Out = Note->GetActorForwardVector();
+			const bool bWall = World->LineTraceSingleByChannel(Back, Centre + Out * 5.0f, Centre - Out * 80.0f, ECC_Visibility, Params);
+			const bool bFloor = World->LineTraceSingleByChannel(Down, Centre, Centre - FVector(0, 0, 400.0f), ECC_Visibility, Params);
+			const float WallGap = bWall ? Back.Distance - 5.0f : 999.0f;
+			const float Height = bFloor ? Down.Distance : 999.0f;
+			const bool bLying = Box.GetSize().Z < 3.0f;
+			const bool bFloating = bLying ? Height > 6.0f : (WallGap > 6.0f || Height > 260.0f);
+			++Count;
+			if (bFloating) ++Bad;
+			UE_LOG(LogTemp, Display, TEXT("CheckNotes %s %s at %s: wall gap %.1f, above floor %.1f%s"), bFloating ? TEXT("FLOATING") : TEXT("ok"),
+				*Note->EvidenceId.ToString(), *Centre.ToCompactString(), WallGap, Height, bLying ? TEXT(" (lying)") : TEXT(""));
+		}
+		UE_LOG(LogTemp, Display, TEXT("CheckNotes: %d records, %d floating"), Count, Bad);
+	}));

@@ -9,7 +9,7 @@
 #include "Styling/SlateBrush.h"
 #include "UObject/StrongObjectPtr.h"
 
-/** Floor 2 uses the approved wall print; other floors draw their live building plan. */
+/** Floors 2 to 6 use their drawn wall print (the plan board's image); other floors draw their live building plan. */
 class SUnchangedFloorMap : public SLeafWidget
 {
 public:
@@ -28,7 +28,10 @@ public:
 
 private:
 
+	/** The floor's drawn directory print and a brush for it, or null where the floor has none */
+	const FSlateBrush* PrintFor(int32 Floor) const;
+
 	TAttribute<int32> FloorNumber;
-	TStrongObjectPtr<UTexture2D> FloorTwoTexture;
-	FSlateBrush FloorTwoBrush;
+	mutable TMap<int32, TStrongObjectPtr<UTexture2D>> Prints;
+	mutable TMap<int32, FSlateBrush> PrintBrushes;
 };

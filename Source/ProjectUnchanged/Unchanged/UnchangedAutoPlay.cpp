@@ -1912,6 +1912,16 @@ void UUnchangedAutoPlay::BuildFloors4To9LookQa()
 		// day 7, the stand and the water in front of it
 		Day(7);
 		Plain(TEXT("f5_d7"), Floor5, true);
+		Console(TEXT("Unchanged.CheckNotes"));
+		Wait(0.5f);
+		// the records on the walls: the dozen sheets in the west wing, and one on the bar
+		At(TEXT("f5_d7_notes_c1"), Floor5, 160.0f, -700.0f, 2.0f, -700.0f, 130.0f);
+		At(TEXT("f5_d7_note_n1"), Floor5, 1160.0f, -40.0f, 1160.0f, 98.0f, 140.0f);
+		At(TEXT("f5_d7_notes_side"), Floor5, 1450.0f, 60.0f, 900.0f, 98.0f, 140.0f);
+		At(TEXT("f5_d7_notes_c1_side"), Floor5, 60.0f, -400.0f, 2.0f, -800.0f, 130.0f);
+		// inside the two stairwells at floor 5's landing: the belt lantern there
+		At(TEXT("f5_d7_stair_central"), Floor5, 1700.0f, 520.0f, 1700.0f, 1250.0f, 120.0f);
+		At(TEXT("f5_d7_stair_east"), Floor5, 3350.0f, 0.0f, 4050.0f, 0.0f, 120.0f);
 		At(TEXT("f5_d7_501_stand"), Floor5, 178.0f, 1200.0f, 178.0f, 1577.0f, 40.0f);
 		At(TEXT("f5_d7_501_water"), Floor5, 178.0f, 1200.0f, 178.0f, 1470.0f, 0.0f);
 		At(TEXT("f5_d7_502_water"), Floor5, 560.0f, 1500.0f, 720.0f, 1520.0f, 0.0f);
@@ -1929,6 +1939,8 @@ void UUnchangedAutoPlay::BuildFloors4To9LookQa()
 		Wait(1.0f);
 		Day(8);
 		Plain(TEXT("f5_d8"), Floor5, false);
+		Console(TEXT("Unchanged.CheckNotes"));
+		Wait(0.5f);
 		return;
 	}
 	if (Only == 8)
@@ -1943,7 +1955,16 @@ void UUnchangedAutoPlay::BuildFloors4To9LookQa()
 	}
 	if (Only == 6)
 	{
+		// floor 6 alone: its usual looks on both days and the water under its doors and board
 		Day(9);
+		Plain(TEXT("f6_d9"), Floor6, true);
+		Console(TEXT("Unchanged.CheckNotes"));
+		Wait(0.5f);
+		// the paired records on the walls: by 603, and by the plan
+		At(TEXT("f6_d9_notes_n2"), Floor6, 160.0f, 230.0f, 2.0f, 230.0f, 140.0f);
+		At(TEXT("f6_d9_notes_n4"), Floor6, 1190.0f, -40.0f, 1190.0f, 98.0f, 140.0f);
+		At(TEXT("f6_d9_notes_side"), Floor6, 1500.0f, 60.0f, 900.0f, 98.0f, 140.0f);
+		At(TEXT("f6_d9_notes_n2_side"), Floor6, 60.0f, 600.0f, 2.0f, 230.0f, 140.0f);
 		WaterUnder(TEXT("f6_d9_water_603"), 3);
 		WaterUnder(TEXT("f6_d9_water_608"), 8);
 		Day(10);
@@ -1951,6 +1972,9 @@ void UUnchangedAutoPlay::BuildFloors4To9LookQa()
 		At(TEXT("f6_d10_water_board"), Floor6, 900.0f, -60.0f, 900.0f, 30.0f, 50.0f);
 		At(TEXT("f6_d10_water_605x"), Floor6, 2700.0f, 80.0f, 2700.0f, -20.0f, 50.0f);
 		At(TEXT("f6_d10_605x_door"), Floor6, 2700.0f, 80.0f, 2700.0f, -98.0f, 110.0f);
+		Plain(TEXT("f6_d10"), Floor6, false);
+		Console(TEXT("Unchanged.CheckNotes"));
+		Wait(0.5f);
 		return;
 	}
 	if (Only == 4)

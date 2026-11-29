@@ -61,6 +61,9 @@ public:
 
 	AUnchangedInteractable();
 
+	/** The visible art piece, if the part has one (for checks such as Unchanged.CheckNotes) */
+	UStaticMeshComponent* GetArtComponent() const { return Art; }
+
 	/** Name shown on the target card */
 	virtual FText GetDisplayName() const { return DisplayName; }
 
@@ -152,6 +155,7 @@ public:
 	AUnchangedNoticeBoard();
 	void ConfigureFloorThreeBoard();
 	void ConfigureFloorFiveBoard();
+	void ConfigureFloorSixBoard();
 	void RefreshFloorThreePosting();
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 	FDelegateHandle NoticeStateHandle;

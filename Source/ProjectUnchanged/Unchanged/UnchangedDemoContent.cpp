@@ -671,7 +671,7 @@ namespace UnchangedDemoContent
 		Content.AfterReadNotes.Add(TEXT("EV-8-N7G"), TEXT("초록 빛에서는 붉은 글자만 남는다."));
 		// one photograph is all twelve; they stay where they hang, or the whole wall would empty at one press of the shutter
 		Content.StaysOnWall.Add(TEXT("EV-5-C1"));
-		Content.EvidenceImages.Add(TEXT("EV-5-N8"), TEXT("/Game/Unchanged/Data/Photos/T_EV5N8_Photos.T_EV5N8_Photos"));
+		Content.EvidenceImages.Add(TEXT("EV-5-N8"), TEXT("/Game/Unchanged/Art/Floor05/Textures/T_EV5N8_Photos_V3.T_EV5N8_Photos_V3"));
 		// 13조's sketch of floor 7: a stand-in drawing from the real plan (Tools/map/make_13jo_map.py) until Astra's
 		Content.EvidenceImages.Add(TEXT("EV-7-MAP"), TEXT("/Game/Unchanged/Data/Photos/T_EV7_Map13.T_EV7_Map13"));
 		// floor 6's notes hang in pairs that say opposite things; the water under them tells which is whose
