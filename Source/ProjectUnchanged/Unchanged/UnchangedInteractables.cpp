@@ -90,7 +90,7 @@ void AUnchangedInteractable::SetVisualArt(const TCHAR* MeshPath, const FVector& 
  }
 }
 
-void AUnchangedDeliveryDoor::ConfigureFloorTwoDoor(bool bDigital)
+void AUnchangedDeliveryDoor::ConfigureFloorTwoDoor(bool bDigital, bool bUseFloorTwoGapLight)
 {
  // User chose conventional keyed hardware for every floor-2 apartment.
  SetVisualArt(TEXT("/Game/Unchanged/Art/Floor02/Meshes/SM_F2_Door_Mechanical"), FVector::ZeroVector, false);
@@ -113,7 +113,7 @@ void AUnchangedDeliveryDoor::ConfigureFloorTwoDoor(bool bDigital)
 
  // A wide, shallow aperture at the threshold; the spherical glow stays
  // only on floors that have not received their final door art yet.
- if (!FloorTwoGapLight)
+ if (bUseFloorTwoGapLight && !FloorTwoGapLight)
  {
   FloorTwoGapLight = NewObject<URectLightComponent>(this, TEXT("FloorTwoGapLight"));
   FloorTwoGapLight->SetupAttachment(Root);
@@ -132,7 +132,7 @@ void AUnchangedDeliveryDoor::ConfigureFloorTwoDoor(bool bDigital)
   FloorTwoGapLight->SetVisibility(false);
   FloorTwoGapLight->RegisterComponent();
  }
- if (!FloorTwoGapSlit)
+ if (bUseFloorTwoGapLight && !FloorTwoGapSlit)
  {
   if (auto* Slit = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Unchanged/Art/Floor02/Meshes/SM_F2_DoorGapSlit")))
   {
@@ -516,6 +516,43 @@ void AUnchangedNoticeBoard::ConfigureFloorThreeBoard()
  RefreshFloorThreePosting();
 }
 
+
+void AUnchangedNoticeBoard::ConfigureFloorFiveBoard()
+{
+    SetVisualArt(TEXT("/Game/Unchanged/Art/Floor03/Meshes/SM_F3_NoticeBoard"), FVector(0, 0, 160));
+    UMaterialInterface* WallPosting = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Unchanged/Art/Floor05/Materials/M_F5_Note_01"));
+    UMaterialInterface* ReflectionPosting = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Unchanged/Art/Floor05/Materials/M_F5_Note_02"));
+    if (!Art || !Art->GetStaticMesh() || !WallPosting || !ReflectionPosting) return;
+
+    int32 PostingSlot = INDEX_NONE;
+    for (int32 Index = 0; Index < Art->GetNumMaterials(); ++Index)
+    {
+        const UMaterialInterface* Existing = Art->GetMaterial(Index);
+        if (Existing && Existing->GetName().StartsWith(TEXT("M_F3_Note_")))
+        {
+            PostingSlot = Index;
+            break;
+        }
+    }
+    if (PostingSlot == INDEX_NONE) return;
+    Art->SetMaterial(PostingSlot, WallPosting);
+
+    // Only the water's scene capture sees the real notice; the interaction
+    // targets and their evidence IDs remain the original gameplay objects.
+    UStaticMeshComponent* MirrorArt = NewObject<UStaticMeshComponent>(this, TEXT("FloorFiveMirrorBoard"));
+    if (!MirrorArt) return;
+    MirrorArt->SetupAttachment(RootComponent);
+    MirrorArt->SetStaticMesh(Art->GetStaticMesh());
+    MirrorArt->SetRelativeTransform(Art->GetRelativeTransform());
+    MirrorArt->SetMaterial(PostingSlot, ReflectionPosting);
+    MirrorArt->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    MirrorArt->SetCastShadow(false);
+    MirrorArt->bVisibleInSceneCaptureOnly = true;
+    MirrorArt->RegisterComponent();
+    Art->bHiddenInSceneCapture = true;
+    Art->MarkRenderStateDirty();
+}
+
 void AUnchangedNoticeBoard::RefreshFloorThreePosting()
 {
  if (!Art || (BoardId != TEXT("F3_BOARD") && BoardId != TEXT("F4_BOARD"))) return;
@@ -852,7 +889,11 @@ void AUnchangedDeliveryDoor::Tick(float DeltaSeconds)
 				MirrorLabel->SetRelativeLocation(Label->GetRelativeLocation());
 				// half as large again as the plate: what the water gives back is further off than the wall and broken by every
 				// ripple, and at the plate's own size the number was a smear
-				MirrorLabel->SetWorldSize(Label->WorldSize * 1.5f);
+				// The floor-5 door art uses a smaller physical plate than the old placeholder.
+				// Retain the original reflected number size, which is a readable gameplay clue.
+				const float MirrorSize = DoorId.ToString().StartsWith(TEXT("F5_"))
+					? FMath::Max(Label->WorldSize * 1.5f, 30.0f) : Label->WorldSize * 1.5f;
+				MirrorLabel->SetWorldSize(MirrorSize);
 				MirrorLabel->SetVisibility(true);
 				Label->bHiddenInSceneCapture = true;
 				Label->MarkRenderStateDirty();

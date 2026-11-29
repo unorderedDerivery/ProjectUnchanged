@@ -59,6 +59,8 @@ public:
 
 	/** Top of the stand over the floor, cm; set by the villa from the door's content */
 	void SetHeight(float HeightCm);
+	/** Optional floor-5 art; the existing collision box and placement height remain authoritative. */
+	void ConfigureFloorFiveVisual();
 
 	virtual FText GetPrompt(const APlayerController* PC) const override;
 	virtual void Interact(EUnchangedInput Input, APlayerController* PC) override;
@@ -94,6 +96,8 @@ public:
 
 	/** A second shelf beside the door, hung too low, rather than a second stand beside it */
 	void MakeShelf();
+	/** Match the floor-5 real stand without adding its yellow line. */
+	void ConfigureFloorFiveVisual();
 
 protected:
 	virtual void BeginPlay() override;

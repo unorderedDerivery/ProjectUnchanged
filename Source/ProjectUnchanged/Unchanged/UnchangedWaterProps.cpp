@@ -106,6 +106,19 @@ void AUnchangedCargoStand::SetHeight(float HeightCm)
 	MirroredBox->SetRelativeLocation(FVector(0.0f, 0.0f, TopCm + 12.0f));
 }
 
+void AUnchangedCargoStand::ConfigureFloorFiveVisual()
+{
+	const TCHAR* Path = TopCm < 30.0f
+		? TEXT("/Game/Unchanged/Art/Floor05/Meshes/SM_F5_Stand_Low_V3")
+		: TEXT("/Game/Unchanged/Art/Floor05/Meshes/SM_F5_Stand_High_V3");
+	SetVisualArt(Path, FVector::ZeroVector);
+	if (Art)
+	{
+		const float SourceHeight = TopCm < 30.0f ? 23.0f : 38.0f;
+		Art->SetRelativeScale3D(FVector(1.0f, 1.0f, TopCm / SourceHeight));
+	}
+}
+
 void AUnchangedCargoStand::BeginPlay()
 {
 	Super::BeginPlay();
@@ -170,6 +183,12 @@ AUnchangedFakeSill::AUnchangedFakeSill()
 	SetBox(FVector(AUnchangedCargoStand::DepthCm, AUnchangedCargoStand::WidthCm, 48.0f), FLinearColor(0.33f, 0.34f, 0.33f));
 	Label->SetText(FText::GetEmpty());
 	DisplayName = LOCTEXT("FakeSillName", "받침");
+}
+
+void AUnchangedFakeSill::ConfigureFloorFiveVisual()
+{
+	SetVisualArt(TEXT("/Game/Unchanged/Art/Floor05/Meshes/SM_F5_Stand_High_V3"), FVector::ZeroVector);
+	if (Art) Art->SetRelativeScale3D(FVector(1.0f, 1.0f, 48.0f / 38.0f));
 }
 
 void AUnchangedFakeSill::MakeShelf()

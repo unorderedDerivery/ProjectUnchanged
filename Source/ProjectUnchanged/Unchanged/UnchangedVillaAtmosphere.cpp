@@ -243,10 +243,11 @@ void AUnchangedVilla::RefreshFloorAir(int32 Floor)
 	// seen down to its end
 	// sample K (11) is 1.3, not 2.5: at 2.5 the dry floors turned milky and the lamps lost their edge
 	const float Thick = Floor == 10 ? 0.7f : !bDry ? 1.0f : Look == 11 ? 0.9f : Look == 7 || Look == 9 ? 2.5f : Look == 10 ? 2.0f : Look == 8 ? 1.3f : 1.0f;
-	FloorAir->SetFogDensity(Air->Density * Thick);
+	// Floor 5 retains a low damp mist, but its self-lit haze must not wash out the door and water clues.
+	FloorAir->SetFogDensity(Air->Density * Thick * (Floor == 5 ? 0.5f : 1.0f));
 	FloorAir->SetFogHeightFalloff(Air->Falloff);
 	// the fog's own glow (lit by nothing) is what turns a dark corridor milky: on the dry floors only a third of it is kept
-	FloorAir->SetFogInscatteringColor(Thick > 1.5f ? Air->Inscatter * 0.45f : bDry ? Air->Inscatter * 0.35f : Air->Inscatter);
+	FloorAir->SetFogInscatteringColor(Floor == 5 ? Air->Inscatter * 0.45f : Thick > 1.5f ? Air->Inscatter * 0.45f : bDry ? Air->Inscatter * 0.35f : Air->Inscatter);
 	FloorAir->SetVolumetricFogScatteringDistribution(bDry && Look == 8 ? 0.85f : Air->Scattering);
 	FloorAir->SetVolumetricFogAlbedo(Air->Albedo);
 	FloorAir->SetVolumetricFogExtinctionScale(Air->Extinction * (Thick > 1.5f ? 1.4f : 1.0f));

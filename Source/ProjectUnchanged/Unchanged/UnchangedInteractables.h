@@ -151,6 +151,7 @@ class PROJECTUNCHANGED_API AUnchangedNoticeBoard : public AUnchangedInteractable
 public:
 	AUnchangedNoticeBoard();
 	void ConfigureFloorThreeBoard();
+	void ConfigureFloorFiveBoard();
 	void RefreshFloorThreePosting();
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 	FDelegateHandle NoticeStateHandle;
@@ -183,7 +184,7 @@ class PROJECTUNCHANGED_API AUnchangedDeliveryDoor : public AUnchangedInteractabl
 
 public:
 	AUnchangedDeliveryDoor();
-	void ConfigureFloorTwoDoor(bool bDigital);
+	void ConfigureFloorTwoDoor(bool bDigital, bool bUseFloorTwoGapLight = true);
 	void ConfigureFloorThreeFinish();
 
 	UPROPERTY(EditAnywhere, Category="Unchanged")

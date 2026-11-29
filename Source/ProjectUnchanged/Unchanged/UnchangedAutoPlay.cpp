@@ -1908,8 +1908,10 @@ void UUnchangedAutoPlay::BuildFloors4To9LookQa()
 	FParse::Value(FCommandLine::Get(), TEXT("UnchangedLookOnly="), Only);
 	if (Only == 5)
 	{
-		// floor 5's mirrored box: 501's stand (door at 100, 1598) on day 7, the stand and the water in front of it
+		// floor 5 alone: its usual looks on both days and the mirrored box: 501's stand (door at 100, 1598) on
+		// day 7, the stand and the water in front of it
 		Day(7);
+		Plain(TEXT("f5_d7"), Floor5, true);
 		At(TEXT("f5_d7_501_stand"), Floor5, 178.0f, 1200.0f, 178.0f, 1577.0f, 40.0f);
 		At(TEXT("f5_d7_501_water"), Floor5, 178.0f, 1200.0f, 178.0f, 1470.0f, 0.0f);
 		At(TEXT("f5_d7_502_water"), Floor5, 560.0f, 1500.0f, 720.0f, 1520.0f, 0.0f);
@@ -1925,6 +1927,8 @@ void UUnchangedAutoPlay::BuildFloors4To9LookQa()
 		Wait(2.0f);
 		Console(TEXT("Unchanged.MirrorDump f5_509_mirror"));
 		Wait(1.0f);
+		Day(8);
+		Plain(TEXT("f5_d8"), Floor5, false);
 		return;
 	}
 	if (Only == 8)

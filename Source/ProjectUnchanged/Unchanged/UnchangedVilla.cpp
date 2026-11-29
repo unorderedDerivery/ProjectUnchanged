@@ -1514,7 +1514,8 @@ void AUnchangedVilla::BuildFloorLights(const FVector& Up, bool bBright, const FV
 
 	// even light to learn the plan by, or a faint fill so shapes stay readable between the real lights
 	const float Spacing = bBright ? 6.0f : 8.0f;
-	const FLinearColor Fill = bBright ? FLinearColor(1.0f, 0.96f, 0.88f) : Sick;
+	const FLinearColor FloorFiveLight(0.84f, 0.92f, 0.94f);
+	const FLinearColor Fill = bBright ? FLinearColor(1.0f, 0.96f, 0.88f) : LightBuildFloor == FloodedFloor ? FloorFiveLight : Sick;
 	for (const FCellRect& Rect : FloorPlan)
 	{
 		// the stairwells are lit on their own terms: the one from the lobby brightly, the east one not at all
@@ -1528,7 +1529,7 @@ void AUnchangedVilla::BuildFloorLights(const FVector& Up, bool bBright, const FV
 			const float T = (i + 0.5f) / (Steps + 1);
 			const FVector Location(FMath::Lerp<float>(Rect.X0, Rect.X1, T) * Cell, FMath::Lerp<float>(Rect.Y0, Rect.Y1, T) * Cell, 210.0f);
 			// floor 4 (the floor whose lamps go out) is darker than floor 3: its fill is a third
-			AddLight(Location + Up, bBright ? 3.5f : LightBuildFloor == 4 ? 0.08f : 0.25f, Fill, bBright ? 650.0f : 500.0f, bBright);
+			AddLight(Location + Up, bBright ? 3.5f : LightBuildFloor == 4 ? 0.08f : LightBuildFloor == FloodedFloor ? 0.16f : 0.25f, Fill, bBright ? 650.0f : 500.0f, bBright);
 		}
 	}
 
@@ -1559,7 +1560,23 @@ void AUnchangedVilla::BuildFloorLights(const FVector& Up, bool bBright, const FV
 		const int32 LampIndex = Lights.Num();
 		Lamps.Add(LampIndex);
 		// floor 4 is darker than floor 3: each lamp a pool around itself, the stretches between them dark
-		AddLight(FVector(Spot.X, Spot.Y, 215.0f) + Up, LightBuildFloor == 4 ? Spot.Candelas * 0.4f : Spot.Candelas, Sick, LightBuildFloor == 4 ? Spot.Radius * 0.75f : Spot.Radius);
+		const float LampStrength = LightBuildFloor == 4 ? Spot.Candelas * 0.4f : LightBuildFloor == FloodedFloor ? Spot.Candelas * 0.65f : Spot.Candelas;
+		AddLight(FVector(Spot.X, Spot.Y, 215.0f) + Up, LampStrength, LightBuildFloor == FloodedFloor ? FloorFiveLight : Sick, LightBuildFloor == 4 ? Spot.Radius * 0.75f : Spot.Radius);
+		if (LightBuildFloor == FloodedFloor)
+		{
+			// Reuse the existing fluorescent fitting; do not add another light to the water.
+			const float Yaw = FMath::Abs(Spot.Y) < 1.0f || FMath::Abs(Spot.Y) > 1000.0f ? 90.0f : 0.0f;
+			if (auto* Fixture = AddArt(TEXT("/Game/Unchanged/Art/LobbyC/Meshes/SM_LobbyFluorescent_E"), FVector(Spot.X, Spot.Y, CeilingOf(FloodedFloor) - 0.5f) + Up, Yaw, false))
+			{
+				Fixture->SetCastShadow(false);
+				for (int32 Slot = 0; Slot < Fixture->GetNumMaterials(); ++Slot)
+				{
+					auto* Existing = Fixture->GetMaterial(Slot);
+					if (Existing && Existing->GetName().Contains(TEXT("Tube")))
+						if (auto* Tube = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Unchanged/Art/Floor03/Materials/M_F3_Tube"))) Fixture->SetMaterial(Slot, Tube);
+				}
+			}
+		}
 		if (LightBuildFloor == 4)
 		{
 			// The fixture and small wall light share this lamp's state. When the rule switches the lamp off,
@@ -1632,6 +1649,11 @@ void AUnchangedVilla::BuildFloor(int32 FloorNumber, bool bBright)
 		if (auto* Finish = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Unchanged/Art/Floor04/Materials/M_F4_WallV5"))) WallMaterial = Finish;
 		if (auto* Finish = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Unchanged/Art/Floor04/Materials/M_F4_DryTile"))) FloorMaterial = Finish;
 	}
+	if (FloorNumber == 5)
+	{
+		// Only the corridor wall finish changes; the existing water surface and floor stay intact.
+		if (auto* Finish = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Unchanged/Art/Floor05/Materials/M_F5_DampWall"))) WallMaterial = Finish;
+	}
 	const bool bNoStairs = FloorNumber >= 9;
 	ShellCeiling = CeilingOf(FloorNumber);
 	BuildFloorShell(Up, Landing.Z - Up.Z);
@@ -1659,6 +1681,15 @@ void AUnchangedVilla::BuildFloor(int32 FloorNumber, bool bBright)
 	AddStairDoor(StairDoorSpot(true, 55.0f) + Landing, 180.0f, -90.0f, true);
 	BuildFloorLights(Up, bBright, Landing);
 	if (FloorNumber == 2) BuildFloorTwoFinish(Up);
+	if (FloorNumber == 5)
+	{
+		// Reuse the approved service box and conduit, off the walking route toward room 504.
+		AddArt(TEXT("/Game/Unchanged/Art/Floor02/Meshes/SM_F2_UtilityCabinet"), FVector(550.0f, -1401.0f, 148.0f) + Up, -90.0f, false);
+		// the floor number as on floors 2 to 4: a plate with the number, not the old glowing cyan sign that lit the
+		// whole wall
+		if (auto* Plate = AddArt(TEXT("/Game/Unchanged/Art/Floor02/Meshes/SM_F2_NumberPlate"), FVector(1201,-300,160)+Up, 0, false)) Plate->SetRelativeScale3D(FVector(1.8f));
+		AddLabel(FTransform(FRotator::ZeroRotator, FVector(1203,-300,160)+Up), TEXT("5F"), 10);
+	}
 	if (FloorNumber == 3)
 	{
 		BuildFloorThreeFinish(Up);
@@ -1793,7 +1824,7 @@ void AUnchangedVilla::BuildFloor(int32 FloorNumber, bool bBright)
 		AddExitSign(StairDoorSpot(false, 0.0f, WallThickness * 0.5f + 0.5f) + Landing, -90.0f, OverDoor, ExitFlicker);
 		AddExitSign(StairDoorSpot(true, 0.0f, WallThickness * 0.5f + 0.5f) + Landing, 180.0f, OverDoor, ExitFlicker);
 		const FString Sign = FString::Printf(TEXT("SM_FloorSign%d"), FloorNumber);
-		if (FloorNumber != 2 && FloorNumber != 3 && FloorNumber != 4)
+		if (FloorNumber < 2 || FloorNumber > 5)
 		AddNeon(*Sign, FVector(1201.0f, -300.0f, 160.0f) + Up, 0.0f, Cyan, 2.0f, FloorNumber >= 4 ? 0.07f : FloorNumber == 3 ? 0.01f : 0.0f);
 	}
 
@@ -1809,6 +1840,7 @@ void AUnchangedVilla::BuildFloor(int32 FloorNumber, bool bBright)
 	{
 		Board->BoardId = FName(*FString::Printf(TEXT("F%d_BOARD"), FloorNumber));
 		if (FloorNumber == 3 || FloorNumber == 4) Board->ConfigureFloorThreeBoard();
+		if (FloorNumber == 5) Board->ConfigureFloorFiveBoard();
 		if (FloorNumber == 2) Board->SetVisualArt(TEXT("/Game/Unchanged/Art/Floor02/Meshes/SM_F2_NoticeBoard"), FVector(0,0,160));
 	}
 
@@ -1817,13 +1849,15 @@ void AUnchangedVilla::BuildFloor(int32 FloorNumber, bool bBright)
 		Map->BoardId = FName(*FString::Printf(TEXT("F%d_MAP"), FloorNumber));
 		if (FloorNumber == 3) Map->SetVisualArt(TEXT("/Game/Unchanged/Art/Floor03/Meshes/SM_F3_Map"), FVector(0,0,160));
 		if (FloorNumber == 4) Map->SetVisualArt(TEXT("/Game/Unchanged/Art/Floor04/Meshes/SM_F4_Map"), FVector(0,0,160));
+		if (FloorNumber == 5) Map->SetVisualArt(TEXT("/Game/Unchanged/Art/Floor05/Meshes/SM_F5_Map"), FVector(0,0,160));
 		if (FloorNumber == 2) Map->SetVisualArt(TEXT("/Game/Unchanged/Art/Floor02/Meshes/SM_F2_MapApproved"), FVector(0,0,160));
 	}
 
 	for (const FDoorSpot& Spot : DoorSpots)
 	{
 		const FString RoomLabel = FString::Printf(TEXT("%d%02d"), FloorNumber, Spot.Room);
-		if ((FloorNumber == 2 || FloorNumber == 3) && IsPreview())
+		// The editor viewport shows the reused door where gameplay spawns one.
+		if (FloorNumber >= 2 && FloorNumber <= 5 && IsPreview())
 		{
 			AddArt(TEXT("/Game/Unchanged/Art/Floor02/Meshes/SM_F2_Door_Mechanical"), Spot.Location + Up, Spot.Yaw, false);
 			AddArt(TEXT("/Game/Unchanged/Art/Floor02/Meshes/SM_F2_DoorFrame"), Spot.Location + Up, Spot.Yaw, false);
@@ -1837,6 +1871,8 @@ void AUnchangedVilla::BuildFloor(int32 FloorNumber, bool bBright)
 			Door->DoorId = FName(*FString::Printf(TEXT("F%d_%s"), FloorNumber, *RoomLabel));
 			Door->SetLabel(RoomLabel);
 			if (FloorNumber == 2 || FloorNumber == 3 || FloorNumber == 4) Door->ConfigureFloorTwoDoor(false);
+			// Reuse the accepted apartment door while keeping the floor-5 gap light unchanged.
+			if (FloorNumber == 5) Door->ConfigureFloorTwoDoor(false, false);
 			if (FloorNumber == 3 || FloorNumber == 4) Door->ConfigureFloorThreeFinish();
 		}
 
@@ -3797,12 +3833,20 @@ void AUnchangedVilla::BuildFloodedFloor(int32 FloorNumber)
 		if (bShelves || IsPreview())
 		{
 			// under water for good where the cargo goes on shelves: part of the building, nothing to aim at
-			AddBox(StandSpot + FVector(0.0f, 0.0f, Height * 0.5f), bAlongY ? FVector(AUnchangedCargoStand::DepthCm, AUnchangedCargoStand::WidthCm, Height) : FVector(AUnchangedCargoStand::WidthCm, AUnchangedCargoStand::DepthCm, Height), WallMaterial);
+			UStaticMeshComponent* PreviewStand = nullptr;
+			if (IsPreview() && FloorNumber == FloodedFloor)
+			{
+				const TCHAR* Path = Height < 30.0f ? TEXT("/Game/Unchanged/Art/Floor05/Meshes/SM_F5_Stand_Low_V3") : TEXT("/Game/Unchanged/Art/Floor05/Meshes/SM_F5_Stand_High_V3");
+				PreviewStand = AddArt(Path, StandSpot, Spot.Yaw, false);
+				if (PreviewStand) PreviewStand->SetRelativeScale3D(FVector(1, 1, Height / (Height < 30.0f ? 23.0f : 38.0f)));
+			}
+			if (!PreviewStand) AddBox(StandSpot + FVector(0.0f, 0.0f, Height * 0.5f), bAlongY ? FVector(AUnchangedCargoStand::DepthCm, AUnchangedCargoStand::WidthCm, Height) : FVector(AUnchangedCargoStand::WidthCm, AUnchangedCargoStand::DepthCm, Height), WallMaterial);
 		}
 		else if (AUnchangedCargoStand* Stand = SpawnPart<AUnchangedCargoStand>(StandSpot, Spot.Yaw, TEXT("STAND")))
 		{
 			Stand->DoorId = DoorId;
 			Stand->SetHeight(Height);
+			if (FloorNumber == FloodedFloor) Stand->ConfigureFloorFiveVisual();
 		}
 
 		// a painted line along the front of the stand's top, clear of the box that goes behind it, so whether the water is over it can be told from down the corridor
@@ -3812,7 +3856,8 @@ void AUnchangedVilla::BuildFloodedFloor(int32 FloorNumber)
 			Line->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube")));
 			Line->SetupAttachment(RootComponent);
 			Line->SetRelativeLocation(StandSpot + Facing.RotateVector(FVector(AUnchangedCargoStand::DepthCm * 0.5f - 5.0f, 0.0f, Height + 0.15f)));
-			Line->SetRelativeScale3D(bAlongY ? FVector(0.08f, AUnchangedCargoStand::WidthCm / 100.0f, 0.004f) : FVector(AUnchangedCargoStand::WidthCm / 100.0f, 0.08f, 0.004f));
+			const float MarkWidth = FloorNumber == FloodedFloor ? 0.05f : 0.08f;
+			Line->SetRelativeScale3D(bAlongY ? FVector(MarkWidth, AUnchangedCargoStand::WidthCm / 100.0f, 0.004f) : FVector(AUnchangedCargoStand::WidthCm / 100.0f, MarkWidth, 0.004f));
 			Line->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 			Line->SetCastShadow(false);
 			Line->RegisterComponent();
@@ -3916,6 +3961,7 @@ void AUnchangedVilla::BuildFloodedFloor(int32 FloorNumber)
 			if (AUnchangedFakeSill* Sill = SpawnPart<AUnchangedFakeSill>(Spot2, Spot.Yaw, TEXT("SILL")))
 			{
 				Sill->DoorId = DoorId;
+				if (FloorNumber == FloodedFloor && !bShelves) Sill->ConfigureFloorFiveVisual();
 				if (bShelves)
 				{
 					Sill->MakeShelf();
@@ -4624,7 +4670,18 @@ void AUnchangedVilla::Build()
 	// --- floor 4: the plan is off by one door ---------------------------------
 
 	// a door on the bar, where no floor has flats; the evacuation plan doesn't show it
-	if (AUnchangedDeliveryDoor* Door = SpawnPart<AUnchangedDeliveryDoor>(FVector(550.0f, 98.0f, 0.0f) + FloorUp(4), -90.0f, TEXT("410")))
+	if (IsPreview())
+	{
+		// the viewport's picture of it: the floor's finished door, its plate a hand lower than the others'
+		const FVector At = FVector(550.0f, 98.0f, 0.0f) + FloorUp(4);
+		const FRotator Turn(0.0f, -90.0f, 0.0f);
+		AddArt(TEXT("/Game/Unchanged/Art/Floor02/Meshes/SM_F2_Door_Mechanical"), At, -90.0f, false);
+		AddArt(TEXT("/Game/Unchanged/Art/Floor02/Meshes/SM_F2_DoorFrame"), At, -90.0f, false);
+		AddArt(TEXT("/Game/Unchanged/Art/Floor02/Meshes/SM_F2_NumberPlate"), At + Turn.RotateVector(FVector(5.1f, 0, 160)), -90.0f, false);
+		AddArt(TEXT("/Game/Unchanged/Art/Floor02/Meshes/SM_F2_Doorbell"), At + Turn.RotateVector(FVector(-1, -65, 135)), -90.0f, false);
+		AddLabel(FTransform(Turn, At + Turn.RotateVector(FVector(6.2f, 0, 160))), TEXT("410"), 6.5f);
+	}
+	else if (AUnchangedDeliveryDoor* Door = SpawnPart<AUnchangedDeliveryDoor>(FVector(550.0f, 98.0f, 0.0f) + FloorUp(4), -90.0f, TEXT("410")))
 	{
 		Door->DoorId = TEXT("F4_X");
 		Door->SetLabel(TEXT("410"));
