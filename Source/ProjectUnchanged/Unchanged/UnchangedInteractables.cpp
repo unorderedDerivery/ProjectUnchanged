@@ -104,10 +104,12 @@ void AUnchangedDeliveryDoor::ConfigureFloorTwoDoor(bool bDigital)
    Part->SetCollisionEnabled(ECollisionEnabled::NoCollision); Part->RegisterComponent();
   }
  };
+ // floor 4's off-plan door looks like the rest, but its plate is a hand lower ("문패가 다른 집보다 한 뼘쯤 낮게")
+ const float PlateZ = DoorId == TEXT("F4_X") ? 160.0f : 180.0f;
  Detail(TEXT("SM_F2_DoorFrame"), FVector::ZeroVector);
- Detail(TEXT("SM_F2_NumberPlate"), FVector(5.1f,0,180));
+ Detail(TEXT("SM_F2_NumberPlate"), FVector(5.1f,0,PlateZ));
  Detail(TEXT("SM_F2_Doorbell"), FVector(-1.0f,-65,135));
- PlaceLabel(180.0f, 6.2f, 6.5f);
+ PlaceLabel(PlateZ, 6.2f, 6.5f);
 
  // A wide, shallow aperture at the threshold; the spherical glow stays
  // only on floors that have not received their final door art yet.

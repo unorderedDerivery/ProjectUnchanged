@@ -4628,6 +4628,9 @@ void AUnchangedVilla::Build()
 	{
 		Door->DoorId = TEXT("F4_X");
 		Door->SetLabel(TEXT("410"));
+		// the same finished door as the floor's flats (it was still the old placeholder box)
+		Door->ConfigureFloorTwoDoor(false);
+		Door->ConfigureFloorThreeFinish();
 	}
 
 	const struct { const TCHAR* Id; FVector Location; float Yaw; } Floor4Notes[] =
