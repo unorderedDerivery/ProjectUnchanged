@@ -1,0 +1,55 @@
+{
+  "SM_F78_LiftFrame_V2": {
+    "bounds_cm": [
+      140.00000762939453,
+      10.0,
+      219.0
+    ],
+    "slots": [
+      "M_F78_LiftSteelV2",
+      "M_F78_DarkFittings"
+    ]
+  },
+  "SM_F78_AlarmBellBlue_V2": {
+    "bounds_cm": [
+      20.0,
+      6.30000062784876,
+      24.59999942779541
+    ],
+    "slots": [
+      "M_F78_DarkFittings",
+      "M_F78_AlarmRedV2",
+      "M_F78_NailSilver",
+      "M_F78_BluePilotLens"
+    ]
+  },
+  "SM_F78_SodiumWallLamp_V2": {
+    "bounds_cm": [
+      30.000001907348633,
+      37.0,
+      26.350000381469727
+    ],
+    "slots": [
+      "M_F78_DarkFittings",
+      "M_F78_NailSilver",
+      "M_F78_AgedMetal",
+      "M_F78_AmberLampLens"
+    ]
+  },
+  "SM_F78_MaterialPile_V2": {
+    "bounds_cm": [
+      190.0,
+      190.00000762939453,
+      110.0
+    ],
+    "slots": [
+      "M_F78_WornWood",
+      "M_F78_DryConcreteVar",
+      "M_F78_DryConcrete",
+      "M_F78_PlywoodEdge",
+      "M_F78_DarkFittings",
+      "M_F78_SheetMetalV2",
+      "M_F78_SheetRustV2"
+    ]
+  }
+}

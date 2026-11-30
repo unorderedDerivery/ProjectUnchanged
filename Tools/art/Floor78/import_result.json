@@ -1,0 +1,156 @@
+{
+  "SM_F78_Conduit200": {
+    "bounds_cm": [
+      200.0,
+      4.7000002861023,
+      10.700000762939453
+    ],
+    "slots": [
+      "M_F78_AgedMetal",
+      "M_F78_DarkFittings"
+    ]
+  },
+  "SM_F78_BulkheadLight": {
+    "bounds_cm": [
+      29.99998188018799,
+      6.570000171661377,
+      17.0
+    ],
+    "slots": [
+      "M_F78_DarkFittings",
+      "M_F78_Diffuser",
+      "M_F78_AgedMetal"
+    ]
+  },
+  "SM_F78_BrickedDoor_V2": {
+    "bounds_cm": [
+      110.0,
+      7.549999952316284,
+      209.99998474121094
+    ],
+    "slots": [
+      "M_F78_Mortar",
+      "M_F78_Brick_01",
+      "M_F78_Brick_02",
+      "M_F78_Brick_00",
+      "M_F78_Brick_03",
+      "M_F78_Brick_04",
+      "M_F78_DarkFittings"
+    ]
+  },
+  "SM_F78_Footprint_L": {
+    "bounds_cm": [
+      100.0,
+      100.0,
+      0.0
+    ],
+    "slots": [
+      "M_F78_DustFootprint"
+    ]
+  },
+  "SM_F78_Footprint_R": {
+    "bounds_cm": [
+      100.0,
+      100.0,
+      0.0
+    ],
+    "slots": [
+      "M_F78_DustFootprint"
+    ]
+  },
+  "SM_F78_CableBundle200": {
+    "bounds_cm": [
+      200.01390838623047,
+      1.499997854232788,
+      7.0
+    ],
+    "slots": [
+      "M_F78_CableRubber",
+      "M_F78_DarkFittings"
+    ]
+  },
+  "SM_F78_EmbeddedParcel": {
+    "bounds_cm": [
+      30.000001907348633,
+      30.550000190734863,
+      30.000001907348633
+    ],
+    "slots": [
+      "M_F78_Cardboard",
+      "M_F78_PlywoodEdge",
+      "M_F78_AgedPaperTape",
+      "M_F78_LabelBlank"
+    ]
+  },
+  "SM_F78_NoteNail": {
+    "bounds_cm": [
+      1.600000023841858,
+      1.8500002771615982,
+      1.600000023841858
+    ],
+    "slots": [
+      "M_F78_NailSilver"
+    ]
+  },
+  "SM_F78_AlarmBellBlue": {
+    "bounds_cm": [
+      20.0,
+      6.200000246379034,
+      24.59999942779541
+    ],
+    "slots": [
+      "M_F78_DarkFittings",
+      "M_F78_AlarmRed",
+      "M_F78_NailSilver",
+      "M_F78_BluePilotLens"
+    ]
+  },
+  "SM_F78_SodiumWallLamp": {
+    "bounds_cm": [
+      30.000001907348633,
+      37.00000019670125,
+      17.371517658233643
+    ],
+    "slots": [
+      "M_F78_DarkFittings",
+      "M_F78_AgedMetal",
+      "M_F78_AmberLampLens"
+    ]
+  },
+  "SM_F78_StairTread200": {
+    "bounds_cm": [
+      200.0,
+      25.0,
+      2.549999952316284
+    ],
+    "slots": [
+      "M_F78_WornWood",
+      "M_F78_PlywoodEdge",
+      "M_F78_DarkFittings"
+    ]
+  },
+  "SM_F78_BridgeCap100": {
+    "bounds_cm": [
+      100.0,
+      8.0,
+      3.3500001430511475
+    ],
+    "slots": [
+      "M_F78_WornWood",
+      "M_F78_DarkFittings"
+    ]
+  },
+  "SM_F78_MaterialPile": {
+    "bounds_cm": [
+      136.5,
+      122.85226440429688,
+      83.30130004882812
+    ],
+    "slots": [
+      "M_F78_WornWood",
+      "M_F78_DryConcreteVar",
+      "M_F78_DryConcrete",
+      "M_F78_PlywoodEdge"
+    ]
+  }
+}

@@ -1943,6 +1943,110 @@ void UUnchangedAutoPlay::BuildFloors4To9LookQa()
 		Wait(0.5f);
 		return;
 	}
+	if (Only == 78)
+	{
+		// floors 7 and 8's finish: the boards and papers, the waybill's box in the wall, the three coloured fixtures, the
+		// heap, floor 8's bricked door, the records before the bridge, the prints up a stair (day 12) and day 13's paper
+		const auto Fixture = [&](const FString& Name, int32 Floor, FVector2D Light)
+		{
+			// the fixture hangs on the alley wall nearest its lamp (AUnchangedVilla::BuildMazeFloor): stand 1.4 m out from it
+			float Best = TNumericLimits<float>::Max();
+			FVector2D Face, Out;
+			for (int32 Row = 0; Row < UnchangedMaze::Size; ++Row)
+			{
+				for (int32 X = 0; X < UnchangedMaze::Size; ++X)
+				{
+					if (!UnchangedMaze::IsWalkable(UnchangedMaze::At(Floor, X, Row)))
+					{
+						continue;
+					}
+					for (const FIntPoint D : { FIntPoint(1, 0), FIntPoint(-1, 0), FIntPoint(0, -1), FIntPoint(0, 1) })
+					{
+						if (X + D.X < 0 || X + D.X >= UnchangedMaze::Size || Row + D.Y < 0 || Row + D.Y >= UnchangedMaze::Size
+							|| UnchangedMaze::At(Floor, X + D.X, Row + D.Y) != UnchangedMaze::ECell::Solid)
+						{
+							continue;
+						}
+						const FVector2D Spot((X + 0.5f) * 100.0f + D.X * 47.0f, (UnchangedMaze::CellYOf(Row) + 0.5f) * 100.0f - D.Y * 47.0f);
+						// floor 7's walls with papers and boards near the yard are left to them (the same list as the villa's)
+						static const FVector2D Reserved7[] = { {1250,98}, {1798,250}, {1798,150}, {1350,98}, {1402,350}, {1402,150}, {1998,50}, {1798,350} };
+						// nor the central stairwell (cells 14 to 19 by 4 to 12), as the villa leaves it
+						const int32 NY = UnchangedMaze::CellYOf(Row + D.Y);
+						bool bReserved = X + D.X >= 14 && X + D.X < 20 && NY >= 4 && NY < 13;
+						for (const FVector2D& Note : Reserved7)
+						{
+							bReserved |= Floor == 7 && FVector2D::DistSquared(Spot, Note) < FMath::Square(80.0f);
+						}
+						if (!bReserved && FVector2D::DistSquared(Spot, Light) < Best)
+						{
+							Best = FVector2D::DistSquared(Spot, Light);
+							Face = Spot;
+							Out = FVector2D(-D.X, D.Y);
+						}
+					}
+				}
+			}
+			const FVector2D Stand = Face + Out * 90.0f;
+			At(Name, Floor == 7 ? Floor7 : Floor8, Stand.X, Stand.Y, Face.X, Face.Y, 170.0f);
+		};
+
+		Day(11);
+		Console(TEXT("Unchanged.CheckNotes"));
+		Wait(0.5f);
+		At(TEXT("f7_d11_common"), Floor7, 1690.0f, 250.0f, 1798.0f, 250.0f, 150.0f);
+		At(TEXT("f7_d11_common_wide"), Floor7, 1580.0f, 130.0f, 1798.0f, 290.0f, 150.0f);
+		At(TEXT("f7_d11_board"), Floor7, 1300.0f, -40.0f, 1300.0f, 98.0f, 150.0f);
+		At(TEXT("f7_d11_pile"), Floor7, 1650.0f, 150.0f, 1600.0f, -200.0f, 30.0f);
+		At(TEXT("f7_d11_waybill"), Floor7, 450.0f, 520.0f, 450.0f, 402.0f, 140.0f);
+		At(TEXT("f7_d11_note_n4"), Floor7, 250.0f, -85.0f, 250.0f, -2.0f, 140.0f);
+		At(TEXT("f7_d11_note_n7"), Floor7, 1710.0f, 150.0f, 1798.0f, 150.0f, 140.0f);
+		// the floor's number plate by the yard, and the alleys' tops: the lamp fittings, pipes and cables
+		At(TEXT("f7_d11_plate"), Floor7, 1350.0f, -300.0f, 1201.0f, -300.0f, 150.0f);
+		// a flat's door at the end of the long west alley (703), close
+		At(TEXT("f7_d11_door_703"), Floor7, 190.0f, -50.0f, 0.0f, -50.0f, 110.0f);
+		At(TEXT("f7_d11_tops_west"), Floor7, 1500.0f, -50.0f, 50.0f, -50.0f, 230.0f);
+		At(TEXT("f7_d11_tops_north"), Floor7, 50.0f, -50.0f, 50.0f, 450.0f, 230.0f);
+		At(TEXT("f7_d11_tops_col5"), Floor7, 550.0f, -50.0f, 550.0f, 600.0f, 200.0f);
+		Fixture(TEXT("f7_d11_red"), 7, FVector2D(1600.0f, 0.0f));
+		Fixture(TEXT("f7_d11_blue"), 7, FVector2D(950.0f, 650.0f));
+		Fixture(TEXT("f7_d11_amber"), 7, FVector2D(2750.0f, -450.0f));
+		At(TEXT("f8_d11_board"), Floor8, 3150.0f, 150.0f, 3052.0f, 150.0f, 150.0f);
+		At(TEXT("f8_d11_common"), Floor8, 3050.0f, -50.0f, 3050.0f, -2.0f, 150.0f);
+		// the alleys are a metre wide: the two boards again from along the alley, to see their size against the wall
+		At(TEXT("f8_d11_board_along"), Floor8, 3150.0f, 360.0f, 3052.0f, 150.0f, 150.0f);
+		At(TEXT("f8_d11_common_along"), Floor8, 2780.0f, -50.0f, 3050.0f, -2.0f, 150.0f);
+		At(TEXT("f8_d11_bricked"), Floor8, 1700.0f, 230.0f, 1700.0f, 400.0f, 110.0f);
+		At(TEXT("f8_d11_note_n8"), Floor8, 1290.0f, -250.0f, 1202.0f, -250.0f, 140.0f);
+		At(TEXT("f8_d11_plate"), Floor8, 1290.0f, -300.0f, 1201.0f, -300.0f, 150.0f);
+		At(TEXT("f8_d11_tops_alley"), Floor8, 1650.0f, 350.0f, 1150.0f, 350.0f, 230.0f);
+		At(TEXT("f8_d11_tops_east"), Floor8, 3150.0f, 350.0f, 3150.0f, -300.0f, 200.0f);
+		// the bridge's deck and rails, from its end and from on it
+		At(TEXT("f8_d11_bridge_deck"), Floor8, 1650.0f, 0.0f, 1650.0f, -400.0f, 20.0f);
+		At(TEXT("f8_d11_bridge_rail"), Floor8, 1650.0f, -250.0f, 1500.0f, -250.0f, 60.0f);
+		Fixture(TEXT("f8_d11_red"), 8, FVector2D(1650.0f, -250.0f));
+		Fixture(TEXT("f8_d11_blue"), 8, FVector2D(850.0f, 550.0f));
+		Fixture(TEXT("f8_d11_amber"), 8, FVector2D(2650.0f, -950.0f));
+
+		// day 12: the prints going up the stair of the day (AUnchangedVilla::LayStairPrints)
+		Day(12);
+		if (UnchangedMaze::InnerStairs().IsValidIndex(2))
+		{
+			const UnchangedMaze::FInnerStair& Stair = UnchangedMaze::InnerStairs()[2];
+			const bool bNorth = Stair.LowRow > Stair.Row1;
+			const float X = (Stair.X0 + Stair.X1 + 1) * 50.0f;
+			const float Edge = bNorth ? UnchangedMaze::CellYOf(Stair.Row1) * 100.0f : (UnchangedMaze::CellYOf(Stair.Row0) + 1) * 100.0f;
+			const float Up = bNorth ? 1.0f : -1.0f;
+			At(TEXT("f7_d12_stair_prints"), Floor7, X, Edge - Up * 260.0f, X, Edge - Up * 60.0f, 0.0f);
+		}
+
+		// day 13: the paper written from what was done the day before, beside 11조's word
+		Day(13);
+		Console(TEXT("Unchanged.CheckNotes"));
+		Wait(0.5f);
+		At(TEXT("f8_d13_note_m1"), Floor8, 1290.0f, -150.0f, 1202.0f, -150.0f, 140.0f);
+		At(TEXT("f8_d13_notes_m1_n8"), Floor8, 1290.0f, -200.0f, 1202.0f, -200.0f, 140.0f);
+		return;
+	}
 	if (Only == 8)
 	{
 		// floor 8's bridge (rows 17 to 19, y -400 to -100): looked along, then down into the opening
@@ -1978,6 +2082,38 @@ void UUnchangedAutoPlay::BuildFloors4To9LookQa()
 		Plain(TEXT("f6_d10"), Floor6, false);
 		Console(TEXT("Unchanged.CheckNotes"));
 		Wait(0.5f);
+		return;
+	}
+	if (Only == 21)
+	{
+		// -UnchangedLookOnly=21: the plan board read on floors 3 to 6 (the drawn print in the reading view), and the
+		// lobby's shut car on a day the elevator is out
+		Day(5);
+		for (const int32 F : { 3, 4 })
+		{
+			StandOn(1300.0f, -60.0f, AUnchangedVilla::DeckZ(F));
+			Look(1300.0f, 98.0f, AUnchangedVilla::DeckZ(F) + 160.0f);
+			Wait(1.5f);
+			Press(EUnchangedInput::Primary, 1.5f);
+			ShotStep(FString::Printf(TEXT("map_read_f%d"), F), 1, NAME_None, 0.5f);
+			TapKey(TEXT("Escape"));
+			Wait(1.0f);
+		}
+		StandOn(700.0f, 0.0f, 0.0f);
+		Look(150.0f, 0.0f, 120.0f);
+		Wait(2.0f);
+		ShotStep(TEXT("lift_lobby_d5"), 1, NAME_None, 1.0f);
+		Day(9);
+		for (const int32 F : { 5, 6 })
+		{
+			StandOn(1300.0f, -60.0f, AUnchangedVilla::DeckZ(F));
+			Look(1300.0f, 98.0f, AUnchangedVilla::DeckZ(F) + 160.0f);
+			Wait(1.5f);
+			Press(EUnchangedInput::Primary, 1.5f);
+			ShotStep(FString::Printf(TEXT("map_read_f%d"), F), 1, NAME_None, 0.5f);
+			TapKey(TEXT("Escape"));
+			Wait(1.0f);
+		}
 		return;
 	}
 	if (Only == 20)

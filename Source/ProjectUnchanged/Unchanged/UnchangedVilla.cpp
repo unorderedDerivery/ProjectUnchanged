@@ -485,7 +485,10 @@ void AUnchangedVilla::AddExitSign(const FVector& DoorFoot, float Yaw, float Ceil
 			return;
 		}
 	}
-	AddNeon(TEXT("SM_ExitSign"), DoorFoot + FVector(0.0f, 0.0f, Height), Yaw, FLinearColor(0.1f, 1.0f, 0.35f), 0.6f, FlickerChance, Scale);
+	// on floors 7 and 8 green is the colour of the door that waits, and the sign's spill tinted the alley by the stair
+	// door: there it only lights itself and a hand round it
+	const bool bMaze = UnchangedMaze::IsFloor(LightBuildFloor);
+	AddNeon(TEXT("SM_ExitSign"), DoorFoot + FVector(0.0f, 0.0f, Height), Yaw, FLinearColor(0.1f, 1.0f, 0.35f), bMaze ? 0.15f : 0.6f, FlickerChance, Scale);
 }
 
 void AUnchangedVilla::AddStairFloorSign(bool bEast, int32 FloorNumber, const FVector& Landing)
@@ -735,6 +738,10 @@ void AUnchangedVilla::ShutStairDoors(const FString& PlayerId, int32 Day)
 	if (MazePrints)
 	{
 		MazePrints->ClearInstances();
+	}
+	if (MazePrintsRight)
+	{
+		MazePrintsRight->ClearInstances();
 	}
 	StopMazeFollower();
 	MazeTrail.Reset();
@@ -2120,6 +2127,14 @@ void AUnchangedVilla::BuildMazeFloor(int32 FloorNumber)
 	// the stairs from the lobby end on the lower of the two floors; the east ones pass it and end on the upper
 	const bool bLower = FloorNumber == UnchangedMaze::FirstFloor;
 
+	// Shared 7/8 finishes; keep the existing shell and gameplay collision.
+	UMaterialInterface* MazeWall = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Unchanged/Art/Floor78/Materials/M_F78_Wall_Block_V2.M_F78_Wall_Block_V2"));
+	UMaterialInterface* MazeFloor = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Unchanged/Art/Floor78/Materials/M_F78_Floor_Dust_V2.M_F78_Floor_Dust_V2"));
+	UMaterialInterface* MazeCeilingFinish = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Unchanged/Art/Floor78/Materials/M_F78_Ceiling_Concrete_V2.M_F78_Ceiling_Concrete_V2"));
+	if (!MazeWall) MazeWall = WallMaterial;
+	if (!MazeFloor) MazeFloor = FloorMaterial;
+	if (!MazeCeilingFinish) MazeCeilingFinish = MazeWall;
+
 	enum class EKind : uint8 { None, Walk, Shaft, Opening, Well };
 	const auto InRect = [](const FCellRect& Rect, int32 X, int32 Y)
 	{
@@ -2185,15 +2200,25 @@ void AUnchangedVilla::BuildMazeFloor(int32 FloorNumber)
 				Roof.Add(X);
 			}
 		}
+		// The bridge keeps its original continuous floor collision and puzzle cells.
+		// Place a thin, butted wooden deck just above it only over the opening.
+		if (!bLower)
+		{
+			for (int32 X : Ground)
+			{
+				if (UnchangedMaze::IsUnderOpening(X, UnchangedMaze::RowOf(Y)))
+					AddArt(TEXT("/Game/Unchanged/Art/Floor78/Meshes/SM_F78_BridgeDeck100_V2_UE.SM_F78_BridgeDeck100_V2_UE"), FVector((X + 0.5f) * Cell, (Y + 0.5f) * Cell, 0.25f) + Up, 0.0f, false);
+			}
+		}
 		for (const FIntPoint& Run : ConsecutiveRuns(Ground))
 		{
-			AddBox(FVector((Run.X + Run.Y) * Cell * 0.5f, (Y + 0.5f) * Cell, -WallThickness * 0.5f) + Up, FVector((Run.Y - Run.X) * Cell, Cell, WallThickness), FloorMaterial);
+			AddBox(FVector((Run.X + Run.Y) * Cell * 0.5f, (Y + 0.5f) * Cell, -WallThickness * 0.5f) + Up, FVector((Run.Y - Run.X) * Cell, Cell, WallThickness), MazeFloor);
 		}
 		if (!IsPreview())
 		{
 			for (const FIntPoint& Run : ConsecutiveRuns(Roof))
 			{
-				AddBox(FVector((Run.X + Run.Y) * Cell * 0.5f, (Y + 0.5f) * Cell, MazeCeiling + WallThickness * 0.5f) + Up, FVector((Run.Y - Run.X) * Cell, Cell, WallThickness), WallMaterial);
+				AddBox(FVector((Run.X + Run.Y) * Cell * 0.5f, (Y + 0.5f) * Cell, MazeCeiling + WallThickness * 0.5f) + Up, FVector((Run.Y - Run.X) * Cell, Cell, WallThickness), MazeCeilingFinish);
 			}
 		}
 	}
@@ -2274,6 +2299,29 @@ void AUnchangedVilla::BuildMazeFloor(int32 FloorNumber)
 			}
 		}
 	}
+	// Pipes and cable bundles run along the tops of the alley walls (order D12). One instance set per piece, no collision.
+	// The art's back is its local Y = 0 and it stands out along +Y, so it is turned to face the alley
+	const auto MakeRun = [this](const TCHAR* Path) -> UInstancedStaticMeshComponent*
+	{
+		UStaticMesh* Piece = LoadObject<UStaticMesh>(nullptr, Path);
+		if (!Piece)
+		{
+			return nullptr;
+		}
+		UInstancedStaticMeshComponent* Run = MakeComponent<UInstancedStaticMeshComponent>();
+		Run->SetStaticMesh(Piece);
+		Run->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Run->SetCastShadow(false);
+		Run->SetupAttachment(RootComponent);
+		Run->RegisterComponent();
+		return Run;
+	};
+	UInstancedStaticMeshComponent* Pipes = MakeRun(TEXT("/Game/Unchanged/Art/Floor78/Meshes/SM_F78_Conduit200_UE.SM_F78_Conduit200_UE"));
+	UInstancedStaticMeshComponent* Cables = MakeRun(TEXT("/Game/Unchanged/Art/Floor78/Meshes/SM_F78_CableBundle200_UE.SM_F78_CableBundle200_UE"));
+	// kept clear: the walls the coloured fixtures hang on (within a metre and a half of their lamps)
+	const TArray<FVector2D> FixtureLamps = bLower
+		? TArray<FVector2D>{ FVector2D(1600.0f, 0.0f), FVector2D(950.0f, 650.0f), FVector2D(2750.0f, -450.0f) }
+		: TArray<FVector2D>{ FVector2D(1650.0f, -250.0f), FVector2D(850.0f, 550.0f), FVector2D(2650.0f, -950.0f) };
 	for (const TPair<FWall, TArray<int32>>& Wall : Walls)
 	{
 		const bool bAlongX = Wall.Key.Get<0>();
@@ -2286,14 +2334,53 @@ void AUnchangedVilla::BuildMazeFloor(int32 FloorNumber)
 			const float Length = (Run.Y - Run.X) * Cell;
 			const FVector Center = bAlongX ? FVector(Middle, Offset, (Bottom + Top) * 0.5f) : FVector(Offset, Middle, (Bottom + Top) * 0.5f);
 			const FVector Size = bAlongX ? FVector(Length, WallThickness, Top - Bottom) : FVector(WallThickness, Length, Top - Bottom);
-			AddBox(Center + Up, Size, WallMaterial);
+			AddBox(Center + Up, Size, MazeWall);
+			// only full alley walls of two metres or more; about one in three gets cables, one in six a pipe
+			const int32 Pick = FMath::Abs(Run.X * 7 + Run.Y * 13 + Wall.Key.Get<1>() * 31 + Wall.Key.Get<2>()) % 6;
+			UInstancedStaticMeshComponent* Into = Pick < 2 ? Cables : Pick == 2 ? Pipes : nullptr;
+			if (Into && Length >= 200.0f && Bottom <= 0.0f && Top >= MazeCeiling)
+			{
+				const int32 Side = Wall.Key.Get<2>();
+				const float Face = Offset - Side * WallThickness * 0.5f;
+				// the alley is on the side of the face away from the wall
+				const float Yaw = bAlongX ? (Side > 0 ? 180.0f : 0.0f) : (Side > 0 ? 90.0f : -90.0f);
+				const float Z = Into == Cables ? MazeCeiling - 6.0f : MazeCeiling - 14.0f;
+				const int32 Pieces = FMath::FloorToInt32(Length / 200.0f);
+				for (int32 i = 0; i < Pieces; ++i)
+				{
+					const float Along = Middle + (i - (Pieces - 1) * 0.5f) * 200.0f;
+					const FVector2D Spot = bAlongX ? FVector2D(Along, Face) : FVector2D(Face, Along);
+					// the whole two metres of the piece, not only its middle: the sodium lamp's arm reaches up the wall
+					const FVector2D Half = bAlongX ? FVector2D(100.0f, 0.0f) : FVector2D(0.0f, 100.0f);
+					if (FixtureLamps.ContainsByPredicate([&](const FVector2D& Lamp)
+						{
+							const float T = FMath::Clamp(FVector2D::DotProduct(Lamp - (Spot - Half), Half * 2.0f) / (Half * 2.0f).SizeSquared(), 0.0f, 1.0f);
+							return FVector2D::Distance(Lamp, Spot - Half + Half * 2.0f * T) < 150.0f;
+						}))
+					{
+						continue;
+					}
+					Into->AddInstance(FTransform(FRotator(0.0f, Yaw, 0.0f), FVector(Spot.X, Spot.Y, Z) + Up));
+				}
+			}
 		}
 	}
 	for (const FRail& Rail : Rails)
 	{
 		const float Offset = Rail.Line * Cell + Rail.Side * 3.0f;
 		const float Middle = (Rail.Along + 0.5f) * Cell;
-		AddBox((Rail.bAlongX ? FVector(Middle, Offset, 55.0f) : FVector(Offset, Middle, 55.0f)) + Up, Rail.bAlongX ? FVector(Cell, 6.0f, 110.0f) : FVector(6.0f, Cell, 110.0f), WallMaterial);
+		const FVector RailFoot = (Rail.bAlongX ? FVector(Middle, Offset, 0.0f) : FVector(Offset, Middle, 0.0f)) + Up;
+		if (AddArt(TEXT("/Game/Unchanged/Art/Floor78/Meshes/SM_F78_BridgeRail100_V2_UE.SM_F78_BridgeRail100_V2_UE"), RailFoot, Rail.bAlongX ? 0.0f : 90.0f, false))
+		{
+			// Invisible replacement retains the full original body-blocking envelope.
+			UBoxComponent* Guard = MakeComponent<UBoxComponent>();
+			Guard->SetupAttachment(RootComponent);
+			Guard->SetRelativeLocation(RailFoot + FVector(0.0f, 0.0f, 55.0f));
+			Guard->SetBoxExtent(Rail.bAlongX ? FVector(Cell * 0.5f, 3.0f, 55.0f) : FVector(3.0f, Cell * 0.5f, 55.0f));
+			Guard->SetCollisionProfileName(UCollisionProfile::BlockAll_ProfileName);
+			Guard->RegisterComponent();
+		}
+		else AddBox(RailFoot + FVector(0.0f, 0.0f, 55.0f), Rail.bAlongX ? FVector(Cell, 6.0f, 110.0f) : FVector(6.0f, Cell, 110.0f), MazeWall);
 	}
 
 	// --- the two stairwells ---------------------------------------------------
@@ -2315,13 +2402,17 @@ void AUnchangedVilla::BuildMazeFloor(int32 FloorNumber)
 		AddStairFloorSign(false, FloorNumber, Up);
 		AddStairLights(Up);
 		ExitLights.Add(Lights.Num());
-		AddLight(StairDoorSpot(false, 0.0f, 60.0f, 195.0f) + Up, 1.5f, Green, 380.0f);
+		// weaker than floors 4 to 6 (0.35): at 1.5 it turned the wall with the boards green, and green on this floor is the
+		// waiting door's colour
+		AddLight(StairDoorSpot(false, 0.0f, 60.0f, 195.0f) + Up, 0.2f, Green, 380.0f);
 		AddExitSign(StairDoorSpot(false, 0.0f, WallThickness * 0.5f + 0.5f) + Up, -90.0f, MazeCeiling, 0.03f);
 	}
 	else
 	{
 		// floor 8's door to those stairs was bricked up: they reach a landing behind it and are taped off below
 		AddBox(StairDoorSpot(false, 0.0f, 2.0f, 105.0f) + Up, FVector(110.0f, 4.0f, 210.0f), MakeTint(FLinearColor(0.20f, 0.08f, 0.05f)));
+		// The original plate remains behind the visual for collision and as a fallback.
+		AddArt(TEXT("/Game/Unchanged/Art/Floor78/Meshes/SM_F78_BrickedDoor_V2_UE.SM_F78_BrickedDoor_V2_UE"), StairDoorSpot(false, 0.0f, 9.0f, 0.0f) + Up, 180.0f, false);
 		// behind it, the landing floor 7's taped-off flight comes up to, and no flight on from it
 		BuildStairLevel(false, Up, false, true);
 	}
@@ -2341,12 +2432,12 @@ void AUnchangedVilla::BuildMazeFloor(int32 FloorNumber)
 	if (bLower)
 	{
 		// floor 7's door on the east stairs opens onto a wall. From the alley behind it there is no door at all
-		AddBox(StairDoorSpot(true, 0.0f, WallThickness * 0.5f - 3.0f, 105.0f) + Up, FVector(6.0f, 110.0f, 210.0f), WallMaterial);
+		AddBox(StairDoorSpot(true, 0.0f, WallThickness * 0.5f - 3.0f, 105.0f) + Up, FVector(6.0f, 110.0f, 210.0f), MazeWall);
 	}
 	else
 	{
 		ExitLights.Add(Lights.Num());
-		AddLight(StairDoorSpot(true, 0.0f, 50.0f, 195.0f) + Up, 1.5f, Green, 380.0f);
+		AddLight(StairDoorSpot(true, 0.0f, 50.0f, 195.0f) + Up, 0.2f, Green, 380.0f);
 		AddExitSign(StairDoorSpot(true, 0.0f, WallThickness * 0.5f + 0.5f) + Up, 180.0f, MazeCeiling, 0.03f);
 	}
 
@@ -2367,7 +2458,12 @@ void AUnchangedVilla::BuildMazeFloor(int32 FloorNumber)
 			for (int32 i = 0; i < Steps; ++i)
 			{
 				const float Top = Rise * (i + 1);
-				AddBox(FVector((X0 + X1) * 0.5f, LowY + (bNorth ? 1.0f : -1.0f) * Tread * (i + 0.5f), Top * 0.5f) + Up, FVector(X1 - X0, Tread, Top), FloorMaterial);
+				AddBox(FVector((X0 + X1) * 0.5f, LowY + (bNorth ? 1.0f : -1.0f) * Tread * (i + 0.5f), Top * 0.5f) + Up, FVector(X1 - X0, Tread, Top), MazeFloor);
+				// Thin visual finish is sunk into the original step; footprint cues remain above it.
+				if (FMath::IsNearlyEqual(X1 - X0, 200.0f, 1.0f) && FMath::IsNearlyEqual(Tread, 25.0f, 1.0f))
+				{
+					AddArt(TEXT("/Game/Unchanged/Art/Floor78/Meshes/SM_F78_StairTread200_UE.SM_F78_StairTread200_UE"), FVector((X0 + X1) * 0.5f, LowY + (bNorth ? 1.0f : -1.0f) * Tread * (i + 0.5f), Top - 2.4f) + Up, 0.0f, false);
+				}
 			}
 		}
 	}
@@ -2376,6 +2472,8 @@ void AUnchangedVilla::BuildMazeFloor(int32 FloorNumber)
 
 	const FLinearColor Sick = MazeLampWhite;
 	TArray<FIntPoint> Lamps;
+	// the lamp has a fitting: a bulkhead light on the ceiling over it, along the alley, its face (the art's +Y) turned down
+	UInstancedStaticMeshComponent* Fittings = MakeRun(TEXT("/Game/Unchanged/Art/Floor78/Meshes/SM_F78_BulkheadLight_UE.SM_F78_BulkheadLight_UE"));
 	for (int32 Row = 0; Row < UnchangedMaze::Size; ++Row)
 	{
 		for (int32 X = 0; X < UnchangedMaze::Size; ++X)
@@ -2390,6 +2488,14 @@ void AUnchangedVilla::BuildMazeFloor(int32 FloorNumber)
 				Lamps.Add(FIntPoint(X, Row));
 				const FVector Where = FVector((X + 0.5f) * Cell, (UnchangedMaze::CellYOf(Row) + 0.5f) * Cell, MazeCeiling - 20.0f) + Up;
 				AddLight(Where, 0.8f, Sick, 460.0f, false);
+				if (Fittings)
+				{
+					const bool bAlleyAlongX = UnchangedMaze::IsWalkable(UnchangedMaze::At(FloorNumber, X - 1, Row)) || UnchangedMaze::IsWalkable(UnchangedMaze::At(FloorNumber, X + 1, Row));
+					const FVector Along = bAlleyAlongX ? FVector(1.0f, 0.0f, 0.0f) : FVector(0.0f, 1.0f, 0.0f);
+					const FVector Down(0.0f, 0.0f, -1.0f);
+					const FRotator Turn = FMatrix(Along, Down, FVector::CrossProduct(Along, Down), FVector::ZeroVector).Rotator();
+					Fittings->AddInstance(FTransform(Turn, FVector(Where.X, Where.Y, MazeCeiling + Up.Z)));
+				}
 				FMazeLamp& Lamp = MazeLamps.AddDefaulted_GetRef();
 				Lamp.Floor = FloorNumber;
 				Lamp.Light = Lights.Num() - 1;
@@ -2398,10 +2504,8 @@ void AUnchangedVilla::BuildMazeFloor(int32 FloorNumber)
 		}
 	}
 
-	// Three lamps that are not the corridor's own, each a thing a building really has, so the colour has a reason:
-	// red is the lamp over a fire hydrant box, blue the lamp of an alarm bell, amber an old sodium lamp of the kind
-	// alleys are lit by. They tell the forks apart. Stand-ins for now: a lit block on the ceiling (the boxes and the
-	// lamp heads are Astra's)
+	// Keep the original coloured navigation lights and replace their floating
+	// placeholder blocks with fixtures mounted on the closest real wall.
 	struct FSign { FVector2D Spot; FLinearColor Color; };
 	const FSign Signs7[] =
 	{
@@ -2415,14 +2519,60 @@ void AUnchangedVilla::BuildMazeFloor(int32 FloorNumber)
 		{ FVector2D(850.0f, 550.0f), FLinearColor(0.1f, 0.6f, 1.0f) },
 		{ FVector2D(2650.0f, -950.0f), FLinearColor(1.0f, 0.7f, 0.15f) },
 	};
+	int32 SignKind = 0;
 	for (const FSign& Sign : bLower ? TConstArrayView<FSign>(Signs7) : TConstArrayView<FSign>(Signs8))
 	{
-		AddBox(FVector(Sign.Spot.X, Sign.Spot.Y, MazeCeiling - 6.0f) + Up, FVector(46.0f, 46.0f, 10.0f), MakeTint(Sign.Color));
+		float Best = TNumericLimits<float>::Max();
+		FVector WallFace = FVector::ZeroVector;
+		float Facing = 0.0f;
+		for (int32 Row = 0; Row < UnchangedMaze::Size; ++Row)
+		{
+			for (int32 X = 0; X < UnchangedMaze::Size; ++X)
+			{
+				if (!UnchangedMaze::IsWalkable(UnchangedMaze::At(FloorNumber, X, Row))) continue;
+				for (int32 Side = 0; Side < 4; ++Side)
+				{
+					const int32 DX = Side == 0 ? 1 : Side == 1 ? -1 : 0;
+					const int32 DR = Side == 2 ? -1 : Side == 3 ? 1 : 0;
+					if (X + DX < 0 || X + DX >= UnchangedMaze::Size || Row + DR < 0 || Row + DR >= UnchangedMaze::Size) continue;
+					if (UnchangedMaze::At(FloorNumber, X + DX, Row + DR) != UnchangedMaze::ECell::Solid) continue;
+					// not the stairwells: the wall with their door stands on the cell line, not outside the cell, and a
+					// fixture placed by the cell edge sank into it (floor 7's hydrant showed only its handle)
+					if (InRect(Stairwell, X + DX, UnchangedMaze::CellYOf(Row + DR)) || InRect(EastStairwell, X + DX, UnchangedMaze::CellYOf(Row + DR))) continue;
+					const FVector Candidate((X + 0.5f) * Cell + DX * 47.0f,
+						(UnchangedMaze::CellYOf(Row) + 0.5f) * Cell - DR * 47.0f, 0.0f);
+					// The central-yard and stair-entrance walls carry papers and boards.
+					// Their reserved wall-cell centres must stay clear of the bulky fixture.
+					static const FVector2D Reserved7[] = {
+						{1250,98}, {1798,250}, {1798,150}, {1350,98},
+						{1402,350}, {1402,150}, {1998,50}, {1798,350} };
+					bool bReserved = false;
+					if (bLower) for (const FVector2D& Note : Reserved7)
+						if (FVector2D::DistSquared(FVector2D(Candidate), Note) < FMath::Square(80.0f)) { bReserved = true; break; }
+					if (bReserved) continue;
+					const float Distance = FVector2D::DistSquared(FVector2D(Candidate), Sign.Spot);
+					if (Distance < Best) { Best = Distance; WallFace = Candidate; Facing = Side == 0 ? 180.0f : Side == 1 ? 0.0f : Side == 2 ? -90.0f : 90.0f; }
+				}
+			}
+		}
+		if (Best < TNumericLimits<float>::Max())
+		{
+			const TCHAR* MeshPath = SignKind == 0 ? TEXT("/Game/Unchanged/Art/LobbyTripoReview/Meshes/SM_Tripo_22_hydrant_box") :
+				SignKind == 1 ? TEXT("/Game/Unchanged/Art/Floor78/Meshes/SM_F78_AlarmBellBlue_V2_UE.SM_F78_AlarmBellBlue_V2_UE") :
+				TEXT("/Game/Unchanged/Art/Floor78/Meshes/SM_F78_SodiumWallLamp_V2_UE.SM_F78_SodiumWallLamp_V2_UE");
+			AddArt(MeshPath, WallFace + Up + FVector(0,0,SignKind == 0 ? 125.0f : 190.0f), SignKind == 0 ? Facing : Facing - 90.0f, false);
+		}
+		// Preserve all light positions, colours and gameplay cues.
 		AddLight(FVector(Sign.Spot.X, Sign.Spot.Y, MazeCeiling - 30.0f) + Up, 3.0f, Sign.Color, 650.0f, false);
+		++SignKind;
 	}
 
-	const FLinearColor Cyan(0.2f, 0.85f, 1.0f);
-	AddNeon(*FString::Printf(TEXT("SM_FloorSign%d"), FloorNumber), FVector(1201.0f, -300.0f, 150.0f) + Up, 0.0f, Cyan, 2.0f, 0.07f);
+	// as on floors 2 to 6: a plate with the number, not the glowing cyan sign that lit the whole wall
+	if (auto* Plate = AddArt(TEXT("/Game/Unchanged/Art/Floor02/Meshes/SM_F2_NumberPlate"), FVector(1201.0f, -300.0f, 160.0f) + Up, 0.0f, false))
+	{
+		Plate->SetRelativeScale3D(FVector(1.8f));
+	}
+	AddLabel(FTransform(FRotator::ZeroRotator, FVector(1203.0f, -300.0f, 160.0f) + Up), bLower ? TEXT("7F") : TEXT("8F"), 10);
 
 	// --- stand-ins: the nine doors where every floor has them, the board, what is left of the elevators ---------
 
@@ -2444,6 +2594,7 @@ void AUnchangedVilla::BuildMazeFloor(int32 FloorNumber)
 		{
 			Door->DoorId = FName(*FString::Printf(TEXT("F%d_%s"), FloorNumber, *RoomLabel));
 			Door->SetLabel(RoomLabel);
+			Door->ConfigureFloor78Finish();
 
 			// floor 8: its notes on the doors that take cargo that day, a little off the middle of the door
 			static const TMap<FString, FName> DoorNotes =
@@ -2546,11 +2697,20 @@ void AUnchangedVilla::BuildMazeFloor(int32 FloorNumber)
 				if (AUnchangedNoticeBoard* Board = SpawnPart<AUnchangedNoticeBoard>(Spot + Up, Yaw))
 				{
 					Board->BoardId = Paper.Id;
+					Board->ConfigureFloorThreeBoard();
 				}
 			}
 			else
 			{
-				if (AUnchangedExplorerNote* Note = SpawnPart<AUnchangedExplorerNote>(Spot + Up, Yaw, Paper.Id))
+				// The waybill belongs to a parcel embedded in the wall, with its
+				// interactable paper kept in front of the parcel's visible face.
+				FVector PaperSpot = Spot;
+				if (FCString::Strcmp(Paper.Id, TEXT("EV-7-W1")) == 0)
+				{
+					AddArt(TEXT("/Game/Unchanged/Art/Floor78/Meshes/SM_F78_EmbeddedParcel_UE.SM_F78_EmbeddedParcel_UE"), Spot + Up + FVector(0,0,140), Yaw - 90.0f, false);
+					PaperSpot += FRotator(0.0f, Yaw, 0.0f).RotateVector(FVector(12.0f, 0.0f, 0.0f));
+				}
+				if (AUnchangedExplorerNote* Note = SpawnPart<AUnchangedExplorerNote>(PaperSpot + Up, Yaw, Paper.Id))
 				{
 					Note->SetEvidenceId(Paper.Id);
 				}
@@ -2560,12 +2720,16 @@ void AUnchangedVilla::BuildMazeFloor(int32 FloorNumber)
 				if (Nailed.Contains(Paper.Id))
 				{
 					UStaticMeshComponent* Nail = MakeComponent<UStaticMeshComponent>();
-					Nail->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube")));
-					Nail->SetMaterial(0, MakeTint(FLinearColor(0.82f, 0.84f, 0.86f)));
+					UStaticMesh* NailMesh = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Unchanged/Art/Floor78/Meshes/SM_F78_NoteNail_UE.SM_F78_NoteNail_UE"));
+					Nail->SetStaticMesh(NailMesh ? NailMesh : LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube")));
+					if (!NailMesh) Nail->SetMaterial(0, MakeTint(FLinearColor(0.82f, 0.84f, 0.86f)));
 					Nail->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 					Nail->SetupAttachment(RootComponent);
-					Nail->SetRelativeLocation(Spot + Up + FRotator(0.0f, Yaw, 0.0f).RotateVector(FVector(2.5f, 0.0f, 150.0f)));
-					Nail->SetRelativeScale3D(FVector(0.016f));
+					// a nail's own shadow on the wall came out as a dark smear the size of a thumb
+					Nail->SetCastShadow(false);
+					Nail->SetRelativeLocation(Spot + Up + FRotator(0.0f, Yaw, 0.0f).RotateVector(FVector(2.5f, 0.0f, 152.8f)));
+					Nail->SetRelativeRotation(FRotator(0.0f, Yaw - 90.0f, 0.0f));
+					Nail->SetRelativeScale3D(FVector(NailMesh ? 1.0f : 0.016f));
 					Nail->RegisterComponent();
 					if (FCString::Strcmp(Paper.Id, TEXT("EV-8-M1")) == 0)
 					{
@@ -2666,7 +2830,28 @@ void AUnchangedVilla::BuildMazeFloor(int32 FloorNumber)
 		UMaterialInstanceDynamic* Tape = MakeTint(FLinearColor(0.9f, 0.75f, 0.05f));
 		for (const float CarX : { 1400.0f, 1800.0f })
 		{
-			AddBox(FVector(CarX, -498.0f, 105.0f) + Up, FVector(110.0f, 4.0f, 210.0f), Steel);
+			// Reuse the finished lobby leaves at their real 56cm width.  The frame is
+			// fitted below the maze's 220cm ceiling; the existing seal stays in front.
+			UStaticMeshComponent* Frame = AddArt(TEXT("/Game/Unchanged/Art/Floor78/Meshes/SM_F78_LiftFrame_V2_UE.SM_F78_LiftFrame_V2_UE"), FVector(CarX, -498.0f, 0.0f) + Up, 0.0f, false);
+			UStaticMeshComponent* LeafA = AddArt(TEXT("/Game/Unchanged/Art/LobbyC/Meshes/SM_LobbyLiftLeaf_D"), FVector(CarX - 28.0f, -498.0f, 106.0f) + Up, 90.0f, false);
+			UStaticMeshComponent* LeafB = AddArt(TEXT("/Game/Unchanged/Art/LobbyC/Meshes/SM_LobbyLiftLeaf_D"), FVector(CarX + 28.0f, -498.0f, 106.0f) + Up, 90.0f, false);
+			if (!Frame || !LeafA || !LeafB)
+			{
+				// A missing asset must still leave a visibly closed car.
+				if (Frame) Frame->SetVisibility(false);
+				if (LeafA) LeafA->SetVisibility(false);
+				if (LeafB) LeafB->SetVisibility(false);
+				AddBox(FVector(CarX, -498.0f, 105.0f) + Up, FVector(110.0f, 4.0f, 210.0f), Steel);
+			}
+			else
+			{
+				UBoxComponent* ClosedCar = MakeComponent<UBoxComponent>();
+				ClosedCar->SetupAttachment(RootComponent);
+				ClosedCar->SetRelativeLocation(FVector(CarX, -498.0f, 105.0f) + Up);
+				ClosedCar->SetBoxExtent(FVector(55.0f, 2.0f, 105.0f));
+				ClosedCar->SetCollisionProfileName(UCollisionProfile::BlockAll_ProfileName);
+				ClosedCar->RegisterComponent();
+			}
 			// the same taped seal as every other shut car (floor 6's); two plain strips if the art is missing
 			if (UStaticMeshComponent* Seal = AddArt(TEXT("/Game/Unchanged/Art/Floor06/Meshes/SM_F6_LiftSeal"), FVector(CarX, -495.0f, 0.0f) + Up, 90.0f, false))
 			{
@@ -2681,7 +2866,20 @@ void AUnchangedVilla::BuildMazeFloor(int32 FloorNumber)
 		}
 
 		// building material nobody used, heaped in the yard
-		AddBox(FVector(1600.0f, -200.0f, 55.0f) + Up, FVector(190.0f, 190.0f, 110.0f), MakeTint(FLinearColor(0.2f, 0.19f, 0.17f)));
+		if (AddArt(TEXT("/Game/Unchanged/Art/Floor78/Meshes/SM_F78_MaterialPile_V2_UE.SM_F78_MaterialPile_V2_UE"), FVector(1600.0f, -200.0f, 0.0f) + Up, 0.0f, false))
+		{
+			// a blocking box the size of the heap itself, so the body stops where the boards and blocks are
+			UBoxComponent* Blocker = MakeComponent<UBoxComponent>();
+			Blocker->SetupAttachment(RootComponent);
+			Blocker->SetRelativeLocation(FVector(1600.0f, -200.0f, 55.0f) + Up);
+			Blocker->SetBoxExtent(FVector(95.0f, 95.0f, 55.0f));
+			Blocker->SetCollisionProfileName(UCollisionProfile::BlockAll_ProfileName);
+			Blocker->RegisterComponent();
+		}
+		else
+		{
+			AddBox(FVector(1600.0f, -200.0f, 55.0f) + Up, FVector(190.0f, 190.0f, 110.0f), MakeTint(FLinearColor(0.2f, 0.19f, 0.17f)));
+		}
 	}
 
 	LightBuildFloor = 1;
@@ -2708,6 +2906,43 @@ FVector AUnchangedVilla::MazeBehind(const FVector& Local, float Distance) const
 	return From;
 }
 
+// A print's size on the floor, and whether it is a right boot: the one on the right of the way it heads
+static FVector MazePrintScale(const UInstancedStaticMeshComponent* Prints)
+{
+	const bool bArt = Prints->GetStaticMesh() && Prints->GetStaticMesh()->GetName().StartsWith(TEXT("SM_F78_Footprint_L_UE"));
+	return bArt ? FVector(0.32f, 0.13f, 1.0f) : FVector(0.32f, 0.13f, 0.008f);
+}
+
+static bool IsRightFoot(const FVector2D& Heading, const FVector2D& Aside)
+{
+	return Heading.X * Aside.Y - Heading.Y * Aside.X > 0.0f;
+}
+
+void AUnchangedVilla::AddMazePrint(UInstancedStaticMeshComponent* Left, TObjectPtr<UInstancedStaticMeshComponent>& Right, const FTransform& Where, bool bRightFoot)
+{
+	UInstancedStaticMeshComponent* Into = Left;
+	if (bRightFoot && Left->GetStaticMesh() && Left->GetStaticMesh()->GetName().StartsWith(TEXT("SM_F78_Footprint_L_UE")))
+	{
+		if (!Right)
+		{
+			if (UStaticMesh* RightArt = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Unchanged/Art/Floor78/Meshes/SM_F78_Footprint_R_UE.SM_F78_Footprint_R_UE")))
+			{
+				Right = MakeComponent<UInstancedStaticMeshComponent>();
+				Right->SetStaticMesh(RightArt);
+				Right->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+				Right->SetCastShadow(false);
+				Right->SetupAttachment(RootComponent);
+				Right->RegisterComponent();
+			}
+		}
+		if (Right)
+		{
+			Into = Right;
+		}
+	}
+	Into->AddInstance(Where);
+}
+
 void AUnchangedVilla::StopMazeFollower()
 {
 	MazeFollowTime = -1.0f;
@@ -2723,17 +2958,21 @@ void AUnchangedVilla::LayMazePrints(const FVector& Local, float Gap, float Aside
 	if (!MazePrints)
 	{
 		MazePrints = MakeComponent<UInstancedStaticMeshComponent>();
-		MazePrints->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube")));
-		// pale, as dust trodden onto a dark floor: until the floor has dust of its own to be trodden out of
-		MazePrints->SetMaterial(0, MakeTint(FLinearColor(0.62f, 0.58f, 0.5f)));
+		UStaticMesh* PrintArt = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Unchanged/Art/Floor78/Meshes/SM_F78_Footprint_L_UE.SM_F78_Footprint_L_UE"));
+		MazePrints->SetStaticMesh(PrintArt ? PrintArt : LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube")));
+		if (!PrintArt) MazePrints->SetMaterial(0, MakeTint(FLinearColor(0.62f, 0.58f, 0.5f)));
 		MazePrints->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		MazePrints->SetCastShadow(false);
 		MazePrints->SetupAttachment(RootComponent);
 		MazePrints->RegisterComponent();
 	}
-	if (MazePrints->GetInstanceCount() > 2000)
+	if (MazePrints->GetInstanceCount() + (MazePrintsRight ? MazePrintsRight->GetInstanceCount() : 0) > 2000)
 	{
 		MazePrints->ClearInstances();
+		if (MazePrintsRight)
+		{
+			MazePrintsRight->ClearInstances();
+		}
 	}
 
 	float Length = 0.0f;
@@ -2768,7 +3007,8 @@ void AUnchangedVilla::LayMazePrints(const FVector& Local, float Gap, float Aside
 		const FVector2D Normal(-Heading.Y, Heading.X);
 		const FVector2D Side = Normal * (((Foot % 2) ? 9.0f : -9.0f) + Aside);
 		const FVector Place(Spot.X + Side.X, Spot.Y + Side.Y, FloorUp(Floor).Z + 0.5f);
-		MazePrints->AddInstance(FTransform(FRotator(0.0f, FMath::RadiansToDegrees(FMath::Atan2(Heading.Y, Heading.X)), 0.0f), Place, FVector(0.32f, 0.13f, 0.008f)));
+		AddMazePrint(MazePrints, MazePrintsRight, FTransform(FRotator(0.0f, FMath::RadiansToDegrees(FMath::Atan2(Heading.Y, Heading.X)), 0.0f), Place, MazePrintScale(MazePrints)),
+			IsRightFoot(Heading, Normal * ((Foot % 2) ? 1.0f : -1.0f)));
 	}
 }
 
@@ -2870,6 +3110,10 @@ void AUnchangedVilla::StartMazeDay(int32 Day)
 	{
 		MazePrints->ClearInstances();
 	}
+	if (MazePrintsRight)
+	{
+		MazePrintsRight->ClearInstances();
+	}
 
 	// A few of floor 7's own lamps are out today, never two side by side (they hang five cells apart at least).
 	// 3, 4, 5 over the three days; the numbers are to be tuned by walking them
@@ -2930,7 +3174,8 @@ void AUnchangedVilla::LayStairPrints(int32 Which)
 	{
 		const float Y = Edge - Up * (150.0f - i * 50.0f);
 		const float Z = i == 3 ? FloorUp(UnchangedMaze::FirstFloor).Z + 18.0f : FloorUp(UnchangedMaze::FirstFloor).Z + 0.5f;
-		MazePrints->AddInstance(FTransform(FRotator(0.0f, Yaw, 0.0f), FVector(X + ((i % 2) ? 9.0f : -9.0f), Y, Z), FVector(0.32f, 0.13f, 0.008f)));
+		AddMazePrint(MazePrints, MazePrintsRight, FTransform(FRotator(0.0f, Yaw, 0.0f), FVector(X + ((i % 2) ? 9.0f : -9.0f), Y, Z), MazePrintScale(MazePrints)),
+			IsRightFoot(FVector2D(0.0f, Up), FVector2D((i % 2) ? 1.0f : -1.0f, 0.0f)));
 	}
 }
 
@@ -3361,14 +3606,19 @@ void AUnchangedVilla::TickDoorPrints(UUnchangedDeliverySubsystem* Delivery, cons
 		if (!MazeDoorPrints)
 		{
 			MazeDoorPrints = MakeComponent<UInstancedStaticMeshComponent>();
-			MazeDoorPrints->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube")));
-			MazeDoorPrints->SetMaterial(0, MakeTint(FLinearColor(0.62f, 0.58f, 0.5f)));
+			UStaticMesh* PrintArt = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Unchanged/Art/Floor78/Meshes/SM_F78_Footprint_L_UE.SM_F78_Footprint_L_UE"));
+			MazeDoorPrints->SetStaticMesh(PrintArt ? PrintArt : LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube")));
+			if (!PrintArt) MazeDoorPrints->SetMaterial(0, MakeTint(FLinearColor(0.62f, 0.58f, 0.5f)));
 			MazeDoorPrints->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 			MazeDoorPrints->SetCastShadow(false);
 			MazeDoorPrints->SetupAttachment(RootComponent);
 			MazeDoorPrints->RegisterComponent();
 		}
 		MazeDoorPrints->ClearInstances();
+		if (MazeDoorPrintsRight)
+		{
+			MazeDoorPrintsRight->ClearInstances();
+		}
 		for (TActorIterator<AUnchangedDeliveryDoor> It(GetWorld()); It; ++It)
 		{
 			if (!Doors.Contains(It->DoorId))
@@ -3382,7 +3632,8 @@ void AUnchangedVilla::TickDoorPrints(UUnchangedDeliverySubsystem* Delivery, cons
 			for (int32 i = 0; i < 4; ++i)
 			{
 				const FVector Place = At + Out * (35.0f + i * 55.0f) + Aside * ((i % 2) ? 9.0f : -9.0f) + FVector(0.0f, 0.0f, 0.5f);
-				MazeDoorPrints->AddInstance(FTransform((-Out).Rotation(), Place, FVector(0.32f, 0.13f, 0.008f)));
+				AddMazePrint(MazeDoorPrints, MazeDoorPrintsRight, FTransform((-Out).Rotation(), Place, MazePrintScale(MazeDoorPrints)),
+					IsRightFoot(FVector2D(-Out), FVector2D(Aside) * ((i % 2) ? 1.0f : -1.0f)));
 			}
 		}
 	}
@@ -4355,11 +4606,13 @@ void AUnchangedVilla::Build()
 	StairLights.Reset();
 	Tints.Reset();
 	MazePrints = nullptr;
+	MazePrintsRight = nullptr;
 	MazeSteps = nullptr;
 	MazeLamps.Reset();
 	MazeGreen = INDEX_NONE;
 	MazeGreenBulb = nullptr;
 	MazeDoorPrints = nullptr;
+	MazeDoorPrintsRight = nullptr;
 	MazeDoorPrintsKey.Reset();
 	MazeGreenNote = nullptr;
 	MazeFixedGreen = INDEX_NONE;

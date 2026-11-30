@@ -1,0 +1,314 @@
+{
+  "items": [
+    {
+      "id": "EV-78-01",
+      "key": "78_01",
+      "texture": "T_F78_Print_78_01",
+      "material": "M_F78_Print_78_01",
+      "medium": "PostedNotice",
+      "font_px": 53,
+      "raw_sha256": "f217e5862d94bd9909b7b5508e2d854deed24f3494490d7d7db1329fab168f30"
+    },
+    {
+      "id": "EV-7-01",
+      "key": "7_01",
+      "texture": "T_F78_Print_7_01",
+      "material": "M_F78_Print_7_01",
+      "medium": "PostedNotice",
+      "font_px": 53,
+      "raw_sha256": "cf5e0536930da08b7820d6d288ed78270fce0534fbc1c8b20395bfe41a658d45"
+    },
+    {
+      "id": "EV-8-01",
+      "key": "8_01",
+      "texture": "T_F78_Print_8_01",
+      "material": "M_F78_Print_8_01",
+      "medium": "PostedNotice",
+      "font_px": 53,
+      "raw_sha256": "eefa8863e9406f0687f8005d34f4d63c711b9f3499bd0f99721e679f769b707b"
+    },
+    {
+      "id": "EV-8-02",
+      "key": "8_02",
+      "texture": "T_F78_Print_8_02",
+      "material": "M_F78_Print_8_02",
+      "medium": "PostedNotice",
+      "font_px": 53,
+      "raw_sha256": "bddff2ab334e7a5c9a1136fe2aeaa1101de8724807d64edff4094966af6815bd"
+    },
+    {
+      "id": "EV-7-N1",
+      "key": "7_N1",
+      "texture": "T_F78_Print_7_N1",
+      "material": "M_F78_Print_7_N1",
+      "medium": "HandNote",
+      "font_px": 53,
+      "raw_sha256": "6210c12372512aab71e59cc8f343a9bf2af2479d7762d8cf4da90f09fab82026"
+    },
+    {
+      "id": "EV-7-N2",
+      "key": "7_N2",
+      "texture": "T_F78_Print_7_N2",
+      "material": "M_F78_Print_7_N2",
+      "medium": "HandNote",
+      "font_px": 53,
+      "raw_sha256": "23062c1e9dd9b2d2b1bb32e13b37192d8e8c7bafb2a5dea9d8470a0a424fd1f7"
+    },
+    {
+      "id": "EV-7-C1",
+      "key": "7_C1",
+      "texture": "T_F78_Print_7_C1",
+      "material": "M_F78_Print_7_C1",
+      "medium": "HandNote",
+      "font_px": 53,
+      "raw_sha256": "87a385c376cc6acbddc1c0e43931b0429c94ca8f8584f3a0a0173b1576f86521"
+    },
+    {
+      "id": "EV-7-N4",
+      "key": "7_N4",
+      "texture": "T_F78_Print_7_N4",
+      "material": "M_F78_Print_7_N4",
+      "medium": "HandNote",
+      "font_px": 53,
+      "raw_sha256": "799309c486d1557c8607b7b380e2bd48ebd8ce8ce891312286f86230828ce488"
+    },
+    {
+      "id": "EV-7-N5",
+      "key": "7_N5",
+      "texture": "T_F78_Print_7_N5",
+      "material": "M_F78_Print_7_N5",
+      "medium": "HandNote",
+      "font_px": 53,
+      "raw_sha256": "166bfb51a188d9a1909c6ec4ac76ed8956db733a631d0cba87973ea521eaae2e"
+    },
+    {
+      "id": "EV-7-N6",
+      "key": "7_N6",
+      "texture": "T_F78_Print_7_N6",
+      "material": "M_F78_Print_7_N6",
+      "medium": "HandNote",
+      "font_px": 53,
+      "raw_sha256": "d29b5d32f3ce113e14187520849371d8f2a8d1e0c96bd10238f0c12e0f6f99c0"
+    },
+    {
+      "id": "EV-7-N7",
+      "key": "7_N7",
+      "texture": "T_F78_Print_7_N7",
+      "material": "M_F78_Print_7_N7",
+      "medium": "HandNote",
+      "font_px": 53,
+      "raw_sha256": "1d24d6c8265498c733f39dcd8105c4c7113ef08dc87ed62df1a902e7e0034411"
+    },
+    {
+      "id": "EV-7-C2",
+      "key": "7_C2",
+      "texture": "T_F78_Print_7_C2",
+      "material": "M_F78_Print_7_C2",
+      "medium": "HandNote",
+      "font_px": 53,
+      "raw_sha256": "6ed07d103e97832b0ad18eb70b3774a8aae487ee38873bcd22295e32575dfa16"
+    },
+    {
+      "id": "EV-7-N8",
+      "key": "7_N8",
+      "texture": "T_F78_Print_7_N8",
+      "material": "M_F78_Print_7_N8",
+      "medium": "HandNote",
+      "font_px": 47,
+      "raw_sha256": "656819332be7a1448bce3fd5d349b24a0cfe32b5c44628ed1da12d6e73a413da"
+    },
+    {
+      "id": "EV-7-N10",
+      "key": "7_N10",
+      "texture": "T_F78_Print_7_N10",
+      "material": "M_F78_Print_7_N10",
+      "medium": "HandNote",
+      "font_px": 53,
+      "raw_sha256": "6fa9a21fb5b6effe7e1541156553d978a78506e667daa7b80c3ce3671f143a81"
+    },
+    {
+      "id": "EV-7-W1",
+      "key": "7_W1",
+      "texture": "T_F78_Print_7_W1",
+      "material": "M_F78_Print_7_W1",
+      "medium": "HandNote",
+      "font_px": 53,
+      "raw_sha256": "29df99bdbf85e2d26a5d1e4b0b8de265589244b0452df20eb6e62e47c3fc7855"
+    },
+    {
+      "id": "EV-7-T1",
+      "key": "7_T1",
+      "texture": "T_F78_Print_7_T1",
+      "material": "M_F78_Print_7_T1",
+      "medium": "TornPage",
+      "font_px": 53,
+      "raw_sha256": "b2157516f2de55be4d0aa1a08924c834bec5e16e95992eb275965fb6c454eaae"
+    },
+    {
+      "id": "EV-8-N1",
+      "key": "8_N1",
+      "texture": "T_F78_Print_8_N1",
+      "material": "M_F78_Print_8_N1",
+      "medium": "HandNote",
+      "font_px": 53,
+      "raw_sha256": "a65535ea45024cf21186fd4ec88618f41936a2b751a2aa1e9fdd87e1d7cdbf74"
+    },
+    {
+      "id": "EV-8-N2",
+      "key": "8_N2",
+      "texture": "T_F78_Print_8_N2",
+      "material": "M_F78_Print_8_N2",
+      "medium": "HandNote",
+      "font_px": 53,
+      "raw_sha256": "b18b1e4c26121e3294fbfaff0dc94bac7b6ae9dd8d5a1e0c2e2ffe3033be7d3f"
+    },
+    {
+      "id": "EV-8-N3",
+      "key": "8_N3",
+      "texture": "T_F78_Print_8_N3",
+      "material": "M_F78_Print_8_N3",
+      "medium": "HandNote",
+      "font_px": 53,
+      "raw_sha256": "4f84b5afd695f250ff9f32d4aeec41acb6091ea9ffd9be42e83971656e4eb569"
+    },
+    {
+      "id": "EV-8-N5",
+      "key": "8_N5",
+      "texture": "T_F78_Print_8_N5",
+      "material": "M_F78_Print_8_N5",
+      "medium": "HandNote",
+      "font_px": 53,
+      "raw_sha256": "903ccaf920a7d7e30e0b3615c86eff6d1e1587e15ceb398b8bf8b2dc8fb4ca44"
+    },
+    {
+      "id": "EV-8-N6",
+      "key": "8_N6",
+      "texture": "T_F78_Print_8_N6",
+      "material": "M_F78_Print_8_N6",
+      "medium": "HandNote",
+      "font_px": 53,
+      "raw_sha256": "9c92840c4ee6db4cf10f9dfbda2dc147b47a1aa2c3d107521d11978346fc4612"
+    },
+    {
+      "id": "EV-8-N8",
+      "key": "8_N8",
+      "texture": "T_F78_Print_8_N8",
+      "material": "M_F78_Print_8_N8",
+      "medium": "HandNote",
+      "font_px": 53,
+      "raw_sha256": "69ed510a91d22064a34f66ba2e57f1ca2eef2cfbc810f3916d661d440de37e99"
+    },
+    {
+      "id": "EV-8-C1",
+      "key": "8_C1",
+      "texture": "T_F78_Print_8_C1",
+      "material": "M_F78_Print_8_C1",
+      "medium": "HandNote",
+      "font_px": 53,
+      "raw_sha256": "80d4355428c40084baf73ef52d7e83038093b260149b30004651c00b93a1e17d"
+    },
+    {
+      "id": "EV-8-N7",
+      "key": "8_N7",
+      "texture": "T_F78_Print_8_N7",
+      "material": "M_F78_Print_8_N7",
+      "medium": "HandNote",
+      "font_px": 53,
+      "raw_sha256": "3167ff18b2f3859587b410c55f3ae51ad94e72e6651a4574af18b6fb890e9a97"
+    },
+    {
+      "id": "EV-8-N7G",
+      "key": "8_N7G",
+      "texture": "T_F78_Print_8_N7G",
+      "material": "M_F78_Print_8_N7G",
+      "medium": "HandNote",
+      "font_px": 53,
+      "raw_sha256": "d4dc13e0f25d1bb11b41baa8fce546cd7b8921f9cd0d90b486709f5e1ffb25f3"
+    },
+    {
+      "id": "EV-8-T1",
+      "key": "8_T1",
+      "texture": "T_F78_Print_8_T1",
+      "material": "M_F78_Print_8_T1",
+      "medium": "TornPage",
+      "font_px": 53,
+      "raw_sha256": "ca5639c93d6ddb85374d2bc0c4163bba9aa332729ffb6d8e0be7e880f388296c"
+    },
+    {
+      "id": "EV-8-D1",
+      "key": "8_D1",
+      "texture": "T_F78_Print_8_D1",
+      "material": "M_F78_Print_8_D1",
+      "medium": "HandNote",
+      "font_px": 53,
+      "raw_sha256": "2e946965f90c6a1c7a1509a016636eeafdb3a2157a34a4fd3d9946310acb97b1"
+    },
+    {
+      "id": "EV-8-D2",
+      "key": "8_D2",
+      "texture": "T_F78_Print_8_D2",
+      "material": "M_F78_Print_8_D2",
+      "medium": "HandNote",
+      "font_px": 53,
+      "raw_sha256": "ed6eccae8bd0c68bd670dfb500429beef2897f686a596e294c7dc1f7fb78edfb"
+    },
+    {
+      "id": "EV-8-D3",
+      "key": "8_D3",
+      "texture": "T_F78_Print_8_D3",
+      "material": "M_F78_Print_8_D3",
+      "medium": "HandNote",
+      "font_px": 53,
+      "raw_sha256": "e24f4375c7328df83b3a67b1feee6c35d4053dad62b2e6d48d0e40ecd2e53d6a"
+    },
+    {
+      "id": "EV-8-D4",
+      "key": "8_D4",
+      "texture": "T_F78_Print_8_D4",
+      "material": "M_F78_Print_8_D4",
+      "medium": "HandNote",
+      "font_px": 53,
+      "raw_sha256": "5c79fc3f19f42834debc5811be16917a295af5995afcc6ae2b554d7ab7c8b577"
+    },
+    {
+      "id": "EV-8-D5",
+      "key": "8_D5",
+      "texture": "T_F78_Print_8_D5",
+      "material": "M_F78_Print_8_D5",
+      "medium": "HandNote",
+      "font_px": 53,
+      "raw_sha256": "65fbdb01647706d0168a80f5e5bf72f89199d846f2aeefbef22be2a7bb1c835b"
+    },
+    {
+      "id": "EV-8-D6",
+      "key": "8_D6",
+      "texture": "T_F78_Print_8_D6",
+      "material": "M_F78_Print_8_D6",
+      "medium": "HandNote",
+      "font_px": 53,
+      "raw_sha256": "c6fef24a4990e2e1a7e03a223628f594510ad764879690f15d855648f63f476d"
+    },
+    {
+      "id": "EV-8-C2",
+      "key": "8_C2",
+      "texture": "T_F78_Print_8_C2",
+      "material": "M_F78_Print_8_C2",
+      "medium": "HandNote",
+      "font_px": 53,
+      "raw_sha256": "45dc760768c56073376ee4cc7a4c0e0ec9f9c6b8baf3e5f442a179164f93b9cb"
+    },
+    {
+      "id": "EV-8-N11",
+      "key": "8_N11",
+      "texture": "T_F78_Print_8_N11",
+      "material": "M_F78_Print_8_N11",
+      "medium": "HandNote",
+      "font_px": 49,
+      "raw_sha256": "e5eeca674c3fc26a39e95d7e975f143662ad8a6ca1d4955561a222b8037008a7"
+    }
+  ],
+  "omitted": {
+    "EV-7-MAP": "existing map image",
+    "EV-8-M1": "runtime-generated text"
+  }
+}

@@ -354,6 +354,13 @@ protected:
 	UPROPERTY(Transient)
 	TObjectPtr<UInstancedStaticMeshComponent> MazePrints;
 
+	/** The right boots of MazePrints (the art is one model per foot) */
+	UPROPERTY(Transient)
+	TObjectPtr<UInstancedStaticMeshComponent> MazePrintsRight;
+
+	/** Lays one print: a left boot in Left, a right one in Right, which is made like Left the first time it is needed */
+	void AddMazePrint(UInstancedStaticMeshComponent* Left, TObjectPtr<UInstancedStaticMeshComponent>& Right, const FTransform& Where, bool bRightFoot);
+
 	/** Floors 7 and 8: now and then one of the alley's own lamps ahead turns green. Looked at, it goes out; walked under
 	 *  and left lit behind, it costs a flower (Docs/기획/확정_정리.md, "초록 불") */
 	void TickMazeGreen(UUnchangedDeliverySubsystem* Delivery, const APlayerController* PC, const FVector& Local, int32 Floor, bool bOnGround);
@@ -420,6 +427,9 @@ protected:
 
 	UPROPERTY(Transient)
 	TObjectPtr<UInstancedStaticMeshComponent> MazeDoorPrints;
+
+	UPROPERTY(Transient)
+	TObjectPtr<UInstancedStaticMeshComponent> MazeDoorPrintsRight;
 
 	/** Into MazeLamps; INDEX_NONE while none is green */
 	int32 MazeGreen = INDEX_NONE;

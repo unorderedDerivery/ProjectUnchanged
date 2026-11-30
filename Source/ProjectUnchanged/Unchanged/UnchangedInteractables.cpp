@@ -167,6 +167,28 @@ void AUnchangedDeliveryDoor::ConfigureFloorThreeFinish()
 	}
 }
 
+void AUnchangedDeliveryDoor::ConfigureFloor78Finish()
+{
+ ConfigureFloorTwoDoor(false, false);
+ UMaterialInterface* Rust = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Unchanged/Art/Floor78/Materials/M_F78_Door_Rust_V2.M_F78_Door_Rust_V2"));
+ if (!Rust) return;
+ if (Art)
+ {
+  for (int32 Slot = 0; Slot < Art->GetNumMaterials(); ++Slot)
+  {
+   UMaterialInterface* Original = Art->GetMaterial(Slot);
+   if (Original && Original->GetName() == TEXT("M_F2_DoorPaint")) Art->SetMaterial(Slot, Rust);
+  }
+ }
+ TArray<UStaticMeshComponent*> Parts;
+ GetComponents<UStaticMeshComponent>(Parts);
+ for (UStaticMeshComponent* Part : Parts)
+ {
+  if (Part->GetStaticMesh() && Part->GetStaticMesh()->GetName() == TEXT("SM_F2_DoorFrame"))
+   for (int32 Slot = 0; Slot < Part->GetNumMaterials(); ++Slot) Part->SetMaterial(Slot, Rust);
+ }
+}
+
 void AUnchangedInteractable::SetLabel(const FString& Text)
 {
 	Label->SetText(FText::FromString(Text));
@@ -512,6 +534,13 @@ AUnchangedNoticeBoard::AUnchangedNoticeBoard()
 void AUnchangedNoticeBoard::ConfigureFloorThreeBoard()
 {
  SetVisualArt(BoardId == TEXT("F4_BOARD") ? TEXT("/Game/Unchanged/Art/Floor04/Meshes/SM_F4_NoticeBoard") : TEXT("/Game/Unchanged/Art/Floor03/Meshes/SM_F3_NoticeBoard"), FVector(0,0,160));
+ // The maze walls are only one metre wide. Fit the 125.6 cm board inside
+ // the wall panel and move its back clear of the plaster, without moving the aim box.
+ if (Art && (BoardId == TEXT("F7_COMMON") || BoardId == TEXT("F8_COMMON") || BoardId == TEXT("F7_BOARD") || BoardId == TEXT("F8_BOARD")))
+ {
+  Art->SetRelativeScale3D(FVector(1.0f, 0.68f, 0.85f));
+  Art->SetRelativeLocation(FVector(1.5f, 0.0f, 160.0f));
+ }
  if (auto* Delivery=GetDelivery())
   NoticeStateHandle=Delivery->OnStateChanged.AddUObject(this,&AUnchangedNoticeBoard::RefreshFloorThreePosting);
  RefreshFloorThreePosting();
@@ -571,8 +600,21 @@ void AUnchangedNoticeBoard::ConfigureFloorSixBoard()
 
 void AUnchangedNoticeBoard::RefreshFloorThreePosting()
 {
- if (!Art || (BoardId != TEXT("F3_BOARD") && BoardId != TEXT("F4_BOARD"))) return;
+ if (!Art) return;
  const auto* Delivery=GetDelivery();
+ // The linked floors share a notice; the 8th-floor board changes with the day.
+ if (BoardId == TEXT("F7_COMMON") || BoardId == TEXT("F8_COMMON") || BoardId == TEXT("F7_BOARD") || BoardId == TEXT("F8_BOARD"))
+ {
+  const TCHAR* Key = (BoardId == TEXT("F7_COMMON") || BoardId == TEXT("F8_COMMON")) ? TEXT("78_01") :
+   BoardId == TEXT("F7_BOARD") ? TEXT("7_01") :
+   (Delivery && Delivery->ResolveBoard(BoardId) == TEXT("EV-8-02")) ? TEXT("8_02") : TEXT("8_01");
+  const FString PrintPath = FString::Printf(TEXT("/Game/Unchanged/Art/Floor78/Materials/M_F78_Print_%s"), Key);
+  if (UMaterialInterface* Print = LoadObject<UMaterialInterface>(nullptr, *PrintPath))
+   for (int32 i = 0; i < Art->GetNumMaterials(); ++i)
+    if (UMaterialInterface* Existing = Art->GetMaterial(i); Existing && (Existing->GetName().StartsWith(TEXT("M_F3_Note_")) || Existing->GetName().StartsWith(TEXT("M_F78_Print_")))) Art->SetMaterial(i, Print);
+  return;
+ }
+ if (BoardId != TEXT("F3_BOARD") && BoardId != TEXT("F4_BOARD")) return;
  const bool bFloorFour=BoardId==TEXT("F4_BOARD");
  const bool bDamaged=Delivery && Delivery->ResolveBoard(BoardId)==(bFloorFour ? TEXT("EV-4-02") : TEXT("EV-3-02"));
  const TCHAR* Path = bFloorFour ? (bDamaged ? TEXT("/Game/Unchanged/Art/Floor04/Materials/M_F4_Note_02") : TEXT("/Game/Unchanged/Art/Floor04/Materials/M_F4_Note_01")) : (bDamaged ? TEXT("/Game/Unchanged/Art/Floor03/Materials/M_F3_Note_02") : TEXT("/Game/Unchanged/Art/Floor03/Materials/M_F3_Note_01"));
@@ -1043,6 +1085,38 @@ void AUnchangedExplorerNote::SetEvidenceId(FName Id)
 			}
 		}
 	}
+	// Floor 7/8 paper matches the current evidence data. EV-8-M1 is generated
+	// from the player's actions at runtime and must never use a fixed print.
+	if ((Id.ToString().StartsWith(TEXT("EV-7-")) || Id.ToString().StartsWith(TEXT("EV-8-"))) && Id != TEXT("EV-8-M1"))
+	{
+		const FString Key = Id.ToString().RightChop(3).Replace(TEXT("-"), TEXT("_"));
+		const FString Path = FString::Printf(TEXT("/Game/Unchanged/Art/Floor78/Materials/M_F78_Print_%s"), *Key);
+		if (UMaterialInterface* Print = LoadObject<UMaterialInterface>(nullptr, *Path))
+		{
+			SetVisualArt(TEXT("/Game/Unchanged/Art/Floor03/Meshes/SM_F3_Note_N1"), FVector(0,0,140));
+			if (Art) { Art->SetMaterial(0, Print); Mesh->SetCastShadow(false); Art->SetCastShadow(false); }
+		}
+	}
+	// Day 13's document is written from the player's actual previous actions.
+	// A transparent world-space widget keeps its physical ink in sync with that record.
+	if (Id == TEXT("EV-8-M1") && !FindComponentByClass<UWidgetComponent>())
+	{
+		SetVisualArt(TEXT("/Game/Unchanged/Art/Floor03/Meshes/SM_F3_Note_N1"), FVector(0,0,140));
+		if (Art)
+		{
+			if (UMaterialInterface* Paper = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Unchanged/Art/Floor78/Materials/M_F78_AgedPaperTape"))) Art->SetMaterial(0, Paper);
+			Art->SetCastShadow(false); Mesh->SetCastShadow(false);
+		}
+		UWidgetComponent* Ink = NewObject<UWidgetComponent>(this, TEXT("Floor78DynamicNoteInk"));
+		Ink->SetupAttachment(RootComponent);
+		Ink->SetWidgetSpace(EWidgetSpace::World);
+		Ink->SetDrawSize(FVector2D(768, 1024)); Ink->SetPivot(FVector2D(.5f, .5f));
+		Ink->SetRelativeLocation(FVector(2.5f, 0.0f, 140.0f));
+		Ink->SetRelativeScale3D(FVector(1.0f, 20.0f/768.0f, 24.0f/1024.0f));
+		Ink->SetBackgroundColor(FLinearColor::Transparent); Ink->SetTwoSided(false);
+		Ink->SetCollisionEnabled(ECollisionEnabled::NoCollision); Ink->SetCastShadow(false);
+		Ink->SetManuallyRedraw(true); Ink->RegisterComponent();
+	}
 	// The printed text comes from the same evidence rows used by the tablet.
 	// Keep the original aiming box, photo point and collection behaviour.
 	for (int32 Note = 1; Note <= 3; ++Note)
@@ -1093,6 +1167,21 @@ bool AUnchangedExplorerNote::IsInteractable() const
 void AUnchangedExplorerNote::RefreshVisibility()
 {
 	const bool bVisible = IsInteractable();
+	if (bVisible && EvidenceId == TEXT("EV-8-M1"))
+	{
+		if (UWidgetComponent* Ink = FindComponentByClass<UWidgetComponent>())
+		{
+			const UUnchangedDeliverySubsystem* Delivery = GetDelivery();
+			const FUnchangedEvidence* Record = Delivery ? Delivery->FindEvidence(EvidenceId) : nullptr;
+			if (Record)
+			{
+				Ink->SetSlateWidget(SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("NoBrush")).Padding(FMargin(90, 110, 90, 60))
+					[SNew(STextBlock).Text(FText::FromString(Record->RawText)).Font(UnchangedFont::Get(TEXT("Regular"), 26))
+					.ColorAndOpacity(FLinearColor(.025f, .023f, .02f)).AutoWrapText(true)]);
+				Ink->RequestRedraw();
+			}
+		}
+	}
 	SetActorHiddenInGame(!bVisible);
 	SetActorEnableCollision(bVisible);
 }
@@ -3200,11 +3289,14 @@ static FAutoConsoleCommandWithWorld GCheckNotes(TEXT("Unchanged.CheckNotes"), TE
 			const float WallGap = bWall ? Back.Distance - 5.0f : 999.0f;
 			const float Height = bFloor ? Down.Distance : 999.0f;
 			const bool bLying = Box.GetSize().Z < 3.0f;
-			const bool bFloating = bLying ? Height > 6.0f : (WallGap > 6.0f || Height > 260.0f);
+			// the waybill on floor 7 is on the face of the box sunk in the wall (the box has no collision), so its wall is
+			// the box's depth behind it
+			const bool bOnBox = Note->EvidenceId == TEXT("EV-7-W1") && WallGap < 20.0f;
+			const bool bFloating = bLying ? Height > 6.0f : ((WallGap > 6.0f && !bOnBox) || Height > 260.0f);
 			++Count;
 			if (bFloating) ++Bad;
 			UE_LOG(LogTemp, Display, TEXT("CheckNotes %s %s at %s: wall gap %.1f, above floor %.1f%s"), bFloating ? TEXT("FLOATING") : TEXT("ok"),
-				*Note->EvidenceId.ToString(), *Centre.ToCompactString(), WallGap, Height, bLying ? TEXT(" (lying)") : TEXT(""));
+				*Note->EvidenceId.ToString(), *Centre.ToCompactString(), WallGap, Height, bLying ? TEXT(" (lying)") : bOnBox ? TEXT(" (on the box)") : TEXT(""));
 		}
 		UE_LOG(LogTemp, Display, TEXT("CheckNotes: %d records, %d floating"), Count, Bad);
 	}));

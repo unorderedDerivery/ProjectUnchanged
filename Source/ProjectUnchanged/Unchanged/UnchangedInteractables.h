@@ -190,6 +190,7 @@ public:
 	AUnchangedDeliveryDoor();
 	void ConfigureFloorTwoDoor(bool bDigital, bool bUseFloorTwoGapLight = true);
 	void ConfigureFloorThreeFinish();
+	void ConfigureFloor78Finish();
 
 	UPROPERTY(EditAnywhere, Category="Unchanged")
 	FName DoorId;
