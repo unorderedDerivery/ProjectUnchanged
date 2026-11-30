@@ -1199,6 +1199,10 @@ void AUnchangedVilla::BuildStairLevel(bool bEast, const FVector& Up, bool bBotto
 	// U side to the next floor's door. So at every door the way up and the way down lie side by side: up on the low U
 	// side, and on the high U side the flight the floor below built, coming up to this landing.
 	const FCellRect& Well = bEast ? EastStairwell : Stairwell;
+	UMaterialInterface* StairWall = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Unchanged/Art/Stairs/Materials/M_Stair_Wall.M_Stair_Wall"));
+	if (!StairWall) StairWall = WallMaterial.Get();
+	UMaterialInterface* StairTreadMaterial = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Unchanged/Art/Stairs/Materials/M_Stair_Tread.M_Stair_Tread"));
+	if (!StairTreadMaterial) StairTreadMaterial = FloorMaterial.Get();
 	const float U0 = (bEast ? Well.Y0 : Well.X0) * Cell;
 	const float U1 = (bEast ? Well.Y1 : Well.X1) * Cell;
 	const float V0 = (bEast ? Well.X0 : Well.Y0) * Cell;
@@ -1234,8 +1238,8 @@ void AUnchangedVilla::BuildStairLevel(bool bEast, const FVector& Up, bool bBotto
 	// landings are as wide as the flights and no wider
 	if (UpMin > U0)
 	{
-		AddWellBox((U0 + UpMin) * 0.5f, (V0 + V1) * 0.5f, Storey * 0.5f, UpMin - U0, V1 - V0, Storey, WallMaterial);
-		AddWellBox((BackMax + U1) * 0.5f, (V0 + V1) * 0.5f, Storey * 0.5f, U1 - BackMax, V1 - V0, Storey, WallMaterial);
+		AddWellBox((U0 + UpMin) * 0.5f, (V0 + V1) * 0.5f, Storey * 0.5f, UpMin - U0, V1 - V0, Storey, StairWall);
+		AddWellBox((BackMax + U1) * 0.5f, (V0 + V1) * 0.5f, Storey * 0.5f, U1 - BackMax, V1 - V0, Storey, StairWall);
 	}
 
 	if (bTop)
@@ -1243,15 +1247,15 @@ void AUnchangedVilla::BuildStairLevel(bool bEast, const FVector& Up, bool bBotto
 		AddSlab(U0, U1, V0, V1, Storey + WallThickness);
 		// The stairs go no higher. Where the next flight would start there is a wall, and the wall between the flights
 		// stands on to the ceiling: beyond both is the drop to the flight below
-		AddWellBox((UpMin + UpMax) * 0.5f, FlightStart + 4.0f, Storey * 0.5f, UpMax - UpMin, 8.0f, Storey, WallMaterial);
-		AddWellBox(Mid, (FlightStart + FlightEnd) * 0.5f, Storey * 0.5f, StairSpine, FlightEnd - FlightStart, Storey, WallMaterial);
+		AddWellBox((UpMin + UpMax) * 0.5f, FlightStart + 4.0f, Storey * 0.5f, UpMax - UpMin, 8.0f, Storey, StairWall);
+		AddWellBox(Mid, (FlightStart + FlightEnd) * 0.5f, Storey * 0.5f, StairSpine, FlightEnd - FlightStart, Storey, StairWall);
 		return;
 	}
 
 	// the landing the stair turns round on, half a storey up at the far end
 	AddSlab(U0, U1, FlightEnd, V1, HalfStorey);
 	// the wall between the two flights, from this floor to the next
-	AddWellBox(Mid, (FlightStart + FlightEnd) * 0.5f, Storey * 0.5f, StairSpine, FlightEnd - FlightStart, Storey, WallMaterial);
+	AddWellBox(Mid, (FlightStart + FlightEnd) * 0.5f, Storey * 0.5f, StairSpine, FlightEnd - FlightStart, Storey, StairWall);
 
 	for (int32 i = 0; i < Half; ++i)
 	{
@@ -1259,17 +1263,71 @@ void AUnchangedVilla::BuildStairLevel(bool bEast, const FVector& Up, bool bBotto
 		// light shows between them; at the bottom of the well the steps stand on the floor and nothing gets under them
 		const float UpTop = Rise * (i + 1);
 		const float UpThick = bBottom ? UpTop : Rise * 2.0f;
-		AddWellBox((UpMin + UpMax) * 0.5f, FlightStart + Tread * (i + 0.5f), UpTop - UpThick * 0.5f, UpMax - UpMin, Tread, UpThick, FloorMaterial);
+		AddWellBox((UpMin + UpMax) * 0.5f, FlightStart + Tread * (i + 0.5f), UpTop - UpThick * 0.5f, UpMax - UpMin, Tread, UpThick, StairTreadMaterial);
 		// back up the high U side, toward the door of the floor above
 		const float BackTop = HalfStorey + Rise * (i + 1);
-		AddWellBox((BackMin + BackMax) * 0.5f, FlightEnd - Tread * (i + 0.5f), BackTop - Rise, BackMax - BackMin, Tread, Rise * 2.0f, FloorMaterial);
+		AddWellBox((BackMin + BackMax) * 0.5f, FlightEnd - Tread * (i + 0.5f), BackTop - Rise, BackMax - BackMin, Tread, Rise * 2.0f, StairTreadMaterial);
+	}
+
+
+	// Cosmetic pieces leave the original walkable stair collision untouched.
+	// The FBX handrail is along local X; local -Y is the side facing the room.
+	const auto NewStairInstances = [this](const TCHAR* Path) -> UInstancedStaticMeshComponent*
+	{
+		UStaticMesh* Mesh = LoadObject<UStaticMesh>(nullptr, Path);
+		if (!Mesh) return nullptr;
+		UInstancedStaticMeshComponent* Pieces = MakeComponent<UInstancedStaticMeshComponent>();
+		Pieces->SetStaticMesh(Mesh);
+		Pieces->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Pieces->SetupAttachment(RootComponent);
+		Pieces->RegisterComponent();
+		return Pieces;
+	};
+	UInstancedStaticMeshComponent* Handrails = NewStairInstances(TEXT("/Game/Unchanged/Art/Stairs/Meshes/SM_Stair_WallRailFlight.SM_Stair_WallRailFlight"));
+	UInstancedStaticMeshComponent* LandingRails = NewStairInstances(TEXT("/Game/Unchanged/Art/Stairs/Meshes/SM_Stair_WallRailLanding.SM_Stair_WallRailLanding"));
+	UInstancedStaticMeshComponent* Nosing = NewStairInstances(TEXT("/Game/Unchanged/Art/Stairs/Meshes/SM_Stair_Nosing135.SM_Stair_Nosing135"));
+	UInstancedStaticMeshComponent* Underside = NewStairInstances(TEXT("/Game/Unchanged/Art/Stairs/Meshes/SM_Stair_Underside280.SM_Stair_Underside280"));
+	const auto WellPoint = [bEast, &Up](float U, float V, float Z)
+	{
+		return (bEast ? FVector(V, U, Z) : FVector(U, V, Z)) + Up;
+	};
+	const auto Handrail = [&](float U, float V, float Z, float Yaw, bool bMirror)
+	{
+		if (Handrails) Handrails->AddInstance(FTransform(FRotator(0.0f, Yaw, 0.0f), WellPoint(U, V, Z), FVector(1.0f, bMirror ? -1.0f : 1.0f, 1.0f)));
+	};
+	// The partition is a full-height wall, so both runs are mounted to its
+	// surfaces and the outside walls, not suspended where no support exists.
+	Handrail(UpMin, FlightStart, 0.0f, bEast ? 0.0f : 90.0f, bEast);
+	Handrail(UpMax, FlightStart, 0.0f, bEast ? 0.0f : 90.0f, !bEast);
+	Handrail(BackMin, FlightEnd, HalfStorey, bEast ? 180.0f : -90.0f, !bEast);
+	Handrail(BackMax, FlightEnd, HalfStorey, bEast ? 180.0f : -90.0f, bEast);
+	if (LandingRails)
+	{
+		const FRotator Turn(0.0f, bEast ? 90.0f : 0.0f, 0.0f);
+		const FVector Scale(1.0f, bEast ? -1.0f : 1.0f, 1.0f);
+		LandingRails->AddInstance(FTransform(Turn, WellPoint(UpMin, V1 - 1.0f, HalfStorey), Scale));
+	}
+	if (Underside)
+	{
+		// The grounded first flight has no underside; preserve its closed base.
+		if (!bBottom) Underside->AddInstance(FTransform(FRotator(0.0f, bEast ? 0.0f : 90.0f, 0.0f), WellPoint((UpMin + UpMax) * 0.5f, FlightStart, 0.0f)));
+		Underside->AddInstance(FTransform(FRotator(0.0f, bEast ? 180.0f : -90.0f, 0.0f), WellPoint((BackMin + BackMax) * 0.5f, FlightEnd, HalfStorey)));
+	}
+	if (Nosing)
+	{
+		for (int32 i = 0; i < Half; ++i)
+		{
+			const FRotator Turn(0.0f, bEast ? 90.0f : 0.0f, 0.0f);
+			Nosing->AddInstance(FTransform(Turn, WellPoint((UpMin + UpMax) * 0.5f, FlightStart + Tread * i + 3.0f, Rise * (i + 1) + 0.15f)));
+			Nosing->AddInstance(FTransform(Turn, WellPoint((BackMin + BackMax) * 0.5f, FlightEnd - Tread * i - 3.0f, HalfStorey + Rise * (i + 1) + 0.15f)));
+		}
 	}
 
 	if (bBottom)
 	{
 		// At the bottom the high U side has no flight coming up from below: under the one going up is a closed cupboard
 		// space, as under a building's first flight
-		AddWellBox((BackMin + BackMax) * 0.5f, FlightStart + 4.0f, (Storey - Rise * 2.0f) * 0.5f, BackMax - BackMin, 8.0f, Storey - Rise * 2.0f, WallMaterial);
+		AddWellBox((BackMin + BackMax) * 0.5f, FlightStart + 4.0f, (Storey - Rise * 2.0f) * 0.5f, BackMax - BackMin, 8.0f, Storey - Rise * 2.0f, StairWall);
 	}
 }
 
@@ -1354,9 +1412,11 @@ void AUnchangedVilla::BuildStairFoyer()
 	AddStairDoor(FVector(WallX, GapMin, 0.0f), 0.0f, -90.0f);
 
 	// the stairwell walls the floors above get from their plan
-	AddBox(FVector(X0 - WallThickness * 0.5f, (Y0 + Y1) * 0.5f, Storey * 0.5f), FVector(WallThickness, Y1 - Y0, Storey), WallMaterial);
-	AddBox(FVector(X1 + WallThickness * 0.5f, (Y0 + Y1) * 0.5f, Storey * 0.5f), FVector(WallThickness, Y1 - Y0, Storey), WallMaterial);
-	AddBox(FVector((X0 + X1) * 0.5f, Y1 + WallThickness * 0.5f, Storey * 0.5f), FVector(X1 - X0, WallThickness, Storey), WallMaterial);
+	UMaterialInterface* StairWall = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Unchanged/Art/Stairs/Materials/M_Stair_Wall.M_Stair_Wall"));
+	if (!StairWall) StairWall = WallMaterial.Get();
+	AddBox(FVector(X0 - WallThickness * 0.5f, (Y0 + Y1) * 0.5f, Storey * 0.5f), FVector(WallThickness, Y1 - Y0, Storey), StairWall);
+	AddBox(FVector(X1 + WallThickness * 0.5f, (Y0 + Y1) * 0.5f, Storey * 0.5f), FVector(WallThickness, Y1 - Y0, Storey), StairWall);
+	AddBox(FVector((X0 + X1) * 0.5f, Y1 + WallThickness * 0.5f, Storey * 0.5f), FVector(X1 - X0, WallThickness, Storey), StairWall);
 	AddDoorway(Stairwell.X0, Stairwell.X1, Stairwell.Y0, Storey, Up);
 
 	BuildStairLevel(false, Up, true, false);
@@ -1404,7 +1464,7 @@ void AUnchangedVilla::BuildFloorShell(const FVector& Up, float StairSill)
 	}
 
 	// walls along every edge between a cell and nothing
-	using FEdge = TTuple<bool, int32, int32, int32>; // along X, wall line, direction into the corridor, height
+	using FEdge = TTuple<bool, int32, int32, int32, bool>; // along X, line, inside, height, stairwell
 	TMap<FEdge, TArray<int32>> Edges;
 	const auto AddEdge = [this, &Cells, &Edges, StairSill](const FIntPoint& Point, const FIntPoint& Other, bool bAlongX, int32 Line, int32 Inside, int32 Along)
 	{
@@ -1420,7 +1480,7 @@ void AUnchangedVilla::BuildFloorShell(const FVector& Up, float StairSill)
 			}
 			// a stairwell's walls still reach its own ceiling when the corridor beside it lies lower
 			const int32 Height = FMath::RoundToInt32(CellCeiling(Point.X, Point.Y) + (IsStairCell(Point.X, Point.Y) ? StairSill : 0.0f));
-			Edges.FindOrAdd(FEdge(bAlongX, Line, Inside, Height)).Add(Along);
+			Edges.FindOrAdd(FEdge(bAlongX, Line, Inside, Height, IsStairCell(Point.X, Point.Y))).Add(Along);
 		}
 	};
 	for (const FIntPoint& P : Cells)
@@ -1430,6 +1490,8 @@ void AUnchangedVilla::BuildFloorShell(const FVector& Up, float StairSill)
 		AddEdge(P, FIntPoint(P.X - 1, P.Y), false, P.X, 1, P.Y);
 		AddEdge(P, FIntPoint(P.X + 1, P.Y), false, P.X + 1, -1, P.Y);
 	}
+	UMaterialInterface* StairShellWall = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Unchanged/Art/Stairs/Materials/M_Stair_Wall.M_Stair_Wall"));
+	if (!StairShellWall) StairShellWall = WallMaterial.Get();
 	for (const TPair<FEdge, TArray<int32>>& Edge : Edges)
 	{
 		const bool bAlongX = Edge.Key.Get<0>();
@@ -1454,7 +1516,7 @@ void AUnchangedVilla::BuildFloorShell(const FVector& Up, float StairSill)
 			const float Length = (Run.Y - Run.X) * Cell;
 			const FVector Center = bAlongX ? FVector(Middle, Offset, Height * 0.5f) : FVector(Offset, Middle, Height * 0.5f);
 			const FVector Size = bAlongX ? FVector(Length, WallThickness, Height) : FVector(WallThickness, Length, Height);
-			AddBox(Center + Up, Size, WallMaterial);
+			AddBox(Center + Up, Size, Edge.Key.Get<4>() ? StairShellWall : WallMaterial.Get());
 		}
 	}
 
@@ -2254,7 +2316,7 @@ void AUnchangedVilla::BuildMazeFloor(int32 FloorNumber)
 
 	// A wall stands just outside the cell it closes, so an alley keeps its full metre.
 	// Keyed by: along X, the line it stands on, the side of that line, bottom, top
-	using FWall = TTuple<bool, int32, int32, int32, int32>;
+	using FWall = TTuple<bool, int32, int32, int32, int32, uint8>;
 	TMap<FWall, TArray<int32>> Walls;
 	struct FRail { bool bAlongX; int32 Line; int32 Side; int32 Along; };
 	TArray<FRail> Rails;
@@ -2290,7 +2352,7 @@ void AUnchangedVilla::BuildMazeFloor(int32 FloorNumber)
 				const int32 Along = Side.bAlongX ? X : Y;
 				const auto Add = [&](float Bottom, float Top)
 				{
-					Walls.FindOrAdd(FWall(Side.bAlongX, Line, Side.Side, FMath::RoundToInt32(Bottom), FMath::RoundToInt32(Top))).Add(Along);
+					Walls.FindOrAdd(FWall(Side.bAlongX, Line, Side.Side, FMath::RoundToInt32(Bottom), FMath::RoundToInt32(Top), Mine == EKind::Well ? 1 : Theirs == EKind::Well ? 2 : 0)).Add(Along);
 				};
 
 				if (Theirs == EKind::None)
@@ -2351,6 +2413,8 @@ void AUnchangedVilla::BuildMazeFloor(int32 FloorNumber)
 	const TArray<FVector2D> FixtureLamps = bLower
 		? TArray<FVector2D>{ FVector2D(1600.0f, 0.0f), FVector2D(950.0f, 650.0f), FVector2D(2750.0f, -450.0f) }
 		: TArray<FVector2D>{ FVector2D(1650.0f, -250.0f), FVector2D(850.0f, 550.0f), FVector2D(2650.0f, -950.0f) };
+	UMaterialInterface* StairShellWall = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Unchanged/Art/Stairs/Materials/M_Stair_Wall.M_Stair_Wall"));
+	if (!StairShellWall) StairShellWall = MazeWall;
 	for (const TPair<FWall, TArray<int32>>& Wall : Walls)
 	{
 		const bool bAlongX = Wall.Key.Get<0>();
@@ -2363,7 +2427,21 @@ void AUnchangedVilla::BuildMazeFloor(int32 FloorNumber)
 			const float Length = (Run.Y - Run.X) * Cell;
 			const FVector Center = bAlongX ? FVector(Middle, Offset, (Bottom + Top) * 0.5f) : FVector(Offset, Middle, (Bottom + Top) * 0.5f);
 			const FVector Size = bAlongX ? FVector(Length, WallThickness, Top - Bottom) : FVector(WallThickness, Length, Top - Bottom);
-			AddBox(Center + Up, Size, MazeWall);
+			const uint8 WellSide = Wall.Key.Get<5>();
+			AddBox(Center + Up, Size, WellSide == 1 ? StairShellWall : MazeWall);
+			if (WellSide == 2)
+			{
+				// This wall is shared with a 7/8 alley. Its stair-facing finish is
+				// a non-colliding skin, keeping the alley's block finish intact.
+				const float Face = Offset + Wall.Key.Get<2>() * (WallThickness * 0.5f + 0.15f);
+				const FVector SkinCenter = bAlongX ? FVector(Middle, Face, (Bottom + Top) * 0.5f) : FVector(Face, Middle, (Bottom + Top) * 0.5f);
+				const FVector SkinSize = bAlongX ? FVector(Length, 0.2f, Top - Bottom) : FVector(0.2f, Length, Top - Bottom);
+				if (UStaticMeshComponent* Skin = AddArt(TEXT("/Engine/BasicShapes/Cube.Cube"), SkinCenter + Up, 0.0f, false))
+				{
+					Skin->SetRelativeScale3D(SkinSize / 100.0f);
+					Skin->SetMaterial(0, StairShellWall);
+				}
+			}
 			// only full alley walls of two metres or more; about one in three gets cables, one in six a pipe
 			const int32 Pick = FMath::Abs(Run.X * 7 + Run.Y * 13 + Wall.Key.Get<1>() * 31 + Wall.Key.Get<2>()) % 6;
 			UInstancedStaticMeshComponent* Into = Pick < 2 ? Cables : Pick == 2 ? Pipes : nullptr;

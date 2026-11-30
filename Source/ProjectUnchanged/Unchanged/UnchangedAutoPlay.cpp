@@ -1943,6 +1943,27 @@ void UUnchangedAutoPlay::BuildFloors4To9LookQa()
 		Wait(0.5f);
 		return;
 	}
+	if (Only == 57)
+	{
+		// the management office's notice on floor 5's landing in both stairwells (STAIR5_NOTICE, EV-L-07, from day 7)
+		Day(7);
+		const float Landing = AUnchangedVilla::StoreyZ(5);
+		const auto StairLaneUp = [](bool bEast) { return AUnchangedVilla::StairLane(bEast, true); };
+		const float CentralX = AUnchangedVilla::StairLane(false, false) + 135.0f * 0.5f - 2.0f;
+		At(TEXT("f5_d7_stair_notice_central"), Landing, CentralX - 110.0f, 570.0f, CentralX, 570.0f, 150.0f);
+		At(TEXT("f5_d7_stair_notice_central_far"), Landing, CentralX - 110.0f, 480.0f, CentralX, 570.0f, 140.0f);
+		const float EastY = AUnchangedVilla::StairLane(true, false) + 135.0f * 0.5f - 2.0f;
+		At(TEXT("f5_d7_stair_notice_east"), Landing, 3370.0f, EastY - 110.0f, 3370.0f, EastY, 150.0f);
+		// the stairwells themselves: flights up and down, the rails, the nosings, the underside of the flight above
+		At(TEXT("stairs_f5_central_up"), Floor5, 1700.0f, 520.0f, 1700.0f, 1250.0f, 120.0f);
+		At(TEXT("stairs_f5_central_soffit"), Landing, StairLaneUp(false), 560.0f, StairLaneUp(false), 900.0f, 330.0f);
+		At(TEXT("stairs_f5_east"), Floor5, 3350.0f, 0.0f, 4050.0f, 0.0f, 120.0f);
+		At(TEXT("stairs_f5_rail_close"), Landing, AUnchangedVilla::StairLane(false, true), 600.0f, AUnchangedVilla::StairLane(false, true) - 60.0f, 760.0f, 120.0f);
+		Day(2);
+		At(TEXT("stairs_f2_central_up"), AUnchangedVilla::StoreyZ(2), 1700.0f, 520.0f, 1700.0f, 1250.0f, 120.0f);
+		At(TEXT("stairs_f2_central_down"), AUnchangedVilla::StoreyZ(2), 1700.0f, 520.0f, AUnchangedVilla::StairLane(false, false), 1100.0f, -40.0f);
+		return;
+	}
 	if (Only == 9)
 	{
 		// floor 9 alone, in floor 2's finish: its usual looks on both days, the records, the plate, the walled-up stair
@@ -1958,6 +1979,42 @@ void UUnchangedAutoPlay::BuildFloors4To9LookQa()
 		At(TEXT("f9_d14_stair_door"), Floor9, 1700.0f, 150.0f, 1700.0f, 400.0f, 120.0f);
 		At(TEXT("f9_d14_lift_hall"), Floor9, 1600.0f, -150.0f, 1400.0f, -500.0f, 110.0f);
 		At(TEXT("f9_d14_ceiling"), Floor9, 1500.0f, -60.0f, 300.0f, -60.0f, 230.0f);
+		// the board and the plan read up close (the reading view), then the tablet with floor 9's records taken
+		for (const TCHAR* What : { TEXT("board"), TEXT("plan") })
+		{
+			const float X = FCString::Strcmp(What, TEXT("board")) == 0 ? 1000.0f : 1300.0f;
+			StandOn(X, -60.0f, Floor9);
+			Look(X, 98.0f, Floor9 + 160.0f);
+			Wait(1.5f);
+			Press(EUnchangedInput::Primary, 1.5f);
+			ShotStep(FString::Printf(TEXT("f9_d14_read_%s"), What), 1, NAME_None, 0.5f);
+			TapKey(TEXT("Escape"));
+			Wait(1.0f);
+		}
+		for (const TCHAR* Id : { TEXT("EV-9-01"), TEXT("EV-9-MAP"), TEXT("EV-9-N1"), TEXT("EV-9-N2"), TEXT("EV-9-N3") })
+		{
+			FStep Record;
+			Record.Type = EStep::Capture;
+			Record.DoorId = Id;
+			Steps.Add(Record);
+		}
+		Wait(1.0f);
+		{
+			using ETabletPage = AUnchangedPlayerController::ETabletPage;
+			OpenTablet(ETabletPage::Tasks, 2.5f);
+			ShotStep(TEXT("f9_d14_tablet_tasks"), 1, NAME_None, 0.5f);
+			ShowTabletPage(ETabletPage::Records, 0.5f);
+			ShowTabletFloor(TEXT("F9"), 2.0f);
+			ShotStep(TEXT("f9_d14_tablet_records"), 1, NAME_None, 0.5f);
+			ShowTabletPage(ETabletPage::Notebook, 2.0f);
+			ShotStep(TEXT("f9_d14_tablet_notebook"), 1, NAME_None, 0.5f);
+			ShowTabletPage(ETabletPage::Rulebook, 2.0f);
+			ShotStep(TEXT("f9_d14_tablet_rulebook"), 1, NAME_None, 0.5f);
+			// last: opening a record puts its paper over everything after it
+			ShowTabletPage(ETabletPage::Records, 1.0f);
+			ShotStep(TEXT("f9_d14_tablet_record_n2"), 1, TEXT("EV-9-N2"), 0.5f);
+			CloseTablet(1.0f);
+		}
 		Day(15);
 		Plain(TEXT("f9_d15"), Floor9, false);
 		return;
@@ -4723,15 +4780,19 @@ void UUnchangedAutoPlay::BuildStairsQa()
 		Goto(AUnchangedVilla::StairLane(false, true), 470.0f);
 		Goto(AUnchangedVilla::StairLane(false, true), 1215.0f);
 		Goto(1700.0f, 1215.0f);
+		{ FStep Height; Height.Type = EStep::CheckHeight; Height.Seconds = Z + 170.0f; Steps.Add(Height); }
 		// from the landing the stair turns round on: the flight just climbed and the one that goes on up
 		Look(1700.0f, 800.0f, Z + 170.0f + 100.0f);
 		Wait(2.5f);
+		if (FParse::Param(FCommandLine::Get(), TEXT("UnchangedStairShots"))) ShotStep(FString::Printf(TEXT("stairs_landing_%d"), Storey + 1), 1, NAME_None, 0.5f);
 		Goto(AUnchangedVilla::StairLane(false, false), 1215.0f);
 		Goto(AUnchangedVilla::StairLane(false, false), 470.0f);
 		Goto(1700.0f, 470.0f);
+		{ FStep Height; Height.Type = EStep::CheckHeight; Height.Seconds = Z + 340.0f; Steps.Add(Height); }
 		// from the next floor's door: up and down, side by side
 		Look(1700.0f, 900.0f, Z + 340.0f + 110.0f);
 		Wait(3.5f);
+		if (FParse::Param(FCommandLine::Get(), TEXT("UnchangedStairShots"))) ShotStep(FString::Printf(TEXT("stairs_floor_%d"), Storey + 2), 1, NAME_None, 0.5f);
 	}
 	// and down one floor
 	Goto(AUnchangedVilla::StairLane(false, false), 470.0f);
@@ -4741,6 +4802,22 @@ void UUnchangedAutoPlay::BuildStairsQa()
 	Goto(1700.0f, 470.0f);
 	Look(1700.0f, 900.0f, AUnchangedVilla::StoreyZ(2) + 110.0f);
 	Wait(2.0f);
+	if (FParse::Param(FCommandLine::Get(), TEXT("UnchangedStairEast")))
+	{
+		// The other well runs along X rather than Y. Check both heights there too.
+		const float Base = AUnchangedVilla::StoreyZ(2);
+		Teleport(FVector(3245.0f, 0.0f, Base + 92.0f));
+		Wait(1.0f);
+		Goto(3245.0f, AUnchangedVilla::StairLane(true, true));
+		Goto(4015.0f, AUnchangedVilla::StairLane(true, true));
+		{ FStep Height; Height.Type = EStep::CheckHeight; Height.Seconds = Base + 170.0f; Steps.Add(Height); }
+		Look(3600.0f, 0.0f, Base + 270.0f);
+		Wait(1.5f);
+		if (FParse::Param(FCommandLine::Get(), TEXT("UnchangedStairShots"))) ShotStep(TEXT("stairs_east_landing"), 1, NAME_None, 0.5f);
+		Goto(4015.0f, AUnchangedVilla::StairLane(true, false));
+		Goto(3245.0f, AUnchangedVilla::StairLane(true, false));
+		{ FStep Height; Height.Type = EStep::CheckHeight; Height.Seconds = Base + 340.0f; Steps.Add(Height); }
+	}
 }
 
 void UUnchangedAutoPlay::BuildSignQa()

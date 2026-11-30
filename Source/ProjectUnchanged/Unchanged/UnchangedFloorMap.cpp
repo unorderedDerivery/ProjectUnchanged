@@ -35,6 +35,7 @@ const FSlateBrush* SUnchangedFloorMap::PrintFor(int32 Floor) const
 		: Floor == 4 ? TEXT("/Game/Unchanged/Art/Floor04/Textures/T_F4_Directory")
 		: Floor == 5 ? TEXT("/Game/Unchanged/Art/Floor05/Textures/T_F5_Directory")
 		: Floor == 6 ? TEXT("/Game/Unchanged/Art/Floor06/Textures/T_F6_Directory")
+		: Floor == 9 ? TEXT("/Game/Unchanged/Art/Floor09/Textures/T_F9_Directory")
 		: nullptr;
 	UTexture2D* Texture = Path ? LoadObject<UTexture2D>(nullptr, Path) : nullptr;
 	FSlateBrush& Brush = PrintBrushes.Add(Floor);
