@@ -477,7 +477,7 @@ void AUnchangedVilla::AddExitSign(const FVector& DoorFoot, float Yaw, float Ceil
 	const float Room = FMath::Max(Ceiling - DoorTop, 6.0f);
 	const float Scale = FMath::Clamp((Room - 1.0f) / 16.0f, 0.5f, 1.0f);
 	const float Height = FMath::Min(DoorTop + Room * 0.5f, 222.0f);
-	if (LightBuildFloor == 2)
+	if (LightBuildFloor == 2 || LightBuildFloor == 9)
 	{
 		if (auto* Sign = AddArt(TEXT("/Game/Unchanged/Art/LobbyTripoReview/Meshes/SM_LobbyExitPictogram"), DoorFoot + FVector(0,0,Height), Yaw, false))
 		{
@@ -1395,9 +1395,9 @@ void AUnchangedVilla::BuildFloorShell(const FVector& Up, float StairSill)
 			const FVector Center((Run.X + Run.Y) * Cell * 0.5f, (Row.Key.X + 0.5f) * Cell, 0.0f);
 			const FVector Size((Run.Y - Run.X) * Cell, Cell, WallThickness);
 			AddBox(Center + FVector(0.0f, 0.0f, -WallThickness * 0.5f) + Up, Size, FloorMaterial);
-			if (!IsPreview() || LightBuildFloor == 2 || LightBuildFloor == 3 || LightBuildFloor == 4)
+			if (!IsPreview() || LightBuildFloor == 2 || LightBuildFloor == 3 || LightBuildFloor == 4 || LightBuildFloor == 9)
 			{
-				UMaterialInterface* Ceiling = LightBuildFloor == 4 ? LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Unchanged/Art/Floor04/Materials/M_F4_Ceiling")) : LightBuildFloor == 3 ? LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Unchanged/Art/Floor03/Materials/M_F3_Ceiling")) : LightBuildFloor == 2 ? LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Unchanged/Art/Floor02/Materials/M_F2_Ceiling")) : nullptr;
+				UMaterialInterface* Ceiling = LightBuildFloor == 4 ? LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Unchanged/Art/Floor04/Materials/M_F4_Ceiling")) : LightBuildFloor == 3 ? LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Unchanged/Art/Floor03/Materials/M_F3_Ceiling")) : LightBuildFloor == 2 || LightBuildFloor == 9 ? LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Unchanged/Art/Floor02/Materials/M_F2_Ceiling")) : nullptr;
 				AddBox(Center + FVector(0.0f, 0.0f, Row.Key.Y + WallThickness * 0.5f) + Up, Size, Ceiling ? Ceiling : WallMaterial.Get());
 			}
 		}
@@ -1512,7 +1512,8 @@ void AUnchangedVilla::BuildFloorLights(const FVector& Up, bool bBright, const FV
 		AddStairLights(Landing);
 		return;
 	}
-	if (LightBuildFloor == 2)
+	// floor 9 is lit as floor 2 is: the same tubes in the same places, new and yellowed
+	if (LightBuildFloor == 2 || LightBuildFloor == 9)
 	{
 		BuildFloorTwoLights(Up);
 		AddStairLights(Landing);
@@ -1638,6 +1639,30 @@ void AUnchangedVilla::BuildFloorLights(const FVector& Up, bool bBright, const FV
 	}
 }
 
+// Floor 2's board and plan carry floor 2's own print (its rules, "2F" and 201 to 209). On floor 9 that one sheet is
+// floor 9's print, or blank paper until there is one: never floor 2's words on floor 9. The other sheets (management,
+// inspection) belong to the building and stay
+static void SwapFloorNinePrints(AUnchangedInteractable* Part, const TCHAR* Floor2Slot, const TCHAR* Floor9Print)
+{
+	UStaticMeshComponent* Art = Part ? Part->GetArtComponent() : nullptr;
+	if (!Art)
+	{
+		return;
+	}
+	UMaterialInterface* Print = LoadObject<UMaterialInterface>(nullptr, Floor9Print);
+	if (!Print)
+	{
+		Print = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Unchanged/Art/M_PaperWhite.M_PaperWhite"));
+	}
+	for (int32 Slot = 0; Print && Slot < Art->GetNumMaterials(); ++Slot)
+	{
+		if (const UMaterialInterface* Old = Art->GetMaterial(Slot); Old && Old->GetName() == Floor2Slot)
+		{
+			Art->SetMaterial(Slot, Print);
+		}
+	}
+}
+
 void AUnchangedVilla::BuildFloor(int32 FloorNumber, bool bBright)
 {
 	// everything in the corridor stands on the deck; the stairs and their doors stay at the storey's own height
@@ -1652,7 +1677,8 @@ void AUnchangedVilla::BuildFloor(int32 FloorNumber, bool bBright)
 	// off; past the tape it climbs to a landing behind floor 9's walled-up east door
 	UMaterialInterface* PreviousFloorWall = WallMaterial;
 	UMaterialInterface* PreviousFloorFinish = FloorMaterial;
-	if (FloorNumber == 2)
+	// floor 9 is floor 2's plan again and wears floor 2's finish: familiar, so that only the tablet is wrong there
+	if (FloorNumber == 2 || FloorNumber == 9)
 	{
 		if (auto* Finish = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Unchanged/Art/Floor02/Materials/M_F2_Wall"))) WallMaterial = Finish;
 		if (auto* Finish = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Unchanged/Art/Floor02/Materials/M_F2_Floor"))) FloorMaterial = Finish;
@@ -1702,7 +1728,7 @@ void AUnchangedVilla::BuildFloor(int32 FloorNumber, bool bBright)
 	AddStairDoor(StairDoorSpot(false, 55.0f) + Landing, 90.0f, 90.0f);
 	AddStairDoor(StairDoorSpot(true, 55.0f) + Landing, 180.0f, -90.0f, true);
 	BuildFloorLights(Up, bBright, Landing);
-	if (FloorNumber == 2) BuildFloorTwoFinish(Up);
+	if (FloorNumber == 2 || FloorNumber == 9) BuildFloorTwoFinish(Up, FloorNumber);
 	if (FloorNumber == 5)
 	{
 		// Reuse the approved service box and conduit, off the walking route toward room 504.
@@ -1852,7 +1878,7 @@ void AUnchangedVilla::BuildFloor(int32 FloorNumber, bool bBright)
 			if (auto* Plate = AddArt(TEXT("/Game/Unchanged/Art/Floor02/Meshes/SM_F2_NumberPlate"), FVector(1201,-300,160)+Up, 0, false)) Plate->SetRelativeScale3D(FVector(1.8f));
 			AddLabel(FTransform(FRotator::ZeroRotator, FVector(1203,-300,160)+Up), TEXT("6F"), 10);
 		}
-		if (FloorNumber < 2 || FloorNumber > 6)
+		if ((FloorNumber < 2 || FloorNumber > 6) && FloorNumber != 9)
 		AddNeon(*Sign, FVector(1201.0f, -300.0f, 160.0f) + Up, 0.0f, Cyan, 2.0f, FloorNumber >= 4 ? 0.07f : FloorNumber == 3 ? 0.01f : 0.0f);
 	}
 
@@ -1870,7 +1896,8 @@ void AUnchangedVilla::BuildFloor(int32 FloorNumber, bool bBright)
 		if (FloorNumber == 3 || FloorNumber == 4) Board->ConfigureFloorThreeBoard();
 		if (FloorNumber == 5) Board->ConfigureFloorFiveBoard();
 		if (FloorNumber == 6) Board->ConfigureFloorSixBoard();
-		if (FloorNumber == 2) Board->SetVisualArt(TEXT("/Game/Unchanged/Art/Floor02/Meshes/SM_F2_NoticeBoard"), FVector(0,0,160));
+		if (FloorNumber == 2 || FloorNumber == 9) Board->SetVisualArt(TEXT("/Game/Unchanged/Art/Floor02/Meshes/SM_F2_NoticeBoard"), FVector(0,0,160));
+		if (FloorNumber == 9) SwapFloorNinePrints(Board, TEXT("M_F2_PostingRules"), TEXT("/Game/Unchanged/Art/Floor09/Materials/M_F9_PostingRules"));
 	}
 
 	if (AUnchangedFloorMapBoard* Map = (FloorNumber == 2 && IsPreview()) ? nullptr : SpawnPart<AUnchangedFloorMapBoard>(FloorMapPlate + Up, -90.0f))
@@ -1880,7 +1907,8 @@ void AUnchangedVilla::BuildFloor(int32 FloorNumber, bool bBright)
 		if (FloorNumber == 4) Map->SetVisualArt(TEXT("/Game/Unchanged/Art/Floor04/Meshes/SM_F4_Map"), FVector(0,0,160));
 		if (FloorNumber == 5) Map->SetVisualArt(TEXT("/Game/Unchanged/Art/Floor05/Meshes/SM_F5_Map"), FVector(0,0,160));
 		if (FloorNumber == 6) Map->SetVisualArt(TEXT("/Game/Unchanged/Art/Floor06/Meshes/SM_F6_Map"), FVector(0,0,160));
-		if (FloorNumber == 2) Map->SetVisualArt(TEXT("/Game/Unchanged/Art/Floor02/Meshes/SM_F2_MapApproved"), FVector(0,0,160));
+		if (FloorNumber == 2 || FloorNumber == 9) Map->SetVisualArt(TEXT("/Game/Unchanged/Art/Floor02/Meshes/SM_F2_MapApproved"), FVector(0,0,160));
+		if (FloorNumber == 9) SwapFloorNinePrints(Map, TEXT("M_F2_Directory"), TEXT("/Game/Unchanged/Art/Floor09/Materials/M_F9_Directory"));
 	}
 
 	for (const FDoorSpot& Spot : DoorSpots)
@@ -1902,7 +1930,8 @@ void AUnchangedVilla::BuildFloor(int32 FloorNumber, bool bBright)
 			Door->SetLabel(RoomLabel);
 			if (FloorNumber == 2 || FloorNumber == 3 || FloorNumber == 4) Door->ConfigureFloorTwoDoor(false);
 			// Reuse the accepted apartment door while keeping the floor-5 gap light unchanged.
-			if (FloorNumber == 5 || FloorNumber == 6) Door->ConfigureFloorTwoDoor(false, false);
+			// floor 9's doors are floor 2's, without the light under them that floor 2's rule reads
+			if (FloorNumber == 5 || FloorNumber == 6 || FloorNumber == 9) Door->ConfigureFloorTwoDoor(false, false);
 			if (FloorNumber == 3 || FloorNumber == 4) Door->ConfigureFloorThreeFinish();
 		}
 
@@ -2365,6 +2394,20 @@ void AUnchangedVilla::BuildMazeFloor(int32 FloorNumber)
 			}
 		}
 	}
+	// Sparse, non-interactive repairs to the unfinished alley walls. These four
+	// places are clear of the doors, the recorded notes and the coloured clues.
+	struct FWallPatch { const TCHAR* Mesh; FVector Point; float Yaw; };
+	const FWallPatch Patches7[] = {
+		{ TEXT("/Game/Unchanged/Art/Floor78/Meshes/SM_F78_WallPlywoodPatch_UE.SM_F78_WallPlywoodPatch_UE"), FVector(1250.0f, -799.0f, 110.0f), 0.0f },
+		{ TEXT("/Game/Unchanged/Art/Floor78/Meshes/SM_F78_WallCorrugatedPatch_UE.SM_F78_WallCorrugatedPatch_UE"), FVector(1601.0f, -950.0f, 110.0f), -90.0f },
+	};
+	const FWallPatch Patches8[] = {
+		{ TEXT("/Game/Unchanged/Art/Floor78/Meshes/SM_F78_WallCorrugatedPatch_UE.SM_F78_WallCorrugatedPatch_UE"), FVector(2050.0f, 599.0f, 110.0f), 180.0f },
+		{ TEXT("/Game/Unchanged/Art/Floor78/Meshes/SM_F78_WallPlywoodPatch_UE.SM_F78_WallPlywoodPatch_UE"), FVector(1550.0f, -1101.0f, 110.0f), 180.0f },
+	};
+	for (const FWallPatch& Patch : bLower ? TConstArrayView<FWallPatch>(Patches7) : TConstArrayView<FWallPatch>(Patches8))
+		AddArt(Patch.Mesh, Patch.Point + Up, Patch.Yaw, false);
+
 	for (const FRail& Rail : Rails)
 	{
 		const float Offset = Rail.Line * Cell + Rail.Side * 3.0f;
@@ -4873,7 +4916,8 @@ void AUnchangedVilla::Build()
 		const struct { const TCHAR* Id; FVector Location; float Yaw; } Floor9Notes[] =
 		{
 			{ TEXT("EV-9-N1"), FVector(650.0f, -1598.0f, 0.0f), 90.0f },   // where floor 2's first note hangs: on photographing twice
-			{ TEXT("EV-9-N2"), FVector(1380.0f, 398.0f, 0.0f), -90.0f },   // where it always hung: on walking with the camera up
+			// where it always hung, by the stair door (on the door's wall, face at y 390): on walking with the camera up
+			{ TEXT("EV-9-N2"), FVector(1500.0f, 388.0f, 0.0f), -90.0f },
 			{ TEXT("EV-9-N3"), FVector(650.0f, 1598.0f, 0.0f), -90.0f },   // where floor 2's second note hangs: 13조's tally (세지 않는 배달부)
 		};
 		for (const auto& Spot : Floor9Notes)
@@ -5113,10 +5157,12 @@ void AUnchangedVilla::Build()
 		{ TEXT("EV-6-N3B"), FVector(2360.0f, 98.0f, 0.0f), -90.0f },
 		{ TEXT("EV-6-N4"), FVector(1160.0f, 98.0f, 0.0f), -90.0f },      // by the plan: 10조 on the box whose waybill has its boxes swapped,
 		{ TEXT("EV-6-N4B"), FVector(1220.0f, 98.0f, 0.0f), -90.0f },
-		{ TEXT("EV-6-N5"), FVector(1500.0f, 398.0f, 0.0f), -90.0f },     // day 10, stair lobby: the flower on 604's shelf,
-		{ TEXT("EV-6-N5B"), FVector(1440.0f, 398.0f, 0.0f), -90.0f },
+		// the stair lobby's north wall is the stair door's, which stands on the cell line (its face at y 390, not 400):
+		// at y 398 these hung inside it. West of the door (x 1645 to 1755), inside the lobby (x 1400 on)
+		{ TEXT("EV-6-N5"), FVector(1500.0f, 388.0f, 0.0f), -90.0f },     // day 10, stair lobby: the flower on 604's shelf,
+		{ TEXT("EV-6-N5B"), FVector(1440.0f, 388.0f, 0.0f), -90.0f },
 		// 13조 on its way up: how many of them there were, for floor 7 to be read against
-		{ TEXT("EV-6-N9"), FVector(1380.0f, 398.0f, 0.0f), -90.0f },
+		{ TEXT("EV-6-N9"), FVector(1580.0f, 388.0f, 0.0f), -90.0f },
 		{ TEXT("EV-6-N6"), FVector(3198.0f, 500.0f, 0.0f), 180.0f },     // east wing: the reflection that walked off,
 		{ TEXT("EV-6-N6B"), FVector(3198.0f, 560.0f, 0.0f), 180.0f },
 		// Not pairs. A report from floor 5 copied onto this floor's wall, where what it speaks of does not happen; 12조's

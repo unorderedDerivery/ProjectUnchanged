@@ -284,7 +284,8 @@ protected:
 
 	/** A delivery floor. Every floor shares one plan; the tutorial floor is bright so the plan can be learned */
 	void BuildFloor(int32 FloorNumber, bool bBright);
-	void BuildFloorTwoFinish(const FVector& Up);
+	/** Floor 2's finish; floor 9 (floor 2's plan again, familiar so that only the tablet is wrong) wears the same */
+	void BuildFloorTwoFinish(const FVector& Up, int32 FloorNumber = 2);
 	void BuildFloorTwoLights(const FVector& Up);
 	void BuildFloorThreeLights(const FVector& Up);
 	void BuildFloorThreeFinish(const FVector& Up);

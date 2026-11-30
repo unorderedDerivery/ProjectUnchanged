@@ -46,7 +46,7 @@ void AUnchangedVilla::BuildFloorTwoLights(const FVector& Up)
  ExitLights.Add(Lights.Num()); AddLight(FVector(3150,0,200)+Up,.8f,FLinearColor(.15f,1,.35f),220,false); Lights.Last()->SetSpecularScale(0);
 }
 
-void AUnchangedVilla::BuildFloorTwoFinish(const FVector& Up)
+void AUnchangedVilla::BuildFloorTwoFinish(const FVector& Up, int32 FloorNumber)
 {
  AddArt(TEXT("/Game/Unchanged/Art/Floor02/Meshes/SM_F2_Skirting"),Up,0,false);
  AddArt(TEXT("/Game/Unchanged/Art/Floor02/Meshes/SM_F2_CeilingTrim"),Up,0,false);
@@ -56,8 +56,8 @@ void AUnchangedVilla::BuildFloorTwoFinish(const FVector& Up)
  AddArt(TEXT("/Game/Unchanged/Art/Floor02/Meshes/SM_F2_UtilityCabinet"),FVector(199,-450,148)+Up,180,false);
  AddArt(TEXT("/Game/Unchanged/Art/Floor02/Meshes/SM_F2_UtilityCabinet"),FVector(3001,450,148)+Up,0,false);
  if (auto* Plate = AddArt(TEXT("/Game/Unchanged/Art/Floor02/Meshes/SM_F2_NumberPlate"),FVector(1201,-300,160)+Up,0,false)) Plate->SetRelativeScale3D(FVector(1.8f));
- AddLabel(FTransform(FRotator::ZeroRotator,FVector(1203,-300,160)+Up),TEXT("2F"),10);
- if (IsPreview())
+ AddLabel(FTransform(FRotator::ZeroRotator,FVector(1203,-300,160)+Up),*FString::Printf(TEXT("%dF"), FloorNumber),10);
+ if (IsPreview() && FloorNumber == 2)
  {
   AddArt(TEXT("/Game/Unchanged/Art/Floor02/Meshes/SM_F2_NoticeBoard"),FVector(1000,98,160)+Up,-90,false);
   AddArt(TEXT("/Game/Unchanged/Art/Floor02/Meshes/SM_F2_MapApproved"),FVector(1300,98,160)+Up,-90,false);

@@ -1068,6 +1068,21 @@ void AUnchangedExplorerNote::SetEvidenceId(FName Id)
 			}
 		}
 	}
+	// Floor 9's records get their own prints once they are made (Floor09/Materials/M_F9_Note_N1..N3)
+	if (Id.ToString().StartsWith(TEXT("EV-9-")))
+	{
+		const FString Path = FString::Printf(TEXT("/Game/Unchanged/Art/Floor09/Materials/M_F9_Note_%s"), *Id.ToString().RightChop(5));
+		if (UMaterialInterface* Print = LoadObject<UMaterialInterface>(nullptr, *Path))
+		{
+			SetVisualArt(TEXT("/Game/Unchanged/Art/Floor03/Meshes/SM_F3_Note_N1"), FVector(0,0,140));
+			if (Art)
+			{
+				Art->SetMaterial(0, Print);
+				Mesh->SetCastShadow(false);
+				Art->SetCastShadow(false);
+			}
+		}
+	}
 	// The paired floor-6 notes share the real printed records; the caller keeps
 	// copied notes out of the water capture after all components are created.
 	if (Id.ToString().StartsWith(TEXT("EV-6-")))
@@ -3292,10 +3307,13 @@ static FAutoConsoleCommandWithWorld GCheckNotes(TEXT("Unchanged.CheckNotes"), TE
 			// the waybill on floor 7 is on the face of the box sunk in the wall (the box has no collision), so its wall is
 			// the box's depth behind it
 			const bool bOnBox = Note->EvidenceId == TEXT("EV-7-W1") && WallGap < 20.0f;
-			const bool bFloating = bLying ? Height > 6.0f : ((WallGap > 6.0f && !bOnBox) || Height > 260.0f);
+			// a trace that starts inside something reads a gap of -5: the picture is sunk in the wall (hidden records
+			// waiting at the origin are not in the world yet)
+			const bool bBuried = !Note->IsHidden() && !bLying && WallGap < -1.0f;
+			const bool bFloating = bBuried || (bLying ? Height > 6.0f : ((WallGap > 6.0f && !bOnBox) || Height > 260.0f));
 			++Count;
 			if (bFloating) ++Bad;
-			UE_LOG(LogTemp, Display, TEXT("CheckNotes %s %s at %s: wall gap %.1f, above floor %.1f%s"), bFloating ? TEXT("FLOATING") : TEXT("ok"),
+			UE_LOG(LogTemp, Display, TEXT("CheckNotes %s %s at %s: wall gap %.1f, above floor %.1f%s"), bBuried ? TEXT("BURIED") : bFloating ? TEXT("FLOATING") : TEXT("ok"),
 				*Note->EvidenceId.ToString(), *Centre.ToCompactString(), WallGap, Height, bLying ? TEXT(" (lying)") : bOnBox ? TEXT(" (on the box)") : TEXT(""));
 		}
 		UE_LOG(LogTemp, Display, TEXT("CheckNotes: %d records, %d floating"), Count, Bad);

@@ -1943,6 +1943,25 @@ void UUnchangedAutoPlay::BuildFloors4To9LookQa()
 		Wait(0.5f);
 		return;
 	}
+	if (Only == 9)
+	{
+		// floor 9 alone, in floor 2's finish: its usual looks on both days, the records, the plate, the walled-up stair
+		// door, and the elevator hall the car opens onto
+		Day(14);
+		Plain(TEXT("f9_d14"), Floor9, true);
+		Console(TEXT("Unchanged.CheckNotes"));
+		Wait(0.5f);
+		At(TEXT("f9_d14_note_n1"), Floor9, 650.0f, -1460.0f, 650.0f, -1598.0f, 140.0f);
+		At(TEXT("f9_d14_note_n2"), Floor9, 1500.0f, 250.0f, 1500.0f, 388.0f, 140.0f);
+		At(TEXT("f9_d14_note_n3"), Floor9, 650.0f, 1460.0f, 650.0f, 1598.0f, 140.0f);
+		At(TEXT("f9_d14_plate"), Floor9, 1350.0f, -300.0f, 1201.0f, -300.0f, 150.0f);
+		At(TEXT("f9_d14_stair_door"), Floor9, 1700.0f, 150.0f, 1700.0f, 400.0f, 120.0f);
+		At(TEXT("f9_d14_lift_hall"), Floor9, 1600.0f, -150.0f, 1400.0f, -500.0f, 110.0f);
+		At(TEXT("f9_d14_ceiling"), Floor9, 1500.0f, -60.0f, 300.0f, -60.0f, 230.0f);
+		Day(15);
+		Plain(TEXT("f9_d15"), Floor9, false);
+		return;
+	}
 	if (Only == 78)
 	{
 		// floors 7 and 8's finish: the boards and papers, the waybill's box in the wall, the three coloured fixtures, the
@@ -2072,6 +2091,8 @@ void UUnchangedAutoPlay::BuildFloors4To9LookQa()
 		// the sealed elevator, and the stair lobby by the exit where the well's edge met the doorway wall
 		At(TEXT("f6_d9_lift"), Floor6, 1600.0f, -150.0f, 1400.0f, -500.0f, 110.0f);
 		At(TEXT("f6_d9_stair_lobby"), Floor6, 1600.0f, 150.0f, 1800.0f, 400.0f, 120.0f);
+		// the records on the stair door's wall, west of the door (N5 and N5B from day 10, N9)
+		At(TEXT("f6_d9_lobby_notes"), Floor6, 1500.0f, 200.0f, 1500.0f, 388.0f, 140.0f);
 		WaterUnder(TEXT("f6_d9_water_603"), 3);
 		WaterUnder(TEXT("f6_d9_water_608"), 8);
 		Day(10);
@@ -2079,6 +2100,7 @@ void UUnchangedAutoPlay::BuildFloors4To9LookQa()
 		At(TEXT("f6_d10_water_board"), Floor6, 900.0f, -60.0f, 900.0f, 30.0f, 50.0f);
 		At(TEXT("f6_d10_water_605x"), Floor6, 2700.0f, 80.0f, 2700.0f, -20.0f, 50.0f);
 		At(TEXT("f6_d10_605x_door"), Floor6, 2700.0f, 80.0f, 2700.0f, -98.0f, 110.0f);
+		At(TEXT("f6_d10_lobby_notes"), Floor6, 1500.0f, 200.0f, 1500.0f, 388.0f, 140.0f);
 		Plain(TEXT("f6_d10"), Floor6, false);
 		Console(TEXT("Unchanged.CheckNotes"));
 		Wait(0.5f);
