@@ -1399,10 +1399,18 @@ void AUnchangedVilla::BuildFloorShell(const FVector& Up, float StairSill)
 	// walls along every edge between a cell and nothing
 	using FEdge = TTuple<bool, int32, int32, int32>; // along X, wall line, direction into the corridor, height
 	TMap<FEdge, TArray<int32>> Edges;
-	const auto AddEdge = [&Cells, &Edges, StairSill](const FIntPoint& Point, const FIntPoint& Other, bool bAlongX, int32 Line, int32 Inside, int32 Along)
+	const auto AddEdge = [this, &Cells, &Edges, StairSill](const FIntPoint& Point, const FIntPoint& Other, bool bAlongX, int32 Line, int32 Inside, int32 Along)
 	{
 		if (!Cells.Contains(Other))
 		{
+			// The central stair doorway already builds this end of the wall. On 6F the
+			// exposed stairwell edge lies inside that same wall and gives the renderer
+			// overlapping faces near the exit. Keep the doorway wall as the sole surface.
+			if (LightBuildFloor == DeepFloor && bAlongX && Line == Stairwell.Y0 && Inside == 1
+				&& Along >= 18 && Along < Stairwell.X1)
+			{
+				return;
+			}
 			// a stairwell's walls still reach its own ceiling when the corridor beside it lies lower
 			const int32 Height = FMath::RoundToInt32(CellCeiling(Point.X, Point.Y) + (IsStairCell(Point.X, Point.Y) ? StairSill : 0.0f));
 			Edges.FindOrAdd(FEdge(bAlongX, Line, Inside, Height)).Add(Along);
@@ -1507,10 +1515,13 @@ void AUnchangedVilla::BuildFloorLights(const FVector& Up, bool bBright, const FV
 	const FLinearColor Sick(0.75f, 1.0f, 0.85f);
 	const FLinearColor Green(0.15f, 1.0f, 0.35f);
 
+	// weaker on floor 4 (the dark floor) and on the water floors, where the green spread through the haze and the water
+	// and turned the whole stair lobby green
+	const float ExitGlow = LightBuildFloor == 4 ? 0.4f : LightBuildFloor == 5 || LightBuildFloor == 6 ? 0.35f : 1.5f;
 	ExitLights.Add(Lights.Num());
-	AddLight(StairDoorSpot(false, 0.0f, 60.0f, 200.0f) + Up, LightBuildFloor == 4 ? 0.4f : 1.5f, Green, 380.0f);
+	AddLight(StairDoorSpot(false, 0.0f, 60.0f, 200.0f) + Up, ExitGlow, Green, 380.0f);
 	ExitLights.Add(Lights.Num());
-	AddLight(StairDoorSpot(true, 0.0f, 50.0f, 200.0f) + Up, LightBuildFloor == 4 ? 0.4f : 1.5f, Green, 380.0f);
+	AddLight(StairDoorSpot(true, 0.0f, 50.0f, 200.0f) + Up, ExitGlow, Green, 380.0f);
 
 	// even light to learn the plan by, or a faint fill so shapes stay readable between the real lights
 	const float Spacing = bBright ? 6.0f : 8.0f;
@@ -2656,8 +2667,17 @@ void AUnchangedVilla::BuildMazeFloor(int32 FloorNumber)
 		for (const float CarX : { 1400.0f, 1800.0f })
 		{
 			AddBox(FVector(CarX, -498.0f, 105.0f) + Up, FVector(110.0f, 4.0f, 210.0f), Steel);
-			AddBox(FVector(CarX, -495.0f, 95.0f) + Up, FVector(126.0f, 3.0f, 7.0f), Tape, FRotator(0.0f, 0.0f, 0.0f));
-			AddBox(FVector(CarX, -495.0f, 135.0f) + Up, FVector(126.0f, 3.0f, 7.0f), Tape, FRotator(0.0f, 0.0f, 0.0f));
+			// the same taped seal as every other shut car (floor 6's); two plain strips if the art is missing
+			if (UStaticMeshComponent* Seal = AddArt(TEXT("/Game/Unchanged/Art/Floor06/Meshes/SM_F6_LiftSeal"), FVector(CarX, -495.0f, 0.0f) + Up, 90.0f, false))
+			{
+				Seal->SetRelativeScale3D(FVector(100.0f)); // Blender metre-scale source
+				Seal->SetCastShadow(false);
+			}
+			else
+			{
+				AddBox(FVector(CarX, -495.0f, 95.0f) + Up, FVector(126.0f, 3.0f, 7.0f), Tape, FRotator(0.0f, 0.0f, 0.0f));
+				AddBox(FVector(CarX, -495.0f, 135.0f) + Up, FVector(126.0f, 3.0f, 7.0f), Tape, FRotator(0.0f, 0.0f, 0.0f));
+			}
 		}
 
 		// building material nobody used, heaped in the yard

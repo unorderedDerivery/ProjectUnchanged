@@ -2192,13 +2192,18 @@ void AUnchangedElevatorCabin::Seal()
 		return;
 	}
 
-	if (FloorNumber == 4)
+	// floor 4 keeps its own seal; every other shut car, the lobby's included, wears floor 6's taped seal (the plain
+	// boxes below are only the fallback if the art is missing)
 	{
-		if (auto* SealArt = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Unchanged/Art/Floor04/Meshes/SM_F4_LiftSeal")))
+		const TCHAR* SealPath = FloorNumber == 4
+			? TEXT("/Game/Unchanged/Art/Floor04/Meshes/SM_F4_LiftSeal")
+			: TEXT("/Game/Unchanged/Art/Floor06/Meshes/SM_F6_LiftSeal");
+		if (auto* SealArt = LoadObject<UStaticMesh>(nullptr, SealPath))
 		{
 			auto* SealPart = NewObject<UStaticMeshComponent>(this);
 			SealPart->SetupAttachment(Root); SealPart->SetStaticMesh(SealArt);
 			SealPart->SetRelativeLocation(FVector(111.5f, 0.0f, 0.0f));
+			if (FloorNumber != 4) SealPart->SetRelativeScale3D(FVector(100.0f)); // Blender metre-scale source
 			SealPart->SetCollisionEnabled(ECollisionEnabled::NoCollision); SealPart->SetCastShadow(false); SealPart->RegisterComponent();
 			Tapes.Add(SealPart); return;
 		}

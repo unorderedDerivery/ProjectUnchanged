@@ -1965,6 +1965,9 @@ void UUnchangedAutoPlay::BuildFloors4To9LookQa()
 		At(TEXT("f6_d9_notes_n4"), Floor6, 1190.0f, -40.0f, 1190.0f, 98.0f, 140.0f);
 		At(TEXT("f6_d9_notes_side"), Floor6, 1500.0f, 60.0f, 900.0f, 98.0f, 140.0f);
 		At(TEXT("f6_d9_notes_n2_side"), Floor6, 60.0f, 600.0f, 2.0f, 230.0f, 140.0f);
+		// the sealed elevator, and the stair lobby by the exit where the well's edge met the doorway wall
+		At(TEXT("f6_d9_lift"), Floor6, 1600.0f, -150.0f, 1400.0f, -500.0f, 110.0f);
+		At(TEXT("f6_d9_stair_lobby"), Floor6, 1600.0f, 150.0f, 1800.0f, 400.0f, 120.0f);
 		WaterUnder(TEXT("f6_d9_water_603"), 3);
 		WaterUnder(TEXT("f6_d9_water_608"), 8);
 		Day(10);
@@ -1975,6 +1978,27 @@ void UUnchangedAutoPlay::BuildFloors4To9LookQa()
 		Plain(TEXT("f6_d10"), Floor6, false);
 		Console(TEXT("Unchanged.CheckNotes"));
 		Wait(0.5f);
+		return;
+	}
+	if (Only == 20)
+	{
+		// -UnchangedLookOnly=20: the shut elevator on each floor the day the cars are out, and days they run, where
+		// nothing may be taped: floor 3 on day 3, floor 9 on day 14
+		Day(3);
+		At(TEXT("lift_open_f3_d3"), AUnchangedVilla::DeckZ(3), 1600.0f, -150.0f, 1400.0f, -500.0f, 110.0f);
+		Day(7);
+		for (const int32 F : { 2, 3, 4, 5, 6, 7, 8 })
+		{
+			At(FString::Printf(TEXT("lift_f%d"), F), AUnchangedVilla::DeckZ(F), 1600.0f, -150.0f, 1400.0f, -500.0f, 110.0f);
+		}
+		// floors 7 and 8 build their own halls round the cars: close in front of each car
+		for (const int32 F : { 7, 8 })
+		{
+			At(FString::Printf(TEXT("lift_close_f%d_a"), F), AUnchangedVilla::DeckZ(F), 1400.0f, -380.0f, 1400.0f, -520.0f, 110.0f);
+			At(FString::Printf(TEXT("lift_close_f%d_b"), F), AUnchangedVilla::DeckZ(F), 1800.0f, -380.0f, 1800.0f, -520.0f, 110.0f);
+		}
+		Day(14);
+		At(TEXT("lift_open_f9_d14"), AUnchangedVilla::DeckZ(9), 1600.0f, -150.0f, 1400.0f, -500.0f, 110.0f);
 		return;
 	}
 	if (Only == 4)
