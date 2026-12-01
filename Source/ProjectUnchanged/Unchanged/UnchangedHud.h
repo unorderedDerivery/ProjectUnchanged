@@ -29,6 +29,7 @@ public:
 	/** The tablet was opened: the floor chips go back to the floor underfoot. A floor picked on an earlier visit that
 	 *  stayed picked would have a sentence about this floor read and judged as one about that floor */
 	void FollowCurrentFloor();
+	void RequestWaybillFocus() { bFocusWaybill = true; }
 
 	/** Autoplay: the floor chip the records, the notebook and the rulebook show */
 	void SetShownFloor(FName FloorId) { DraftFloor = FloorId; NotebookSignature = MAX_uint32; }
@@ -280,7 +281,7 @@ private:
 	/** the tasks page's scroll: down to a new message, or to the box G asked for */
 	TSharedPtr<class SScrollBox> TasksScroll;
 	int32 TasksMessagesShown = -1;
-	TSharedPtr<SWidget> TasksMarkedRow;
+	bool bFocusWaybill = false;
 	uint32 TasksSignature = MAX_uint32;
 
 	/** Evidence: the records of the chosen floor on the left; on the right the chosen record on its sheet, or the ones set to be read together */

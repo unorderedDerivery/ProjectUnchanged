@@ -35,6 +35,10 @@ namespace UnchangedFloor10
 		bool bTwoShadows = false;
 		/** One more door it can be turned onto (the tenth, from 1008's lamp) */
 		int32 AltDoor = 0;
+		/** Degrees the reel and its cable are turned round the foot, keeping the 45 cm and the socket to the aisle. The
+		 *  first pair met has its far lamp's reel turned out toward the elevator side, so whoever comes up to them sees
+		 *  where both cables go; whether each is plugged in is still read close up, looking down */
+		float ReelTurn = 0.0f;
 	};
 
 	inline TArray<FLampSpec> Lamps(int32 Day)
@@ -43,7 +47,7 @@ namespace UnchangedFloor10
 		{
 			// 1007: the lamp nearer the elevator has no cable, the other is the one to use.
 			// 1009: the nearer one puts a second shadow up, the other is the one to use
-			return { { 7, -1, true }, { 7, 1 }, { 9, -1, false, false, true }, { 9, 1 } };
+			return { { 7, -1, true }, { 7, 1, false, false, false, 0, 115.0f }, { 9, -1, false, false, true }, { 9, 1 } };
 		}
 		if (Day >= 17)
 		{

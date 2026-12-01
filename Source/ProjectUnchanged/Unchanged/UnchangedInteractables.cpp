@@ -830,8 +830,8 @@ FText AUnchangedDeliveryDoor::GetPrompt(const APlayerController* PC) const
 		// R still sets the box down into the water, and still harms: it is what the copied board tells the player to do.
 		// The prompt does not offer it, so nobody presses it only because the screen listed it
 		return bCarrying
-			? LOCTEXT("DoorPromptShelf", "E 조사  ·  F 선반에 올리기")
-			: LOCTEXT("DoorPromptShelfEmpty", "E 조사");
+			? LOCTEXT("DoorPromptShelf", "E 문에 손대기  ·  F 선반에 올리기")
+			: LOCTEXT("DoorPromptShelfEmpty", "E 문에 손대기");
 	}
 	if (Delivery && Delivery->HasStand(DoorId))
 	{

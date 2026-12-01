@@ -323,6 +323,7 @@ public:
 
 	/** Every floor today's cargo goes to, lowest first: one, or two on the days floors 7 and 8 are worked together */
 	TArray<int32> GetTodayFloorNumbers() const;
+	bool IsFirstPairedFloorShift() const;
 
 	/** Those floors as the company writes them: "4", or "7·8" */
 	FString GetTodayFloorsLabel() const;

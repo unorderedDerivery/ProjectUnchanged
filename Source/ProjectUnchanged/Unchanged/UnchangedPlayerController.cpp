@@ -348,7 +348,6 @@ void AUnchangedPlayerController::SetupInputComponent()
 	};
 	const FBinding Bindings[] =
 	{
-		{ TEXT("IA_CycleView"), { EKeys::V }, &AUnchangedPlayerController::OnCycleCharacterView },
 		{ TEXT("IA_Primary"), { EKeys::E }, &AUnchangedPlayerController::OnPrimary },
 		{ TEXT("IA_Waybill"), { EKeys::G }, &AUnchangedPlayerController::OnWaybill },
 		{ TEXT("IA_Knock"), { EKeys::R }, &AUnchangedPlayerController::OnKnock },
@@ -480,11 +479,13 @@ void AUnchangedPlayerController::OnToggleMenu()
 
 void AUnchangedPlayerController::AddYawInput(float Val)
 {
+	if (bLookFromBotOnly) return;
 	Super::AddYawInput(Val * UnchangedSettings::GetLookScale());
 }
 
 void AUnchangedPlayerController::AddPitchInput(float Val)
 {
+	if (bLookFromBotOnly) return;
 	Super::AddPitchInput(Val * UnchangedSettings::GetLookScale());
 }
 
@@ -835,11 +836,19 @@ void AUnchangedPlayerController::PlayerTick(float DeltaTime)
 	// must not overwrite the component state received through ServerSetRaised.
 	if (IsLocalController())
 		if (auto* Tablet = GetPawn() ? GetPawn()->FindComponentByClass<UFieldAgentTabletComponent>() : nullptr) Tablet->SetRaised(bTabletOpen);
-	// the tasks page lists the waybills: open, they have been read (floor 9's rule 7)
-	if (bTabletOpen && GetTabletPage() == ETabletPage::Tasks)
+	// the tasks page lists the waybills: open, they have been read (floor 9's rule 7). Come onto it with a box in hand
+	// (by G or by Tab), the page goes to today's waybills, once; scrolled away after that, it stays where it was put
+	const bool bOnTasks = bTabletOpen && GetTabletPage() == ETabletPage::Tasks;
+	const bool bCameOntoTasks = bOnTasks && !bWasOnTasks;
+	bWasOnTasks = bOnTasks;
+	if (bOnTasks)
 	{
 		if (UUnchangedDeliverySubsystem* Delivery = GetWorld()->GetSubsystem<UUnchangedDeliverySubsystem>())
 		{
+			if (bCameOntoTasks && Hud.IsValid() && Delivery->CountCarried(UUnchangedDeliverySubsystem::GetPlayerId(this)) > 0)
+			{
+				Hud->RequestWaybillFocus();
+			}
 			Delivery->NoteWaybillsRead(UUnchangedDeliverySubsystem::GetPlayerId(this));
 		}
 	}
@@ -1104,6 +1113,7 @@ FText AUnchangedPlayerController::GetDayFadeText() const
 	return FText::Format(NSLOCTEXT("Unchanged", "DayFade", "{0}일차 업무 종료\n\n\n{1}일차"), FadeNewDay - 1, FadeNewDay);
 }
 
+// No key for this: the game is played in first person. Autoplay uses it for its shots of the worker
 void AUnchangedPlayerController::OnCycleCharacterView()
 {
  // not over the title or while the screen is black between two days either
@@ -1125,6 +1135,10 @@ void AUnchangedPlayerController::OpenWaybill(FName Id)
 	TabletPage = ETabletPage::Tasks;
 	SetTabletOpen(true);
 	MarkedCargo = Id;
+	if (Hud.IsValid())
+	{
+		Hud->RequestWaybillFocus();
+	}
 }
 
 void AUnchangedPlayerController::OnWaybill()
@@ -1148,6 +1162,35 @@ void AUnchangedPlayerController::OnWaybill()
 			return;
 		}
 	}
+	if (const auto* Delivery = GetWorld()->GetSubsystem<UUnchangedDeliverySubsystem>())
+	{
+		const FUnchangedDelivery* First = nullptr;
+		for (const FUnchangedDelivery& Item : Delivery->GetDeliveries())
+		{
+			if (Item.Day != Delivery->GetCurrentDay() || Item.bUnlisted)
+			{
+				continue;
+			}
+			if (!First)
+			{
+				First = &Item;
+			}
+			if (Item.Status != EUnchangedDeliveryStatus::Delivered)
+			{
+				OpenWaybill(Item.DeliveryId);
+				return;
+			}
+		}
+		if (First)
+		{
+			OpenWaybill(First->DeliveryId);
+			return;
+		}
+	}
 	TabletPage = ETabletPage::Tasks;
 	SetTabletOpen(true);
+	if (Hud.IsValid())
+	{
+		Hud->RequestWaybillFocus();
+	}
 }

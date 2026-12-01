@@ -1127,6 +1127,8 @@ void AUnchangedVilla::RefreshFloorLights()
 // glow round the housing. The glow is the lamp in Lights; these are what each takes of the fixture's strength
 static const float LobbyTubeShare = 1.7f;
 static const float LobbyGlowShare = 0.07f;
+// floor 4: the guide beside the board throws this share of its lamp along the wall
+static const float Floor4WallWashShare = 5.0f;
 
 void AUnchangedVilla::ApplyLightScale(float Scale)
 {
@@ -1145,7 +1147,7 @@ void AUnchangedVilla::ApplyLightScale(float Scale)
 			{
 				// floor 3's tubes carry more of the fitting's light than the lobby's
 				const bool bFloorThree = Tube->ComponentHasTag(TEXT("Floor3CeilingLight"));
-				Tube->SetIntensity(Intensity * (Tube->ComponentHasTag(TEXT("Floor4GuideLight")) ? 0.12f : bFloorThree ? FloorThreeTubeShare / FloorThreeGlowShare : LobbyTubeShare / LobbyGlowShare));
+				Tube->SetIntensity(Intensity * (Tube->ComponentHasTag(TEXT("Floor4WallWash")) ? Floor4WallWashShare : Tube->ComponentHasTag(TEXT("Floor4GuideLight")) ? 0.12f : bFloorThree ? FloorThreeTubeShare / FloorThreeGlowShare : LobbyTubeShare / LobbyGlowShare));
 			}
 		}
 	}
@@ -1697,19 +1699,39 @@ void AUnchangedVilla::BuildFloorLights(const FVector& Up, bool bBright, const FV
 			}
 			if (FMath::IsNearlyEqual(Spot.Y, 0.0f) && (FMath::IsNearlyEqual(Spot.X, 800.0f) || FMath::IsNearlyEqual(Spot.X, 2400.0f)))
 			{
+				// The low guide beside the board is on the circuit of the lamp that goes out first: whoever stands reading
+				// the board sees the light on the wall beside the paper go, though that lamp is out of sight down the wing.
+				// The other guide stays with the lamp above it
+				const bool bBesideBoard = LightBuildFloor == 4 && FMath::IsNearlyEqual(Spot.X, 800.0f) && Lamps.Num() > 0;
+				const int32 Circuit = bBesideBoard ? Lamps[0] : LampIndex;
+				UMaterialInstanceDynamic* CircuitTube = bBesideBoard ? FloorThreeTubeMaterials.FindRef(Circuit).Get() : Diffuser;
 				if (auto* Guide = AddArt(TEXT("/Game/Unchanged/Art/Floor04/Meshes/SM_F4_LowGuide"), FVector(Spot.X, 98.0f, 35.0f) + Up, -90.0f, false))
 				{
 					for (int32 Slot = 0; Slot < Guide->GetNumMaterials(); ++Slot)
-						if (Diffuser && Guide->GetMaterial(Slot) && Guide->GetMaterial(Slot)->GetName().Contains(TEXT("Tube"))) Guide->SetMaterial(Slot, Diffuser);
+						if (CircuitTube && Guide->GetMaterial(Slot) && Guide->GetMaterial(Slot)->GetName().Contains(TEXT("Tube"))) Guide->SetMaterial(Slot, CircuitTube);
 				}
 				auto* Beam = MakeComponent<URectLightComponent>();
-				Beam->SetupAttachment(Lights[LampIndex]);
+				Beam->SetupAttachment(Lights[Circuit]);
 				Beam->ComponentTags.Add(TEXT("Floor4GuideLight"));
-				Beam->SetRelativeTransform(FTransform(FRotator(-4.0f, -90.0f, 0.0f), FVector(Spot.X, 88.0f, 35.0f) + Up).GetRelativeTransform(Lights[LampIndex]->GetRelativeTransform()));
+				Beam->SetRelativeTransform(FTransform(FRotator(-4.0f, -90.0f, 0.0f), FVector(Spot.X, 88.0f, 35.0f) + Up).GetRelativeTransform(Lights[Circuit]->GetRelativeTransform()));
 				Beam->SetIntensityUnits(ELightUnits::Candelas); Beam->SetIntensity(Spot.Candelas * .4f * .12f);
 				Beam->SetLightColor(FLinearColor(.88f, .91f, .83f)); Beam->SetAttenuationRadius(150.0f);
 				Beam->SetSourceWidth(15.0f); Beam->SetSourceHeight(5.0f);
 				Beam->SetCastShadows(false); Beam->SetMobility(EComponentMobility::Movable); Beam->RegisterComponent();
+				if (bBesideBoard)
+				{
+					// what the board's reader sees go: the guide's light thrown along the wall toward the board, a band
+					// beside the paper. On the first lamp's circuit with the rest of the guide
+					auto* Wash = MakeComponent<URectLightComponent>();
+					Wash->SetupAttachment(Lights[Circuit]);
+					Wash->ComponentTags.Add(TEXT("Floor4WallWash"));
+					Wash->SetRelativeTransform(FTransform(FRotator(35.0f, 18.0f, 0.0f), FVector(Spot.X + 6.0f, 90.0f, 42.0f) + Up).GetRelativeTransform(Lights[Circuit]->GetRelativeTransform()));
+					Wash->SetIntensityUnits(ELightUnits::Candelas); Wash->SetIntensity(0.0f);
+					Wash->SetLightColor(FLinearColor(.88f, .91f, .83f)); Wash->SetAttenuationRadius(360.0f);
+					Wash->SetSourceWidth(4.0f); Wash->SetSourceHeight(4.0f);
+					Wash->SetBarnDoorAngle(25.0f); Wash->SetBarnDoorLength(10.0f);
+					Wash->SetCastShadows(false); Wash->SetMobility(EComponentMobility::Movable); Wash->RegisterComponent();
+				}
 			}
 		}
 	}

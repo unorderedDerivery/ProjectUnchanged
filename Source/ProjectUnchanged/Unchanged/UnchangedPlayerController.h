@@ -30,6 +30,8 @@ public:
 	// looking around, at the speed the settings screen's mouse sensitivity gives
 	virtual void AddYawInput(float Val) override;
 	virtual void AddPitchInput(float Val) override;
+	/** Autoplay: the mouse does not turn the head while a run plays (the run sets the view itself) */
+	void SetLookFromBotOnly(bool bOnly) { bLookFromBotOnly = bOnly; }
 
 	// read by the HUD
 
@@ -247,6 +249,9 @@ protected:
 
 	TWeakObjectPtr<AUnchangedInteractable> Focused;
 	bool bTabletOpen = false;
+	/** the tasks page was showing last tick: coming onto it with a box in hand goes to today's waybills once */
+	bool bWasOnTasks = false;
+	bool bLookFromBotOnly = false;
 	bool bMenuOpen = false;
 	bool bTitleOpen = false;
 

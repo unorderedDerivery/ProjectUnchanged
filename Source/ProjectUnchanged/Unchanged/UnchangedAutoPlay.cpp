@@ -3916,6 +3916,15 @@ void UUnchangedAutoPlay::AddFloor10Day(int32 Day, bool bClear)
 		Look(1498.0f, -400.0f, Floor10 + 160.0f);
 		Wait(1.0f);
 		ShotStep(TEXT("f10_board_front"), 0, NAME_None, 0.5f);
+		// the first pair as it is come up to from the elevator: where its cables go is seen from the walk there
+		Goto(1380.0f, 560.0f);
+		Look(1458.0f, 1000.0f, Floor10 + 40.0f);
+		Wait(1.0f);
+		ShotStep(TEXT("f10_approach_far"), 0, NAME_None, 0.5f);
+		Goto(1370.0f, 800.0f);
+		Look(1458.0f, 1000.0f, Floor10 + 20.0f);
+		Wait(1.0f);
+		ShotStep(TEXT("f10_approach_near"), 0, NAME_None, 0.5f);
 		Goto(1350.0f, 950.0f);
 		Look(1458.0f, 930.0f, Floor10 + 15.0f);
 		Wait(1.0f);
@@ -5386,6 +5395,67 @@ void UUnchangedAutoPlay::BuildShots(const FString& Which)
 		Wait(1.0f);
 		return;
 	}
+	if (Which == TEXT("shotscompare2"))
+	{
+		// floor 2's notes picked for comparing one by one: the first says a second is wanted, two go side by side, a
+		// third goes under them, and taken off again the two are side by side once more
+		const auto Capture = [this](const TCHAR* Id)
+		{
+			FStep Step;
+			Step.Type = EStep::Capture;
+			Step.DoorId = Id;
+			Steps.Add(Step);
+		};
+		using ETabletPage = AUnchangedPlayerController::ETabletPage;
+		Console(TEXT("Unchanged.Day 2"));
+		Wait(7.0f);
+		Capture(TEXT("EV-2-N1"));
+		Capture(TEXT("EV-2-N2"));
+		Capture(TEXT("EV-2-N3"));
+		OpenTablet(ETabletPage::Records, 0.5f);
+		ShowTabletFloor(TEXT("F2"), 1.5f);
+		ShotStep(TEXT("compare_0_none"), 1);
+		ClickUi(TEXT("together"), TEXT("EV-2-N1"), 0, 1.0f);
+		ShotStep(TEXT("compare_1_first"), 1);
+		ClickUi(TEXT("together"), TEXT("EV-2-N2"), 0, 1.5f);
+		ShotStep(TEXT("compare_2_pair"), 1);
+		ClickUi(TEXT("together"), TEXT("EV-2-N3"), 0, 1.5f);
+		ShotStep(TEXT("compare_3_three"), 1);
+		ClickUi(TEXT("together"), TEXT("EV-2-N3"), 0, 1.5f);
+		ShotStep(TEXT("compare_4_pair_again"), 1);
+		CloseTablet(0.6f);
+		return;
+	}
+	if (Which == TEXT("shots4lamp"))
+	{
+		// floor 4's first lamp going out, seen from where the board is read: before, the moment, the blinks, after
+		const float Deck = 1020.0f;
+		Console(TEXT("Unchanged.Day 5"));
+		Wait(4.0f);
+		Teleport(FVector(1080.0f, -60.0f, Deck + 92.0f));
+		Wait(0.4f);
+		Look(1080.0f, 98.0f, Deck + 140.0f);
+		Wait(2.0f);
+		ShotStep(TEXT("f4lamp_0_before"), 0);
+		Look(880.0f, 98.0f, Deck + 80.0f);
+		Wait(1.0f);
+		ShotStep(TEXT("f4lamp_0_guide"), 0);
+		// read from a step back and to the side, the paper beside the board in the middle of the view
+		Teleport(FVector(1040.0f, -70.0f, Deck + 92.0f));
+		Wait(0.3f);
+		Look(960.0f, 98.0f, Deck + 130.0f);
+		Wait(1.0f);
+		Wait(24.0f);
+		ShotStep(TEXT("f4lamp_1_just_before"), 0);
+		Wait(1.6f);
+		ShotStep(TEXT("f4lamp_2_out"), 0);
+		Wait(0.9f);
+		ShotStep(TEXT("f4lamp_3_blink"), 0);
+		Wait(5.0f);
+		ShotStep(TEXT("f4lamp_4_after"), 0);
+		Wait(0.6f);
+		return;
+	}
 	if (Which == TEXT("shotsdoors"))
 	{
 		// every stair door opened, then the next day: the villa logs how many it shut
@@ -6748,6 +6818,13 @@ void UUnchangedAutoPlay::TickComponent(float DeltaTime, ELevelTick TickType, FAc
 			: Mode == TEXT("clear") ? FString::Printf(TEXT("clear run reached the ending (%s)"), *ClearNote)
 			: FString::Printf(TEXT("%s run finished"), *Mode)) + Skipped);
 		return;
+	}
+
+	// The run turns the head itself. A mouse moved on this PC while it plays would turn it too, and a wait in front of
+	// a door ended looking past it (day 2's box for 204, 22 degrees off after the knocks were answered)
+	if (AUnchangedPlayerController* Player = GetPlayer())
+	{
+		Player->SetLookFromBotOnly(true);
 	}
 
 	// a blackout freezes the run where it stands, the way the floor 3 board asks

@@ -2849,20 +2849,31 @@ void UUnchangedDeliverySubsystem::StartNextDay(const FString& PlayerId)
 	AnnounceDay(PlayerId, MakeDayBriefing());
 }
 
+bool UUnchangedDeliverySubsystem::IsFirstPairedFloorShift() const
+{
+	return CurrentDay == 11 && !ResolveBoard(TEXT("F7_BOARD")).IsNone() && !ResolveBoard(TEXT("F8_BOARD")).IsNone();
+}
+
 FString UUnchangedDeliverySubsystem::MakeDayBriefing() const
 {
 	int32 Found = 0, Total = 0;
 	GetRecoveryProgress(Found, Total);
 
 	FString Text = FString::Printf(TEXT("%d일차 업무가 배정되었습니다. 1층 카운터에서 화물을 수령하십시오."), CurrentDay);
-	if (Total > 0)
+	const bool bFirstPairedShift = IsFirstPairedFloorShift();
+	if (bFirstPairedShift)
+	{
+		Text += TEXT("\n배송 전 7층과 8층 게시판의 수칙을 비교하십시오. G로 오늘 송장을 열어 보내는 이를 확인하십시오.");
+	}
+	else if (Total > 0)
 	{
 		Text += FString::Printf(TEXT("\n%s층에 탐사 기록 %d건이 남아 있습니다. 배송에 앞서 기록부터 회수하십시오."), *GetTodayFloorsLabel(), Total);
 	}
 
 	for (const FUnchangedBoardPosting& Posting : Content.BoardPostings)
 	{
-		if (Posting.FromDay != CurrentDay || !Posting.bAnnounced)
+		if (Posting.FromDay != CurrentDay || !Posting.bAnnounced ||
+			(bFirstPairedShift && (Posting.BoardId == TEXT("F7_BOARD") || Posting.BoardId == TEXT("F8_BOARD"))))
 		{
 			continue;
 		}

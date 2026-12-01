@@ -1906,6 +1906,8 @@ void SUnchangedHud::RebuildTasksList()
 		return;
 	}
 	const bool bOffline = Delivery->IsOffline(UUnchangedDeliverySubsystem::GetPlayerId(PC));
+	TSharedPtr<SWidget> MarkedRow;
+	TSharedPtr<SWidget> CargoLabel;
 
 	// the day's work in order; the company's checks first, so the tutorial needs no board text
 	{
@@ -1941,6 +1943,12 @@ void SUnchangedHud::RebuildTasksList()
 			}
 		}
 		// the records before the cargo: what the floor asks is written in them, and whoever has read them all is not caught out
+		if (Delivery->IsFirstPairedFloorShift())
+		{
+			const bool bBothBoards = Delivery->IsRecordCaptured(Delivery->ResolveBoard(TEXT("F7_BOARD"))) && Delivery->IsRecordCaptured(Delivery->ResolveBoard(TEXT("F8_BOARD")));
+			Step(bBothBoards, TEXT("7층과 8층 게시판 수칙 촬영"));
+		}
+		else
 		{
 			int32 Found = 0, Records = 0;
 			Delivery->GetRecoveryProgress(Found, Records);
@@ -1977,7 +1985,6 @@ void SUnchangedHud::RebuildTasksList()
 	{
 		const TSharedRef<SVerticalBox> Cargo = SNew(SVerticalBox);
 		int32 CargoCount = 0;
-		TSharedPtr<SWidget> MarkedRow;
 		for (const FUnchangedDelivery& D : Delivery->GetDeliveries())
 		{
 			// the box the counter handed over that the list does not have (floor 9, day 15)
@@ -2007,12 +2014,12 @@ void SUnchangedHud::RebuildTasksList()
 				Row
 			];
 		}
-		TasksMarkedRow = MarkedRow;
 		if (CargoCount > 0)
 		{
+			CargoLabel = MakeGroupLabel(LOCTEXT("TasksCargo", "오늘 송장"));
 			TasksList->AddSlot().AutoHeight()
 			[
-				MakeGroupLabel(LOCTEXT("TasksCargo", "화물"))
+				CargoLabel.ToSharedRef()
 			];
 			TasksList->AddSlot().AutoHeight().Padding(0.0f, 0.0f, 0.0f, Px(6.0f))
 			[
@@ -2177,16 +2184,21 @@ void SUnchangedHud::RebuildTasksList()
 	const int32 Messages = PC->GetMessageCount();
 	if (TasksScroll.IsValid())
 	{
-		if (TasksMarkedRow.IsValid())
+		if (bFocusWaybill && MarkedRow.IsValid())
 		{
-			TasksScroll->ScrollDescendantIntoView(TasksMarkedRow, false, EDescendantScrollDestination::Center);
+			TasksScroll->ScrollDescendantIntoView(MarkedRow, false, EDescendantScrollDestination::TopOrLeft);
 		}
-		else if (TasksMessagesShown >= 0 && Messages > TasksMessagesShown)
+		else if (bFocusWaybill && CargoLabel.IsValid())
+		{
+			TasksScroll->ScrollDescendantIntoView(CargoLabel, false, EDescendantScrollDestination::TopOrLeft);
+		}
+		else if (!MarkedRow.IsValid() && TasksMessagesShown >= 0 && Messages > TasksMessagesShown)
 		{
 			TasksScroll->ScrollToEnd();
 			UE_LOG(LogProjectUnchanged, Log, TEXT("HUD: the tasks page went down to the newest message (%d)"), Messages);
 		}
 	}
+	bFocusWaybill = false;
 	TasksMessagesShown = Messages;
 }
 
@@ -2225,7 +2237,6 @@ TSharedRef<SWidget> SUnchangedHud::MakeControlsPage()
 	{
 		{ TEXT("이동"), TEXT("WASD") },
 		{ TEXT("시점"), TEXT("마우스") },
-		{ TEXT("시점 전환"), TEXT("V   (1인칭 → 뒤쪽 3인칭 → 정면 확인)") },
 		{ TEXT("달리기"), TEXT("Shift") },
 		{ nullptr, nullptr },
 		{ TEXT("확인 · 사용"), TEXT("E") },
@@ -2704,7 +2715,7 @@ void SUnchangedHud::Tick(const FGeometry& AllottedGeometry, const double InCurre
 		FText Asked, AnswerA, AnswerB;
 		const bool bAsked = Delivery->GetHeadOfficeQuestion(UUnchangedDeliverySubsystem::GetPlayerId(PC), Asked, AnswerA, AnswerB);
 		const uint32 Tasks = HashCombine(HashCombine(GetTypeHash(GetTabletPageText().ToString()), HashCombine(GetTypeHash(bAsked ? Asked.ToString() : FString()), GetTypeHash(Delivery->IsOffline(UUnchangedDeliverySubsystem::GetPlayerId(PC))))), HashCombine(GetTypeHash(PC->GetMarkedCargo()), GetTypeHash(PC->GetMessageCount())));
-		if (Tasks != TasksSignature)
+		if (bFocusWaybill || Tasks != TasksSignature)
 		{
 			TasksSignature = Tasks;
 			RebuildTasksList();
@@ -2963,7 +2974,7 @@ TSharedRef<SWidget> SUnchangedHud::MakeEvidencePage()
 bool SUnchangedHud::IsMenuFolded() const
 {
 	const AUnchangedPlayerController* PC = Controller.Get();
-	return PC && PC->GetTabletPage() == ETabletPage::Records && bTogetherSideBySide && TogetherShown >= 2;
+	return PC && PC->GetTabletPage() == ETabletPage::Records && bTogetherSideBySide && TogetherShown == 2;
 }
 
 void SUnchangedHud::ToggleTogether(const FString& Key)
@@ -3577,8 +3588,8 @@ void SUnchangedHud::RebuildEvidenceList()
 				Words
 			];
 
-		// "함께": read this record together with the others that have theirs lit. A word, not a mark: the two small
-		// sheets that stood here were not taken for a button
+		// "비교": read this record beside the others that have theirs lit. A word, not a mark: the two small sheets that
+		// stood here were not taken for a button. With one picked so far, that one says a second is wanted
 		TSharedPtr<SWidget> TogetherButton;
 		if (Key != TEXT("cases"))
 		{
@@ -3587,18 +3598,28 @@ void SUnchangedHud::RebuildEvidenceList()
 				.BorderImage(Pill(bTogether ? Tint : Card2))
 				.Padding(FMargin(Px(9.0f), Px(4.0f)))
 				.Cursor(EMouseCursor::Hand)
-				.ToolTipText(LOCTEXT("EvidenceTogether", "함께 보기"))
+				.ToolTipText(LOCTEXT("EvidenceTogether", "비교"))
 				.OnMouseButtonDown_Lambda([this, Key](const FGeometry&, const FPointerEvent&)
 				{
 					ToggleTogether(Key);
 					return FReply::Handled();
 				})
 				[
-					SNew(STextBlock).Font(PadFont("Bold", 11.0f)).ColorAndOpacity(bTogether ? TintInk : Text).Text(LOCTEXT("EvidenceTogetherShort", "함께"))
+					SNew(STextBlock).Font(PadFont("Bold", 11.0f)).ColorAndOpacity(bTogether ? TintInk : Text).Text(LOCTEXT("EvidenceTogetherShort", "비교"))
 				];
 			Words->AddSlot().AutoHeight().HAlign(HAlign_Right).Padding(0.0f, Px(5.0f), 0.0f, 0.0f)
 			[
-				TogetherButton.ToSharedRef()
+				SNew(SHorizontalBox)
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.0f, 0.0f, Px(6.0f), 0.0f)
+				[
+					SNew(STextBlock).Font(PadFont("Bold", 10.5f)).ColorAndOpacity(Tint)
+					.Visibility(bTogether && Together.Num() == 1 ? EVisibility::Visible : EVisibility::Collapsed)
+					.Text(LOCTEXT("EvidencePickSecond", "한 장 더 선택"))
+				]
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
+				[
+					TogetherButton.ToSharedRef()
+				]
 			];
 		}
 
@@ -3770,7 +3791,7 @@ void SUnchangedHud::RebuildEvidenceList()
 		EvidenceList->AddSlot().AutoHeight().Padding(0.0f, 0.0f, 0.0f, Px(8.0f))
 		[
 			SNew(STextBlock).Font(PadFont("Bold", 12.5f)).ColorAndOpacity(Dim).AutoWrapText(true)
-			.Text(LOCTEXT("EvidenceOverviewHelp", "두 기록의 ‘비교에 추가’를 누르면\n나란히 읽을 수 있습니다."))
+			.Text(LOCTEXT("EvidenceOverviewHelp", "두 기록의 ‘비교’를 누르면\n나란히 읽을 수 있습니다."))
 		];
 		for (const FIndexRow& Row : Rows)
 		{
@@ -3791,8 +3812,18 @@ void SUnchangedHud::RebuildEvidenceList()
 				const TSharedRef<SVerticalBox> Sheet = SNew(SVerticalBox);
 				Sheet->AddSlot().AutoHeight().HAlign(HAlign_Right).Padding(0.0f, 0.0f, 0.0f, Px(6.0f))
 				[
-					MakeClickable(Together.Contains(Row.Key) ? LOCTEXT("EvidenceRemoveCompare", "비교에서 빼기") : LOCTEXT("EvidenceAddCompare", "비교에 추가"),
-						[this, Key = Row.Key]() { ToggleTogether(Key); }, Together.Contains(Row.Key) ? EPillTone::Tint : EPillTone::Neutral)
+					SNew(SHorizontalBox)
+					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.0f, 0.0f, Px(6.0f), 0.0f)
+					[
+						SNew(STextBlock).Font(PadFont("Bold", 10.5f)).ColorAndOpacity(Tint)
+						.Visibility(Together.Num() == 1 && Together.Contains(Row.Key) ? EVisibility::Visible : EVisibility::Collapsed)
+						.Text(LOCTEXT("EvidencePickSecond", "한 장 더 선택"))
+					]
+					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
+					[
+						MakeClickable(LOCTEXT("EvidenceTogetherShort", "비교"),
+							[this, Key = Row.Key]() { ToggleTogether(Key); }, Together.Contains(Row.Key) ? EPillTone::Tint : EPillTone::Neutral)
+					]
 				];
 				AddRecordTo(*Sheet, *Record, false, 400.0f, true);
 				const FString SearchText = Row.SearchText;
@@ -3837,6 +3868,10 @@ void SUnchangedHud::RebuildEvidenceList()
 	if (Shown.Num() >= 2)
 	{
 		TogetherShown = Shown.Num();
+		// side by side is two sheets and no more; a third goes on under the others, and which two go side by side again
+		// is the player's to choose (by taking the rest off)
+		const bool bPair = Shown.Num() == 2;
+		const bool bSideBySide = bPair && bTogetherSideBySide;
 		const auto KeepMode = [this](int32 Which, TSharedRef<SWidget> Button) { TogetherModeButtons[Which] = Button; return Button; };
 
 		EvidenceList->AddSlot().AutoHeight().Padding(0.0f, 0.0f, 0.0f, Px(8.0f))
@@ -3845,15 +3880,18 @@ void SUnchangedHud::RebuildEvidenceList()
 			+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Center)
 			[
 				SNew(STextBlock).Font(PadFont("Bold", 12.5f)).ColorAndOpacity(Dim)
-				.Text(FText::Format(LOCTEXT("EvidenceTogetherCount", "함께 보기 {0}장"), Shown.Num()))
+				.Text(FText::Format(LOCTEXT("EvidenceTogetherCount", "비교 {0}장"), Shown.Num()))
 			]
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(Px(4.0f), 0.0f, 0.0f, 0.0f)
 			[
-				KeepMode(0, MakeClickable(LOCTEXT("EvidenceSideBySide", "나란히"), [this]()
-				{
-					bTogetherSideBySide = true;
-					NotebookSignature = 0;
-				}, bTogetherSideBySide ? EPillTone::Tint : EPillTone::Neutral))
+				SNew(SBox).Visibility(bPair ? EVisibility::Visible : EVisibility::Collapsed)
+				[
+					KeepMode(0, MakeClickable(LOCTEXT("EvidenceSideBySide", "나란히"), [this]()
+					{
+						bTogetherSideBySide = true;
+						NotebookSignature = 0;
+					}, bSideBySide ? EPillTone::Tint : EPillTone::Neutral))
+				]
 			]
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(Px(4.0f), 0.0f, 0.0f, 0.0f)
 			[
@@ -3861,7 +3899,7 @@ void SUnchangedHud::RebuildEvidenceList()
 				{
 					bTogetherSideBySide = false;
 					NotebookSignature = 0;
-				}, bTogetherSideBySide ? EPillTone::Neutral : EPillTone::Tint))
+				}, bSideBySide ? EPillTone::Neutral : EPillTone::Tint))
 			]
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(Px(10.0f), 0.0f, 0.0f, 0.0f)
 			[
@@ -3873,7 +3911,15 @@ void SUnchangedHud::RebuildEvidenceList()
 			]
 		];
 
-		if (!bTogetherSideBySide)
+		if (!bPair)
+		{
+			EvidenceList->AddSlot().AutoHeight().Padding(Px(2.0f), 0.0f, 0.0f, Px(8.0f))
+			[
+				SNew(STextBlock).Font(PadFont("Regular", 11.5f)).ColorAndOpacity(Dim).AutoWrapText(true)
+				.Text(LOCTEXT("EvidencePairHint", "나란히는 두 장까지다. [비교]를 두 장만 남기면 나란히 놓인다."))
+			];
+		}
+		if (!bSideBySide)
 		{
 			// one under the other on one sheet, in the order of the list: torn pieces put back together
 			const TSharedRef<SVerticalBox> Sheet = SNew(SVerticalBox);
@@ -3898,9 +3944,8 @@ void SUnchangedHud::RebuildEvidenceList()
 			return;
 		}
 
-		// side by side, each on its own sheet. Two share the width between them; more than two keep the same width
-		// and are scrolled across
-		const bool bShareWidth = Shown.Num() == 2;
+		// side by side: the two, each on its own sheet, sharing the width
+		const bool bShareWidth = true;
 		const TSharedRef<SHorizontalBox> Sheets = SNew(SHorizontalBox);
 		for (int32 i = 0; i < Shown.Num(); ++i)
 		{
@@ -3952,7 +3997,7 @@ void SUnchangedHud::RebuildEvidenceList()
 		EvidenceList->AddSlot().AutoHeight().Padding(Px(2.0f), 0.0f, 0.0f, Px(8.0f))
 		[
 			SNew(STextBlock).Font(PadFont("Regular", 11.5f)).ColorAndOpacity(Dim).AutoWrapText(true)
-			.Text(LOCTEXT("EvidenceTogetherHint", "목록에서 [함께]를 두 장 이상 켜면 나란히 놓고 볼 수 있다. 줄을 끌면 순서가 바뀐다."))
+			.Text(LOCTEXT("EvidenceTogetherHint", "목록에서 [비교]를 두 장 고르면 나란히 놓고 볼 수 있다. 줄을 끌면 순서가 바뀐다."))
 		];
 	}
 
@@ -4608,6 +4653,12 @@ FText SUnchangedHud::GetTabletPageText() const
 					Step(Delivery->HasCheckedBoards(Floor), FString::Printf(TEXT("%d층 게시판·대피 안내도 촬영"), Floor));
 				}
 			}
+			if (Delivery->IsFirstPairedFloorShift())
+			{
+				const bool bBothBoards = Delivery->IsRecordCaptured(Delivery->ResolveBoard(TEXT("F7_BOARD"))) && Delivery->IsRecordCaptured(Delivery->ResolveBoard(TEXT("F8_BOARD")));
+				Step(bBothBoards, TEXT("7층과 8층 게시판 수칙 촬영"));
+			}
+			else
 			{
 				int32 Found = 0, Records = 0;
 				Delivery->GetRecoveryProgress(Found, Records);

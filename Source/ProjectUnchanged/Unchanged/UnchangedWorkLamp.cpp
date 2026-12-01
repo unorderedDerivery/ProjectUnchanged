@@ -277,9 +277,13 @@ void AUnchangedWorkLamp::ResetForDay(int32 Day)
 		// outside edges. Mirror the whole cable with the reel, not just the plug.
 		const float CableSide = Spec.Side < 0 ? 1.0f : -1.0f;
 		const FVector ReelScale(SocketSide, CableSide, 1.0f);
-		Parts[Reel]->SetRelativeLocation(FVector(0.0f, Spec.Side * 45.0f, 0.0f));
-		ReelFill->SetRelativeLocation(FVector(0.0f, Spec.Side * 45.0f, 40.0f));
+		// turned round the foot as the day's spec says (the first pair's far reel), the cable with it
+		const FRotator Turn(0.0f, Spec.ReelTurn, 0.0f);
+		Parts[Reel]->SetRelativeLocationAndRotation(Turn.RotateVector(FVector(0.0f, Spec.Side * 45.0f, 0.0f)), Turn);
+		ReelFill->SetRelativeLocation(Turn.RotateVector(FVector(0.0f, Spec.Side * 45.0f, 40.0f)));
 		Parts[Reel]->SetRelativeScale3D(ReelScale);
+		Cable->SetRelativeRotation(Turn);
+		LooseCable->SetRelativeRotation(Turn);
 		Cable->SetRelativeScale3D(ReelScale);
 		LooseCable->SetRelativeScale3D(ReelScale);
 	}
