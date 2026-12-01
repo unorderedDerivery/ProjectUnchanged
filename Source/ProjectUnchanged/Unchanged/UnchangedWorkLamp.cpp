@@ -4,6 +4,7 @@
 #include "UnchangedDeliverySubsystem.h"
 #include "FieldAgentAppearanceComponent.h"
 #include "Components/SpotLightComponent.h"
+#include "Components/PointLightComponent.h"
 #include "Components/AudioComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/TextRenderComponent.h"
@@ -52,13 +53,26 @@ AUnchangedWorkLamp::AUnchangedWorkLamp()
 	Beam->SetAttenuationRadius(800.0f);
 	Beam->SetInnerConeAngle(16.0f);
 	Beam->SetOuterConeAngle(26.0f);
-	Beam->SetSourceRadius(4.0f);
+	// A smaller emitter keeps the door-shadow edge readable without raising shadow quality for every light.
+	Beam->SetSourceRadius(0.0f);
 	Beam->SetCastShadows(true);
 	// a faint beam in the dust, not a wall of light
 	Beam->SetVolumetricScatteringIntensity(0.35f);
 	// channel 0 is everything; channel 2 is only the second shadow (Ghost)
 	Beam->SetLightingChannels(true, false, true);
 	Beam->SetMobility(EComponentMobility::Movable);
+
+	// A small, non-shadowing bounce near the reel keeps the plug readable
+	// without illuminating the opposite door or altering its shadow mechanic.
+	ReelFill = CreateDefaultSubobject<UPointLightComponent>(TEXT("ReelFill"));
+	ReelFill->SetupAttachment(Root);
+	ReelFill->SetRelativeLocation(FVector(0.0f, -45.0f, 40.0f));
+	ReelFill->SetIntensityUnits(ELightUnits::Candelas);
+	ReelFill->SetIntensity(0.4f);
+	ReelFill->SetLightColor(FLinearColor(1.0f, 0.88f, 0.72f));
+	ReelFill->SetAttenuationRadius(90.0f);
+	ReelFill->SetCastShadows(false);
+	ReelFill->SetMobility(EComponentMobility::Movable);
 
 	Hum = CreateDefaultSubobject<UAudioComponent>(TEXT("Hum"));
 	Hum->SetupAttachment(Head);
@@ -120,6 +134,31 @@ AUnchangedWorkLamp::AUnchangedWorkLamp()
 	LooseCable->SetRelativeLocationAndRotation(FVector(18.0f, -48.0f, 0.8f), FRotator(0.0f, 35.0f, 0.0f));
 	LooseCable->SetRelativeScale3D(FVector(1.2f, 30.0f, 1.2f) / 100.0f);
 
+	// Use the authored floor-10 meshes as a complete set. If any is unavailable, retain the working blockout.
+	static ConstructorHelpers::FObjectFinder<UStaticMesh> LampStand(TEXT("/Game/Unchanged/Art/Floor10/Meshes/SM_WorkLampStand.SM_WorkLampStand"));
+	static ConstructorHelpers::FObjectFinder<UStaticMesh> LampHead(TEXT("/Game/Unchanged/Art/Floor10/Meshes/SM_WorkLampHead.SM_WorkLampHead"));
+	static ConstructorHelpers::FObjectFinder<UStaticMesh> CableReel(TEXT("/Game/Unchanged/Art/Floor10/Meshes/SM_CableReel.SM_CableReel"));
+	static ConstructorHelpers::FObjectFinder<UStaticMesh> CablePlugged(TEXT("/Game/Unchanged/Art/Floor10/Meshes/SM_LampCable.SM_LampCable"));
+	static ConstructorHelpers::FObjectFinder<UStaticMesh> CableUnplugged(TEXT("/Game/Unchanged/Art/Floor10/Meshes/SM_LampCableLoose.SM_LampCableLoose"));
+	bDetailedArt = LampStand.Succeeded() && LampHead.Succeeded() && CableReel.Succeeded() && CablePlugged.Succeeded() && CableUnplugged.Succeeded();
+	if (bDetailedArt)
+	{
+		Parts[LegA]->SetStaticMesh(nullptr);
+		Parts[LegB]->SetStaticMesh(nullptr);
+		Parts[LegC]->SetStaticMesh(nullptr);
+		Parts[LensPart]->SetStaticMesh(nullptr);
+		Parts[Pole]->SetStaticMesh(LampStand.Object);
+		Parts[Pole]->SetRelativeTransform(FTransform::Identity);
+		Parts[Housing]->SetStaticMesh(LampHead.Object);
+		Parts[Housing]->SetRelativeTransform(FTransform::Identity);
+		Parts[Reel]->SetStaticMesh(CableReel.Object);
+		Parts[Reel]->SetRelativeTransform(FTransform(FVector(0.0f, -45.0f, 0.0f)));
+		Cable->SetStaticMesh(CablePlugged.Object);
+		Cable->SetRelativeTransform(FTransform::Identity);
+		LooseCable->SetStaticMesh(CableUnplugged.Object);
+		LooseCable->SetRelativeTransform(FTransform::Identity);
+	}
+
 	// a body's worth of shape standing nowhere anyone can see: only this lamp's light, on channel 2, finds it
 	for (int32 i = 0; i < 2; ++i)
 	{
@@ -157,12 +196,15 @@ void AUnchangedWorkLamp::BeginPlay()
 	UMaterialInstanceDynamic* Glass = Paint(FLinearColor(1.0f, 0.9f, 0.7f));
 	UMaterialInstanceDynamic* Orange = Paint(FLinearColor(0.45f, 0.12f, 0.02f));
 	UMaterialInstanceDynamic* Rubber = Paint(FLinearColor(0.01f, 0.01f, 0.01f));
-	for (int32 i = 0; i < Parts.Num(); ++i)
+	if (!bDetailedArt)
 	{
-		Parts[i]->SetMaterial(0, i == Housing ? Yellow : i == LensPart ? Glass : i == Reel ? Orange : Steel);
+		for (int32 i = 0; i < Parts.Num(); ++i)
+		{
+			Parts[i]->SetMaterial(0, i == Housing ? Yellow : i == LensPart ? Glass : i == Reel ? Orange : Steel);
+		}
+		Cable->SetMaterial(0, Rubber);
+		LooseCable->SetMaterial(0, Rubber);
 	}
-	Cable->SetMaterial(0, Rubber);
-	LooseCable->SetMaterial(0, Rubber);
 	ShowParts(false);
 }
 
@@ -206,6 +248,7 @@ void AUnchangedWorkLamp::ShowParts(bool bShown)
 	Cable->SetVisibility(bShown && !Spec.bFake);
 	LooseCable->SetVisibility(bShown && Spec.bFake);
 	Beam->SetVisibility(bShown);
+	ReelFill->SetVisibility(bShown && bDetailedArt);
 	SetActorEnableCollision(bShown);
 	if (bShown && !Spec.bFake)
 	{
@@ -225,6 +268,21 @@ void AUnchangedWorkLamp::ResetForDay(int32 Day)
 	const TArray<UnchangedFloor10::FLampSpec> Today = UnchangedFloor10::Lamps(Day);
 	bActive = Today.IsValidIndex(Slot);
 	Spec = bActive ? Today[Slot] : UnchangedFloor10::FLampSpec();
+	if (bDetailedArt && bActive)
+	{
+		// The authored socket faces +X. Lamps stand on opposite walls, so mirror
+		// the reel and its continuous cables to keep the socket facing the aisle.
+		const float SocketSide = UnchangedFloor10::IsWestDoor(Spec.Door) ? -1.0f : 1.0f;
+		// Adjacent stands are only 50 cm apart: their reels belong on their
+		// outside edges. Mirror the whole cable with the reel, not just the plug.
+		const float CableSide = Spec.Side < 0 ? 1.0f : -1.0f;
+		const FVector ReelScale(SocketSide, CableSide, 1.0f);
+		Parts[Reel]->SetRelativeLocation(FVector(0.0f, Spec.Side * 45.0f, 0.0f));
+		ReelFill->SetRelativeLocation(FVector(0.0f, Spec.Side * 45.0f, 40.0f));
+		Parts[Reel]->SetRelativeScale3D(ReelScale);
+		Cable->SetRelativeScale3D(ReelScale);
+		LooseCable->SetRelativeScale3D(ReelScale);
+	}
 	bTenthJudged = false;
 	GlareUntil = 0.0;
 	// the foot by the wall across from its door, a little to one side of it

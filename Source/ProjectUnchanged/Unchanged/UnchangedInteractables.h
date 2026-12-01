@@ -159,6 +159,7 @@ public:
 	void RefreshFloorThreePosting();
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 	FDelegateHandle NoticeStateHandle;
+	UPROPERTY(Transient) TObjectPtr<UStaticMeshComponent> FloorTenPaper;
 
 	UPROPERTY(EditAnywhere, Category="Unchanged")
 	/** Board whose current posting is shown; postings change per round */
@@ -189,6 +190,7 @@ class PROJECTUNCHANGED_API AUnchangedDeliveryDoor : public AUnchangedInteractabl
 public:
 	AUnchangedDeliveryDoor();
 	void ConfigureFloorTwoDoor(bool bDigital, bool bUseFloorTwoGapLight = true);
+	void ConfigureFloorTenFilm(bool bFinished);
 	void ConfigureFloorThreeFinish();
 	void ConfigureFloor78Finish();
 

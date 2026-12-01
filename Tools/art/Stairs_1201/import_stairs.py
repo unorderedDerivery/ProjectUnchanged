@@ -17,6 +17,8 @@ def material(name, color, roughness, metallic=0):
 mats={}
 for name,color,rough,metal in [('M_Stair_Steel',(.22,.225,.21),.48,.72),('M_Stair_NosingDark',(.065,.066,.06),.83,0),('M_Stair_Underside',(.28,.28,.255),.94,0)]:
  mats[name]=material(name,color,rough,metal)
+ edit.set_material_usage(mats[name],unreal.MaterialUsage.MATUSAGE_INSTANCED_STATIC_MESHES)
+ edit.recompile_material(mats[name]);assert lib.save_loaded_asset(mats[name])
 
 # World-space grain keeps the paint consistent on tall walls and both axes.
 name='M_Stair_Wall'; path=dest+'/Materials/'+name

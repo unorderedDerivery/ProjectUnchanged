@@ -1229,6 +1229,20 @@ void AUnchangedVilla::BuildStairLevel(bool bEast, const FVector& Up, bool bBotto
 	const auto AddSlab = [&](float UMin, float UMax, float VMin, float VMax, float Z)
 	{
 		AddWellBox((UMin + UMax) * 0.5f, (VMin + VMax) * 0.5f, Z - WallThickness * 0.5f, UMax - UMin, VMax - VMin, WallThickness, FloorMaterial);
+		// A thin, non-colliding soffit hides the landing's floor texture from below.
+		if (UMaterialInterface* Soffit = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Unchanged/Art/Stairs/Materials/M_Stair_Underside.M_Stair_Underside")))
+		{
+			const float U = (UMin + UMax) * 0.5f;
+			const float V = (VMin + VMax) * 0.5f;
+			const FVector Center = (bEast ? FVector(V, U, Z - WallThickness - 0.12f) : FVector(U, V, Z - WallThickness - 0.12f)) + Up;
+			const FVector Size = bEast ? FVector(VMax - VMin, UMax - UMin, 0.2f) : FVector(UMax - UMin, VMax - VMin, 0.2f);
+			if (UStaticMeshComponent* Face = AddArt(TEXT("/Engine/BasicShapes/Cube.Cube"), Center, 0.0f, false))
+			{
+				Face->SetRelativeScale3D(Size / 100.0f);
+				Face->SetMaterial(0, Soffit);
+				Face->SetCastShadow(false);
+			}
+		}
 	};
 
 	// the landing at the door; where nothing lies below, the whole floor of the well
@@ -1457,7 +1471,7 @@ void AUnchangedVilla::BuildFloorShell(const FVector& Up, float StairSill)
 			AddBox(Center + FVector(0.0f, 0.0f, -WallThickness * 0.5f) + Up, Size, FloorMaterial);
 			if (!IsPreview() || LightBuildFloor == 2 || LightBuildFloor == 3 || LightBuildFloor == 4 || LightBuildFloor == 9)
 			{
-				UMaterialInterface* Ceiling = LightBuildFloor == 4 ? LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Unchanged/Art/Floor04/Materials/M_F4_Ceiling")) : LightBuildFloor == 3 ? LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Unchanged/Art/Floor03/Materials/M_F3_Ceiling")) : LightBuildFloor == 2 || LightBuildFloor == 9 ? LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Unchanged/Art/Floor02/Materials/M_F2_Ceiling")) : nullptr;
+				UMaterialInterface* Ceiling = LightBuildFloor == 4 ? LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Unchanged/Art/Floor04/Materials/M_F4_Ceiling")) : LightBuildFloor == 3 ? LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Unchanged/Art/Floor03/Materials/M_F3_Ceiling")) : LightBuildFloor == 2 || LightBuildFloor == 9 || LightBuildFloor == 10 ? LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Unchanged/Art/Floor02/Materials/M_F2_Ceiling")) : nullptr;
 				AddBox(Center + FVector(0.0f, 0.0f, Row.Key.Y + WallThickness * 0.5f) + Up, Size, Ceiling ? Ceiling : WallMaterial.Get());
 			}
 		}
@@ -2031,6 +2045,13 @@ void AUnchangedVilla::BuildLineFloor(int32 FloorNumber)
 	const FVector Up = FloorUp(FloorNumber);
 	LightBuildFloor = FloorNumber;
 
+	// The finished end deliberately reuses floor 2's accepted wall; its clean
+	// sheet floor has its own material. Keep the original globals for other floors.
+	UMaterialInterface* PreviousFloorWall = WallMaterial;
+	UMaterialInterface* PreviousFloorFinish = FloorMaterial;
+	if (auto* Finish = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Unchanged/Art/Floor02/Materials/M_F2_Wall"))) WallMaterial = Finish;
+	if (auto* Finish = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Unchanged/Art/Floor10/Materials/M_F10_FloorSheet"))) FloorMaterial = Finish;
+
 	TArray<UStaticMeshComponent*> Shell;
 	ShellPlan = LinePlan;
 	bShellStairs = false;
@@ -2047,6 +2068,7 @@ void AUnchangedVilla::BuildLineFloor(int32 FloorNumber)
 	LineParts.Reset();
 	LinePartStretch.Reset();
 	LinePartIsFloor.Reset();
+	LinePartIsCeiling.Reset();
 	const float FirstStretch = LineFirstDoor - LineDoorPitch * 0.5f;
 	for (UStaticMeshComponent* Part : Shell)
 	{
@@ -2058,12 +2080,24 @@ void AUnchangedVilla::BuildLineFloor(int32 FloorNumber)
 		LineParts.Add(Part);
 		LinePartStretch.Add(FMath::Clamp(FMath::FloorToInt32((Along - FirstStretch) / LineDoorPitch), 0, LineDoors - 1));
 		LinePartIsFloor.Add(Part->GetMaterial(0) == FloorMaterial);
+		LinePartIsCeiling.Add(Part->GetRelativeLocation().Z > Up.Z + 220.0f);
 	}
 	// bare concrete, dark and dull: it gives back almost nothing of the light that reaches it
 	LineRaw = MakeTint(FLinearColor(0.085f, 0.083f, 0.08f));
 	LineFinished = -1;
 
 	const float Middle = (LineWestWall + LineEastWall) * 0.5f;
+	const TCHAR* SkirtingPath = TEXT("/Game/Unchanged/Art/Floor10/Meshes/SM_F10_Baseboard200");
+	// The entrance stretch remains finished; the later sections switch with the day.
+	AddArt(SkirtingPath, FVector(LineWestWall + 0.2f, LineStart + 100.0f, 0.0f) + Up, 0.0f, false);
+	AddArt(SkirtingPath, FVector(LineEastWall - 0.2f, LineStart + 100.0f, 0.0f) + Up, 180.0f, false);
+	LineSkirting.Reset();
+	for (int32 i=0; i<LineDoors; ++i)
+	{
+		const float Y = FirstStretch + 100.0f + LineDoorPitch * i;
+		LineSkirting.Add(AddArt(SkirtingPath, FVector(LineWestWall + 0.2f,Y,0.0f) + Up,0.0f,false));
+		LineSkirting.Add(AddArt(SkirtingPath, FVector(LineEastWall - 0.2f,Y,0.0f) + Up,180.0f,false));
+	}
 
 	// The one way out that the corridor shows from the elevator: a stair door on the end wall under its green sign.
 	// There is nothing behind it but the wall, and it stays locked (RefreshStairDoors, floor 9 and up)
@@ -2077,13 +2111,17 @@ void AUnchangedVilla::BuildLineFloor(int32 FloorNumber)
 	// doors, all the same cold white. The tenth door has none; the green light on the end wall is all it gets. They are kept one by one (LineLamps, in door order) for whatever the floor's rules come to do with them
 	const FLinearColor Cold(0.92f, 0.97f, 1.0f);
 	AddLight(FVector(Middle, LineStart + 100.0f, 215.0f) + Up, 2.4f, Cold, 420.0f);
+	AddArt(TEXT("/Game/Unchanged/Art/Floor10/Meshes/SM_F10_CeilingPanel"), FVector(Middle, LineStart + 100.0f, CorridorCeiling) + Up, 0.0f, false);
 	LineLamps.Reset();
+	LinePanels.Reset();
 	for (int32 i = 0; i < LinePlannedDoors; ++i)
 	{
 		LineLamps.Add(Lights.Num());
 		AddLight(FVector(Middle, LineFirstDoor + LineDoorPitch * i, 215.0f) + Up, 2.4f, Cold, 420.0f);
+		LinePanels.Add(AddArt(TEXT("/Game/Unchanged/Art/Floor10/Meshes/SM_F10_CeilingPanel"), FVector(Middle, LineFirstDoor + LineDoorPitch * i, CorridorCeiling) + Up, 0.0f, false));
 	}
 	BuildFloorTenLook(Up);
+	LineFinishEdge = AddArt(TEXT("/Game/Unchanged/Art/Floor10/Meshes/SM_F10_FinishEdge"), FVector(Middle, FirstStretch + LineDoorPitch * LineFinishedFirstDay, 0.0f) + Up, 0.0f, false);
 	LightBuildFloor = 1;
 	RefreshLineFinish(0);
 
@@ -2096,11 +2134,13 @@ void AUnchangedVilla::BuildLineFloor(int32 FloorNumber)
 	if (AUnchangedNoticeBoard* Board = SpawnPart<AUnchangedNoticeBoard>(FVector(LineEastWall - 2.0f, LineStart + 100.0f, 0.0f) + Up, 180.0f))
 	{
 		Board->BoardId = FName(*FString::Printf(TEXT("F%d_BOARD"), FloorNumber));
+		Board->ConfigureFloorThreeBoard();
 	}
 	// the company's sheet, a step on toward 1002
 	if (AUnchangedNoticeBoard* Paper = SpawnPart<AUnchangedNoticeBoard>(FVector(LineEastWall - 2.0f, LineStart + 345.0f, 0.0f) + Up, 180.0f))
 	{
 		Paper->BoardId = FName(*FString::Printf(TEXT("F%d_PAPER"), FloorNumber));
+		Paper->ConfigureFloorThreeBoard();
 	}
 	// 13조's sheets beside the doors they are about; the first, and day 17's letter, across from the board
 	{
@@ -2139,24 +2179,42 @@ void AUnchangedVilla::BuildLineFloor(int32 FloorNumber)
 		}
 	}
 
+	LineFloorDoors.SetNum(LineDoors);
+	LineDoorGuards.Reset();
 	for (int32 i = 0; i < LineDoors; ++i)
 	{
 		const bool bWest = i % 2 == 0;
 		const FVector Spot(bWest ? LineWestWall + 2.0f : LineEastWall - 2.0f, LineFirstDoor + LineDoorPitch * i, 0.0f);
 		const FString RoomLabel = FString::Printf(TEXT("%d%02d"), FloorNumber, i + 1);
+		const FRotator DoorTurn(0.0f, bWest ? 0.0f : 180.0f, 0.0f);
+		for (int32 Side : { -1, 1 })
+		{
+			const FVector Offset = DoorTurn.RotateVector(FVector(5.5f, Side * 53.0f, 0.0f));
+			UStaticMeshComponent* Guard = AddArt(TEXT("/Game/Unchanged/Art/Floor10/Meshes/SM_F10_CornerGuard"), Spot + Up + Offset, DoorTurn.Yaw, false);
+			if (Guard && Side > 0) Guard->SetRelativeScale3D(FVector(1.0f,-1.0f,1.0f));
+			LineDoorGuards.Add(Guard);
+		}
 		if (AUnchangedDeliveryDoor* Door = SpawnPart<AUnchangedDeliveryDoor>(Spot + Up, bWest ? 0.0f : 180.0f, RoomLabel))
 		{
 			Door->DoorId = FName(*FString::Printf(TEXT("F%d_%s"), FloorNumber, *RoomLabel));
 			// the tenth door is hung with a blank plate; its number goes up on the day the content says (PlateFromDay)
 			Door->SetLabel(i < LinePlannedDoors ? RoomLabel : FString());
+			Door->ConfigureFloorTwoDoor(false, false);
+			Door->ConfigureFloorTenFilm(i < LineFinished);
+			LineFloorDoors[i] = Door;
 		}
 	}
+
+	for (int32 i=0; i<LineDoorGuards.Num(); ++i)
+		if (LineDoorGuards[i]) LineDoorGuards[i]->SetVisibility(i / 2 < LineFinished);
 
 	// the west car only: the one the lobby's car rides up to
 	if (AUnchangedElevatorCabin* Cabin = SpawnPart<AUnchangedElevatorCabin>(FVector(Middle, -600.0f, 0.0f) + Up, 90.0f, TEXT("Elevator")))
 	{
 		Cabin->Setup(FloorNumber, 0);
 	}
+	WallMaterial = PreviousFloorWall;
+	FloorMaterial = PreviousFloorFinish;
 }
 
 void AUnchangedVilla::RefreshLineFinish(int32 Day)
@@ -2167,13 +2225,31 @@ void AUnchangedVilla::RefreshLineFinish(int32 Day)
 		return;
 	}
 	LineFinished = Finished;
+	for (int32 i=0; i<LineSkirting.Num(); ++i)
+		if (LineSkirting[i]) LineSkirting[i]->SetVisibility(i / 2 < Finished);
+	for (int32 i=0; i<LineDoorGuards.Num(); ++i)
+		if (LineDoorGuards[i]) LineDoorGuards[i]->SetVisibility(i / 2 < Finished);
+	if (LineFinishEdge)
+	{
+		const float Middle = (LineWestWall + LineEastWall) * 0.5f;
+		const float Boundary = LineFirstDoor - LineDoorPitch * 0.5f + LineDoorPitch * Finished;
+		LineFinishEdge->SetRelativeLocation(FVector(Middle, Boundary, 0.0f) + FloorUp(LineFloor));
+	}
+	for (int32 i = 0; i < LineFloorDoors.Num(); ++i)
+		if (LineFloorDoors[i]) LineFloorDoors[i]->ConfigureFloorTenFilm(i < Finished);
 
 	for (int32 i = 0; i < LineParts.Num(); ++i)
 	{
 		if (LineParts[i])
 		{
 			const bool bDone = LinePartStretch[i] < Finished;
-			LineParts[i]->SetMaterial(0, bDone ? (LinePartIsFloor[i] ? FloorMaterial.Get() : WallMaterial.Get()) : LineRaw.Get());
+			const bool bFloor = LinePartIsFloor[i];
+			const bool bCeiling = LinePartIsCeiling.IsValidIndex(i) && LinePartIsCeiling[i];
+			const TCHAR* Path = bDone
+				? (bFloor ? TEXT("/Game/Unchanged/Art/Floor10/Materials/M_F10_FloorSheet") : bCeiling ? TEXT("/Game/Unchanged/Art/Floor02/Materials/M_F2_Ceiling") : TEXT("/Game/Unchanged/Art/Floor02/Materials/M_F2_Wall"))
+				: (bFloor ? TEXT("/Game/Unchanged/Art/Floor10/Materials/M_F10_ConcreteFloor") : bCeiling ? TEXT("/Game/Unchanged/Art/Floor10/Materials/M_F10_ConcreteSlab") : TEXT("/Game/Unchanged/Art/Floor10/Materials/M_F10_ConcreteWall"));
+			UMaterialInterface* Finish = LoadObject<UMaterialInterface>(nullptr, Path);
+			LineParts[i]->SetMaterial(0, Finish ? Finish : bDone ? (bFloor ? FloorMaterial.Get() : WallMaterial.Get()) : LineRaw.Get());
 		}
 	}
 
@@ -2188,6 +2264,7 @@ void AUnchangedVilla::RefreshLineFinish(int32 Day)
 			continue;
 		}
 		const bool bDone = i < Finished;
+		if (LinePanels.IsValidIndex(i) && LinePanels[i]) LinePanels[i]->SetVisibility(bDone);
 		LightIntensities[Lamp] = bDone ? 2.6f * LineLampShareOf(i) : 0.0f;
 		Lights[Lamp]->SetLightColor(Cold);
 		Lights[Lamp]->SetAttenuationRadius(380.0f);
@@ -5011,14 +5088,24 @@ void AUnchangedVilla::Build()
 	BuildLineFloor(LineFloor);
 
 	// an ordinary notice to residents, in both stairwells at floor 5's landing: whichever stairs are climbed, it is passed
+	const auto FinishStairNotice = [](AUnchangedNoticeBoard* Notice)
+	{
+		if (UMaterialInterface* Print = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Unchanged/Art/Stairs/Materials/M_Stair_Notice5.M_Stair_Notice5")))
+		{
+			Notice->SetVisualArt(TEXT("/Game/Unchanged/Art/LobbyTripoReview/Meshes/SM_StairNoticeSticker"), FVector::ZeroVector);
+			if (UStaticMeshComponent* Art = Notice->GetArtComponent()) Art->SetMaterial(0, Print);
+		}
+	};
 	if (AUnchangedNoticeBoard* Notice = SpawnPart<AUnchangedNoticeBoard>(FVector(StairLane(false, false) + StairFlightWidth * 0.5f - 2.0f, Stairwell.Y0 * Cell + StairLanding * 0.5f, 0.0f) + FloorUp(FloodedFloor), 180.0f))
 	{
 		Notice->BoardId = TEXT("STAIR5_NOTICE");
+		FinishStairNotice(Notice);
 		LatePostedBoards.Add(Notice);
 	}
 	if (AUnchangedNoticeBoard* Notice = SpawnPart<AUnchangedNoticeBoard>(FVector(EastStairwell.X0 * Cell + StairLanding * 0.5f, StairLane(true, false) + StairFlightWidth * 0.5f - 2.0f, 0.0f) + FloorUp(FloodedFloor), -90.0f))
 	{
 		Notice->BoardId = TEXT("STAIR5_NOTICE");
+		FinishStairNotice(Notice);
 		LatePostedBoards.Add(Notice);
 	}
 	RefreshStairDoors();

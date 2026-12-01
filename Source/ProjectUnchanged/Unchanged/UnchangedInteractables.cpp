@@ -148,6 +148,19 @@ void AUnchangedDeliveryDoor::ConfigureFloorTwoDoor(bool bDigital, bool bUseFloor
  }
 }
 
+void AUnchangedDeliveryDoor::ConfigureFloorTenFilm(bool bFinished)
+{
+	if (!Art) return;
+	const TCHAR* Path = bFinished ? TEXT("/Game/Unchanged/Art/Floor10/Materials/M_F10_DoorFilm") : TEXT("/Game/Unchanged/Art/Floor02/Materials/M_F2_DoorPaint");
+	UMaterialInterface* Finish = LoadObject<UMaterialInterface>(nullptr, Path);
+	if (!Finish) return;
+	for (int32 Slot = 0; Slot < Art->GetNumMaterials(); ++Slot)
+	{
+		UMaterialInterface* Existing = Art->GetMaterial(Slot);
+		if (Existing && (Existing->GetName() == TEXT("M_F2_DoorPaint") || Existing->GetName() == TEXT("M_F10_DoorFilm"))) Art->SetMaterial(Slot, Finish);
+	}
+}
+
 void AUnchangedDeliveryDoor::ConfigureFloorThreeFinish()
 {
 	if (Art)
@@ -533,7 +546,27 @@ AUnchangedNoticeBoard::AUnchangedNoticeBoard()
 
 void AUnchangedNoticeBoard::ConfigureFloorThreeBoard()
 {
- SetVisualArt(BoardId == TEXT("F4_BOARD") ? TEXT("/Game/Unchanged/Art/Floor04/Meshes/SM_F4_NoticeBoard") : TEXT("/Game/Unchanged/Art/Floor03/Meshes/SM_F3_NoticeBoard"), FVector(0,0,160));
+ const TCHAR* BoardMesh = BoardId == TEXT("F10_PAPER") ? TEXT("/Game/Unchanged/Art/Floor03/Meshes/SM_F3_Note_N1") :
+  BoardId == TEXT("F10_BOARD") ? TEXT("/Game/Unchanged/Art/Floor03/Meshes/SM_F3_NoticeBoard") :
+  BoardId == TEXT("F4_BOARD") ? TEXT("/Game/Unchanged/Art/Floor04/Meshes/SM_F4_NoticeBoard") : TEXT("/Game/Unchanged/Art/Floor03/Meshes/SM_F3_NoticeBoard");
+ SetVisualArt(BoardMesh, FVector(0,0,BoardId == TEXT("F10_PAPER") ? 140 : 160));
+ if (BoardId == TEXT("F10_BOARD") && Art)
+ {
+  // Preserve the accepted frame. Cover its small stock paper with felt, then
+  // add one properly sized printed sheet slightly in front of the board.
+  if (auto* Felt = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Unchanged/Art/Floor02/Materials/M_F2_BoardFelt")))
+   for (int32 i=0; i<Art->GetNumMaterials(); ++i)
+    if (auto* Existing=Art->GetMaterial(i); Existing && Existing->GetName().StartsWith(TEXT("M_F3_Note_"))) Art->SetMaterial(i,Felt);
+  if (auto* Cube = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube")))
+  {
+   FloorTenPaper = NewObject<UStaticMeshComponent>(this, TEXT("FloorTenPaper"));
+   FloorTenPaper->SetupAttachment(Root); FloorTenPaper->SetStaticMesh(Cube);
+   FloorTenPaper->SetRelativeLocation(FVector(3.4f,0.0f,160.0f));
+   FloorTenPaper->SetRelativeScale3D(FVector(0.0015f,0.50f,0.68f));
+   FloorTenPaper->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+   FloorTenPaper->SetCastShadow(false); FloorTenPaper->RegisterComponent();
+  }
+ }
  // The maze walls are only one metre wide. Fit the 125.6 cm board inside
  // the wall panel and move its back clear of the plaster, without moving the aim box.
  if (Art && (BoardId == TEXT("F7_COMMON") || BoardId == TEXT("F8_COMMON") || BoardId == TEXT("F7_BOARD") || BoardId == TEXT("F8_BOARD")))
@@ -602,6 +635,19 @@ void AUnchangedNoticeBoard::RefreshFloorThreePosting()
 {
  if (!Art) return;
  const auto* Delivery=GetDelivery();
+ if (BoardId == TEXT("F10_BOARD") || BoardId == TEXT("F10_PAPER"))
+ {
+  const FName Record = Delivery ? Delivery->ResolveBoard(BoardId) : NAME_None;
+  const FString Suffix = Record.ToString().StartsWith(TEXT("EV-10-")) ? Record.ToString().RightChop(6) : (BoardId == TEXT("F10_BOARD") ? TEXT("01") : TEXT("02"));
+  const FString Path = FString::Printf(TEXT("/Game/Unchanged/Art/Floor10/Materials/M_F10_Print_%s"), *Suffix);
+  if (UMaterialInterface* Print = LoadObject<UMaterialInterface>(nullptr, *Path))
+  {
+   if (BoardId == TEXT("F10_BOARD") && FloorTenPaper) FloorTenPaper->SetMaterial(0, Print);
+   else for (int32 i = 0; i < Art->GetNumMaterials(); ++i)
+    if (UMaterialInterface* Existing = Art->GetMaterial(i); Existing && (Existing->GetName().StartsWith(TEXT("M_F3_Note_")) || Existing->GetName().StartsWith(TEXT("M_F10_Print_")))) Art->SetMaterial(i, Print);
+  }
+  return;
+ }
  // The linked floors share a notice; the 8th-floor board changes with the day.
  if (BoardId == TEXT("F7_COMMON") || BoardId == TEXT("F8_COMMON") || BoardId == TEXT("F7_BOARD") || BoardId == TEXT("F8_BOARD"))
  {
@@ -642,7 +688,15 @@ void AUnchangedNoticeBoard::Interact(EUnchangedInput Input, APlayerController* P
 	if (Input == EUnchangedInput::Primary && Delivery && Player)
 	{
 		// floor 10's board counts its readers (OpenBoard); every other board is just what is posted today
-		Player->OpenDocument(Delivery->OpenBoard(UUnchangedDeliverySubsystem::GetPlayerId(PC), BoardId));
+		const FName Record = Delivery->OpenBoard(UUnchangedDeliverySubsystem::GetPlayerId(PC), BoardId);
+		if (BoardId == TEXT("F10_BOARD") && Record == TEXT("EV-10-01X") && Art)
+		{
+			if (auto* Print = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Unchanged/Art/Floor10/Materials/M_F10_Print_01X")))
+			{
+				if (FloorTenPaper) FloorTenPaper->SetMaterial(0, Print);
+			}
+		}
+		Player->OpenDocument(Record);
 	}
 }
 
@@ -1066,6 +1120,16 @@ void AUnchangedExplorerNote::SetEvidenceId(FName Id)
 				Mesh->SetCastShadow(false);
 				Art->SetCastShadow(false);
 			}
+		}
+	}
+	// Floor 10's notes use the verbatim evidence, including its intentional gaps.
+	if (Id.ToString().StartsWith(TEXT("EV-10-")))
+	{
+		const FString Path = FString::Printf(TEXT("/Game/Unchanged/Art/Floor10/Materials/M_F10_Print_%s"), *Id.ToString().RightChop(6));
+		if (auto* Print = LoadObject<UMaterialInterface>(nullptr, *Path))
+		{
+			SetVisualArt(TEXT("/Game/Unchanged/Art/Floor03/Meshes/SM_F3_Note_N1"), FVector(0,0,140));
+			if (Art) { Art->SetMaterial(0, Print); Mesh->SetCastShadow(false); Art->SetCastShadow(false); }
 		}
 	}
 	// Floor 9's records get their own prints once they are made (Floor09/Materials/M_F9_Note_N1..N3)

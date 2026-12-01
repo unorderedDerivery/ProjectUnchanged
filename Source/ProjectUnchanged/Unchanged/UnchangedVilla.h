@@ -7,6 +7,7 @@
 #include "UnchangedVilla.generated.h"
 
 class UMaterialInterface;
+class AUnchangedDeliveryDoor;
 class UPointLightComponent;
 class UUnchangedDeliverySubsystem;
 class APawn;
@@ -295,6 +296,7 @@ protected:
 
 	/** Floor 10's lamps over its doors, as indices into Lights, in door order */
 	TArray<int32> LineLamps;
+	UPROPERTY(Transient) TArray<TObjectPtr<UStaticMeshComponent>> LinePanels;
 	/** Floor 10's one work lamp on the bare concrete, standing on the floor a stretch past where the finish stops */
 	TObjectPtr<UPointLightComponent> LineWorkLamp;
 	TArray<TObjectPtr<UStaticMeshComponent>> LineWorkLampStand;
@@ -308,7 +310,12 @@ protected:
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<UStaticMeshComponent>> LineParts;
 	TArray<int32> LinePartStretch;
+	UPROPERTY(Transient) TArray<TObjectPtr<AUnchangedDeliveryDoor>> LineFloorDoors;
 	TArray<bool> LinePartIsFloor;
+	TArray<bool> LinePartIsCeiling;
+	UPROPERTY(Transient) TObjectPtr<UStaticMeshComponent> LineFinishEdge;
+	UPROPERTY(Transient) TArray<TObjectPtr<UStaticMeshComponent>> LineSkirting;
+	UPROPERTY(Transient) TArray<TObjectPtr<UStaticMeshComponent>> LineDoorGuards;
 	UPROPERTY(Transient)
 	TObjectPtr<UMaterialInstanceDynamic> LineRaw;
 	int32 LineFinished = -1;

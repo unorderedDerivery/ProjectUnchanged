@@ -6,12 +6,19 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Camera/CameraComponent.h"
 #include "Components/SpotLightComponent.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "Engine/SkeletalMesh.h"
 #include "EnhancedInputComponent.h"
 #include "InputAction.h"
 #include "UObject/ConstructorHelpers.h"
 
 AFieldAgentCharacter::AFieldAgentCharacter()
 {
+	// The base camera initially attaches to the head socket. Supply the same mesh
+	// that the appearance component uses before registration, so the socket exists.
+	static ConstructorHelpers::FObjectFinder<USkeletalMesh> FirstPersonBody(TEXT("/Game/Unchanged/Characters/FieldAgent/SK_FieldAgent.SK_FieldAgent"));
+	if (FirstPersonBody.Succeeded()) GetFirstPersonMesh()->SetSkeletalMesh(FirstPersonBody.Object);
+
 	// what the player needs from the start: the input actions, a body that refreshes its bones even when unseen (the tablet
 	// and lantern hang off them), and a worker who neither jumps nor steps off an edge
 	static ConstructorHelpers::FObjectFinder<UInputAction> Move(TEXT("/Game/Unchanged/Characters/FieldAgent/Input/IA_Move.IA_Move"));

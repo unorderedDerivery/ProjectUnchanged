@@ -10,6 +10,7 @@
 #include "UnchangedWorkLamp.generated.h"
 
 class USpotLightComponent;
+class UPointLightComponent;
 class UAudioComponent;
 
 UCLASS()
@@ -63,6 +64,7 @@ private:
 	int32 Slot = 0;
 	float DeckZ = 0.0f;
 	bool bActive = false;
+	bool bDetailedArt = false;
 	UnchangedFloor10::FLampSpec Spec;
 	/** 0 = the floor by its foot, 1..10 a door; -1 = turned onto the tenth door by nobody, the morning of the last day */
 	int32 AimDoor = 0;
@@ -77,6 +79,7 @@ private:
 
 	UPROPERTY(Transient) TObjectPtr<USceneComponent> Head;
 	UPROPERTY(Transient) TObjectPtr<USpotLightComponent> Beam;
+	UPROPERTY(Transient) TObjectPtr<UPointLightComponent> ReelFill;
 	UPROPERTY(Transient) TObjectPtr<UAudioComponent> Hum;
 	UPROPERTY(Transient) TArray<TObjectPtr<UStaticMeshComponent>> Parts;
 	/** The plugged cable (shown on real lamps) and the loose end (on the fake one) */

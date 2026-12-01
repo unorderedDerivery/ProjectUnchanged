@@ -1946,10 +1946,14 @@ void UUnchangedAutoPlay::BuildFloors4To9LookQa()
 	if (Only == 57)
 	{
 		// the management office's notice on floor 5's landing in both stairwells (STAIR5_NOTICE, EV-L-07, from day 7)
-		Day(7);
 		const float Landing = AUnchangedVilla::StoreyZ(5);
 		const auto StairLaneUp = [](bool bEast) { return AUnchangedVilla::StairLane(bEast, true); };
 		const float CentralX = AUnchangedVilla::StairLane(false, false) + 135.0f * 0.5f - 2.0f;
+		Day(2);
+		At(TEXT("f5_d2_stair_notice_absent"), Landing, CentralX - 110.0f, 570.0f, CentralX, 570.0f, 150.0f);
+		At(TEXT("stairs_f2_central_up"), AUnchangedVilla::StoreyZ(2), 1700.0f, 520.0f, 1700.0f, 1250.0f, 120.0f);
+		At(TEXT("stairs_f2_central_down"), AUnchangedVilla::StoreyZ(2), 1700.0f, 520.0f, AUnchangedVilla::StairLane(false, false), 1100.0f, -40.0f);
+		Day(7);
 		At(TEXT("f5_d7_stair_notice_central"), Landing, CentralX - 110.0f, 570.0f, CentralX, 570.0f, 150.0f);
 		At(TEXT("f5_d7_stair_notice_central_far"), Landing, CentralX - 110.0f, 480.0f, CentralX, 570.0f, 140.0f);
 		const float EastY = AUnchangedVilla::StairLane(true, false) + 135.0f * 0.5f - 2.0f;
@@ -1959,9 +1963,6 @@ void UUnchangedAutoPlay::BuildFloors4To9LookQa()
 		At(TEXT("stairs_f5_central_soffit"), Landing, StairLaneUp(false), 560.0f, StairLaneUp(false), 900.0f, 330.0f);
 		At(TEXT("stairs_f5_east"), Floor5, 3350.0f, 0.0f, 4050.0f, 0.0f, 120.0f);
 		At(TEXT("stairs_f5_rail_close"), Landing, AUnchangedVilla::StairLane(false, true), 600.0f, AUnchangedVilla::StairLane(false, true) - 60.0f, 760.0f, 120.0f);
-		Day(2);
-		At(TEXT("stairs_f2_central_up"), AUnchangedVilla::StoreyZ(2), 1700.0f, 520.0f, 1700.0f, 1250.0f, 120.0f);
-		At(TEXT("stairs_f2_central_down"), AUnchangedVilla::StoreyZ(2), 1700.0f, 520.0f, AUnchangedVilla::StairLane(false, false), 1100.0f, -40.0f);
 		return;
 	}
 	if (Only == 9)
@@ -3788,6 +3789,40 @@ void UUnchangedAutoPlay::BuildFloor10Qa()
 	Look(1400.0f, 1500.0f, Floor10 + 150.0f);
 	Wait(1.0f);
 	ShotStep(FString::Printf(TEXT("f10_%d_arrive"), Day), 0, NAME_None, 0.5f);
+
+	// Optional visual check at roughly one metre: both the empty socket and
+	// the same reel with its plug inserted, without changing their rule state.
+	if (Day == 16 && FParse::Param(FCommandLine::Get(), TEXT("UnchangedShotReel")))
+	{
+		Goto(1400.0f, -200.0f);
+		Look(1498.0f, -400.0f, Floor10 + 160.0f);
+		Wait(1.0f);
+		ShotStep(TEXT("f10_board_front"), 0, NAME_None, 0.5f);
+		Goto(1350.0f, 950.0f);
+		Look(1458.0f, 930.0f, Floor10 + 15.0f);
+		Wait(1.0f);
+		ShotStep(TEXT("f10_reel_unplugged"), 0, NAME_None, 0.5f);
+		Goto(1350.0f, 1070.0f);
+		Look(1458.0f, 1070.0f, Floor10 + 15.0f);
+		Wait(1.0f);
+		ShotStep(TEXT("f10_reel_plugged"), 0, NAME_None, 0.5f);
+		Goto(1400.0f, -380.0f);
+	}
+
+	if (Day == 17 && FParse::Param(FCommandLine::Get(), TEXT("UnchangedShotReel")))
+	{
+		// Day 17's paired lamps are on the other wall. Check the socket still
+		// faces the corridor and both cable states remain distinguishable.
+		Goto(1412.0f, 870.0f);
+		Look(1342.0f, 870.0f, Floor10 + 15.0f);
+		Wait(1.0f);
+		ShotStep(TEXT("f10_d17_reel_unplugged"), 0, NAME_None, 0.5f);
+		Goto(1412.0f, 730.0f);
+		Look(1342.0f, 730.0f, Floor10 + 15.0f);
+		Wait(1.0f);
+		ShotStep(TEXT("f10_d17_reel_plugged"), 0, NAME_None, 0.5f);
+		Goto(1400.0f, -380.0f);
+	}
 
 	// the board, once, and its photo; the company's sheet beside it is photographed and not read
 	Look(1498.0f, -400.0f, Floor10 + 160.0f);
