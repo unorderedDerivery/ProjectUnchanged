@@ -144,6 +144,7 @@ protected:
 	/** One day (11 to 13) on floors 7 and 8 from the counter: up the stairs from the lobby or set down at floor 7's stair
 	 *  door, the day's doors, back down to the lobby if asked, and the notebook */
 	void AddAlleysDay(int32 Day, bool bWalkUp, bool bWalkDown);
+	void LogViewLine(const TCHAR* What, const FVector& ViewLocation, const FRotator& ViewRotation) const;
 	/** One day (14 or 15) on floor 9 from the counter, ending in the lobby with the office's box handed in */
 	void AddFloor9Day(int32 Day);
 	/** One day (16 or 17) on floor 10 from the counter. Day 16 ends through the front door; day 17 at the book, or, for the

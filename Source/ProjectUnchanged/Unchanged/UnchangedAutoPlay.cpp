@@ -5729,6 +5729,20 @@ void UUnchangedAutoPlay::BeginPlay()
 	UE_LOG(LogProjectUnchanged, Display, TEXT("AUTOPLAY start, %d steps"), Steps.Num());
 }
 
+void UUnchangedAutoPlay::LogViewLine(const TCHAR* What, const FVector& ViewLocation, const FRotator& ViewRotation) const
+{
+	// what the view's line meets when a press or a shutter finds nothing: where the run stands, where it looks, and the
+	// first thing the line hits within the reach of a hand
+	const APlayerController* PC = GetWorld()->GetFirstPlayerController();
+	FHitResult Hit;
+	FCollisionQueryParams Params(SCENE_QUERY_STAT(UnchangedAutoPlayViewLine), false, PC ? PC->GetPawn() : nullptr);
+	const bool bHit = GetWorld()->LineTraceSingleByChannel(Hit, ViewLocation, ViewLocation + ViewRotation.Vector() * 400.0f, ECC_Visibility, Params);
+	UE_LOG(LogProjectUnchanged, Warning, TEXT("AUTOPLAY %s finds nothing yet (step %d): view %s looking %s, line meets %s / %s at %.0f cm"),
+		What, Index, *ViewLocation.ToCompactString(), *ViewRotation.ToCompactString(),
+		bHit && Hit.GetActor() ? *Hit.GetActor()->GetName() : TEXT("nothing"),
+		bHit && Hit.GetComponent() ? *Hit.GetComponent()->GetName() : TEXT("-"), bHit ? Hit.Distance : 0.0f);
+}
+
 bool UUnchangedAutoPlay::RunStep(const FStep& Step, float DeltaTime)
 {
 	AUnchangedPlayerController* PC = GetPlayer();
@@ -5746,7 +5760,7 @@ bool UUnchangedAutoPlay::RunStep(const FStep& Step, float DeltaTime)
 
 	// Floors 7 and 8: steps that come while the run stands waiting are looked back at as they are on a walk (EStep::Goto
 	// has its own, with the dark cells). Otherwise a day's last wait is where the one set of steps nobody answered catches up
-	if (Step.Type == EStep::Wait && GetMode() == TEXT("qaalleys") && UnchangedMaze::IsFloor(PC->GetCurrentFloorNumber())
+	if (Step.Type == EStep::Wait && (GetMode() == TEXT("qaalleys") || GetMode() == TEXT("clear")) && UnchangedMaze::IsFloor(PC->GetCurrentFloorNumber())
 		&& !FParse::Param(FCommandLine::Get(), TEXT("UnchangedAlleysBreak")) && WalkedBack.Num() >= 3)
 	{
 		for (TActorIterator<AUnchangedVilla> It(GetWorld()); It; ++It)
@@ -5783,8 +5797,9 @@ bool UUnchangedAutoPlay::RunStep(const FStep& Step, float DeltaTime)
 			GreenWaited = 0.0f;
 			return true;
 		}
-		// Floors 7 and 8, the run that plays them: what follows is on, and the run keeps the rules it meets
-		static const bool bAlleys = GetMode() == TEXT("qaalleys");
+		// Floors 7 and 8, the runs that play them (their own, and the whole game's days 11 to 13): what follows is on, and the
+		// run keeps the rules it meets
+		static const bool bAlleys = GetMode() == TEXT("qaalleys") || GetMode() == TEXT("clear");
 		static const bool bHeedless = FParse::Param(FCommandLine::Get(), TEXT("UnchangedAlleysBreak"));
 		static const bool bCounting = FParse::Param(FCommandLine::Get(), TEXT("UnchangedAlleysFollower"));
 		const int32 AlleyFloor = PC->GetCurrentFloorNumber();
@@ -6116,10 +6131,19 @@ bool UUnchangedAutoPlay::RunStep(const FStep& Step, float DeltaTime)
 		else
 		{
 			// A knock or a box goes to what the view's trace has in focus, and with nothing in focus the press does nothing
-			// at all (day 2's box for 204 was once left in hand that way). Up to a second for the door to come into focus
-			if (!PC->GetFocused() && StepTime < 1.0f)
+			// at all (day 2's box for 204 was once left in hand that way). Up to three seconds for the door to come into
+			// focus; past one, what the view's line meets instead is written down, so the next miss says why
+			if (!PC->GetFocused() && StepTime < 3.0f)
 			{
+				if (StepTime >= 1.0f && StepTime - DeltaTime < 1.0f)
+				{
+					LogViewLine(TEXT("press"), ViewLocation, ViewRotation);
+				}
 				return false;
+			}
+			if (!PC->GetFocused())
+			{
+				UE_LOG(LogProjectUnchanged, Warning, TEXT("AUTOPLAY press with nothing in focus (step %d)"), Index);
 			}
 			PC->Interact(Step.Input);
 		}
@@ -6218,8 +6242,12 @@ bool UUnchangedAutoPlay::RunStep(const FStep& Step, float DeltaTime)
 		// The frame is judged by a trace on the shutter's tick, and now and then (one run in three on day 1's ledger) that
 		// tick found nothing in a frame that had it the tick before. Up to half a second for something to be framed; a
 		// photo of nothing (a sheet already taken) is still taken after that
-		if (!PC->GetPhotoSubject() && StepTime < 0.5f)
+		if (!PC->GetPhotoSubject() && StepTime < 1.5f)
 		{
+			if (StepTime >= 0.5f && StepTime - DeltaTime < 0.5f)
+			{
+				LogViewLine(TEXT("shutter"), ViewLocation, ViewRotation);
+			}
 			return false;
 		}
 		PC->OnShutter();

@@ -1990,8 +1990,8 @@ void AUnchangedVilla::BuildFloor(int32 FloorNumber, bool bBright)
 	for (const FDoorSpot& Spot : DoorSpots)
 	{
 		const FString RoomLabel = FString::Printf(TEXT("%d%02d"), FloorNumber, Spot.Room);
-		// The editor viewport shows the reused door where gameplay spawns one.
-		if (FloorNumber >= 2 && FloorNumber <= 6 && IsPreview())
+		// The editor viewport shows the reused door where gameplay spawns one (floor 9's doors are floor 2's too)
+		if (((FloorNumber >= 2 && FloorNumber <= 6) || FloorNumber == 9) && IsPreview())
 		{
 			AddArt(TEXT("/Game/Unchanged/Art/Floor02/Meshes/SM_F2_Door_Mechanical"), Spot.Location + Up, Spot.Yaw, false);
 			AddArt(TEXT("/Game/Unchanged/Art/Floor02/Meshes/SM_F2_DoorFrame"), Spot.Location + Up, Spot.Yaw, false);
@@ -2194,6 +2194,24 @@ void AUnchangedVilla::BuildLineFloor(int32 FloorNumber)
 			if (Guard && Side > 0) Guard->SetRelativeScale3D(FVector(1.0f,-1.0f,1.0f));
 			LineDoorGuards.Add(Guard);
 		}
+		// The editor viewport shows the door gameplay spawns: floor 2's, under the film where the finish has reached
+		if (IsPreview())
+		{
+			const FString Plate = i < LinePlannedDoors ? RoomLabel : FString();
+			if (UStaticMeshComponent* Leaf = AddArt(TEXT("/Game/Unchanged/Art/Floor02/Meshes/SM_F2_Door_Mechanical"), Spot + Up, DoorTurn.Yaw, false); Leaf && i < LineFinishedFirstDay)
+			{
+				if (UMaterialInterface* Film = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Unchanged/Art/Floor10/Materials/M_F10_DoorFilm")))
+				{
+					for (int32 Slot = 0; Slot < Leaf->GetNumMaterials(); ++Slot)
+						if (Leaf->GetMaterial(Slot) && Leaf->GetMaterial(Slot)->GetName() == TEXT("M_F2_DoorPaint")) Leaf->SetMaterial(Slot, Film);
+				}
+			}
+			AddArt(TEXT("/Game/Unchanged/Art/Floor02/Meshes/SM_F2_DoorFrame"), Spot + Up, DoorTurn.Yaw, false);
+			AddArt(TEXT("/Game/Unchanged/Art/Floor02/Meshes/SM_F2_NumberPlate"), Spot + Up + DoorTurn.RotateVector(FVector(5.1f,0,180)), DoorTurn.Yaw, false);
+			AddArt(TEXT("/Game/Unchanged/Art/Floor02/Meshes/SM_F2_Doorbell"), Spot + Up + DoorTurn.RotateVector(FVector(-1,-65,135)), DoorTurn.Yaw, false);
+			if (!Plate.IsEmpty()) AddLabel(FTransform(DoorTurn, Spot + Up + DoorTurn.RotateVector(FVector(6.2f,0,180))), Plate, 6.5f);
+			continue;
+		}
 		if (AUnchangedDeliveryDoor* Door = SpawnPart<AUnchangedDeliveryDoor>(Spot + Up, bWest ? 0.0f : 180.0f, RoomLabel))
 		{
 			Door->DoorId = FName(*FString::Printf(TEXT("F%d_%s"), FloorNumber, *RoomLabel));
@@ -2205,8 +2223,9 @@ void AUnchangedVilla::BuildLineFloor(int32 FloorNumber)
 		}
 	}
 
+	// the editor viewport has no day: it shows the first one, as the finish edge does
 	for (int32 i=0; i<LineDoorGuards.Num(); ++i)
-		if (LineDoorGuards[i]) LineDoorGuards[i]->SetVisibility(i / 2 < LineFinished);
+		if (LineDoorGuards[i]) LineDoorGuards[i]->SetVisibility(i / 2 < (IsPreview() ? LineFinishedFirstDay : LineFinished));
 
 	// the west car only: the one the lobby's car rides up to
 	if (AUnchangedElevatorCabin* Cabin = SpawnPart<AUnchangedElevatorCabin>(FVector(Middle, -600.0f, 0.0f) + Up, 90.0f, TEXT("Elevator")))
