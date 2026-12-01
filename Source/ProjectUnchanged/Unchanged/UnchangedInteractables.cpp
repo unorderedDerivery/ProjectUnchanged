@@ -1797,7 +1797,7 @@ namespace
 	constexpr float SameFloorSeconds = 1.0f;
 	constexpr float TravelSeconds = 1.6f;
 	constexpr float TravelPerFloorSeconds = 0.6f;
-	constexpr float ChimeGapSeconds = 0.9f;
+	constexpr float ChimeGapSeconds = 2.0f;
 	constexpr float HoldSeconds = 7.0f;
 	constexpr float EmptyDoorHoldSeconds = 5.0f;
 
@@ -2072,6 +2072,7 @@ void AUnchangedElevatorCabin::BeginPlay()
 		for (UStaticMeshComponent* Door : { LeftDoor.Get(), RightDoor.Get() })
 		{
 			Door->SetStaticMesh(Leaf);
+			Door->EmptyOverrideMaterials();
 			Door->SetRelativeScale3D(FVector::OneVector);
 		}
 	}
@@ -2987,6 +2988,7 @@ AUnchangedRecoveredBook::AUnchangedRecoveredBook()
 void AUnchangedRecoveredBook::BeginPlay()
 {
 	Super::BeginPlay();
+	SetVisualArt(TEXT("/Game/Unchanged/Art/LobbyC/RecoveredBook/SM_RecoveredRedBook/StaticMeshes/SM_RecoveredRedBook"), FVector::ZeroVector);
 
 	if (UUnchangedDeliverySubsystem* Delivery = GetDelivery())
 	{

@@ -43,6 +43,8 @@ if (-not $SkipBuild) {
 }
 
 Copy-Item (Join-Path $PSScriptRoot "package\README.txt") (Join-Path $Game "README.txt") -Force
+# CC BY sounds need their credit shipped with the game
+Copy-Item (Join-Path $PSScriptRoot "package\CREDITS.txt") (Join-Path $Game "CREDITS.txt") -Force
 
 # the notebook's reader: the game starts LlmServer\llama-server.exe itself (UnchangedLlm.cpp), from beside its content
 $LlmFrom = @($LlmDir, (Join-Path $Root "Saved\llm_server"), (Join-Path $env:USERPROFILE "Desktop\unreal\ProjectUnchanged\Saved\llm_server")) |

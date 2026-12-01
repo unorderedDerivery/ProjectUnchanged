@@ -200,6 +200,9 @@ public:
 	void NoteSteps(const FString& PlayerId, int32 FloorNumber, const FVector& Location, const FVector& Velocity, bool bInStairwell);
 	/** Floor 3: their steps sound of grass until they have been in a stairwell */
 	bool IsOnGrass(const FString& PlayerId) const { return F3Grass.Contains(PlayerId); }
+	/** What the worker's steps land on just now, for their sound: Stair, Grass, Concrete (floors 7 and 8, and floor 10
+	 *  past its finish), Sheet (floor 10's finished stretch) or Terrazzo (everywhere else) */
+	FName GetStepSurface(const FString& PlayerId) const;
 	/** Floor 4: their steps make no sound */
 	bool AreStepsSilent(const FString& PlayerId) const { return F4Silent.Contains(PlayerId); }
 	/** Floor 9's offline messages (under the company's heading), each once a day; by key */
@@ -880,6 +883,10 @@ protected:
 	/** Footsteps as a sign. Walked: how far since the last time, At: how far until the next, Today: how many times today */
 	struct FSilentSteps { FVector Origin = FVector::ZeroVector; FVector Ahead = FVector::ZeroVector; float BackSeconds = 0.0f; };
 	TSet<FString> F3Grass;
+	/** where each worker's steps last fell (villa space), on which floor (0 off the corridors), and whether in a stairwell */
+	TMap<FString, FVector> StepSpots;
+	TMap<FString, int32> StepFloors;
+	TSet<FString> StepInStairwell;
 	TMap<FString, float> F3GrassWalked;
 	TMap<FString, float> F3GrassAt;
 	TMap<FString, int32> F3GrassToday;

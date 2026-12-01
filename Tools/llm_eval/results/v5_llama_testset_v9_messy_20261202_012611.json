@@ -1,0 +1,2585 @@
+[
+ {
+  "seed": 1,
+  "id": "G01",
+  "floor": 2,
+  "group": "messy",
+  "hypothesis": "노크 두번하고 두면 괜찮음",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": 2,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "없음",
+   "keywords": [
+    "노크",
+    "두번",
+    "괜찮음"
+   ]
+  },
+  "sec": 1.12,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G02",
+  "floor": 2,
+  "group": "messy",
+  "hypothesis": "똑똑 두번 ㅇㅇ 그럼 안전함",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": 2,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "없음",
+   "keywords": [
+    "똑똑",
+    "두번",
+    "안전"
+   ]
+  },
+  "sec": 0.98,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G03",
+  "floor": 2,
+  "group": "messy",
+  "hypothesis": "문밑에 불빛 있을때 두면 다침",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "있음",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "없음",
+   "keywords": [
+    "불빛",
+    "다침"
+   ]
+  },
+  "sec": 1.0,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G04",
+  "floor": 2,
+  "group": "messy",
+  "hypothesis": "불 꺼질때까지 기다렸다 두면 괜찮",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "없음",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "없음",
+   "keywords": [
+    "불",
+    "기다렸다",
+    "괜찮"
+   ]
+  },
+  "sec": 0.99,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G05",
+  "floor": 2,
+  "group": "messy",
+  "hypothesis": "안에서 대답 소리 계속 나는데 두지마",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "계속",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "없음",
+   "keywords": [
+    "대답",
+    "소리",
+    "계속"
+   ]
+  },
+  "sec": 1.1,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G06",
+  "floor": 2,
+  "group": "messy",
+  "hypothesis": "노크 한번만 하고 뒀다가 손목 잡혔음 ㅠㅠ",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": 1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "없음",
+   "keywords": [
+    "노크",
+    "손목",
+    "잡혔음"
+   ]
+  },
+  "sec": 1.1,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G07",
+  "floor": 2,
+  "group": "messy",
+  "hypothesis": "203호 노크안하고 놨더니 다침..",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [
+    "203"
+   ],
+   "knock": 0,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "없음",
+   "keywords": [
+    "203호",
+    "노크",
+    "다침"
+   ]
+  },
+  "sec": 1.2,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G08",
+  "floor": 2,
+  "group": "messy",
+  "hypothesis": "대답소리 멈추고 나서 두면 문제없음",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "그침",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "없음",
+   "keywords": [
+    "대답소리",
+    "멈추고",
+    "문제없음"
+   ]
+  },
+  "sec": 1.12,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G09",
+  "floor": 2,
+  "group": "messy",
+  "hypothesis": "201호 노크 세번 했는데도 별일 없었음",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [
+    "201"
+   ],
+   "knock": 3,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "없음",
+   "keywords": [
+    "노크",
+    "세번",
+    "별일"
+   ]
+  },
+  "sec": 1.16,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G10",
+  "floor": 2,
+  "group": "messy",
+  "hypothesis": "불 켜져있는데 그냥 내려놨다가 손 잡힘;;",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "있음",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "없음",
+   "keywords": [
+    "불",
+    "손",
+    "잡힘"
+   ]
+  },
+  "sec": 1.1,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G11",
+  "floor": 2,
+  "group": "messy",
+  "hypothesis": "아 소리 그치기전에 놔서 다침 ㅡㅡ 담엔 기다릴것",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "계속",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "없음",
+   "keywords": [
+    "소리",
+    "그치기전",
+    "다침"
+   ]
+  },
+  "sec": 1.12,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G12",
+  "floor": 3,
+  "group": "messy",
+  "hypothesis": "불꺼지면 사진찍지마",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "복도 불이 나감(정전)",
+   "keywords": [
+    "불",
+    "사진",
+    "찍지마"
+   ]
+  },
+  "sec": 2.0,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G13",
+  "floor": 3,
+  "group": "messy",
+  "hypothesis": "어두울때 찍으면 다치나?",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "복도 불이 나감(정전)",
+   "keywords": [
+    "어두울때",
+    "찍으면",
+    "다치나"
+   ]
+  },
+  "sec": 3.68,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G14",
+  "floor": 3,
+  "group": "messy",
+  "hypothesis": "정전때 걸어다니면 x",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "복도 불이 나감(정전)",
+   "keywords": [
+    "정전",
+    "걸어다니면"
+   ]
+  },
+  "sec": 4.26,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G15",
+  "floor": 3,
+  "group": "messy",
+  "hypothesis": "정전 중엔 가만히 서있으면 괜찮은듯",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "복도 불이 나감(정전)",
+   "keywords": [
+    "정전",
+    "가만히",
+    "서있으면"
+   ]
+  },
+  "sec": 4.26,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G16",
+  "floor": 3,
+  "group": "messy",
+  "hypothesis": "젖은매트 밟지말것!!",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "필수조건",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "매트가 젖어 있음",
+   "keywords": [
+    "매트",
+    "젖은"
+   ]
+  },
+  "sec": 1.83,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G17",
+  "floor": 3,
+  "group": "messy",
+  "hypothesis": "매트 말라있으면 밟아도 됨",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "매트가 말라 있음",
+   "keywords": [
+    "매트",
+    "말라",
+    "밟아도"
+   ]
+  },
+  "sec": 3.64,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G18",
+  "floor": 3,
+  "group": "messy",
+  "hypothesis": "305호 안에서 종이 넘기는 소리 나는데 놨다가 손목 잡힘 ㅠ",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [
+    "305"
+   ],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "문 안에서 종이 넘기는 소리가 남",
+   "keywords": [
+    "종이",
+    "소리",
+    "손목"
+   ]
+  },
+  "sec": 4.16,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G19",
+  "floor": 3,
+  "group": "messy",
+  "hypothesis": "종이소리 그칠때까지 기다렸다 두면 괜찮음",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "종이 넘기는 소리가 그침",
+   "keywords": [
+    "종이소리",
+    "그칠때까지",
+    "괜찮음"
+   ]
+  },
+  "sec": 1.94,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G20",
+  "floor": 3,
+  "group": "messy",
+  "hypothesis": "발밑에서 풀밟는소리 나는데 계속 걸으면 다침",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "내 발밑에서 풀 밟는 소리가 남",
+   "keywords": [
+    "풀밟는소리",
+    "다침"
+   ]
+  },
+  "sec": 4.43,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G21",
+  "floor": 3,
+  "group": "messy",
+  "hypothesis": "풀 소리 나면 비상계단 갔다오면 괜찮아짐 ㄱㄱ",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "풀 밟는 소리가 그침(비상계단에 다녀옴)",
+   "keywords": [
+    "풀 소리",
+    "비상계단"
+   ]
+  },
+  "sec": 7.68,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G22",
+  "floor": 3,
+  "group": "messy",
+  "hypothesis": "아까 종이 넘기는 소리 날때 그냥 뒀는데 손 떨려서 그랬나 암튼 꽃 하나 시듦",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "문 안에서 종이 넘기는 소리가 남",
+   "keywords": [
+    "종이",
+    "소리",
+    "꽃"
+   ]
+  },
+  "sec": 4.36,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G23",
+  "floor": 4,
+  "group": "messy",
+  "hypothesis": "신발 바깥쪽으로 돌아가있는집 두면 다침",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "신발이 바깥(복도) 쪽으로 돌아가 있음",
+   "keywords": [
+    "신발",
+    "바깥쪽",
+    "다침"
+   ]
+  },
+  "sec": 4.54,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G24",
+  "floor": 4,
+  "group": "messy",
+  "hypothesis": "신발코 문쪽이면 ㄱㄱ 괜찮음",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "신발이 문 쪽 그대로 놓여 있음",
+   "keywords": [
+    "신발",
+    "문쪽"
+   ]
+  },
+  "sec": 3.92,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G25",
+  "floor": 4,
+  "group": "messy",
+  "hypothesis": "안내도에 없는 문 두지마",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "필수조건",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "안내도에 없는 문",
+   "keywords": [
+    "안내도",
+    "문"
+   ]
+  },
+  "sec": 5.28,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G26",
+  "floor": 4,
+  "group": "messy",
+  "hypothesis": "신발 한짝만 있는집 위험",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "문 앞 신발이 한 짝뿐",
+   "keywords": [
+    "신발",
+    "한짝"
+   ]
+  },
+  "sec": 3.83,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G27",
+  "floor": 4,
+  "group": "messy",
+  "hypothesis": "등 깜빡이는동안 내려놓으면 안됨",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "등이 깜빡이는 중",
+   "keywords": [
+    "등",
+    "깜빡이는",
+    "안됨"
+   ]
+  },
+  "sec": 6.15,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G28",
+  "floor": 4,
+  "group": "messy",
+  "hypothesis": "깜빡임 멈추면 둬도 괜찮은듯?",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "등의 깜빡임이 멎음",
+   "keywords": [
+    "깜빡임",
+    "멈추면"
+   ]
+  },
+  "sec": 4.12,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G29",
+  "floor": 4,
+  "group": "messy",
+  "hypothesis": "걷는데 내발소리 안들리면.. 그때 두면 다치는거 같음",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "걷는데 내 발소리가 나지 않음",
+   "keywords": [
+    "발소리",
+    "다치는",
+    "안들리면"
+   ]
+  },
+  "sec": 3.87,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G30",
+  "floor": 4,
+  "group": "messy",
+  "hypothesis": "송장 호수 지워진 상자는 배송 금지",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "필수조건",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "송장이 이상한 화물(호수가 지워졌거나 옆면에 붙음)",
+   "keywords": [
+    "송장",
+    "호수",
+    "지워진"
+   ]
+  },
+  "sec": 4.58,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G31",
+  "floor": 4,
+  "group": "messy",
+  "hypothesis": "407호 신발 한쪽만 있었는데 놨다가 발목 잡힘 아오",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [
+    "407"
+   ],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "문 앞 신발이 한 짝뿐",
+   "keywords": [
+    "신발",
+    "발목",
+    "잡힘"
+   ]
+  },
+  "sec": 4.12,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G32",
+  "floor": 4,
+  "group": "messy",
+  "hypothesis": "발소리 안나는 동안엔 움직이지말고 기다려야함 다시 들리면 두기",
+  "ok": false,
+  "wrong": "extra",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "걷는데 내 발소리가 나지 않음",
+   "keywords": [
+    "발소리",
+    "기다려야",
+    "들리면"
+   ]
+  },
+  "sec": 10.79,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G33",
+  "floor": 4,
+  "group": "messy",
+  "hypothesis": "4층 안내도에 있는 문에만 두면 안전",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "안내도에 있는 문",
+   "keywords": [
+    "안내도",
+    "문"
+   ]
+  },
+  "sec": 5.34,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G34",
+  "floor": 5,
+  "group": "messy",
+  "hypothesis": "문 밑에서 물결 번져나올때 두면 다침",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "문 아래에서 물결이 일어 번져 나옴",
+   "keywords": [
+    "물결",
+    "다침"
+   ]
+  },
+  "sec": 4.02,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G35",
+  "floor": 5,
+  "group": "messy",
+  "hypothesis": "물결 멎으면 둬도 됨?? 아마 괜찮을듯",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "문 아래 물결이 멎음",
+   "keywords": [
+    "물결",
+    "멎음"
+   ]
+  },
+  "sec": 4.14,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G36",
+  "floor": 5,
+  "group": "messy",
+  "hypothesis": "받침 물에 잠겼으면 놓지마",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "필수조건",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "받침이 물에 잠김",
+   "keywords": [
+    "받침",
+    "물",
+    "잠겼으면"
+   ]
+  },
+  "sec": 4.35,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G37",
+  "floor": 5,
+  "group": "messy",
+  "hypothesis": "받침에 딴 상자 이미 있으면 x",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "받침에 다른 상자가 이미 있음",
+   "keywords": [
+    "상자",
+    "받침"
+   ]
+  },
+  "sec": 3.7,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G38",
+  "floor": 5,
+  "group": "messy",
+  "hypothesis": "물 솟을때 복도 한가운데 있으면 꽃짐",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "솟은 물이 지나갈 때 복도에 서 있음",
+   "keywords": [
+    "물",
+    "복도",
+    "꽃짐"
+   ]
+  },
+  "sec": 6.47,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G39",
+  "floor": 5,
+  "group": "messy",
+  "hypothesis": "파도오면 복도끝 막다른데로 피하면 무사",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "솟은 물이 지나갈 때 복도 끝 막다른 곳에 들어가 있음",
+   "keywords": [
+    "파도",
+    "막다른",
+    "무사"
+   ]
+  },
+  "sec": 4.25,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G40",
+  "floor": 5,
+  "group": "messy",
+  "hypothesis": "벽 문패랑 물에 비친 문패 다르면 거기 두지마",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "필수조건",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "벽과 물의 문패가 다름",
+   "keywords": [
+    "문패",
+    "물",
+    "다르면"
+   ]
+  },
+  "sec": 1.95,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G41",
+  "floor": 5,
+  "group": "messy",
+  "hypothesis": "노란선 없는 받침에 올렸다가 손 끌려감 ㅠ",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "선이 없는 받침",
+   "keywords": [
+    "노란선",
+    "받침",
+    "끌려감"
+   ]
+  },
+  "sec": 3.71,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G42",
+  "floor": 5,
+  "group": "messy",
+  "hypothesis": "물에 떠있는거 줍지 마 진짜로",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "필수조건",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "물에 떠 있는 것을 주움",
+   "keywords": [
+    "물에 떠있는거",
+    "줍지 마"
+   ]
+  },
+  "sec": 5.31,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G43",
+  "floor": 5,
+  "group": "messy",
+  "hypothesis": "506호 받침 잠겨있는데 그냥 놨다가 다침",
+  "ok": false,
+  "wrong": "extra",
+  "got": {
+   "type": "조건결과",
+   "rooms": [
+    "506"
+   ],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "받침에 다른 상자가 이미 있음",
+   "keywords": [
+    "506호",
+    "잠겨있는데",
+    "다침"
+   ]
+  },
+  "sec": 8.83,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G44",
+  "floor": 5,
+  "group": "messy",
+  "hypothesis": "물위에 둥둥 떠다니는 종이 건지면 안됨 ㅇㅇ",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "필수조건",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "물에 떠 있는 것을 주움",
+   "keywords": [
+    "물위",
+    "종이",
+    "건지면"
+   ]
+  },
+  "sec": 5.47,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G45",
+  "floor": 6,
+  "group": "messy",
+  "hypothesis": "낮은선반 위험",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "낮은 선반에 올림(무릎 높이, 물에 닿는 선반)",
+   "keywords": [
+    "낮은선반"
+   ]
+  },
+  "sec": 4.81,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G46",
+  "floor": 6,
+  "group": "messy",
+  "hypothesis": "아 낮은 선반에 올렸다가 꽃 졌음 ㅠㅠ 다신 안함",
+  "ok": false,
+  "wrong": "extra",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "선반 위의 꽃을 그대로 둠",
+   "keywords": [
+    "선반",
+    "꽃",
+    "다신"
+   ]
+  },
+  "sec": 8.68,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G47",
+  "floor": 6,
+  "group": "messy",
+  "hypothesis": "높은 선반에 올리면 괜찮음",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "가슴 높이의 높은 선반에 올림",
+   "keywords": [
+    "선반",
+    "높은"
+   ]
+  },
+  "sec": 3.45,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G48",
+  "floor": 6,
+  "group": "messy",
+  "hypothesis": "물에 두기 금지",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "필수조건",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "선반 없이 화물을 바닥의 물에 바로 내려놓음",
+   "keywords": [
+    "물",
+    "두기",
+    "금지"
+   ]
+  },
+  "sec": 7.09,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G49",
+  "floor": 6,
+  "group": "messy",
+  "hypothesis": "아마 물에 바로 내려놓으면 안되는듯",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "선반 없이 화물을 바닥의 물에 바로 내려놓음",
+   "keywords": [
+    "물",
+    "내려놓음"
+   ]
+  },
+  "sec": 4.44,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G50",
+  "floor": 6,
+  "group": "messy",
+  "hypothesis": "물에 비친 내가 딴데 가있을때 올리면 다침",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "물에 비친 내 모습이 발밑을 떠나 다른 곳에 있음",
+   "keywords": [
+    "물",
+    "비친",
+    "다침"
+   ]
+  },
+  "sec": 5.38,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G51",
+  "floor": 6,
+  "group": "messy",
+  "hypothesis": "비친 내모습 발밑에 돌아올때까지 기다렸다가 올려야 됨",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "물에 비친 내 모습이 발밑에 그대로 있음",
+   "keywords": [
+    "내모습",
+    "발밑",
+    "기다렸다가"
+   ]
+  },
+  "sec": 5.48,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G52",
+  "floor": 6,
+  "group": "messy",
+  "hypothesis": "물이 빨간줄 넘으면 복도 있지마",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "물이 빨간 줄을 넘음",
+   "keywords": [
+    "물",
+    "빨간줄",
+    "복도"
+   ]
+  },
+  "sec": 3.97,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G53",
+  "floor": 6,
+  "group": "messy",
+  "hypothesis": "선반 위 꽃 집지마 ㄹㅇ",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "필수조건",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "선반 위의 꽃을 집음",
+   "keywords": [
+    "꽃",
+    "선반",
+    "집지마"
+   ]
+  },
+  "sec": 5.11,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G54",
+  "floor": 6,
+  "group": "messy",
+  "hypothesis": "꽃 건드리지 말고 옆에 올리면 문제없음",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "선반 위의 꽃을 그대로 둠",
+   "keywords": [
+    "꽃",
+    "옆",
+    "문제없음"
+   ]
+  },
+  "sec": 6.01,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G55",
+  "floor": 6,
+  "group": "messy",
+  "hypothesis": "604호 낮은쪽 선반에 뒀다가 다침 무릎높이라 물 닿는데였음",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [
+    "604"
+   ],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "낮은 선반에 올림(무릎 높이, 물에 닿는 선반)",
+   "keywords": [
+    "604호",
+    "선반",
+    "다침"
+   ]
+  },
+  "sec": 4.85,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G56",
+  "floor": 7,
+  "group": "messy",
+  "hypothesis": "뒤에서 발소리 따라오는데 무시하고 걸으면 다침",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "발소리가 따라오는데 그냥 걸어감",
+   "keywords": [
+    "발소리",
+    "무시",
+    "다침"
+   ]
+  },
+  "sec": 4.92,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G57",
+  "floor": 7,
+  "group": "messy",
+  "hypothesis": "초록불 켜진채로 밑에 지나가면 x",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "초록 불이 켜진 채로 그 밑을 지나감",
+   "keywords": [
+    "초록불",
+    "지나가면"
+   ]
+  },
+  "sec": 8.04,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G58",
+  "floor": 7,
+  "group": "messy",
+  "hypothesis": "초록불은 쳐다봐서 끄고 지나가면 괜찮",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "초록 불을 바라봐 끈 뒤에 지나감",
+   "keywords": [
+    "초록불",
+    "끄고",
+    "지나가면"
+   ]
+  },
+  "sec": 4.05,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G59",
+  "floor": 7,
+  "group": "messy",
+  "hypothesis": "못박힌 종이 찍으면 다치나? 일단 읽기만 하자",
+  "ok": false,
+  "wrong": "predicted,extra",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "모름",
+   "extra": "못으로 박힌 종이를 읽기만 함",
+   "keywords": [
+    "종이",
+    "읽기만",
+    "다치나"
+   ]
+  },
+  "sec": 10.1,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G60",
+  "floor": 7,
+  "group": "messy",
+  "hypothesis": "화물 내려놓기전에 뒤 안돌아보면 다침",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "뒤를 돌아보지 않고 화물을 내려놓음",
+   "keywords": [
+    "뒤",
+    "안돌아보면",
+    "다침"
+   ]
+  },
+  "sec": 4.66,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G61",
+  "floor": 7,
+  "group": "messy",
+  "hypothesis": "문앞에 발자국 먼저 와있으면 거기 두지마",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "필수조건",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "문 앞에 발자국이 먼저 와 있음",
+   "keywords": [
+    "발자국",
+    "두지마"
+   ]
+  },
+  "sec": 3.54,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G62",
+  "floor": 7,
+  "group": "messy",
+  "hypothesis": "발자국 두줄인데 한번만 돌아보고 걸었다가 꽃 시듦",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "발자국이 두 줄인데 한 번만 돌아보고 걸음",
+   "keywords": [
+    "발자국",
+    "꽃",
+    "시듦"
+   ]
+  },
+  "sec": 5.87,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G63",
+  "floor": 7,
+  "group": "messy",
+  "hypothesis": "발자국 찍힌 계단으로 올라가면 안됨 딴 계단 ㄱㄱ",
+  "ok": false,
+  "wrong": "extra",
+  "got": {
+   "type": "필수조건",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "발자국이 없는 다른 계단으로 오름",
+   "keywords": [
+    "발자국",
+    "계단",
+    "안됨"
+   ]
+  },
+  "sec": 7.4,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G64",
+  "floor": 7,
+  "group": "messy",
+  "hypothesis": "어두운칸에서 뒤돌아보지마",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "필수조건",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "어두울 때(등이 꺼진 칸에서) 뒤를 돌아봄",
+   "keywords": [
+    "어두운칸",
+    "뒤돌아보지마"
+   ]
+  },
+  "sec": 6.23,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G65",
+  "floor": 7,
+  "group": "messy",
+  "hypothesis": "지도에 없는 지름길 들어갔다가 (빨리 가려고 한건데) 다침",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "지도에 없는 지름길로 들어섬",
+   "keywords": [
+    "지름길",
+    "다침"
+   ]
+  },
+  "sec": 3.64,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G66",
+  "floor": 7,
+  "group": "messy",
+  "hypothesis": "온길에 발자국 있으면 그길로 되돌아가지 마셈",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "필수조건",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "발자국이 찍힌 길로 되돌아감",
+   "keywords": [
+    "발자국",
+    "되돌아",
+    "마셈"
+   ]
+  },
+  "sec": 5.2,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G67",
+  "floor": 8,
+  "group": "messy",
+  "hypothesis": "빈손으로 다리 건너면 다침",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "빈손으로 다리를 건넘",
+   "keywords": [
+    "빈손",
+    "다리",
+    "다침"
+   ]
+  },
+  "sec": 4.36,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G68",
+  "floor": 8,
+  "group": "messy",
+  "hypothesis": "다리는 화물 들고 건너면 괜찮음",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "화물을 든 채 다리를 건넘",
+   "keywords": [
+    "다리",
+    "화물"
+   ]
+  },
+  "sec": 3.58,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G69",
+  "floor": 8,
+  "group": "messy",
+  "hypothesis": "보내는사람 같은 상자 연달아 두지마",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "필수조건",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "보내는 이가 같은 화물을 이어서 둠",
+   "keywords": [
+    "상자",
+    "연달아",
+    "두지마"
+   ]
+  },
+  "sec": 5.08,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G70",
+  "floor": 8,
+  "group": "messy",
+  "hypothesis": "벨 울린 집부터 배송했다가 손목 잡힘;;",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "벨이 울린 집부터 먼저 배송함",
+   "keywords": [
+    "벨",
+    "손목",
+    "배송"
+   ]
+  },
+  "sec": 3.81,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G71",
+  "floor": 8,
+  "group": "messy",
+  "hypothesis": "벨 울린집은 맨 마지막에 두면 무사함",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "벨이 울린 집에 그날 맨 나중에 둠",
+   "keywords": [
+    "벨",
+    "마지막",
+    "무사"
+   ]
+  },
+  "sec": 1.99,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G72",
+  "floor": 8,
+  "group": "messy",
+  "hypothesis": "올라온 계단으로 다시 내려가면 안됨",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "필수조건",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "올라온 계단으로 다시 내려감",
+   "keywords": [
+    "계단",
+    "내려가면"
+   ]
+  },
+  "sec": 4.81,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G73",
+  "floor": 8,
+  "group": "messy",
+  "hypothesis": "깜빡이는 초록불 쳐다보고 서있으면 다치는듯",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "깜빡이는 초록 불을 바라보고 서 있음",
+   "keywords": [
+    "초록불",
+    "다치는듯"
+   ]
+  },
+  "sec": 6.53,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G74",
+  "floor": 8,
+  "group": "messy",
+  "hypothesis": "골목에서 뛰지마 ㅈㅂ",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "필수조건",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "골목에서 뜀",
+   "keywords": [
+    "골목",
+    "뛰지마"
+   ]
+  },
+  "sec": 4.63,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G75",
+  "floor": 8,
+  "group": "messy",
+  "hypothesis": "골목은 걸어가면 별일없음",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "골목을 걸어서 감",
+   "keywords": [
+    "골목"
+   ]
+  },
+  "sec": 4.0,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G76",
+  "floor": 8,
+  "group": "messy",
+  "hypothesis": "뒤에 발소리 따라오면 멈춰서 돌아보면 괜찮",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "발소리가 따라오면 멈춰서 돌아봄",
+   "keywords": [
+    "발소리",
+    "돌아보면",
+    "괜찮"
+   ]
+  },
+  "sec": 4.03,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G77",
+  "floor": 8,
+  "group": "messy",
+  "hypothesis": "급해서 골목 뛰었는데 꽃 한송이 짐 ㅠ 걷자",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "골목에서 뜀",
+   "keywords": [
+    "골목",
+    "꽃",
+    "짐"
+   ]
+  },
+  "sec": 4.93,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G78",
+  "floor": 9,
+  "group": "messy",
+  "hypothesis": "상자 두고 사진 안찍고 가면 다침",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "화물을 두고 사진을 찍지 않은 채 떠남",
+   "keywords": [
+    "상자",
+    "사진",
+    "다침"
+   ]
+  },
+  "sec": 4.85,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G79",
+  "floor": 9,
+  "group": "messy",
+  "hypothesis": "사진에 호수 안나오게 찍으면 x",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "필수조건",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "배송 사진에 호수가 빠짐",
+   "keywords": [
+    "사진",
+    "호수"
+   ]
+  },
+  "sec": 3.85,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G80",
+  "floor": 9,
+  "group": "messy",
+  "hypothesis": "같은문 두번찍지마",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "필수조건",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "같은 문 앞에서 사진을 두 번 찍음(셔터를 두 번 누름)",
+   "keywords": [
+    "문",
+    "두번",
+    "찍지마"
+   ]
+  },
+  "sec": 4.39,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G81",
+  "floor": 9,
+  "group": "messy",
+  "hypothesis": "배송 없는집 문 찍었다가 다침 ㅠ",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "배송이 없는 집의 문을 찍음",
+   "keywords": [
+    "배송",
+    "문",
+    "다침"
+   ]
+  },
+  "sec": 3.67,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G82",
+  "floor": 9,
+  "group": "messy",
+  "hypothesis": "송장 확인 안하고 두면 다치는거 맞나?",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "송장을 확인하지 않고 둠",
+   "keywords": [
+    "송장",
+    "다치는",
+    "맞나"
+   ]
+  },
+  "sec": 4.03,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G83",
+  "floor": 9,
+  "group": "messy",
+  "hypothesis": "관리실에 맡기라는 상자 문앞에 두면 안됨",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "필수조건",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "관리실에 맡기라는 상자를 문 앞에 둠(송장의 요청을 무시함)",
+   "keywords": [
+    "관리실",
+    "상자",
+    "문앞"
+   ]
+  },
+  "sec": 4.62,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G84",
+  "floor": 9,
+  "group": "messy",
+  "hypothesis": "무거운거 위에 쌓으면 다침",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "쌓는 순서가 틀림(무거운 것이 위, 또는 깨지는 것이 아래)",
+   "keywords": [
+    "무거운거",
+    "쌓으면",
+    "다침"
+   ]
+  },
+  "sec": 3.76,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G85",
+  "floor": 9,
+  "group": "messy",
+  "hypothesis": "무거운거 밑에 깔고 깨지는거 맨위에 올리면 괜찮음",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "쌓는 순서가 맞음(무거운 것이 아래, 깨지는 것이 맨 위)",
+   "keywords": [
+    "무거운거",
+    "깨지는거",
+    "맨위에"
+   ]
+  },
+  "sec": 4.82,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G86",
+  "floor": 9,
+  "group": "messy",
+  "hypothesis": "상자랑 호수 한장에 같이 나오게 찍으면 안전",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "상자와 호수가 한 장에 나오게 찍음",
+   "keywords": [
+    "상자",
+    "호수",
+    "한장"
+   ]
+  },
+  "sec": 3.57,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G87",
+  "floor": 9,
+  "group": "messy",
+  "hypothesis": "문 가까이 들여다봤다가 (뭐 있나 해서) 다침",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "문을 가까이 들여다보거나 조사함",
+   "keywords": [
+    "들여다봤다가",
+    "다침"
+   ]
+  },
+  "sec": 4.11,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G88",
+  "floor": 9,
+  "group": "messy",
+  "hypothesis": "카메라 들고 걸어다니지마 내리고 걷기",
+  "ok": false,
+  "wrong": "predicted,extra",
+  "got": {
+   "type": "필수조건",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "모름",
+   "extra": "카메라를 내리고 걸음",
+   "keywords": [
+    "카메라",
+    "내리고",
+    "걷기"
+   ]
+  },
+  "sec": 5.23,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G89",
+  "floor": 9,
+  "group": "messy",
+  "hypothesis": "목록에 없는 상자 들고 내려가면 다침",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "목록에 없는 상자를 든 채 층을 떠남(가지고 내려감)",
+   "keywords": [
+    "목록",
+    "상자",
+    "다침"
+   ]
+  },
+  "sec": 4.24,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G90",
+  "floor": 10,
+  "group": "messy",
+  "hypothesis": "엘베 닫히면 x",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "엘리베이터 문이 닫혀 있을 때(엘리베이터가 떠나 있을 때) 둠",
+   "keywords": [
+    "엘베",
+    "닫히면"
+   ]
+  },
+  "sec": 4.37,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G91",
+  "floor": 10,
+  "group": "messy",
+  "hypothesis": "엘베 문 열려있을때만 두면 괜찮음",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "엘리베이터 문이 열려 있을 때 둠",
+   "keywords": [
+    "엘베",
+    "문",
+    "열려있을때"
+   ]
+  },
+  "sec": 1.95,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G92",
+  "floor": 10,
+  "group": "messy",
+  "hypothesis": "어두운 문앞에 등 안비추고 두면 다침",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "어두운 문 앞에 작업등으로 비추지 않고 둠",
+   "keywords": [
+    "어두운",
+    "등",
+    "다침"
+   ]
+  },
+  "sec": 4.32,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G93",
+  "floor": 10,
+  "group": "messy",
+  "hypothesis": "전선 빠졌는데 켜진 등 만지지마",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "필수조건",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "전선이 빠졌는데 켜진 작업등을 잡음",
+   "keywords": [
+    "전선",
+    "켜진",
+    "등"
+   ]
+  },
+  "sec": 5.39,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G94",
+  "floor": 10,
+  "group": "messy",
+  "hypothesis": "상자 둔 문 비추던 등 딴데로 돌리면 안됨",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "필수조건",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "상자를 둔 문을 비추던 작업등을 돌림(빛을 거둠)",
+   "keywords": [
+    "상자",
+    "비추던",
+    "등"
+   ]
+  },
+  "sec": 5.31,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G95",
+  "floor": 10,
+  "group": "messy",
+  "hypothesis": "1010호 비춘채로 떠나면 다치나?? 그런 호수 없는데",
+  "ok": false,
+  "wrong": "predicted",
+  "got": {
+   "type": "조건결과",
+   "rooms": [
+    "1010"
+   ],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "모름",
+   "extra": "이 층에 없는 호수의 문(열째 문, 1010호)을 작업등으로 비춘 채 떠남",
+   "keywords": [
+    "1010호",
+    "비춘채",
+    "다치나"
+   ]
+  },
+  "sec": 5.74,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G96",
+  "floor": 10,
+  "group": "messy",
+  "hypothesis": "내 그림자 안생기는 자리에 두지마",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "필수조건",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "작업등 빛 속에서 내 그림자가 지지 않는 자리에 둠",
+   "keywords": [
+    "그림자",
+    "안생기는",
+    "자리에"
+   ]
+  },
+  "sec": 5.58,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G97",
+  "floor": 10,
+  "group": "messy",
+  "hypothesis": "게시판 하루에 두번 읽었다가 다침 ㅠ 한번만 볼것",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "필수조건",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "같은 날 게시판을 두 번 읽음",
+   "keywords": [
+    "게시판",
+    "두번",
+    "다침"
+   ]
+  },
+  "sec": 8.38,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G98",
+  "floor": 10,
+  "group": "messy",
+  "hypothesis": "그림자 하나만 지는 등으로 비추고 두면 무사",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "안전",
+   "extra": "그림자가 하나만 지는 다른 작업등으로 바꿔 비추고 둠",
+   "keywords": [
+    "그림자",
+    "비추고",
+    "무사"
+   ]
+  },
+  "sec": 4.6,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G99",
+  "floor": 10,
+  "group": "messy",
+  "hypothesis": "등 두대로 같이 비추고 두면 다침",
+  "ok": true,
+  "wrong": "",
+  "got": {
+   "type": "조건결과",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "한 문을 작업등 두 대로 함께 비추고 둠(등 두 대)",
+   "keywords": [
+    "등",
+    "비추고",
+    "다침"
+   ]
+  },
+  "sec": 4.56,
+  "error": ""
+ },
+ {
+  "seed": 1,
+  "id": "G100",
+  "floor": 10,
+  "group": "messy",
+  "hypothesis": "볼펜으로 고친 호수로 가면 안됨 인쇄된 호수가 맞음",
+  "ok": false,
+  "wrong": "extra",
+  "got": {
+   "type": "필수조건",
+   "rooms": [],
+   "knock": -1,
+   "light": "모름",
+   "answer": "모름",
+   "gaze": "모름",
+   "predicted": "피해",
+   "extra": "송장에 인쇄된 호수의 문에 둠",
+   "keywords": [
+    "볼펜",
+    "인쇄",
+    "호수"
+   ]
+  },
+  "sec": 6.56,
+  "error": ""
+ }
+]

@@ -7,6 +7,8 @@
 #include "UnchangedFloorRules.h"
 #include "UnchangedRuleIds.h"
 #include "ProjectUnchanged.h"
+#include "UnchangedFloor10.h"
+#include "UnchangedMaze.h"
 
 #define LOCTEXT_NAMESPACE "Unchanged"
 
@@ -54,6 +56,11 @@ void UUnchangedDeliverySubsystem::ResetSteps()
 
 void UUnchangedDeliverySubsystem::NoteSteps(const FString& PlayerId, int32 FloorNumber, const FVector& Location, const FVector& Velocity, bool bInStairwell)
 {
+	// what the steps sound of is kept up even while nothing else is (a fade, a day's end)
+	StepSpots.Add(PlayerId, Location);
+	StepFloors.Add(PlayerId, FloorNumber);
+	if (bInStairwell) StepInStairwell.Add(PlayerId); else StepInStairwell.Remove(PlayerId);
+
 	if (!CanAct())
 	{
 		return;
@@ -173,3 +180,28 @@ void UUnchangedDeliverySubsystem::NoteSteps(const FString& PlayerId, int32 Floor
 }
 
 #undef LOCTEXT_NAMESPACE
+
+FName UUnchangedDeliverySubsystem::GetStepSurface(const FString& PlayerId) const
+{
+	if (StepInStairwell.Contains(PlayerId))
+	{
+		return TEXT("Stair");
+	}
+	if (IsOnGrass(PlayerId))
+	{
+		return TEXT("Grass");
+	}
+	const int32 Floor = StepFloors.FindRef(PlayerId);
+	if (UnchangedMaze::IsFloor(Floor))
+	{
+		return TEXT("Concrete");
+	}
+	if (Floor == 10)
+	{
+		// the finish ends half a door short of the first door past it; the elevator end is always finished
+		const float Edge = UnchangedFloor10::FirstDoorY - UnchangedFloor10::DoorPitch * 0.5f + UnchangedFloor10::DoorPitch * UnchangedFloor10::FinishedDoors(CurrentDay);
+		const FVector* Spot = StepSpots.Find(PlayerId);
+		return Spot && Spot->Y > Edge ? FName(TEXT("Concrete")) : FName(TEXT("Sheet"));
+	}
+	return TEXT("Terrazzo");
+}

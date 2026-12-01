@@ -5038,7 +5038,7 @@ void AUnchangedVilla::Build()
 	AddArt(TEXT("/Game/Unchanged/Art/LobbyC/Meshes/SM_LobbyNoticeHeader_D"), FVector(300.0f, 493.0f, 210.0f), -90.0f, false);
 
 	// on the floor under the office's notice board: whoever picks it up has the notice in front of them once more
-	SpawnPart<AUnchangedRecoveredBook>(FVector(300.0f, 462.0f, 3.0f), 70.0f);
+	SpawnPart<AUnchangedRecoveredBook>(FVector(300.0f, 462.0f, LobbyMin.Z), 70.0f);
 
 	if (AUnchangedLedger* Ledger = SpawnPart<AUnchangedLedger>(FVector(1250.0f, -430.0f, 75.0f), 90.0f, TEXT("LEDGER")))
 	{

@@ -115,6 +115,13 @@ protected:
 	UPROPERTY()
 	TObjectPtr<UAudioComponent> Ambience;
 
+	/** the knock variant played last, so the next is another */
+	FName LastKnock;
+	/** the footstep variant played last, so the next is another */
+	FName LastStep;
+	/** floors 2 to 6: the corridor's fluorescent hum, while its lights are on */
+	UPROPERTY(Transient) TObjectPtr<UAudioComponent> TubeHum;
+
 	UPROPERTY()
 	TObjectPtr<UAudioComponent> Reply;
 

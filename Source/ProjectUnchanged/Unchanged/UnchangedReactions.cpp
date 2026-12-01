@@ -57,7 +57,7 @@ void UUnchangedReactions::BeginPlay()
 	}
 
 	for (const TCHAR* Name : { TEXT("SW_Knock"), TEXT("SW_Reply"), TEXT("SW_Delivered"), TEXT("SW_Pickup"), TEXT("SW_Shutter"), TEXT("SW_Harm"),
-		TEXT("SW_Failed"), TEXT("SW_Elevator"), TEXT("SW_DayEnd"), TEXT("SW_BookAppear"), TEXT("SW_BookPick"), TEXT("SW_Ambience"), TEXT("SW_PageTurn"), TEXT("SW_LightsOut"), TEXT("SW_Follow"), TEXT("SW_Shoes"), TEXT("SW_ElevatorOut"), TEXT("SW_LampOut"), TEXT("SW_DoorCreak"), TEXT("SW_Dread"), TEXT("SW_Lap"), TEXT("SW_Wade"), TEXT("SW_WaterShift"), TEXT("SW_Drip"), TEXT("SW_SurgeGather"), TEXT("SW_Surge"), TEXT("SW_Step"), TEXT("SW_StepGrass") })
+		TEXT("SW_Failed"), TEXT("SW_Elevator"), TEXT("SW_DayEnd"), TEXT("SW_BookAppear"), TEXT("SW_BookPick"), TEXT("SW_Ambience"), TEXT("SW_PageTurn"), TEXT("SW_LightsOut"), TEXT("SW_Follow"), TEXT("SW_Shoes"), TEXT("SW_ElevatorOut"), TEXT("SW_LampOut"), TEXT("SW_DoorCreak"), TEXT("SW_Dread"), TEXT("SW_Lap"), TEXT("SW_Wade"), TEXT("SW_WaterShift"), TEXT("SW_Drip"), TEXT("SW_SurgeGather"), TEXT("SW_Surge"), TEXT("SW_Step"), TEXT("SW_StepGrass"), TEXT("SW_Knock_2"), TEXT("SW_Knock_3"), TEXT("SW_Doorbell"), TEXT("SW_LampHumTube") })
 	{
 		const FString Path = FString::Printf(TEXT("/Game/Unchanged/Audio/%s.%s"), Name, Name);
 		if (USoundBase* Sound = LoadObject<USoundBase>(nullptr, *Path))
@@ -67,6 +67,18 @@ void UUnchangedReactions::BeginPlay()
 		else
 		{
 			UE_LOG(LogProjectUnchanged, Warning, TEXT("Sound %s is missing"), *Path);
+		}
+	}
+	// four strides for each floor surface (GetStepSurface)
+	for (const TCHAR* Surface : { TEXT("Terrazzo"), TEXT("Stair"), TEXT("Concrete"), TEXT("Grass"), TEXT("Sheet") })
+	{
+		for (int32 i = 1; i <= 4; ++i)
+		{
+			const FString Name = FString::Printf(TEXT("SW_Step_%s_%d"), Surface, i);
+			if (USoundBase* Sound = LoadObject<USoundBase>(nullptr, *FString::Printf(TEXT("/Game/Unchanged/Audio/%s.%s"), *Name, *Name)))
+			{
+				Sounds.Add(FName(*Name), Sound);
+			}
 		}
 	}
 
@@ -225,10 +237,26 @@ void UUnchangedReactions::TickSteps(const APawn* Pawn, const UUnchangedDeliveryS
 	{
 		return;
 	}
-	if (const TObjectPtr<USoundBase>* Sound = Sounds.Find(Delivery->IsOnGrass(PlayerId) ? FName(TEXT("SW_StepGrass")) : FName(TEXT("SW_Step"))))
+	// one of four strides on what is underfoot, never the same one twice running
+	const FName Surface = Delivery->GetStepSurface(PlayerId);
+	const bool bGrass = Surface == TEXT("Grass");
+	int32 Which = FMath::RandRange(1, 4);
+	FName Pick(*FString::Printf(TEXT("SW_Step_%s_%d"), *Surface.ToString(), Which));
+	if (Pick == LastStep)
+	{
+		Which = Which % 4 + 1;
+		Pick = FName(*FString::Printf(TEXT("SW_Step_%s_%d"), *Surface.ToString(), Which));
+	}
+	LastStep = Pick;
+	const TObjectPtr<USoundBase>* Sound = Sounds.Find(Pick);
+	if (!Sound)
+	{
+		Sound = Sounds.Find(bGrass ? FName(TEXT("SW_StepGrass")) : FName(TEXT("SW_Step")));
+	}
+	if (Sound)
 	{
 		// under the building's hum, not over it
-		UGameplayStatics::PlaySound2D(this, *Sound, Delivery->IsOnGrass(PlayerId) ? 0.4f : 0.22f, FMath::FRandRange(0.94f, 1.06f));
+		UGameplayStatics::PlaySound2D(this, *Sound, bGrass ? 0.4f : 0.22f, FMath::FRandRange(0.96f, 1.04f));
 	}
 }
 
@@ -237,6 +265,32 @@ void UUnchangedReactions::TickWade()
 	const APlayerController* PC = Cast<APlayerController>(GetOwner());
 	const APawn* Pawn = PC ? PC->GetPawn() : nullptr;
 	const UUnchangedDeliverySubsystem* Delivery = GetWorld()->GetSubsystem<UUnchangedDeliverySubsystem>();
+
+	// floors 2 to 6: the fluorescent tubes hum while the corridor's lights are on. A blackout (3) and the last lamp
+	// going (4) take it with them; the stairwell and the lobby have none
+	{
+		const FName Floor = (PC && Delivery) ? Delivery->GetPlayerFloor(UUnchangedDeliverySubsystem::GetPlayerId(PC)) : NAME_None;
+		const FUnchangedFloorDefinition* Def = Floor.IsNone() ? nullptr : Delivery->FindFloor(Floor);
+		const bool bTubes = Def && Def->FloorNumber >= 2 && Def->FloorNumber <= 6 && !bDark
+			&& !Delivery->IsFloorDark(Floor) && !Delivery->IsFloorDarkening(Floor) && Delivery->GetLampsLit(Floor) != 0;
+		if (bTubes && !TubeHum)
+		{
+			if (const TObjectPtr<USoundBase>* Sound = Sounds.Find(TEXT("SW_LampHumTube")))
+			{
+				TubeHum = UGameplayStatics::SpawnSound2D(this, *Sound, 0.35f);
+				if (TubeHum)
+				{
+					TubeHum->FadeIn(0.6f, 0.35f);
+				}
+			}
+		}
+		else if (!bTubes && TubeHum)
+		{
+			// the lights cut out at once; walking off the floor lets it go more slowly
+			TubeHum->FadeOut(bDark || (Def && Delivery->IsFloorDark(Floor)) ? 0.05f : 0.6f, 0.0f);
+			TubeHum = nullptr;
+		}
+	}
 	const bool bWading = Pawn && Delivery && Pawn->GetVelocity().Size2D() > 40.0f
 		&& Delivery->IsFloorFlooded(Delivery->GetPlayerFloor(UUnchangedDeliverySubsystem::GetPlayerId(PC)));
 
@@ -384,7 +438,19 @@ void UUnchangedReactions::HandleReaction(const FString& PlayerId, EUnchangedReac
 	switch (Reaction)
 	{
 	case EUnchangedReaction::CargoPicked: Play2D(TEXT("SW_Pickup")); break;
-	case EUnchangedReaction::Knock: Play2D(TEXT("SW_Knock")); break;
+	case EUnchangedReaction::Knock:
+	{
+		// one knock of three, so two in a row are not the same sound twice
+		static const FName Knocks[] = { TEXT("SW_Knock"), TEXT("SW_Knock_2"), TEXT("SW_Knock_3") };
+		int32 Which = FMath::RandRange(0, 2);
+		if (Knocks[Which] == LastKnock)
+		{
+			Which = (Which + FMath::RandRange(1, 2)) % 3;
+		}
+		LastKnock = Sounds.Contains(Knocks[Which]) ? Knocks[Which] : FName(TEXT("SW_Knock"));
+		Play2D(LastKnock);
+		break;
+	}
 	case EUnchangedReaction::ReplyStarted:
 		// there is one reply voice; a second door must not leave the first one sounding with nothing to stop it
 		StopReply(0.05f);
@@ -442,7 +508,8 @@ void UUnchangedReactions::HandleReaction(const FString& PlayerId, EUnchangedReac
 			Play2D(TEXT("SW_Surge"), 1.0f);
 		}
 		break;
-	case EUnchangedReaction::BellRang: PlayOnceAtDoor(TEXT("SW_Elevator"), DoorId); break;  // a chime stands in for a doorbell
+	// its own sound now: the elevator chime it borrowed was the one that rings twice for a rule
+	case EUnchangedReaction::BellRang: PlayOnceAtDoor(Sounds.Contains(TEXT("SW_Doorbell")) ? TEXT("SW_Doorbell") : TEXT("SW_Elevator"), DoorId); break;
 	case EUnchangedReaction::ReflectionStepped:
 		// one step in the water, under the player's feet: someone looking at a shelf on the wall does not see it go
 		// SW_Wade is the wading loop: played fire-and-forget it never ends (heard as footsteps that never go).

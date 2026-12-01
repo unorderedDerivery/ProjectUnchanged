@@ -2810,10 +2810,12 @@ void UUnchangedDeliverySubsystem::RefreshStage(const FString& PlayerId)
 		return;
 	}
 
-	// the book only exists after the last day is finished
+	// the book only exists after the last day is finished. The company says the day is done as on every other day, and
+	// what is to be carried out: the building's own sign (the lights, the sound) does not say where to go
 	Stage = EUnchangedStage::AllDelivered;
 	BookState = EUnchangedBookState::Placed;
 	OnReaction.Broadcast(PlayerId, EUnchangedReaction::BookAppeared, NAME_None);
+	Say(PlayerId, EUnchangedSpeaker::Company, FText::Format(LOCTEXT("LastDayDone", "{0}일차 업무를 마쳤습니다. 1층의 회수품을 지참하여 현관으로 귀환하십시오."), CurrentDay));
 }
 
 void UUnchangedDeliverySubsystem::StartNextDay(const FString& PlayerId)

@@ -14,6 +14,7 @@
 #include "GameFramework/PlayerController.h"
 #include "Engine/World.h"
 #include "UObject/ConstructorHelpers.h"
+#include "Kismet/GameplayStatics.h"
 
 #define LOCTEXT_NAMESPACE "Unchanged"
 
@@ -358,6 +359,12 @@ void AUnchangedWorkLamp::Interact(EUnchangedInput Input, APlayerController* PC)
 	const TArray<int32> Aims = UnchangedFloor10::Aims(Spec);
 	const int32 From = AimDoor < 0 ? INDEX_NONE : Aims.IndexOfByKey(AimDoor);
 	SetAim(Aims[(From + 1) % Aims.Num()], true);
+	// the head turned by hand: a scrape and a click from its joint, one of two
+	const TCHAR* Turn = FMath::RandBool() ? TEXT("/Game/Unchanged/Audio/SW_LampTurn.SW_LampTurn") : TEXT("/Game/Unchanged/Audio/SW_LampTurn_2.SW_LampTurn_2");
+	if (USoundBase* Sound = LoadObject<USoundBase>(nullptr, Turn))
+	{
+		UGameplayStatics::PlaySoundAtLocation(this, Sound, GetHeadLocation(), FRotator::ZeroRotator, 0.8f);
+	}
 }
 
 void AUnchangedWorkLamp::Tick(float DeltaSeconds)

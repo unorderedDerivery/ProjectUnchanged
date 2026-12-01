@@ -1,0 +1,23 @@
+배송 수칙은 변경되지 않았습니다 (ProjectUnchanged) - 소리 출처
+
+이 게임에는 아래 소리가 쓰였습니다. 작성자분들께 감사드립니다.
+(일부 소리는 길이를 자르거나 크기를 맞추는 등 게임에 맞게 고쳐 썼습니다.)
+
+[CC BY 3.0]
+- "STAIRWELL STEPS.wav" by Kyle1Katarn (https://freesound.org)
+  Licensed under CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/)
+  고친 점: 계단 발소리 네 걸음을 잘라 크기를 맞춤
+
+[CC BY 4.0]
+- "Horror Stinger 12.wav" by F.M.Audio (https://freesound.org)
+  Licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+  고친 점: 앞 5.5초만 쓰고 끝을 줄여 크기를 맞춤 (회수품이 나타날 때)
+- "Drop_Slow_Long_01.wav" by www.bonson.ca (https://freesound.org/s/12654)
+  Licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+  고친 점: 물방울 하나(1.8초)를 잘라 끝을 줄이고 크기를 맞춤
+- "Small ocean waves lapping" by DerrickMckinnon (https://freesound.org/s/747036)
+  Licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+  고친 점: 작은 물결 하나(1.7초)를 잘라 앞뒤를 줄이고 크기를 맞춤
+
+[ElevenLabs]
+- 일부 효과음은 ElevenLabs(https://elevenlabs.io)로 만들었습니다.
