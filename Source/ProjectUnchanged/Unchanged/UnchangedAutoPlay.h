@@ -59,6 +59,7 @@ protected:
 	void Goto(float X, float Y);
 	/** Up the central stairs one storey, from the door side to the next level's walkway */
 	void ClimbCentralFlight();
+	void DescendCentralFlight();
 	/** A console command run as a step of its own */
 	void Console(const FString& Command);
 	/** Presses and lets go of a real key */
@@ -140,6 +141,14 @@ protected:
 
 	/** Day 11 on floors 7 and 8: the day's six doors, the way between them found on the plan */
 	void BuildAlleysQa();
+	/** One day (11 to 13) on floors 7 and 8 from the counter: up the stairs from the lobby or set down at floor 7's stair
+	 *  door, the day's doors, back down to the lobby if asked, and the notebook */
+	void AddAlleysDay(int32 Day, bool bWalkUp, bool bWalkDown);
+	/** One day (14 or 15) on floor 9 from the counter, ending in the lobby with the office's box handed in */
+	void AddFloor9Day(int32 Day);
+	/** One day (16 or 17) on floor 10 from the counter. Day 16 ends through the front door; day 17 at the book, or, for the
+	 *  clear run (bClear, which also takes no stills), with every box set down and the way out left to the caller */
+	void AddFloor10Day(int32 Day, bool bClear);
 	/** floor 9, one day (-UnchangedFloor9Day=14 or 15): the manners kept, the photos taken, the office's box handed in */
 	void BuildFloor9Qa();
 	/** floor 10, one day (-UnchangedFloor10Day=16 or 17): the dark doors lit by the right lamp, the board read once; on

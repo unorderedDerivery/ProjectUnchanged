@@ -55,11 +55,14 @@ namespace
 	constexpr float RecordFacing = 0.42f;
 	constexpr int32 RecordsReadPerDay = 2;
 
-	// the clear run: two days on each floor from 2 up, and the book carried out on the last of them
+	// the clear run: every day of the game, two on each floor from 2 to 6, three on floors 7 and 8 together, two on 9 and
+	// two on 10, and the book carried out on the last of them. Floors 7 and 8 are one stop of the run, named 7 (8 is
+	// taken to mean the same days)
 	constexpr int32 ClearFirstFloor = 2;
-	constexpr int32 ClearLastFloor = 6;
-	constexpr int32 ClearLastDay = 10;
-	constexpr int32 ClearFloorOfDay(int32 Day) { return ClearFirstFloor + (Day - 1) / 2; }
+	constexpr int32 ClearLastFloor = 10;
+	constexpr int32 ClearLastDay = 17;
+	constexpr int32 ClearFloors[] = { 2, 3, 4, 5, 6, 7, 9, 10 };
+	constexpr int32 ClearFloorOfDay(int32 Day) { return Day <= 10 ? ClearFirstFloor + (Day - 1) / 2 : Day <= 13 ? 7 : Day <= 15 ? 9 : 10; }
 
 	/** The floors the clear run walks: all of them, or the ones in -UnchangedClearFloors=3,6 ("none": no floor, only the
 	 *  way home; "all": every floor). The package build passes the floors a push touched (Tools/ci/Select-Floors.ps1).
@@ -67,7 +70,7 @@ namespace
 	bool GetClearFloors(TSet<int32>& OutFloors)
 	{
 		OutFloors.Reset();
-		for (int32 Floor = ClearFirstFloor; Floor <= ClearLastFloor; ++Floor)
+		for (const int32 Floor : ClearFloors)
 		{
 			OutFloors.Add(Floor);
 		}
@@ -98,7 +101,7 @@ namespace
 			{
 				return false;
 			}
-			OutFloors.Add(Floor);
+			OutFloors.Add(Floor == 8 ? 7 : Floor);
 		}
 		return Parts.Num() > 0;
 #endif
@@ -175,6 +178,16 @@ void UUnchangedAutoPlay::Console(const FString& Command)
 	Step.Type = EStep::Console;
 	Step.Sentence = Command;
 	Steps.Add(Step);
+}
+
+void UUnchangedAutoPlay::DescendCentralFlight()
+{
+	// the central flight of one storey down, from the walkway to the door side of the level below
+	Goto(AUnchangedVilla::StairLane(false, false), 470.0f);
+	Goto(AUnchangedVilla::StairLane(false, false), 1215.0f);
+	Goto(AUnchangedVilla::StairLane(false, true), 1215.0f);
+	Goto(AUnchangedVilla::StairLane(false, true), 470.0f);
+	Wait(0.3f);
 }
 
 void UUnchangedAutoPlay::ClimbCentralFlight()
@@ -374,7 +387,7 @@ void UUnchangedAutoPlay::BuildClear()
 	}
 	{
 		TArray<FString> Walked, Skipped;
-		for (int32 Floor = ClearFirstFloor; Floor <= ClearLastFloor; ++Floor)
+		for (const int32 Floor : ClearFloors)
 		{
 			(Floors.Contains(Floor) ? Walked : Skipped).Add(FString::FromInt(Floor));
 		}
@@ -1059,9 +1072,39 @@ void UUnchangedAutoPlay::BuildClear()
 	Goto(700.0f, 230.0f);
 	Look(700.0f, 420.0f, 50.0f);
 	Press(EUnchangedInput::Primary, 2.0f);
-	Check(EUnchangedStage::AllDelivered);
+	Check(EUnchangedStage::DayDone);
 	// the day's records read, and what was made of them written down, before the day is left
 	Review(6, TEXT("비친 모습이 발밑으로 돌아온 뒤에 올리면 괜찮다."), TEXT("비친 쪽이 진짜."), false);
+	const auto FrontDoor = [this]()
+	{
+		Goto(300.0f, -300.0f);
+		Look(300.0f, -498.0f, 110.0f);
+		Press(EUnchangedInput::Primary, 5.5f);
+	};
+	FrontDoor();
+
+	// --- days 11 to 13: floors 7 and 8, up the stairs two storeys to a stairwell and down again by the central one ---
+	for (int32 Day = 11; Day <= 13; ++Day)
+	{
+		StartDay(Day);
+		AddAlleysDay(Day, true, true);
+		FrontDoor();
+	}
+
+	// --- days 14 and 15: floor 9, by the elevator again ---
+	for (int32 Day = 14; Day <= 15; ++Day)
+	{
+		StartDay(Day);
+		AddFloor9Day(Day);
+		FrontDoor();
+	}
+
+	// --- days 16 and 17: floor 10. Day 16 ends at the front door by itself; day 17 leaves the book and the door to the
+	// way out below ---
+	StartDay(16);
+	AddFloor10Day(16, true);
+	StartDay(17);
+	AddFloor10Day(17, true);
 
 	// --- the way out: the book from under the lobby board, then the front door ---
 	StartDay(ClearLastDay + 1);
@@ -1075,7 +1118,7 @@ void UUnchangedAutoPlay::BuildClear()
 	Check(EUnchangedStage::Exited);
 
 	// --- only the floors asked for ---
-	if (Floors.Num() == ClearLastFloor - ClearFirstFloor + 1)
+	if (Floors.Num() == UE_ARRAY_COUNT(ClearFloors))
 	{
 		return;
 	}
@@ -3228,11 +3271,60 @@ void UUnchangedAutoPlay::BuildAlleysQa()
 	// Not a route through the game: day 11 alone, begun at floor 7's stair door. The six doors of the day in the order
 	// the waybills list them, three on floor 7 and three on floor 8, with the north-west stairs between. The run needs
 	// -UnchangedLastDay=13 (Tools/Record-Clip.ps1 passes it for this mode)
+	// Which day: -UnchangedAlleysDay=11, 12 or 13 (11 when not given). Each day's way is one Tools/map/floor78_route_check.py
+	// finds that keeps every rule, with the doors that prints have come to looked at first and done after a far one
+	int32 Day = 11;
+	FParse::Value(FCommandLine::Get(), TEXT("UnchangedAlleysDay="), Day);
+	Day = FMath::Clamp(Day, 11, 13);
+
+	// -UnchangedAlleysWalk (day 11 only): nothing is jumped but the days before. Day 10 stands with its round walked, and
+	// is left by the front door as every day is; the morning after has to be day 11, with floors 7 and 8 on its list
+	const bool bWalk = Day == 11 && FParse::Param(FCommandLine::Get(), TEXT("UnchangedAlleysWalk"));
+	if (bWalk)
+	{
+		// the first day's instructions are read before anything is skipped
+		Wait(5.0f);
+		Console(TEXT("Unchanged.Day 10"));
+		Wait(7.0f);
+		Console(TEXT("Unchanged.FinishDay"));
+		Wait(2.0f);
+		{
+			FStep Done;
+			Done.Type = EStep::Check;
+			Done.Stage = EUnchangedStage::DayDone;
+			Steps.Add(Done);
+		}
+		OpenTablet(AUnchangedPlayerController::ETabletPage::Tasks, 3.0f);
+		CloseTablet(0.6f);
+		Goto(300.0f, -300.0f);
+		Look(300.0f, -498.0f, 110.0f);
+		Press(EUnchangedInput::Primary, 7.0f);
+		{
+			FStep Morning;
+			Morning.Type = EStep::CheckDay;
+			Morning.Floor = 11;
+			Steps.Add(Morning);
+		}
+		OpenTablet(AUnchangedPlayerController::ETabletPage::Tasks, 4.0f);
+		CloseTablet(0.6f);
+	}
+	else
+	{
+		Console(*FString::Printf(TEXT("Unchanged.Day %d"), Day));
+		Wait(7.0f);
+	}
+	AddAlleysDay(Day, bWalk, false);
+}
+
+void UUnchangedAutoPlay::AddAlleysDay(int32 Day, bool bWalkUp, bool bWalkDown)
+{
 	const float Cell = 100.0f;
 	const auto CellOf = [Cell](float X, float Y) { return FIntPoint(FMath::FloorToInt32(X / Cell), UnchangedMaze::RowOf(FMath::FloorToInt32(Y / Cell))); };
 	const auto Middle = [Cell](FIntPoint At) { return FVector2D((At.X + 0.5f) * Cell, (UnchangedMaze::CellYOf(At.Y) + 0.5f) * Cell); };
 
 	FIntPoint Here = CellOf(1700.0f, 250.0f);
+	// the floor the run stands on: 7 from the stair door, changed by every stair between the two
+	int32 OnFloor = UnchangedMaze::FirstFloor;
 	FVector2D BackSpot = Middle(Here);
 	const auto WalkTo = [&](int32 Floor, FIntPoint To)
 	{
@@ -3305,50 +3397,9 @@ void UUnchangedAutoPlay::BuildAlleysQa()
 		Goto(X, (UnchangedMaze::CellYOf(FromRow) + 0.5f) * Cell);
 		Goto(X, (UnchangedMaze::CellYOf(ToRow) + 0.5f) * Cell);
 		Here = FIntPoint(Stair.X0, ToRow);
+		OnFloor = bUp ? UnchangedMaze::LastFloor : UnchangedMaze::FirstFloor;
 	};
 
-	// Which day: -UnchangedAlleysDay=11, 12 or 13 (11 when not given). Each day's way is one Tools/map/floor78_route_check.py
-	// finds that keeps every rule, with the doors that prints have come to looked at first and done after a far one
-	int32 Day = 11;
-	FParse::Value(FCommandLine::Get(), TEXT("UnchangedAlleysDay="), Day);
-	Day = FMath::Clamp(Day, 11, 13);
-
-	// -UnchangedAlleysWalk (day 11 only): nothing is jumped but the days before. Day 10 stands with its round walked, and
-	// is left by the front door as every day is; the morning after has to be day 11, with floors 7 and 8 on its list
-	const bool bWalk = Day == 11 && FParse::Param(FCommandLine::Get(), TEXT("UnchangedAlleysWalk"));
-	if (bWalk)
-	{
-		// the first day's instructions are read before anything is skipped
-		Wait(5.0f);
-		Console(TEXT("Unchanged.Day 10"));
-		Wait(7.0f);
-		Console(TEXT("Unchanged.FinishDay"));
-		Wait(2.0f);
-		{
-			FStep Done;
-			Done.Type = EStep::Check;
-			Done.Stage = EUnchangedStage::DayDone;
-			Steps.Add(Done);
-		}
-		OpenTablet(AUnchangedPlayerController::ETabletPage::Tasks, 3.0f);
-		CloseTablet(0.6f);
-		Goto(300.0f, -300.0f);
-		Look(300.0f, -498.0f, 110.0f);
-		Press(EUnchangedInput::Primary, 7.0f);
-		{
-			FStep Morning;
-			Morning.Type = EStep::CheckDay;
-			Morning.Floor = 11;
-			Steps.Add(Morning);
-		}
-		OpenTablet(AUnchangedPlayerController::ETabletPage::Tasks, 4.0f);
-		CloseTablet(0.6f);
-	}
-	else
-	{
-		Console(*FString::Printf(TEXT("Unchanged.Day %d"), Day));
-		Wait(7.0f);
-	}
 	// the day's cargo from the counter
 	Goto(700.0f, 230.0f);
 	Look(700.0f, 420.0f, 50.0f);
@@ -3363,7 +3414,7 @@ void UUnchangedAutoPlay::BuildAlleysQa()
 		Console(TEXT("Unchanged.MazeWalk 100000"));
 	}
 
-	if (bWalk)
+	if (bWalkUp)
 	{
 		// Up by the stairs, two floors to a stairwell as the lobby's notice says: the central one to floor 3, floor 3's
 		// corridor to the east one and up to floor 5, floor 5's corridor back to the central one and up to floor 7
@@ -3503,6 +3554,58 @@ void UUnchangedAutoPlay::BuildAlleysQa()
 	}
 	Wait(2.0f);
 
+	if (bWalkDown)
+	{
+		// Down to the lobby: onto floor 7 by an inner stair that leads back to the yard (floor 7's east houses are an island
+		// reached only from floor 8), then the central stairs all the way down. Going down has no count of storeys
+		const FIntPoint StairDoor = CellOf(1700.0f, 250.0f);
+		const TArrayView<const UnchangedMaze::FInnerStair> Inner = UnchangedMaze::InnerStairs();
+		const auto Bottom = [&](int32 i) { return FIntPoint(Inner[i].X0, Inner[i].LowRow); };
+		const auto Top = [&](int32 i) { return FIntPoint(Inner[i].X0, Inner[i].HighRow); };
+		const auto Reach = [this](int32 Floor, FIntPoint From, FIntPoint To) { return From == To || AlleyPath(Floor, From, To).Num() > 0; };
+		if (OnFloor == UnchangedMaze::LastFloor)
+		{
+			for (int32 i = 0; i < Inner.Num(); ++i)
+			{
+				if (Reach(UnchangedMaze::LastFloor, Here, Top(i)) && Reach(UnchangedMaze::FirstFloor, Bottom(i), StairDoor))
+				{
+					TakeStairs(i, false);
+					break;
+				}
+			}
+		}
+		else if (!Reach(UnchangedMaze::FirstFloor, Here, StairDoor))
+		{
+			bool bFound = false;
+			for (int32 Rise = 0; Rise < Inner.Num() && !bFound; ++Rise)
+			{
+				for (int32 Fall = 0; Fall < Inner.Num() && !bFound; ++Fall)
+				{
+					if (Rise != Fall && Reach(UnchangedMaze::FirstFloor, Here, Bottom(Rise)) && Reach(UnchangedMaze::LastFloor, Top(Rise), Top(Fall))
+						&& Reach(UnchangedMaze::FirstFloor, Bottom(Fall), StairDoor))
+					{
+						TakeStairs(Rise, true);
+						TakeStairs(Fall, false);
+						bFound = true;
+					}
+				}
+			}
+		}
+		WalkTo(UnchangedMaze::FirstFloor, StairDoor);
+		FStep Open;
+		Open.Type = EStep::OpenStairs;
+		Steps.Add(Open);
+		Goto(1700.0f, 250.0f);
+		Goto(1700.0f, 445.0f);
+		for (int32 i = 0; i < 6; ++i)
+		{
+			DescendCentralFlight();
+		}
+		Goto(1700.0f, 445.0f);
+		Goto(1700.0f, 250.0f);
+		Goto(1300.0f, 250.0f);
+	}
+
 	// the day's list: both floors in its heading, a sender on every line
 	OpenTablet(AUnchangedPlayerController::ETabletPage::Tasks, 6.0f);
 	CloseTablet(1.0f);
@@ -3535,6 +3638,42 @@ void UUnchangedAutoPlay::BuildFloor9Qa()
 	FParse::Value(FCommandLine::Get(), TEXT("UnchangedFloor9Day="), Day);
 	Day = FMath::Clamp(Day, 14, 15);
 
+	// -UnchangedFloor9Walk (day 14 only): day 13 stands with its round walked and is left by the front door as every
+	// day is; the morning after has to be day 14, with floor 9 on its list and the elevator running again
+	if (Day == 14 && FParse::Param(FCommandLine::Get(), TEXT("UnchangedFloor9Walk")))
+	{
+		// the first day's instructions are read before anything is skipped
+		Wait(5.0f);
+		Console(TEXT("Unchanged.Day 13"));
+		Wait(7.0f);
+		Console(TEXT("Unchanged.FinishDay"));
+		Wait(2.0f);
+		FStep Done;
+		Done.Type = EStep::Check;
+		Done.Stage = EUnchangedStage::DayDone;
+		Steps.Add(Done);
+		OpenTablet(AUnchangedPlayerController::ETabletPage::Tasks, 3.0f);
+		CloseTablet(0.6f);
+		Goto(300.0f, -300.0f);
+		Look(300.0f, -498.0f, 110.0f);
+		Press(EUnchangedInput::Primary, 7.0f);
+		FStep Morning;
+		Morning.Type = EStep::CheckDay;
+		Morning.Floor = 14;
+		Steps.Add(Morning);
+		OpenTablet(AUnchangedPlayerController::ETabletPage::Tasks, 4.0f);
+		CloseTablet(0.6f);
+	}
+	else
+	{
+		Console(*FString::Printf(TEXT("Unchanged.Day %d"), Day));
+		Wait(7.0f);
+	}
+	AddFloor9Day(Day);
+}
+
+void UUnchangedAutoPlay::AddFloor9Day(int32 Day)
+{
 	// each room's spot on the plan of floor 2, and the bot's way to it
 	const auto SpotOf = [](int32 Room)
 	{
@@ -3579,37 +3718,6 @@ void UUnchangedAutoPlay::BuildFloor9Qa()
 		Photo();
 	};
 
-	// -UnchangedFloor9Walk (day 14 only): day 13 stands with its round walked and is left by the front door as every
-	// day is; the morning after has to be day 14, with floor 9 on its list and the elevator running again
-	if (Day == 14 && FParse::Param(FCommandLine::Get(), TEXT("UnchangedFloor9Walk")))
-	{
-		// the first day's instructions are read before anything is skipped
-		Wait(5.0f);
-		Console(TEXT("Unchanged.Day 13"));
-		Wait(7.0f);
-		Console(TEXT("Unchanged.FinishDay"));
-		Wait(2.0f);
-		FStep Done;
-		Done.Type = EStep::Check;
-		Done.Stage = EUnchangedStage::DayDone;
-		Steps.Add(Done);
-		OpenTablet(AUnchangedPlayerController::ETabletPage::Tasks, 3.0f);
-		CloseTablet(0.6f);
-		Goto(300.0f, -300.0f);
-		Look(300.0f, -498.0f, 110.0f);
-		Press(EUnchangedInput::Primary, 7.0f);
-		FStep Morning;
-		Morning.Type = EStep::CheckDay;
-		Morning.Floor = 14;
-		Steps.Add(Morning);
-		OpenTablet(AUnchangedPlayerController::ETabletPage::Tasks, 4.0f);
-		CloseTablet(0.6f);
-	}
-	else
-	{
-		Console(*FString::Printf(TEXT("Unchanged.Day %d"), Day));
-		Wait(7.0f);
-	}
 	Goto(700.0f, 230.0f);
 	Look(700.0f, 420.0f, 50.0f);
 	Press(EUnchangedInput::Primary, 2.5f);
@@ -3745,6 +3853,13 @@ void UUnchangedAutoPlay::BuildFloor10Qa()
 	int32 Day = 16;
 	FParse::Value(FCommandLine::Get(), TEXT("UnchangedFloor10Day="), Day);
 	Day = FMath::Clamp(Day, 16, 17);
+	Console(*FString::Printf(TEXT("Unchanged.Day %d"), Day));
+	Wait(7.0f);
+	AddFloor10Day(Day, false);
+}
+
+void UUnchangedAutoPlay::AddFloor10Day(int32 Day, bool bClear)
+{
 	const bool bBreak = FParse::Param(FCommandLine::Get(), TEXT("UnchangedFloor10Break"));
 	const float Floor10 = AUnchangedVilla::DeckZ(10);
 
@@ -3760,6 +3875,11 @@ void UUnchangedAutoPlay::BuildFloor10Qa()
 
 	const auto DoorShot = [&](int32 Door, const TCHAR* Name)
 	{
+		// stills for checking the floor, not part of the day: the clear run walks past them
+		if (bClear)
+		{
+			return;
+		}
 		const FVector2D At = UnchangedFloor10::DoorSpot(Door);
 		Goto(UnchangedFloor10::IsWestDoor(Door) ? 1390.0f : 1410.0f, At.Y);
 		Look(At.X, At.Y, Floor10 + 120.0f);
@@ -3777,8 +3897,6 @@ void UUnchangedAutoPlay::BuildFloor10Qa()
 		Wait(0.8f);
 	};
 
-	Console(*FString::Printf(TEXT("Unchanged.Day %d"), Day));
-	Wait(7.0f);
 	Goto(700.0f, 230.0f);
 	Look(700.0f, 420.0f, 50.0f);
 	Press(EUnchangedInput::Primary, 2.5f);
@@ -4018,6 +4136,11 @@ void UUnchangedAutoPlay::BuildFloor10Qa()
 	All.Type = EStep::Check;
 	All.Stage = EUnchangedStage::AllDelivered;
 	Steps.Add(All);
+	if (bClear)
+	{
+		// the clear run's own way out takes the book and the front door
+		return;
+	}
 	Goto(300.0f, 380.0f);
 	Look(300.0f, 462.0f, 5.0f);
 	Wait(0.5f);
@@ -4412,6 +4535,12 @@ bool UUnchangedAutoPlay::TickRecords(float DeltaTime)
 		{
 			return false;
 		}
+		// Not in the alleys of floors 7 and 8: there every walk is laid out round the prints and the lamps (RunStep,
+		// EStep::Goto), and a turn aside for a sheet came back over the follower's prints (R78_NOT_BACK_OVER_PRINTS)
+		if (UnchangedMaze::IsFloor(PC->GetCurrentFloorNumber()))
+		{
+			return false;
+		}
 		if (RecordsDay != Delivery->GetCurrentDay())
 		{
 			RecordsDay = Delivery->GetCurrentDay();
@@ -4437,6 +4566,11 @@ bool UUnchangedAutoPlay::TickRecords(float DeltaTime)
 			// photographed both of floor 7's this way, and showed nothing)
 			static const bool bNoBoards = FParse::Param(FCommandLine::Get(), TEXT("UnchangedAlleysNoBoard"));
 			if (bNoBoards && Actor->IsA<AUnchangedNoticeBoard>())
+			{
+				continue;
+			}
+			// floor 10's board is read once a day (R10_BOARD_ONCE), by the day's own steps: never in passing
+			if (const AUnchangedNoticeBoard* Board = Cast<AUnchangedNoticeBoard>(Actor); Board && Board->BoardId.ToString().StartsWith(TEXT("F10")))
 			{
 				continue;
 			}
@@ -5751,11 +5885,14 @@ bool UUnchangedAutoPlay::RunStep(const FStep& Step, float DeltaTime)
 						}
 					}
 				}
-				else if (bStepsWereComing || PrintsCheckedAt != Index)
+				// A new walk begun while steps are coming again (just after a door, with the last steps' prints on the way come)
+				// is looked over too: no look back can be made yet, and walked on as laid out it went back over those prints
+				const bool bComingNow = It->GetMazeFollowTime() >= 0.0f;
+				if ((bStepsWereComing && !bComingNow) || PrintsCheckedAt != Index)
 				{
 					// The steps have stopped, or a new walk begins: prints may lie on the way come, and they are not walked
 					// back over for more than a few steps (공통 5). A walk that would is given another way
-					bStepsWereComing = false;
+					bStepsWereComing = bComingNow;
 					PrintsCheckedAt = Index;
 					int32 OnPrints = 0, Longest = 0;
 					for (const FIntPoint Cell : Planned())
@@ -5763,7 +5900,10 @@ bool UUnchangedAutoPlay::RunStep(const FStep& Step, float DeltaTime)
 						OnPrints = Printed.Contains(Cell) ? OnPrints + 1 : 0;
 						Longest = FMath::Max(Longest, OnPrints);
 					}
-					if (Longest >= 3 && Step.Floor == AlleyFloor
+					// two cells, not three: the rule allows 3 m against the prints, and a print is counted 45 cm round it, so two
+					// cells walked along can already be more than 3 m of them
+					UE_LOG(LogProjectUnchanged, Display, TEXT("AUTOPLAY prints check: step %d, %d printed cells, %d along the way"), Index, Printed.Num(), Longest);
+					if (Longest >= 2 && Step.Floor == AlleyFloor
 						&& RerouteAlleyWalk(AlleyFloor, Here, NearBlinking, TEXT("prints on the way back"), &Printed))
 					{
 						return false;
@@ -5975,6 +6115,12 @@ bool UUnchangedAutoPlay::RunStep(const FStep& Step, float DeltaTime)
 		}
 		else
 		{
+			// A knock or a box goes to what the view's trace has in focus, and with nothing in focus the press does nothing
+			// at all (day 2's box for 204 was once left in hand that way). Up to a second for the door to come into focus
+			if (!PC->GetFocused() && StepTime < 1.0f)
+			{
+				return false;
+			}
 			PC->Interact(Step.Input);
 		}
 		return true;
@@ -6069,6 +6215,13 @@ bool UUnchangedAutoPlay::RunStep(const FStep& Step, float DeltaTime)
 		return true;
 
 	case EStep::Shutter:
+		// The frame is judged by a trace on the shutter's tick, and now and then (one run in three on day 1's ledger) that
+		// tick found nothing in a frame that had it the tick before. Up to half a second for something to be framed; a
+		// photo of nothing (a sheet already taken) is still taken after that
+		if (!PC->GetPhotoSubject() && StepTime < 0.5f)
+		{
+			return false;
+		}
 		PC->OnShutter();
 		return true;
 

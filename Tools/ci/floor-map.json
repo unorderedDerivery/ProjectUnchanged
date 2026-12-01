@@ -1,6 +1,6 @@
 {
   "about": "Which floors of the clear run a changed file can break. Read by Tools/ci/Select-Floors.ps1; explained in Tools/ci/README.md. The first rule that matches a path decides. \"shared\" is something every floor uses: it picks no floor, so by itself only the ending is checked, and every floor is walked only when asked for (ALL_FLOORS in Jenkins, -AllFloors). A path no rule matches counts as shared.",
-  "floors": [2, 3, 4, 5, 6],
+  "floors": [2, 3, 4, 5, 6, 7, 8, 9, 10],
   "rules": [
     { "match": "Docs/**", "floors": "none", "why": "documents" },
     { "match": "**/*.md", "floors": "none", "why": "documents" },
@@ -40,7 +40,7 @@
     { "match": "Source/ProjectUnchanged/Unchanged/UnchangedSettings.*", "floors": "none", "why": "settings; applied at the start of every run, the screen is never opened" },
     { "match": "Source/ProjectUnchanged/Unchanged/UnchangedLlm.*", "floors": "none", "why": "notebook model; loaded at the start of every run, the clear run writes nothing" },
     { "match": "Source/ProjectUnchanged/Unchanged/UnchangedHypothesisReview.cpp", "floors": "none", "why": "notebook reading; the clear run writes nothing" },
-    { "match": "Source/ProjectUnchanged/Unchanged/UnchangedMaze.*", "floors": "none", "why": "floors 7 and 8, which the clear run does not reach" },
+    { "match": "Source/ProjectUnchanged/Unchanged/UnchangedMaze.*", "floors": [7, 8], "why": "floors 7 and 8" },
     { "match": "Source/ProjectUnchanged/Unchanged/UnchangedHud.*", "floors": "shared", "why": "the run drives the tablet, and the HUD is up on every floor" },
     { "match": "Source/**", "floors": "shared", "why": "shared code" },
 

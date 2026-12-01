@@ -96,12 +96,6 @@ namespace UnchangedDemoContent
 		// A run goes up to floor 10: floors 7 and 8 (days 11 to 13), floor 9 (days 14 and 15), floor 10 (days 16 and 17),
 		// and day 17 ends it. -UnchangedLastDay stops it earlier
 		Content.LastDay = 17;
-		// the clear bot's route is the first ten days (floors 2 to 6, Tools/Build-Package.ps1 runs it on every build);
-		// floors 7 to 9 have bots of their own
-		if (FString Bot; FParse::Value(FCommandLine::Get(), TEXT("UnchangedAutoPlay="), Bot) && Bot == TEXT("clear"))
-		{
-			Content.LastDay = 10;
-		}
 		if (int32 Asked = 0; FParse::Value(FCommandLine::Get(), TEXT("UnchangedLastDay="), Asked))
 		{
 			Content.LastDay = FMath::Clamp(Asked, 10, 17);
