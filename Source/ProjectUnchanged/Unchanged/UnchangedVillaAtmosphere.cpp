@@ -169,7 +169,8 @@ void AUnchangedVilla::RefreshFloorAir(int32 Floor)
 	}
 
 	// motes in the air where the worker walks, on the floors that have had them made for (Tools/fx/make_floor_dust.py)
-	const bool bMotes = (Floor == 3 || Floor == 4 || Floor == 5 || Floor == 10) && DustLook() != 9;
+	// not over floor 5's standing water: lit by the lantern its specks read as lights floating over the water
+	const bool bMotes = (Floor == 3 || Floor == 4 || Floor == 10) && DustLook() != 9;
 	// three of the template's clouds round the worker, since one is too thin to read as dust
 	if (bMotes && FloorMotes.Num() == 0)
 	{
@@ -246,10 +247,12 @@ void AUnchangedVilla::RefreshFloorAir(int32 Floor)
 	// sample K (11) is 1.3, not 2.5: at 2.5 the dry floors turned milky and the lamps lost their edge
 	const float Thick = Floor == 10 ? 0.7f : !bDry ? 1.0f : Look == 11 ? 0.9f : Look == 7 || Look == 9 ? 2.5f : Look == 10 ? 2.0f : Look == 8 ? 1.3f : 1.0f;
 	// Floor 5 retains a low damp mist, but its self-lit haze must not wash out the door and water clues.
-	FloorAir->SetFogDensity(Air->Density * Thick * (Floor == 5 ? 0.5f : 1.0f));
+	// floor 6's knee-deep mist at full density hid its water under a milky white sheet
+	FloorAir->SetFogDensity(Air->Density * Thick * (Floor == 5 ? 0.5f : Floor == 6 ? 0.6f : 1.0f));
 	FloorAir->SetFogHeightFalloff(Air->Falloff);
 	// the fog's own glow (lit by nothing) is what turns a dark corridor milky: on the dry floors only a third of it is kept
-	FloorAir->SetFogInscatteringColor(Floor == 5 ? Air->Inscatter * 0.45f : Thick > 1.5f ? Air->Inscatter * 0.45f : bDry ? Air->Inscatter * 0.35f : Air->Inscatter);
+	// floors 5 and 6 alike: at full strength the mist's own glow lay over the water and turned it milky white
+	FloorAir->SetFogInscatteringColor(Floor == 5 || Floor == 6 ? Air->Inscatter * 0.45f : Thick > 1.5f ? Air->Inscatter * 0.45f : bDry ? Air->Inscatter * 0.35f : Air->Inscatter);
 	FloorAir->SetVolumetricFogScatteringDistribution(bDry && Look == 8 ? 0.85f : Air->Scattering);
 	FloorAir->SetVolumetricFogAlbedo(Air->Albedo);
 	FloorAir->SetVolumetricFogExtinctionScale(Air->Extinction * (Thick > 1.5f ? 1.4f : 1.0f));

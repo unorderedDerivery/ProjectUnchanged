@@ -331,7 +331,8 @@ struct FSurface
 		{
 			float dw = length(P - Wd.xy);
 			h += sin(dw * 0.42 - T * 5.0) * 1.2 * exp(-dw / 24.0) * Wd.w;
-			Froth += 0.4 * exp(-(dw - 19.0) * (dw - 19.0) / 36.0) * Wd.w;
+			// a faint ring only: at 0.4 the lantern, a step away, lit it into white crinkles round the legs
+			Froth += 0.15 * exp(-(dw - 19.0) * (dw - 19.0) / 36.0) * Wd.w;
 			Feet = lerp(1.0, saturate((dw - 10.0) / 34.0), Wd.w);
 		}
 		// broken up by where on the face a point is (its height too, or a face two metres high comes out in stripes)
@@ -484,10 +485,14 @@ g.wire(body_colour, surface_colour, "A")
 g.wire(foam_colour, surface_colour, "B")
 g.wire(foam, surface_colour, "Alpha")
 g.out(surface_colour, unreal.MaterialProperty.MP_BASE_COLOR)
-rough = g.node(unreal.MaterialExpressionLinearInterpolate, const_a=0.06, const_b=0.7)
+# Still water at 0.06 rough with full specular caught every lamp and the lantern as needle-bright points that drifted
+# with the ripples, read as lights floating on the water. A little rougher and a weaker specular keep the sheen and the
+# corridor's reflection soft; the walker's reflection is drawn by the mirror below (emissive), so it is not dimmed
+rough = g.node(unreal.MaterialExpressionLinearInterpolate, const_b=0.7)
+g.wire(g.node(unreal.MaterialExpressionScalarParameter, parameter_name="StillRoughness", default_value=0.3), rough, "A")
 g.wire(foam, rough, "Alpha")
 g.out(rough, unreal.MaterialProperty.MP_ROUGHNESS)
-g.out(g.const(1.0), unreal.MaterialProperty.MP_SPECULAR)
+g.out(g.node(unreal.MaterialExpressionScalarParameter, parameter_name="Specularity", default_value=0.3), unreal.MaterialProperty.MP_SPECULAR)
 # with this shading model Opacity is how much of the surface is a solid film lying on the water (foam, scum): none on
 # still water (left at its default of 1 the whole surface is that film and nothing under it shows), and the foam itself
 film = g.node(unreal.MaterialExpressionSaturate)

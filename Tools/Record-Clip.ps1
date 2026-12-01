@@ -4,7 +4,7 @@
 
 param(
     [string]$Name = "tour",
-    [ValidateSet("clear", "notebook", "model", "tour", "tourpages", "tourfloor4", "qawater", "qalamps", "qamirror", "qamirror6", "qawave", "qamaze", "qasigns", "qastairs", "qashelter", "qawing", "qaalleys", "qafloor9", "qaending", "qatablet", "qahints", "qasave", "qareader", "fail", "qaflower", "qafloor1", "qafloor2", "qafloor3", "qafloors49", "qasides", "qasettings", "qadust", "shorts13", "map")][string]$Mode = "tour",
+    [ValidateSet("clear", "notebook", "model", "tour", "tourpages", "tourfloor4", "qawater", "qalamps", "qamirror", "qamirror6", "qawave", "qamaze", "qasigns", "qastairs", "qashelter", "qawing", "qaalleys", "qafloor9", "qaending", "qatablet", "qahints", "qasave", "qareader", "fail", "qaflower", "qafloor1", "qafloor2", "qafloor3", "qafloors49", "qasides", "qasettings", "qadust", "shorts13", "map", "qabuilt")][string]$Mode = "tour",
     # extra command line for the game, e.g. a trial switch
     [string]$Extra = "",
     # the longest the capture may run. A whole clear run takes about 40 minutes: -Seconds 3000
@@ -30,7 +30,7 @@ if ($Extra) { $GameArgs += $Extra -split " " }
 # floors 7 and 8 are not part of a run yet: their days are played only when asked for
 if ($Mode -eq "qaalleys" -or $Mode -eq "qasides") { $GameArgs += "-UnchangedLastDay=13" }
 if ($Mode -eq "qafloor9" -or $Mode -eq "qafloors49") { $GameArgs += "-UnchangedLastDay=15" }
-if ($Mode -eq "qadust") { $GameArgs += "-UnchangedLastDay=17" }
+if ($Mode -eq "qadust" -or $Mode -eq "qabuilt") { $GameArgs += "-UnchangedLastDay=17" }
 $Run = Start-Process $Exe -PassThru -ArgumentList $GameArgs
 
 Add-Type -TypeDefinition @"
