@@ -1,4 +1,4 @@
-// ProjectUnchanged - scripted run through the real input path, for packaged smoke tests and the play clip
+﻿// ProjectUnchanged - scripted run through the real input path, for packaged smoke tests and the play clip
 
 #include "UnchangedAutoPlay.h"
 #include "UnrealClient.h"
@@ -1902,6 +1902,33 @@ void UUnchangedAutoPlay::BuildStairDoorQa()
 	Day(15);
 	const float Floor10 = AUnchangedVilla::DeckZ(10);
 	At(TEXT("doors_f10_end"), Floor10, 1400.0f, 1450.0f, 1455.0f, 1700.0f, 120.0f);
+}
+
+void UUnchangedAutoPlay::BuildExitSignsQa()
+{
+	// Every exit sign the building put up, from two and a half metres in front of its door and a little to the side, so
+	// a sign over the door and one beside it both come into the picture. Needs -UnchangedLastDay=16 for floors 7 to 10.
+	// Stills in Saved/Shots/exit_f<deck>_<n>.png
+	Wait(1.6f);
+	CloseTablet(0.5f);
+	int32 Count = 0;
+	for (TActorIterator<AUnchangedVilla> It(GetWorld()); It; ++It)
+	{
+		for (const FTransform& Sign : It->ExitSignSpots)
+		{
+			const FVector Door = Sign.GetLocation();
+			const FVector Out = Sign.GetRotation().GetForwardVector();
+			const FVector Side = FVector::CrossProduct(FVector::UpVector, Out);
+			// the alleys of floors 7 and 8 are narrow: closer there
+			const bool bAlley = FMath::IsNearlyEqual(Door.Z, AUnchangedVilla::DeckZ(7), 50.0f) || FMath::IsNearlyEqual(Door.Z, AUnchangedVilla::DeckZ(8), 50.0f);
+			const FVector Stand = Door + Out * (bAlley ? 140.0f : 250.0f) + Side * (bAlley ? 0.0f : 40.0f);
+			StandOn(Stand.X, Stand.Y, Door.Z);
+			Look(Door.X, Door.Y, Door.Z + 190.0f);
+			Wait(1.5f);
+			ShotStep(FString::Printf(TEXT("exit_%05d_%02d"), FMath::RoundToInt32(Door.Z), Count++), 0, NAME_None, 1.0f);
+		}
+	}
+	UE_LOG(LogProjectUnchanged, Display, TEXT("AUTOPLAY exits: %d signs"), Count);
 }
 
 void UUnchangedAutoPlay::BuildFloors4To9LookQa()
@@ -5666,6 +5693,10 @@ void UUnchangedAutoPlay::BeginPlay()
 	{
 		BuildFloors4To9LookQa();
 	}
+	else if (Mode == TEXT("qaexits"))
+	{
+		BuildExitSignsQa();
+	}
 	else if (Mode == TEXT("qabuilt"))
 	{
 		BuildBuiltLookQa();
@@ -6416,7 +6447,9 @@ bool UUnchangedAutoPlay::RunStep(const FStep& Step, float DeltaTime)
 		{
 			PC->OpenDocument(Step.DoorId);
 		}
-		FScreenshotRequest::RequestScreenshot(FPaths::ProjectSavedDir() / TEXT("Shots") / Step.Sentence + TEXT(".png"), !Step.DoorId.IsNone() || Step.Floor != 0, false);
+		// -UnchangedShotsNoHud: every still without the HUD, for store pictures
+		FScreenshotRequest::RequestScreenshot(FPaths::ProjectSavedDir() / TEXT("Shots") / Step.Sentence + TEXT(".png"),
+			(!Step.DoorId.IsNone() || Step.Floor != 0) && !FParse::Param(FCommandLine::Get(), TEXT("UnchangedShotsNoHud")), false);
 		UE_LOG(LogProjectUnchanged, Display, TEXT("AUTOPLAY shot %s at %s"), *Step.Sentence, *Pawn->GetActorLocation().ToCompactString());
 		return true;
 

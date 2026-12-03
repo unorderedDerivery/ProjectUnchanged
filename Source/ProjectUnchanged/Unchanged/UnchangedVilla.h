@@ -76,6 +76,10 @@ public:
 	/** One of the nine doors every floor has, 1 to 9: where it stands on the plan and the way it faces */
 	static bool GetDoorSpot(int32 Room, FVector2D& OutSpot, float& OutYaw, int32 FloorNumber = 0);
 
+	/** Every exit sign as built: X, Y and the floor's deck in the location, the way it faces in the yaw. The qaexits bot
+	 *  stands in front of each one */
+	TArray<FTransform> ExitSignSpots;
+
 	/** Floor 5's swell: is a place on the plan out of its way. The four dead ends at the tips of the wings are, and the
 	 *  stairwells behind their doors. The water's own picture, who it catches and where the run takes cover agree by asking here */
 	static bool IsOutOfSurge(const FVector2D& Spot);

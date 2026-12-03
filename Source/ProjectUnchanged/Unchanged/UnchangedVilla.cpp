@@ -1,4 +1,4 @@
-// ProjectUnchanged - procedural greybox of the villa
+﻿// ProjectUnchanged - procedural greybox of the villa
 
 #include "UnchangedVilla.h"
 #include "UnchangedFont.h"
@@ -57,6 +57,9 @@
 
 namespace
 {
+	// the printed running-person exit sign every stair door has (the old SM_ExitSign was a plain green box)
+	const TCHAR* const ExitPictogram = TEXT("LobbyTripoReview/Meshes/SM_LobbyExitPictogram");
+
 	// lobby room bounds, relative to the villa origin
 	const FVector LobbyMin(0.0f, -500.0f, 0.0f);
 	const FVector LobbyMax(1400.0f, 500.0f, 235.0f);
@@ -488,6 +491,7 @@ void AUnchangedVilla::AddExitSign(const FVector& DoorFoot, float Yaw, float Ceil
 	const float Room = FMath::Max(Ceiling - DoorTop, 6.0f);
 	const float Scale = FMath::Clamp((Room - 1.0f) / 16.0f, 0.5f, 1.0f);
 	const float Height = FMath::Min(DoorTop + Room * 0.5f, 222.0f);
+	ExitSignSpots.Add(FTransform(FRotator(0.0f, Yaw, 0.0f), DoorFoot));
 	if (LightBuildFloor == 2 || LightBuildFloor == 9)
 	{
 		if (auto* Sign = AddArt(TEXT("/Game/Unchanged/Art/LobbyTripoReview/Meshes/SM_LobbyExitPictogram"), DoorFoot + FVector(0,0,Height), Yaw, false))
@@ -499,7 +503,7 @@ void AUnchangedVilla::AddExitSign(const FVector& DoorFoot, float Yaw, float Ceil
 	// on floors 7 and 8 green is the colour of the door that waits, and the sign's spill tinted the alley by the stair
 	// door: there it only lights itself and a hand round it
 	const bool bMaze = UnchangedMaze::IsFloor(LightBuildFloor);
-	AddNeon(TEXT("SM_ExitSign"), DoorFoot + FVector(0.0f, 0.0f, Height), Yaw, FLinearColor(0.1f, 1.0f, 0.35f), bMaze ? 0.15f : 0.6f, FlickerChance, Scale);
+	AddNeon(ExitPictogram, DoorFoot + FVector(0.0f, 0.0f, Height), Yaw, FLinearColor(0.1f, 1.0f, 0.35f), bMaze ? 0.15f : 0.6f, FlickerChance, Scale);
 }
 
 void AUnchangedVilla::AddStairFloorSign(bool bEast, int32 FloorNumber, const FVector& Landing)
@@ -517,7 +521,9 @@ void AUnchangedVilla::AddStairFloorSign(bool bEast, int32 FloorNumber, const FVe
 
 void AUnchangedVilla::AddNeon(const TCHAR* Name, const FVector& Location, float Yaw, const FLinearColor& Glow, float Candelas, float FlickerChance, float Scale)
 {
-	UStaticMeshComponent* Piece = AddArt(*FString::Printf(TEXT("/Game/Unchanged/Art/%s.%s"), Name, Name), Location, Yaw, false);
+	// a bare name is a mesh in Art/, a path with folders (Floor/Meshes/SM_X) is under Art/ too
+	const FString Leaf = FPaths::GetBaseFilename(Name);
+	UStaticMeshComponent* Piece = AddArt(*FString::Printf(TEXT("/Game/Unchanged/Art/%s.%s"), Name, *Leaf), Location, Yaw, false);
 	if (Piece && Scale != 1.0f)
 	{
 		Piece->SetRelativeScale3D(FVector(Scale));
@@ -3071,7 +3077,8 @@ void AUnchangedVilla::BuildMazeFloor(int32 FloorNumber)
 		// waiting door's colour
 		AddLight(StairDoorSpot(false, 0.0f, 60.0f, 195.0f) + Up, 0.2f, Green, 380.0f);
 		// the alleys' ceiling leaves no wall over the door: the sign is beside it, on the wall to the west, its top at the door's
-		AddNeon(TEXT("SM_ExitSign"), StairDoorSpot(false, -ExitBesideDoor, WallThickness * 0.5f + 0.5f, 200.0f) + Up, -90.0f, FLinearColor(0.1f, 1.0f, 0.35f), 0.15f, 0.03f, 1.0f);
+		AddNeon(ExitPictogram, StairDoorSpot(false, -ExitBesideDoor, WallThickness * 0.5f + 0.5f, 200.0f) + Up, -90.0f, FLinearColor(0.1f, 1.0f, 0.35f), 0.15f, 0.03f, 1.0f);
+		ExitSignSpots.Add(FTransform(FRotator(0.0f, -90.0f, 0.0f), StairDoorSpot(false, 0.0f, WallThickness * 0.5f + 0.5f) + Up));
 	}
 	else
 	{
@@ -3105,7 +3112,8 @@ void AUnchangedVilla::BuildMazeFloor(int32 FloorNumber)
 		ExitLights.Add(Lights.Num());
 		AddLight(StairDoorSpot(true, 0.0f, 50.0f, 195.0f) + Up, 0.2f, Green, 380.0f);
 		// beside the door as on floor 7, to the south: the board is on the wall to the north
-		AddNeon(TEXT("SM_ExitSign"), StairDoorSpot(true, -ExitBesideDoor, WallThickness * 0.5f + 0.5f, 200.0f) + Up, 180.0f, FLinearColor(0.1f, 1.0f, 0.35f), 0.15f, 0.03f, 1.0f);
+		AddNeon(ExitPictogram, StairDoorSpot(true, -ExitBesideDoor, WallThickness * 0.5f + 0.5f, 200.0f) + Up, 180.0f, FLinearColor(0.1f, 1.0f, 0.35f), 0.15f, 0.03f, 1.0f);
+		ExitSignSpots.Add(FTransform(FRotator(0.0f, 180.0f, 0.0f), StairDoorSpot(true, 0.0f, WallThickness * 0.5f + 0.5f) + Up));
 	}
 
 	// --- the four stairs between the two floors ---------------------------------
@@ -3756,14 +3764,20 @@ void AUnchangedVilla::LayHouseSigns(int32 FloorNumber, const FVector& Up)
 		Sign->SetRelativeRotation(Turn);
 		Sign->SetRelativeScale3D(FVector(1.0f, 0.1f, 0.1f));
 		// and if the measure fell short, the figures shrink to the plate rather than run off it
-		Sign->SetSlateWidget(SNew(SBox).Padding(FMargin(30.0f, 12.0f)).HAlign(HAlign_Center).VAlign(VAlign_Center)
-		[
-			SNew(SScaleBox).Stretch(EStretch::ScaleToFit).StretchDirection(EStretchDirection::DownOnly)
+		const TSharedRef<STextBlock> Figures = SNew(STextBlock).Text(FText::FromString(Text)).Font(Font).Justification(ETextJustify::Center)
+			.ColorAndOpacity(FLinearColor(0.92f, 0.92f, 0.88f, 1.0f));
+		// a scale box asks the Slate application for its scale, which the cook does not have
+		if (FSlateApplication::IsInitialized())
+		{
+			Sign->SetSlateWidget(SNew(SBox).Padding(FMargin(30.0f, 12.0f)).HAlign(HAlign_Center).VAlign(VAlign_Center)
 			[
-				SNew(STextBlock).Text(FText::FromString(Text)).Font(Font).Justification(ETextJustify::Center)
-				.ColorAndOpacity(FLinearColor(0.92f, 0.92f, 0.88f, 1.0f))
-			]
-		]);
+				SNew(SScaleBox).Stretch(EStretch::ScaleToFit).StretchDirection(EStretchDirection::DownOnly)[Figures]
+			]);
+		}
+		else
+		{
+			Sign->SetSlateWidget(SNew(SBox).Padding(FMargin(30.0f, 12.0f)).HAlign(HAlign_Center).VAlign(VAlign_Center)[Figures]);
+		}
 		if (Letters) Sign->SetMaterial(0, Letters);
 		Sign->RegisterComponent();
 		Sign->RequestRedraw();
@@ -5367,6 +5381,7 @@ void AUnchangedVilla::Build()
 	NeonLightStrength.Reset();
 	NeonLightFloors.Reset();
 	NeonFlicker.Reset();
+	ExitSignSpots.Reset();
 	NeonOutUntil.Reset();
 	Lights.Reset();
 	LightIntensities.Reset();
@@ -5523,6 +5538,7 @@ void AUnchangedVilla::Build()
 	// Quiet office fittings instead of welcome/office neon. The functional exit sign remains.
 	const FLinearColor ExitGreen(0.1f, 1.0f, 0.35f);
 	// Printed running-person exit pictogram; keep the other floor signs unchanged.
+	ExitSignSpots.Add(FTransform(FRotator(0.0f, 180.0f, 0.0f), FVector(1399.0f, 250.0f, 0.0f)));
 	if (!AddArt(TEXT("/Game/Unchanged/Art/LobbyTripoReview/Meshes/SM_LobbyExitPictogram"), FVector(1399.0f, 250.0f, 222.0f), 180.0f, false))
 		AddNeon(TEXT("SM_ExitSign"), FVector(1399.0f, 250.0f, 222.0f), 180.0f, ExitGreen, 0.6f, 0.0f);
 

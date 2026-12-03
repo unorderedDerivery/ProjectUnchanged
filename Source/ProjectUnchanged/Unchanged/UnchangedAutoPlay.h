@@ -122,6 +122,7 @@ protected:
 	void BuildFloor2LookQa();
 	void BuildFloor1LookQa();
 	void BuildFloors4To9LookQa();
+	void BuildExitSignsQa();
 	void BuildBuiltLookQa();
 	void BuildDustQa();
 	void BuildStairDoorQa();
