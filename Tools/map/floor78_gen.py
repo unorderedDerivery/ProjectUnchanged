@@ -1,6 +1,9 @@
 # -*- coding: utf-8 -*-
 """Floors 7 and 8 as 1 m alleys on the building's real 32 x 32 m footprint.
 
+Not what the game uses: the plan in the game is drawn by hand in Source/.../UnchangedMaze.cpp (a ring round the yard
+with alleys out from it). Kept for its checks and as the earlier generated plans.
+
 Cells are metres. x runs west to east, y north to south (the game's Y is 16 - y).
 Fixed things come from UnchangedVilla.cpp: the stairwell, the elevator shafts, the nine doors.
 Alleys are grown as loops: every new path leaves an existing alley and comes back to one,
@@ -11,7 +14,7 @@ import sys
 from collections import deque
 
 N = 32
-LIMIT = 8
+LIMIT = 14
 D4 = [(1, 0), (0, 1), (-1, 0), (0, -1)]
 
 

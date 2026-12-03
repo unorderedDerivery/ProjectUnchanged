@@ -46,8 +46,8 @@ bool UUnchangedDeliverySubsystem::F10Judge(const FString& PlayerId, FName RuleId
 	{
 		{ UnchangedRuleId::CarDoorsOpen, TEXT("carShut") }, { UnchangedRuleId::DarkDoorLit, TEXT("darkUnlit") },
 		{ UnchangedRuleId::NoCableLamp, TEXT("cablelessLamp") }, { UnchangedRuleId::KeepTheLight, TEXT("lightTaken") },
-		{ UnchangedRuleId::NotTheTenth, TEXT("tenthLit") }, { UnchangedRuleId::OwnShadow, TEXT("noShadow") },
-		{ UnchangedRuleId::BoardOnce, TEXT("boardTwice") }, { UnchangedRuleId::TwoShadows, TEXT("twoShadows") },
+		{ UnchangedRuleId::NotTheTenth, TEXT("tenthLit") }, { UnchangedRuleId::OwnShadow, TEXT("noShadow") }, { UnchangedRuleId::Flicker, TEXT("flicker") },
+		{ UnchangedRuleId::BoardOnce, TEXT("boardTwice") },
 		{ UnchangedRuleId::OneLamp, TEXT("twoLamps") }, { UnchangedRuleId::PrintedNumber, TEXT("pennedDoor") },
 		{ UnchangedRuleId::OwnBox, TEXT("ownBox") },
 	};
@@ -78,27 +78,37 @@ TArray<AUnchangedWorkLamp*> UUnchangedDeliverySubsystem::F10LampsOn(int32 Door) 
 
 bool UUnchangedDeliverySubsystem::IsF10CarOpen() const
 {
-	if (UWorld* World = GetWorld())
-	{
-		for (TActorIterator<AUnchangedElevatorCabin> It(World); It; ++It)
-		{
-			if (It->GetFloorNumber() == 10)
-			{
-				return It->AreDoorsOpen();
-			}
-		}
-	}
-	return true;
+	// judged by the car's day out itself, not by how far its leaves have got: a car slow to open again after it was
+	// away, or one still closing, is not what the board means by shut
+	return !F10CarAway();
 }
 
 bool UUnchangedDeliverySubsystem::F10CarAway() const
 {
-	if (F10SteppedOutAt < 0.0 || CurrentDay < 16 || !GetWorld())
+	if (F10SteppedOutAt < 0.0 || CurrentDay < 15 || !GetWorld())
 	{
 		return false;
 	}
-	const double Since = GetWorld()->GetTimeSeconds() - F10SteppedOutAt;
-	return Since >= UnchangedFloor10::CarAwayAfter && Since < UnchangedFloor10::CarAwayAfter + UnchangedFloor10::CarAwayFor;
+	const double Now = GetWorld()->GetTimeSeconds();
+	return F10AwayAt >= 0.0 && Now >= F10AwayAt && Now < F10AwayAt + UnchangedFloor10::CarAwayFor;
+}
+
+void UUnchangedDeliverySubsystem::F10HoldCar()
+{
+	if (F10AwayAt < 0.0 || !GetWorld())
+	{
+		return;
+	}
+	const double Now = GetWorld()->GetTimeSeconds();
+	if (F10CarAway())
+	{
+		// away and called: it comes back, and that was its day out
+		F10AwayAt = Now - UnchangedFloor10::CarAwayFor;
+	}
+	else if (Now < F10AwayAt)
+	{
+		F10AwayAt = FMath::Max(F10AwayAt, Now + UnchangedFloor10::CarHeldAfterCall);
+	}
 }
 
 bool UUnchangedDeliverySubsystem::F10BeforePlacing(const FString& PlayerId, FName DoorId, const FUnchangedDelivery& Box)
@@ -139,11 +149,11 @@ bool UUnchangedDeliverySubsystem::F10BeforePlacing(const FString& PlayerId, FNam
 		return F10Judge(PlayerId, UnchangedRuleId::OwnShadow, DoorId, LOCTEXT("HarmedNoShadow",
 			"내 그림자가 없는 자리에서 상자를 내려놓았다. 상자의 그림자 옆 벽이 사람 하나만큼 어두워졌다가 밝아졌다. 발목이 저렸다가 풀렸다.\n꽃 한 송이가 시들었다. 화물은 아직 손에 있다."));
 	}
-	// company sheet 11: two shadows on the wall in this light
-	if (Lamps[0]->GetTwoShadowDoor() == N)
+	// company sheet 11: this light keeps breaking off
+	if (Lamps[0]->GetFlickerDoor() == N)
 	{
-		return F10Judge(PlayerId, UnchangedRuleId::TwoShadows, DoorId, LOCTEXT("HarmedTwoShadows",
-			"그림자가 둘인 빛으로 상자를 내려놓았다. 벽의 그림자 하나가 내 손보다 먼저 상자에 닿았다. 손목이 꺾였다가 풀렸다.\n꽃 한 송이가 시들었다. 화물은 아직 손에 있다."));
+		return F10Judge(PlayerId, UnchangedRuleId::Flicker, DoorId, LOCTEXT("HarmedFlicker",
+			"깜빡이는 빛으로 상자를 내려놓았다. 빛이 끊긴 사이에 상자를 받는 손이 닿았고, 빛이 돌아왔을 때는 없었다. 손목이 차가워졌다가 풀렸다.\n꽃 한 송이가 시들었다. 화물은 아직 손에 있다."));
 	}
 	return false;
 }
@@ -162,7 +172,7 @@ void UUnchangedDeliverySubsystem::F10NoteSafePlacing(FUnchangedObservation& Obs,
 	{
 		Obs.Conditions.Add(TEXT("darkUnlit"), TEXT("false"));
 		Obs.Conditions.Add(TEXT("noShadow"), TEXT("false"));
-		Obs.Conditions.Add(TEXT("twoShadows"), TEXT("false"));
+		Obs.Conditions.Add(TEXT("flicker"), TEXT("false"));
 	}
 	if (!Box.CorrectedDoorId.IsNone())
 	{

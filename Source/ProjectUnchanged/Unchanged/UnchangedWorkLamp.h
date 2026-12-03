@@ -40,7 +40,7 @@ public:
 	/** Whether the worker turned it to where it is; the morning's aim, and the tenth door on the last day, are not theirs */
 	bool IsAimedByWorker() const { return bAimedByWorker; }
 	int32 GetNoShadowDoor() const { return Spec.bNoShadow ? Spec.Door : 0; }
-	int32 GetTwoShadowDoor() const { return Spec.bTwoShadows ? Spec.Door : 0; }
+	int32 GetFlickerDoor() const { return Spec.bFlicker ? Spec.Door : 0; }
 
 	/** For the bot: how many presses of E bring it round to Door from where it faces now (-1 if it cannot face it) */
 	int32 PressesTo(int32 Door) const;
@@ -76,6 +76,7 @@ private:
 	int32 SeenSerial = -1;
 	bool bOnFloor = false;
 	bool bShadowHidden = false;
+	float BeamScale = 1.0f;
 
 	UPROPERTY(Transient) TObjectPtr<USceneComponent> Head;
 	UPROPERTY(Transient) TObjectPtr<USpotLightComponent> Beam;
@@ -86,5 +87,4 @@ private:
 	UPROPERTY(Transient) TObjectPtr<UStaticMeshComponent> Cable;
 	UPROPERTY(Transient) TObjectPtr<UStaticMeshComponent> LooseCable;
 	/** Casts the second shadow: never seen, only its shadow in this lamp's light */
-	UPROPERTY(Transient) TArray<TObjectPtr<UStaticMeshComponent>> Ghost;
 };

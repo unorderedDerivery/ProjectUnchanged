@@ -115,7 +115,6 @@ class PROJECTUNCHANGED_API AUnchangedCargoCounter : public AUnchangedInteractabl
 
 public:
 	AUnchangedCargoCounter();
-	FName GetAimedCargo(const APlayerController* PC) const;
 	virtual FText GetPrompt(const APlayerController* PC) const override;
 	virtual void Interact(EUnchangedInput Input, APlayerController* PC) override;
 	virtual void Tick(float DeltaSeconds) override;
@@ -139,7 +138,6 @@ protected:
 	TArray<TObjectPtr<UTextRenderComponent>> BoxNumbers;
 
 	UPROPERTY(Transient) TArray<TObjectPtr<class UWidgetComponent>> WaybillLabels;
-	TArray<FName> WaitingDeliveryIds;
 
 	/** What is on the counter now, so it is only laid out again when that changes */
 	FString ShownBoxes = TEXT("?");
@@ -248,6 +246,19 @@ protected:
 	/** A box found on the sill before anyone delivered, on flooded floors */
 	UPROPERTY()
 	TObjectPtr<UStaticMeshComponent> SillBox;
+
+	/** On floors where cargo goes on a shelf: the shelf beside the door is part of the door to aim at. The shelf hangs
+	 *  past the door's edge, so with only the leaf to aim at, looking at the shelf itself offered nothing */
+	UPROPERTY()
+	TObjectPtr<class UBoxComponent> ShelfAim;
+
+	bool bShelfAimSet = false;
+
+public:
+	/** Whether a trace that hit this door hit the shelf beside it rather than the door */
+	bool IsShelfAim(const UPrimitiveComponent* Component) const;
+
+protected:
 
 	/** The door's number as the water in front of it shows it */
 	UPROPERTY()
@@ -363,7 +374,7 @@ public:
 };
 
 /**
- * One of the two "탐사 14조" lines on the office ledger's open page, from day 16. Aimed at, E held for two seconds strikes
+ * One of the two "탐사 14조" lines on the office ledger's open page, from day 15. Aimed at, E held for two seconds strikes
  * it (on the last day only); a short press reads the ledger as the book itself does. Line 0 is the player's, 1 is its
  */
 UCLASS()
@@ -388,7 +399,7 @@ public:
 	/** What the line reads now, for its ink */
 	FText GetInkText() const { return InkText; }
 
-	static constexpr float StrikeSeconds = 2.0f;
+	static constexpr float StrikeSeconds = 1.0f;
 
 protected:
 	virtual void BeginPlay() override;
@@ -535,6 +546,8 @@ public:
 	/** The door-open or the door-close button under the floor buttons: a target of its own */
 	void MakeDoorButton(bool bOpen);
 	void MakeHallCall(bool bUp);
+	void RefreshLobbyCallArea();
+	bool IsLobbyCall() const;
 
 	virtual bool IsInteractable() const override;
 
@@ -547,6 +560,7 @@ public:
 private:
 	bool bPanel = false;
 	bool bHallDoor = false;
+	UPROPERTY(Transient) TObjectPtr<class UBoxComponent> LobbyCallArea;
 	bool bHallCall = false;
 	bool bDoorOpen = false;
 	bool bDoorClose = false;
@@ -569,8 +583,11 @@ public:
 
 	/** From this floor up the cars are shut and taped over: nobody rides to the floors the stairs lead to */
 	static constexpr int32 SealedFromFloor = 4;
-	/** From this floor up the cars come back when the elevator runs again (floor 9, day 14) */
+	/** From this floor up the cars come back when the elevator runs again (day 11), and floor 7's with them: the alleys'
+	 *  yard. Floors 4 to 6 and 8 never get theirs back */
 	static constexpr int32 ReopensFromFloor = 9;
+	static constexpr int32 AlleysCarFloor = 7;
+	static bool ComesBack(int32 Floor) { return Floor >= ReopensFromFloor || Floor == AlleysCarFloor; }
 	bool IsSealed() const { return bSealed; }
 
 	AUnchangedElevatorCabin();
@@ -602,6 +619,10 @@ public:
 
 	/** Where the panel sends the car: the same floor again after a double chime, otherwise today's floor from the lobby and the lobby from anywhere else */
 	int32 GetPanelDestination() const;
+	/** The floor button the player's view points at on the panel (within a few centimetres), or INDEX_NONE */
+	int32 GetAimedPanelFloor(const APlayerController* PC) const;
+	/** A button that does not send the car: it lights, goes out again, and the car stays */
+	void PressDeadButton(int32 Floor, APlayerController* PC);
 
 	/** Called by a button on this car's panel */
 	UFUNCTION(BlueprintCallable, Category="Elevator")
@@ -692,7 +713,7 @@ protected:
 
 	/** How long someone has stood in the open car */
 	float InsideSeconds = 0.0f;
-	/** Day 15, floor 9: the door-open button was pressed when asked. The doors stand open a moment on an empty corridor,
+	/** Day 14, floor 9: the door-open button was pressed when asked. The doors stand open a moment on an empty corridor,
 	 *  shut by themselves, and the car goes down; no button is heard until then */
 	bool bEscort = false;
 	bool bEscortNoted = false;

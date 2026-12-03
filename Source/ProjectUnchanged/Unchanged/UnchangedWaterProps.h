@@ -29,15 +29,32 @@ public:
 	virtual void Interact(EUnchangedInput Input, APlayerController* PC) override;
 	virtual bool CanBePhotographed() const override { return IsCalm(); }
 	virtual void OnPhotographed(APlayerController* PC) override;
+	virtual FVector GetPhotoPoint() const override;
 	virtual void Tick(float DeltaSeconds) override;
 
 protected:
 	/** Seconds the player must stand still before the letters hold */
 	static constexpr float CalmSeconds = 2.0f;
 
+	/** The wall board's aim box (AUnchangedNoticeBoard): 120 wide, 80 tall */
+	static constexpr float BoardHalfWidth = 60.0f;
+	static constexpr float BoardHalfHeight = 40.0f;
+
+	/** How far past the reflection's edge an aim still counts */
+	static constexpr float AimMargin = 20.0f;
+
 	bool IsCalm() const { return StillFor >= CalmSeconds; }
 
+	/** The board on the wall that the water reflects: the one whose id is this one's without MIRROR (MIRROR5_BOARD, F5_BOARD) */
+	const AUnchangedInteractable* FindRealBoard() const;
+
+	/** Where on the water a point of the wall is seen from the player's eye: the line from the eye to the point mirrored
+	 *  under the surface, where it crosses the surface. False when there is no eye or it is not over the water */
+	bool SeenOnWater(const FVector& WallPoint, FVector& OutOnWater) const;
+
 	float StillFor = 0.0f;
+
+	mutable TWeakObjectPtr<const AUnchangedInteractable> RealBoard;
 };
 
 /** The stand beside a door on a flooded floor: blocks against the wall, with the office's yellow line on top.
@@ -129,6 +146,9 @@ public:
 	/** Where it lies, from the door's own spot and in the door's frame: the far end of the shelf, on its top */
 	static FVector ShelfOffset() { return FVector(16.0f, 96.5f, 107.0f); }
 
+	/** Stem to head, as it lies on the shelf */
+	static constexpr float FlowerLengthCm = 20.0f;
+
 	virtual FText GetPrompt(const APlayerController* PC) const override;
 	virtual void Interact(EUnchangedInput Input, APlayerController* PC) override;
 	virtual bool IsInteractable() const override;
@@ -138,11 +158,9 @@ protected:
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 	void RefreshVisibility();
 
+	/** The first of the flowers the worker carries (SM_LifeFlower01_Tripo), lying on the shelf */
 	UPROPERTY(VisibleAnywhere, Category="Components")
-	TObjectPtr<UStaticMeshComponent> Stem;
-
-	UPROPERTY(VisibleAnywhere, Category="Components")
-	TObjectPtr<UStaticMeshComponent> Bud;
+	TObjectPtr<UStaticMeshComponent> Flower;
 
 	FDelegateHandle StateHandle;
 };

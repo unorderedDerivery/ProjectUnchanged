@@ -16,6 +16,8 @@ static TAutoConsoleVariable<float> CVarTabletHold(TEXT("Unchanged.Debug.TabletHo
 UFieldAgentTabletComponent::UFieldAgentTabletComponent()
 {
  PrimaryComponentTick.bCanEverTick=true;
+ // the tablet stops the game while it is up: it still has to come up, and go down again
+ PrimaryComponentTick.bTickEvenWhenPaused=true;
  PrimaryComponentTick.TickGroup=TG_PostUpdateWork;
  SetIsReplicatedByDefault(true);
  static ConstructorHelpers::FObjectFinder<USkeletalMesh> A(TEXT("/Game/Unchanged/Characters/FieldAgent/SK_FieldAgent_TabletArms"));

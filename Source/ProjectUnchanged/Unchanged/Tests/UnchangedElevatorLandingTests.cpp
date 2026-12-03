@@ -52,14 +52,16 @@ bool FUnchangedElevatorLandingTest::RunTest(const FString& Parameters)
 	West->PressDoorButton(true,PC); Advance(West,1.5f);
 	TestTrue(TEXT("open button releases the closed car"),West->AreDoorsOpen());
 	Pawn->SetActorLocation(FVector(250,0,90));
-	D->DebugSkipToDay(UUnchangedDeliverySubsystem::GetPlayerId(PC),3); D->SetDoubleChimeChance(1);
-	West->Setup(3,0); West->Tick(.1f);
-	TestTrue(TEXT("running day permits hall call"),West->CallFromHall(PC)); Advance(West,1.5f);
-	TestEqual(TEXT("hall call did not consume the double-chime arrival"),D->ArriveByElevator(3),2);
-	D->DebugSkipToDay(UUnchangedDeliverySubsystem::GetPlayerId(PC),5); West->Tick(.1f);
+	D->DebugSkipToDay(UUnchangedDeliverySubsystem::GetPlayerId(PC),5);
+	West->Setup(7,0); West->Tick(.1f);
 	TestTrue(TEXT("out of service still seals landing"),West->IsSealed());
 	TestFalse(TEXT("calling cannot bypass the seal"),West->CallFromHall(PC));
 	Advance(West,2); TestFalse(TEXT("sealed car stays shut"),West->AreDoorsOpen());
+	// DebugSkipToDay moves forward only. Check recovery after the sealed day.
+	D->DebugSkipToDay(UUnchangedDeliverySubsystem::GetPlayerId(PC),11); D->SetDoubleChimeChance(1);
+	West->Tick(.1f);
+	TestTrue(TEXT("running day permits hall call"),West->CallFromHall(PC)); Advance(West,1.5f);
+	TestEqual(TEXT("hall call did not consume the double-chime arrival"),D->ArriveByElevator(7),2);
 	GEngine->DestroyWorldContext(W); W->DestroyWorld(false);
 	return true;
 }

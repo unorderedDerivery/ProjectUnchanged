@@ -400,7 +400,7 @@ struct FUnchangedDelivery
 	UPROPERTY(EditAnywhere, BlueprintReadOnly)
 	bool bToCounter = false;
 
-	/** Handed out at the counter but not on the tablet's list (floor 9, day 15: 「세지 않는 배달부」) */
+	/** Handed out at the counter but not on the tablet's list (floor 9, day 14: 「세지 않는 배달부」) */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly)
 	bool bUnlisted = false;
 
@@ -408,7 +408,7 @@ struct FUnchangedDelivery
 	UPROPERTY(EditAnywhere, BlueprintReadOnly)
 	FName CorrectedDoorId;
 
-	/** Floor 10, day 17: a box that seems to be the worker's own. It goes down at no door and not at the counter: it is
+	/** Floor 10, day 16: a box that seems to be the worker's own. It goes down at no door and not at the counter: it is
 	 *  carried out of the front door, and the day's work does not wait for it */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly)
 	bool bOwnBox = false;
@@ -418,6 +418,10 @@ struct FUnchangedDelivery
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly)
 	EUnchangedDeliveryStatus Status = EUnchangedDeliveryStatus::Pending;
+
+	/** Done by being handed back in at the counter, not by being left at its door: nothing stands at the door for it.
+	 *  The day's own, like Status; a save is a morning and never holds it */
+	bool bReturnedToCounter = false;
 
 	/** Bumped on every accepted state change; used later to reject duplicate requests */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly)

@@ -1,7 +1,10 @@
 # Draws 13조's sketch of floor 7 (Docs/기획/확정_정리.md, 13조의 지도) into Tools/art/photos13/T_EV7_Map13.png.
-# A stand-in until Astra draws it: the west part's alleys from the real plan, in pencil on paper. The east houses are
-# not drawn (13조 marked them "위로", up: reached by way of floor 8), and the shortcut is not on it, being on nobody's
-# map. A hand in the corner for "왼" (keep the left hand on the wall). No font here, so the words are in the record's text.
+# The floor's alleys from the real plan, in pencil on paper. The shortcut is not on it, being on nobody's map, and the
+# elevator's car is not (it stopped running before 13조 came). A hand in the corner for "왼" (keep the left hand on the
+# wall). The yard is drawn as the open ground it is, not as a grid of strokes (it read as a knot of narrow alleys), and
+# the plan is drawn as the floor is seen from above: the plan's rows run south, but the building's Y runs north, so row 0
+# is at the bottom. The words, 중앙 계단, are written in with the game's own typeface (Content/Unchanged/Fonts) when
+# Pillow is there.
 #   python -I Tools/map/make_13jo_map.py
 import io
 import os
@@ -80,27 +83,41 @@ def cx(x):
 
 
 def cy(r):
-    return M + r * C + C // 2
+    return M + (31 - r) * C + C // 2
 
 
-# the alleys as pencil strokes from cell to cell
+def is_yard(x, r):
+    return (15 <= x <= 16 and 17 <= r <= 18) or (0 <= x < 32 and 0 <= r < 32 and G[r][x] == "o")
+
+
+# the alleys as pencil strokes from cell to cell; within the yard, no strokes
 for (x, r) in part:
     for dx, dr in ((1, 0), (0, 1)):
         n = (x + dx, r + dr)
-        if n in part:
+        if n in part and not (is_yard(x, r) and is_yard(*n)):
             line(cx(x), cy(r), cx(n[0]), cy(n[1]), 1)
 
-# the stair door: a short bar across the way out
-line(cx(17) - 9, cy(12) - 12, cx(17) + 9, cy(12) - 12, 2)
+# the yard: its outline, along the cell edges where yard meets wall
+H2 = C // 2
+for (x, r) in part:
+    if not is_yard(x, r):
+        continue
+    for dx, dr in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        n = (x + dx, r + dr)
+        if is_yard(*n) or n in part:
+            continue
+        mx, my = cx(x) + dx * H2, cy(r) - dr * H2
+        if dx:
+            line(mx, my - H2, mx, my + H2, 1)
+        else:
+            line(mx - H2, my, mx + H2, my, 1)
 
-# the east houses: not drawn; an arrow pointing up where they are
-ax, ay = cx(28), cy(16)
-line(ax, ay + 60, ax, ay - 60, 2)
-line(ax, ay - 60, ax - 18, ay - 36, 2)
-line(ax, ay - 60, ax + 18, ay - 36, 2)
+# the stair door: a short bar across the way out, on the stairwell's side (row 11, drawn below row 12)
+line(cx(17) - 9, cy(12) + 12, cx(17) + 9, cy(12) + 12, 2)
 
-# a hand, palm out, in the bottom-right corner, clear of the alleys
-hx, hy = W - M - 60, H - M - 40
+
+# a hand, palm out, inside the south-west block, clear of the alleys
+hx, hy = 230, 650
 for i in range(40):
     import math
     a = math.pi * 2 * i / 40
@@ -121,4 +138,15 @@ def chunk(tag, data):
 png = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", W, H, 8, 2, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(raw, 9)) + chunk(b"IEND", b"")
 with open(OUT, "wb") as f:
     f.write(png)
+
+try:
+    from PIL import Image, ImageDraw, ImageFont
+    FONT = os.path.join(ROOT, "Content", "Unchanged", "Fonts", "GmarketSansTTFMedium.ttf")
+    pic = Image.open(OUT).convert("RGB")
+    pen = ImageDraw.Draw(pic)
+    font = ImageFont.truetype(FONT, 20)
+    pen.text((cx(17) + 16, cy(12) + 4), "중앙 계단", fill=PENCIL, font=font)
+    pic.save(OUT)
+except ImportError:
+    pass
 print("wrote", OUT, W, H, "cells", len(part))

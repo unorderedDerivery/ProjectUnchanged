@@ -1,6 +1,14 @@
 // ProjectUnchanged - procedural greybox of the villa
 
 #include "UnchangedVilla.h"
+#include "UnchangedFont.h"
+#include "Components/WidgetComponent.h"
+#include "Widgets/Layout/SBox.h"
+#include "Widgets/Layout/SScaleBox.h"
+#include "Framework/Application/SlateApplication.h"
+#include "Fonts/FontMeasure.h"
+#include "Rendering/SlateRenderer.h"
+#include "Widgets/Text/STextBlock.h"
 #include "Kismet/GameplayStatics.h"
 #include "Components/ExponentialHeightFogComponent.h"
 #include "NiagaraComponent.h"
@@ -89,6 +97,10 @@ namespace
 
 	// floors 7 and 8: lower overhead than the corridors below
 	const float MazeCeiling = 220.0f;
+	// floor 7's elevator car stands in a shaft cell under a ceiling of its own, over the car's light
+	const float MazeCarCeiling = 250.0f;
+	// an exit sign beside a stair door on floors 7 and 8, from the door's middle: half the door, its frame, half the sign
+	const float ExitBesideDoor = 88.0f;
 	// What follows there starts this far back along the way the player came and takes this long to arrive; standing and
 	// looking back for LookSeconds stops it. Then it keeps away for QuietSeconds and until WalkMin to WalkMax more has
 	// been walked.
@@ -96,7 +108,7 @@ namespace
 	// enough. Most sets of steps that come to a walker heeding nothing would be stopped so, by turning a corner
 	// or turning to leave a door, without the walker having done anything about them
 	const float MazeFollowFrom = 1400.0f;
-	const float MazeFollowSeconds = 8.0f;
+	const float MazeFollowSeconds = 15.0f;
 	const float MazeLookSeconds = 1.0f;
 	const float MazeLookStillSpeed = 40.0f;
 	const float MazeQuietSeconds = 90.0f;
@@ -108,7 +120,6 @@ namespace
 	const float MazeTwoRowsChance = 0.34f;
 	const double MazeSecondAfterSeconds = 3.0;
 	// floor 8: running this long without a break costs a flower
-	const float MazeRunSeconds = 2.0f;
 
 	// A green lamp comes on after WalkMin to WalkMax of walking, one at a time, a lamp FromMin to FromMax ahead and in view.
 	// StareSeconds of looking at it puts it out. Walked under (within UnderCm) and then PastCm on with it still lit costs a
@@ -213,7 +224,7 @@ namespace
 		{ 13, -7, 15, -5 },     // the one elevator cabin
 	};
 	// Doors two metres apart along it, odd numbers on the west wall and even on the east, so that no two face each other.
-	// The board counts nine (1001~1009); a tenth hangs in the last two metres, its plate blank until day 17
+	// The board counts nine (1001~1009); a tenth hangs in the last two metres, its plate blank until day 16
 	const float LineStart = -500.0f;
 	const float LineFirstDoor = -200.0f;
 	const float LineDoorPitch = 200.0f;
@@ -228,7 +239,7 @@ namespace
 	// 늘어나는 방향으로"). The corridor is told apart in the two-metre stretch each door stands in
 	const int32 LineFinishedFirstDay = 5;
 	const int32 LineFinishedSecondDay = 3;
-	const int32 LineSecondDay = 17;
+	const int32 LineSecondDay = 16;
 
 	// The plan BuildFloorShell lays out, and whether it has the two stairwells in it
 	TConstArrayView<FCellRect> ShellPlan = FloorPlan;
@@ -345,16 +356,16 @@ void AUnchangedVilla::OnConstruction(const FTransform& Transform)
 void AUnchangedVilla::AddMarker(UClass* Class, const FVector& Location, float Yaw, const FString& Label)
 {
 	const FTransform Frame(FRotator(0.0f, Yaw, 0.0f), Location);
-	// Show the matching floor 1/2 lift finishes in editor view as well as PIE.
-	if (Class == AUnchangedElevatorCabin::StaticClass() && (FMath::IsNearlyZero(Location.Z) || FMath::IsNearlyEqual(Location.Z, StoreyHeight)))
+	// The completed lift is visible in the editor on the same floors as in play.
+	const int32 PreviewFloor = FMath::RoundToInt(Location.Z / StoreyHeight) + 1;
+	if (Class == AUnchangedElevatorCabin::StaticClass() && (PreviewFloor == 1 || PreviewFloor == 2 || PreviewFloor == 9 || PreviewFloor == 10))
 	{
 		AddArt(TEXT("/Game/Unchanged/Art/LobbyC/Meshes/SM_LobbyLiftHall_D"), Location, Yaw, false);
 		AddArt(TEXT("/Game/Unchanged/Art/LobbyC/Meshes/SM_LiftCar_D"), Location, Yaw, false);
 		AddArt(TEXT("/Game/Unchanged/Art/LobbyC/Meshes/SM_LiftHallPanel_E"), Frame.TransformPosition(FVector(118.4f, 87.0f, 98.0f)), Yaw, false);
-		AddArt(TEXT("/Game/Unchanged/Art/LobbyC/Meshes/SM_LiftCallUp_E"), Frame.TransformPosition(FVector(121.0f, 87.0f, 123.0f)), Yaw, false);
-		const bool bLobby = FMath::IsNearlyZero(Location.Z);
-		if (!bLobby) AddArt(TEXT("/Game/Unchanged/Art/LobbyC/Meshes/SM_LiftCallDown_E"), Frame.TransformPosition(FVector(121.0f, 87.0f, 111.0f)), Yaw, false);
-		AddLabel(FTransform(FRotator::ZeroRotator, FVector(121.6f, 87.0f, 146.0f)) * Frame, bLobby ? TEXT("1") : TEXT("2"), 5.8f);
+		if (PreviewFloor != 10) AddArt(TEXT("/Game/Unchanged/Art/LobbyC/Meshes/SM_LiftCallUp_E"), Frame.TransformPosition(FVector(121.0f, 87.0f, 123.0f)), Yaw, false);
+		if (PreviewFloor != 1) AddArt(TEXT("/Game/Unchanged/Art/LobbyC/Meshes/SM_LiftCallDown_E"), Frame.TransformPosition(FVector(121.0f, 87.0f, 111.0f)), Yaw, false);
+		AddLabel(FTransform(FRotator::ZeroRotator, FVector(121.6f, 87.0f, 146.0f)) * Frame, FString::FromInt(PreviewFloor), 5.8f);
 		for (const float Side : { -1.0f, 1.0f })
 			AddArt(TEXT("/Game/Unchanged/Art/LobbyC/Meshes/SM_LobbyLiftLeaf_D"), Frame.TransformPosition(FVector(86.0f, Side * 28.0f, 106.0f)), Yaw, false);
 		return;
@@ -583,7 +594,7 @@ void AUnchangedVilla::TickNeon()
 void AUnchangedVilla::AddStairDoor(const FVector& Location, float Yaw, float Swing, bool bEast)
 {
 	// every stair door is the fire door modelled for the lobby: frame, leaf and closer arm
-	UStaticMesh* Leaf = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Unchanged/Art/LobbyTripoReview/Meshes/SM_Tripo_06_DoorLeaf"));
+	UStaticMesh* Leaf = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Unchanged/Art/LobbyTripoReview/Meshes/SM_StairDoor_AlignedLeaf"));
 	UStaticMesh* Arm = Leaf ? LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Unchanged/Art/LobbyTripoReview/Meshes/SM_Tripo_06_CloserArm")) : nullptr;
 	UStaticMesh* Frame = Arm ? LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Unchanged/Art/LobbyTripoReview/Meshes/SM_Tripo_06_DoorFrame")) : nullptr;
 	if (Frame)
@@ -591,7 +602,7 @@ void AUnchangedVilla::AddStairDoor(const FVector& Location, float Yaw, float Swi
 		AddArt(TEXT("/Game/Unchanged/Art/LobbyTripoReview/Meshes/SM_Tripo_06_DoorFrame"), Location, Yaw, false);
 		if (IsPreview())
 		{
-			AddArt(TEXT("/Game/Unchanged/Art/LobbyTripoReview/Meshes/SM_Tripo_06_DoorLeaf"), Location, Yaw, false);
+			AddArt(TEXT("/Game/Unchanged/Art/LobbyTripoReview/Meshes/SM_StairDoor_AlignedLeaf"), Location, Yaw, false);
 			const FVector A(-9.0f, 30.0f, 207.5f), B(-15.0f, 5.5f, 207.5f);
 			const FVector Delta = B - A;
 			const float Distance = Delta.Size();
@@ -735,6 +746,7 @@ void AUnchangedVilla::ShutStairDoors(const FString& PlayerId, int32 Day)
 	UE_LOG(LogProjectUnchanged, Log, TEXT("Day %d starts: shut %d stair doors left open"), Day, Shut);
 
 	// yesterday's footprints are gone with yesterday
+	ClearMazePrintBatches();
 	if (MazePrints)
 	{
 		MazePrints->ClearInstances();
@@ -784,8 +796,9 @@ void AUnchangedVilla::RefreshStairDoors()
 		const bool bShutForRoute = bOneWayUp && StairDoorFloors.IsValidIndex(i) && (StairDoorFloors[i] == 2 ? !bEast : StairDoorFloors[i] == 4 && bEast);
 		// and the floors above today's stay shut: what waits on floor 5 is not to be walked into on the way to floor 4
 		const bool bMazeDoor = StairDoorFloors.IsValidIndex(i) && UnchangedMaze::IsFloor(StairDoorFloors[i]);
-		// from floor 9 up they never open: there are no stairs behind them
-		if (StairDoorFloors.IsValidIndex(i) && StairDoorFloors[i] >= 9)
+		// from floor 9 up they never open: there are no stairs behind them. Nor does floor 8's on the east stairs: floor 8
+		// is come up to by floor 7's inner stairs only (7·8층 공통 게시문 6번)
+		if (StairDoorFloors.IsValidIndex(i) && (StairDoorFloors[i] >= 9 || (StairDoorFloors[i] == UnchangedMaze::LastFloor && bEast)))
 		{
 			StairDoors[i]->SetUnlocked(false);
 			continue;
@@ -1172,7 +1185,7 @@ void AUnchangedVilla::TickFlicker()
 	ApplyLightScale(FMath::RandBool() ? 0.08f : FMath::FRandRange(0.5f, 1.0f));
 }
 
-void AUnchangedVilla::AddDoorway(int32 Start, int32 End, int32 Line, float Height, const FVector& Up, bool bAlongX, float Sill)
+void AUnchangedVilla::AddDoorway(int32 Start, int32 End, int32 Line, float Height, const FVector& Up, bool bAlongX, float Sill, UMaterialInterface* Finish)
 {
 	const float Middle = (Start + End) * Cell * 0.5f;
 	const float Left = Middle - 55.0f;
@@ -1182,7 +1195,7 @@ void AUnchangedVilla::AddDoorway(int32 Start, int32 End, int32 Line, float Heigh
 	{
 		const FVector Center = bAlongX ? FVector(Along, Wall, Z) : FVector(Wall, Along, Z);
 		const FVector Size = bAlongX ? FVector(Length, WallThickness, PieceHeight) : FVector(WallThickness, Length, PieceHeight);
-		AddBox(Center + Up, Size, WallMaterial);
+		AddBox(Center + Up, Size, Finish ? Finish : WallMaterial.Get());
 	};
 	AddPiece((Start * Cell + Left) * 0.5f, Left - Start * Cell, Height * 0.5f, Height);
 	AddPiece((End * Cell + Right) * 0.5f, End * Cell - Right, Height * 0.5f, Height);
@@ -1194,7 +1207,7 @@ void AUnchangedVilla::AddDoorway(int32 Start, int32 End, int32 Line, float Heigh
 	}
 }
 
-void AUnchangedVilla::BuildStairLevel(bool bEast, const FVector& Up, bool bBottom, bool bTop)
+void AUnchangedVilla::BuildStairLevel(bool bEast, const FVector& Up, bool bBottom, bool bTop, UMaterialInterface* LandingFinish)
 {
 	// U runs across the well, V along it from the door's wall. The stair turns back on itself, as a building's does:
 	// from the landing at the door, half a storey up the low U side to a landing at the far end, then back up the high
@@ -1230,7 +1243,7 @@ void AUnchangedVilla::BuildStairLevel(bool bEast, const FVector& Up, bool bBotto
 	};
 	const auto AddSlab = [&](float UMin, float UMax, float VMin, float VMax, float Z)
 	{
-		AddWellBox((UMin + UMax) * 0.5f, (VMin + VMax) * 0.5f, Z - WallThickness * 0.5f, UMax - UMin, VMax - VMin, WallThickness, FloorMaterial);
+		AddWellBox((UMin + UMax) * 0.5f, (VMin + VMax) * 0.5f, Z - WallThickness * 0.5f, UMax - UMin, VMax - VMin, WallThickness, LandingFinish && Z < Storey ? LandingFinish : FloorMaterial.Get());
 		// A thin, non-colliding soffit hides the landing's floor texture from below.
 		if (UMaterialInterface* Soffit = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Unchanged/Art/Stairs/Materials/M_Stair_Underside.M_Stair_Underside")))
 		{
@@ -1430,7 +1443,15 @@ void AUnchangedVilla::BuildStairFoyer()
 	// the stairwell walls the floors above get from their plan
 	UMaterialInterface* StairWall = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Unchanged/Art/Stairs/Materials/M_Stair_Wall.M_Stair_Wall"));
 	if (!StairWall) StairWall = WallMaterial.Get();
-	AddBox(FVector(X0 - WallThickness * 0.5f, (Y0 + Y1) * 0.5f, Storey * 0.5f), FVector(WallThickness, Y1 - Y0, Storey), StairWall);
+	// The first metre of the stair enclosure projects into the painted lobby.
+	const auto WestWall = [&](float FromY, float ToY, float Bottom, float Top, UMaterialInterface* Finish)
+	{
+		AddBox(FVector(X0 - WallThickness * 0.5f, (FromY + ToY) * 0.5f, (Bottom + Top) * 0.5f),
+			FVector(WallThickness, ToY - FromY, Top - Bottom), Finish);
+	};
+	WestWall(Y0, LobbyMax.Y, 0.0f, WallHeight, WallMaterial.Get());
+	WestWall(Y0, LobbyMax.Y, WallHeight, Storey, StairWall);
+	WestWall(LobbyMax.Y, Y1, 0.0f, Storey, StairWall);
 	AddBox(FVector(X1 + WallThickness * 0.5f, (Y0 + Y1) * 0.5f, Storey * 0.5f), FVector(WallThickness, Y1 - Y0, Storey), StairWall);
 	AddBox(FVector((X0 + X1) * 0.5f, Y1 + WallThickness * 0.5f, Storey * 0.5f), FVector(X1 - X0, WallThickness, Storey), StairWall);
 	AddDoorway(Stairwell.X0, Stairwell.X1, Stairwell.Y0, Storey, Up);
@@ -1482,7 +1503,10 @@ void AUnchangedVilla::BuildFloorShell(const FVector& Up, float StairSill)
 	// walls along every edge between a cell and nothing
 	using FEdge = TTuple<bool, int32, int32, int32, bool>; // along X, line, inside, height, stairwell
 	TMap<FEdge, TArray<int32>> Edges;
-	const auto AddEdge = [this, &Cells, &Edges, StairSill](const FIntPoint& Point, const FIntPoint& Other, bool bAlongX, int32 Line, int32 Inside, int32 Along)
+	// a stairwell's walls, like its doors' wall below, stop where a sunk floor above starts instead of standing on into
+	// the bottom of that floor's own
+	const float StairTopCut = SinkOfFloor(LightBuildFloor + 1);
+	const auto AddEdge = [this, &Cells, &Edges, StairSill, StairTopCut](const FIntPoint& Point, const FIntPoint& Other, bool bAlongX, int32 Line, int32 Inside, int32 Along)
 	{
 		if (!Cells.Contains(Other))
 		{
@@ -1495,7 +1519,7 @@ void AUnchangedVilla::BuildFloorShell(const FVector& Up, float StairSill)
 				return;
 			}
 			// a stairwell's walls still reach its own ceiling when the corridor beside it lies lower
-			const int32 Height = FMath::RoundToInt32(CellCeiling(Point.X, Point.Y) + (IsStairCell(Point.X, Point.Y) ? StairSill : 0.0f));
+			const int32 Height = FMath::RoundToInt32(CellCeiling(Point.X, Point.Y) + (IsStairCell(Point.X, Point.Y) ? StairSill - StairTopCut : 0.0f));
 			Edges.FindOrAdd(FEdge(bAlongX, Line, Inside, Height, IsStairCell(Point.X, Point.Y))).Add(Along);
 		}
 	};
@@ -1545,9 +1569,14 @@ void AUnchangedVilla::BuildFloorShell(const FVector& Up, float StairSill)
 	{
 		return;
 	}
-	AddDoorway(Stairwell.X0, Stairwell.X1, Stairwell.Y0, Storey + StairSill, Up, true, StairSill);
+	// The stair doors' wall runs up to the next floor's landing. Where the floor above is sunk (5 and 6), its corridor and
+	// its own doorway wall start lower than that landing, and this wall stood inside the bottom of that one, face on face
+	// with another floor's finish: floor 5's streaked wall flickered through floor 6's below its stair doors. It stops
+	// where the floor above starts instead
+	const float DoorwayTop = Storey + StairSill - StairTopCut;
+	AddDoorway(Stairwell.X0, Stairwell.X1, Stairwell.Y0, DoorwayTop, Up, true, StairSill);
 
-	AddDoorway(EastStairwell.Y0, EastStairwell.Y1, EastStairwell.X0, Storey + StairSill, Up, false, StairSill);
+	AddDoorway(EastStairwell.Y0, EastStairwell.Y1, EastStairwell.X0, DoorwayTop, Up, false, StairSill);
 
 	if (StairSill > 0.0f)
 	{
@@ -2164,11 +2193,11 @@ void AUnchangedVilla::BuildLineFloor(int32 FloorNumber)
 		Paper->BoardId = FName(*FString::Printf(TEXT("F%d_PAPER"), FloorNumber));
 		Paper->ConfigureFloorThreeBoard();
 	}
-	// 13조's sheets beside the doors they are about; the first, and day 17's letter, across from the board
+	// 13조's sheets beside the doors they are about; the first, and day 16's letter, across from the board
 	{
 		const float WestNote = LineWestWall + 2.0f, EastNote = LineEastWall - 2.0f;
 		const auto DoorY = [](int32 Door) { return LineFirstDoor + LineDoorPitch * (Door - 1); };
-		// day 17 adds: the checklist by the elevator, 13조's word about the company's sheet across from it, a report
+		// day 16 adds: the checklist by the elevator, 13조's word about the company's sheet across from it, a report
 		// numbered after 13조's beside 1003, and at 1001 a line that is only there once 10-1 has been taken off the wall
 		const struct { const TCHAR* Id; FVector Location; float Yaw; const TCHAR* AfterTaken; } LineNotes[] =
 		{
@@ -2328,6 +2357,379 @@ UMaterialInstanceDynamic* AUnchangedVilla::MakeTint(const FLinearColor& Color)
 	return Tint;
 }
 
+namespace
+{
+	/** A paper or board on a wall of floors 7 and 8: the alley cell it hangs in and the side of it the wall is on */
+	struct FWallPaper { const TCHAR* Id; int32 X; int32 Row; TCHAR Side; bool bBoard; };
+	const FWallPaper Floor7Papers[] =
+	{
+		{ TEXT("F7_BOARD"), 12, 15, 'W', true },
+		// The common notice is the first thing in the hall: on the east wall, a step and a half from the
+		// stair door, on the side walked along. What it forbids costs a flower read or unread, so it is where it cannot
+		// well be missed, and before the nailed paper on the wall across (EV-7-C1)
+		{ TEXT("F7_COMMON"), 17, 13, 'E', true },
+		// beside it, the one report of something that catches whoever does as the notice says: a look back from a dark
+		// cell (it hung in the west alley, before the first dark cell)
+		{ TEXT("EV-7-N7"), 17, 14, 'E', false },
+		{ TEXT("EV-7-N1"), 12, 17, 'W', false },   // beside the floor's board: board line 1 holds and line 4 does not
+		{ TEXT("EV-7-N2"), 13, 15, 'N', false },   // the way back over fresh prints
+		{ TEXT("EV-7-C1"), 14, 14, 'W', false },   // its: the struck-out 07-3, signed by a fourth man
+		{ TEXT("EV-7-N4"), 2, 16, 'N', false },    // the long west alley: two rows of prints
+		{ TEXT("EV-7-N5"), 3, 20, 'N', false },    // on the way to the south-west stair: prints going up it
+		{ TEXT("EV-7-N6"), 0, 2, 'E', false },     // the west houses: prints at a door
+		{ TEXT("EV-7-C2"), 0, 3, 'W', false },     // its: 09조, who never came up
+		{ TEXT("EV-7-N8"), 19, 15, 'E', false },   // the yard: 13조's letter, read from the end
+		{ TEXT("EV-7-N10"), 1, 16, 'S', false },   // every third word
+		{ TEXT("EV-7-W1"), 4, 11, 'S', false },    // the waybill on the box in the wall, by the north-west stair
+		{ TEXT("EV-7-MAP"), 17, 12, 'E', false },  // by the stair door: 13조's sketch, with no shortcut on it
+		{ TEXT("EV-7-T1"), 28, 11, 'S', false },   // the left half of 11조's note
+	};
+	const FWallPaper Floor8Papers[] =
+	{
+		// Floor 8's own board hangs where floor 8 is come onto: by the east stair door, and at the top of each of the four
+		// stairs inside, facing whoever steps off them. One board in five places: a photo of any is a photo of it
+		{ TEXT("F8_BOARD"), 31, 14, 'W', true },
+		{ TEXT("F8_BOARD"), 3, 5, 'N', true },      // north-west stair
+		{ TEXT("F8_BOARD"), 3, 26, 'S', true },     // south-west
+		{ TEXT("F8_BOARD"), 28, 5, 'N', true },     // north-east
+		{ TEXT("F8_BOARD"), 27, 26, 'S', true },    // south-east
+		{ TEXT("F8_COMMON"), 30, 15, 'S', true },
+		{ TEXT("EV-8-N1"), 31, 16, 'W', false },   // by the boards: walked on under a green lamp
+		{ TEXT("EV-8-N2"), 29, 15, 'S', false },   // looked at, it went out
+		{ TEXT("EV-8-N3"), 2, 8, 'W', false },     // two from one sender in a row
+		// What catches a walker on this floor is told beside the board, at every one of the five places the floor is
+		// come onto: down the stair that was come up (08-5), the lamp that blinks (08-6).
+		// One record in five places, as the board is: a photo of any is a photo of it
+		{ TEXT("EV-8-N5"), 28, 15, 'S', false },   // by the east stair door
+		{ TEXT("EV-8-N6"), 27, 15, 'S', false },
+		{ TEXT("EV-8-N5"), 2, 5, 'N', false },     // north-west stair
+		{ TEXT("EV-8-N6"), 4, 5, 'N', false },
+		{ TEXT("EV-8-N5"), 1, 26, 'S', false },    // south-west
+		{ TEXT("EV-8-N6"), 2, 26, 'S', false },
+		{ TEXT("EV-8-N5"), 29, 5, 'N', false },    // north-east
+		{ TEXT("EV-8-N6"), 27, 5, 'N', false },
+		{ TEXT("EV-8-N5"), 28, 26, 'S', false },   // south-east
+		{ TEXT("EV-8-N6"), 29, 26, 'S', false },
+		{ TEXT("EV-8-N8"), 12, 18, 'W', false },   // before the bridge: what was written of us yesterday
+		{ TEXT("EV-8-C1"), 2, 7, 'W', false },     // its: 05조
+		{ TEXT("EV-8-C2"), 20, 18, 'E', false },   // its, by the bridge: 12조 대원 1, who was on floor 7 at the time
+		{ TEXT("EV-8-T1"), 31, 27, 'W', false },   // the right half of 11조's note, from day 12, by the south-east stair
+		{ TEXT("EV-8-M1"), 12, 17, 'W', false },   // its, day 12: what we did yesterday, beside 11조's word on it
+	};
+
+	/** A letter of floor 7's chalk: the alley cell it is written in, the side of it the wall is on (0 north, 1 east,
+	 *  2 south, 3 west) and the letter */
+	struct FChalkSpot { int32 X; int32 R; int32 Side; const TCHAR* Letter; };
+
+	/** A house-number sign of floors 7 and 8 (the management's, screwed to the wall): the alley cell, the side of it the
+	 *  wall is on (0 north, 1 east, 2 south, 3 west; -1 for one hung from the ceiling across the cell, facing Hang) and
+	 *  its two lines */
+	struct FHouseSign { int32 X; int32 R; int32 Side; FVector2D Hang; FString Text; };
+
+	/**
+	 *  Where the house-number signs go, worked out on the plan. At every T where an alley meets another, on the wall
+	 *  facing whoever comes up the stem: the doors each way, by the shortest way from there. On floor 7, one hung in each
+	 *  mouth of the yard: the doors that way. The plan is mirrored in the game (Floor7ChalkSpots), so left and right are
+	 *  taken in the building's own axes, as the walker sees them
+	 */
+	TArray<FHouseSign> HouseSigns(int32 Floor, TConstArrayView<FVector2D> Doors, TConstArrayView<int32> Rooms)
+	{
+		const auto Open = [Floor](int32 X, int32 R) { return UnchangedMaze::IsWalkable(UnchangedMaze::At(Floor, X, R)) && !UnchangedMaze::IsShortcut(Floor, X, R); };
+		const auto IsYard = [Floor](int32 X, int32 R) { return UnchangedMaze::At(Floor, X, R) == UnchangedMaze::ECell::Yard; };
+		// the shortcut is no way to any door, but it is a way out of the alley it opens on: where it does, that is a T too,
+		// and the sign there tells the doors are along the alley, not down it
+		const auto Walkable = [Floor](int32 X, int32 R) { return UnchangedMaze::IsWalkable(UnchangedMaze::At(Floor, X, R)); };
+		const int32 DX[] = { 0, 1, 0, -1 };
+		const int32 DR[] = { -1, 0, 1, 0 };
+		const int32 N = UnchangedMaze::Size;
+		const auto Index = [N](int32 X, int32 R) { return R * N + X; };
+		const auto Distances = [&](int32 X0, int32 R0)
+		{
+			TArray<int32> Dist;
+			Dist.Init(MAX_int32, N * N);
+			TArray<FIntPoint> Queue = { FIntPoint(X0, R0) };
+			Dist[Index(X0, R0)] = 0;
+			for (int32 Head = 0; Head < Queue.Num(); ++Head)
+			{
+				const FIntPoint C = Queue[Head];
+				for (int32 D = 0; D < 4; ++D)
+				{
+					const int32 X = C.X + DX[D], R = C.Y + DR[D];
+					if (X >= 0 && X < N && R >= 0 && R < N && Open(X, R) && Dist[Index(X, R)] == MAX_int32)
+					{
+						Dist[Index(X, R)] = Dist[Index(C.X, C.Y)] + 1;
+						Queue.Add(FIntPoint(X, R));
+					}
+				}
+			}
+			return Dist;
+		};
+		// the cell in front of each door, and how far every cell is from it
+		TArray<TArray<int32>> FromDoor;
+		for (const FVector2D& Door : Doors)
+		{
+			const int32 X = FMath::FloorToInt32(Door.X / 100.0f), R = UnchangedMaze::RowOf(FMath::FloorToInt32(Door.Y / 100.0f));
+			FromDoor.Add(Open(X, R) ? Distances(X, R) : TArray<int32>());
+		}
+		const auto Numbers = [&](const TArray<int32>& Which)
+		{
+			TArray<FString> Out;
+			for (const int32 i : Which)
+			{
+				Out.Add(FString::Printf(TEXT("%d%02d"), Floor, Rooms[i]));
+			}
+			return FString::Join(Out, TEXT(" · "));
+		};
+		// plan directions in the building's axes: X east, the rows south (the building's Y runs north)
+		const auto World = [&](int32 D) { return FIntPoint(DX[D], -DR[D]); };
+
+		TArray<FHouseSign> Signs;
+		for (int32 R = 0; R < N; ++R)
+		{
+			for (int32 X = 0; X < N; ++X)
+			{
+				if (!Open(X, R) || IsYard(X, R))
+				{
+					continue;
+				}
+				int32 Ways = 0, Wall = -1;
+				for (int32 D = 0; D < 4; ++D)
+				{
+					if (Walkable(X + DX[D], R + DR[D])) ++Ways; else Wall = D;
+				}
+				const int32 Stem = (Wall + 2) % 4;
+				if (Ways != 3 || IsYard(X + DX[Stem], R + DR[Stem]))
+				{
+					continue;
+				}
+				// facing the wall, the right hand is the wall's direction turned a quarter (the building's yaw)
+				const FIntPoint Face = World(Wall);
+				const FIntPoint Right(-Face.Y, Face.X);
+				TArray<int32> Left, RightSide;
+				for (int32 i = 0; i < FromDoor.Num(); ++i)
+				{
+					if (FromDoor[i].IsEmpty() || FromDoor[i][Index(X, R)] == MAX_int32)
+					{
+						continue;
+					}
+					int32 Best = MAX_int32, BestD = -1;
+					for (int32 D = 0; D < 4; ++D)
+					{
+						const int32 NX = X + DX[D], NR = R + DR[D];
+						if (Open(NX, NR) && FromDoor[i][Index(NX, NR)] < Best)
+						{
+							Best = FromDoor[i][Index(NX, NR)];
+							BestD = D;
+						}
+					}
+					if (BestD >= 0 && World(BestD) == Right) RightSide.Add(i);
+					else if (BestD >= 0 && World(BestD) == FIntPoint(-Right.X, -Right.Y)) Left.Add(i);
+				}
+				if (!Left.IsEmpty() && !RightSide.IsEmpty())
+				{
+					Signs.Add({ X, R, Wall, FVector2D::ZeroVector, FString::Printf(TEXT("\u2190 %s\n%s \u2192"), *Numbers(Left), *Numbers(RightSide)) });
+				}
+			}
+		}
+
+		// floor 7: the yard's mouths. Each door is listed at the one mouth nearest to it (both, if two are as near), so a
+		// number is never on two signs. The shortcut is on no sign: the doors past it go by the long way
+		if (Floor == UnchangedMaze::FirstFloor)
+		{
+			struct FMouth { int32 X; int32 R; int32 D; TArray<int32> Doors; };
+			TArray<FMouth> Mouths;
+			for (int32 R = 0; R < N; ++R)
+			{
+				for (int32 X = 0; X < N; ++X)
+				{
+					if (!Open(X, R) || IsYard(X, R))
+					{
+						continue;
+					}
+					for (int32 D = 0; D < 4; ++D)
+					{
+						if (IsYard(X + DX[D], R + DR[D]))
+						{
+							Mouths.Add({ X, R, D, {} });
+						}
+					}
+				}
+			}
+			for (int32 i = 0; i < FromDoor.Num(); ++i)
+			{
+				if (FromDoor[i].IsEmpty())
+				{
+					continue;
+				}
+				int32 Nearest = MAX_int32;
+				for (const FMouth& Mouth : Mouths)
+				{
+					Nearest = FMath::Min(Nearest, FromDoor[i][Index(Mouth.X, Mouth.R)]);
+				}
+				for (FMouth& Mouth : Mouths)
+				{
+					if (Nearest != MAX_int32 && FromDoor[i][Index(Mouth.X, Mouth.R)] == Nearest)
+					{
+						Mouth.Doors.Add(i);
+					}
+				}
+			}
+			for (const FMouth& Mouth : Mouths)
+			{
+				if (!Mouth.Doors.IsEmpty())
+				{
+					const FIntPoint Toward = World(Mouth.D);
+					Signs.Add({ Mouth.X, Mouth.R, -1, FVector2D(Toward.X, Toward.Y), Numbers(Mouth.Doors) });
+				}
+			}
+		}
+		return Signs;
+	}
+
+	/**
+	 *  Where floor 7's chalk goes, worked out on the plan. From the central stair door with the walker's left hand on the
+	 *  wall, each stretch between two turns has one letter on the left-hand wall, so a letter comes with every corner
+	 *  turned: 어두울때뒤돌지마 over the first eight. Its own letters: the opposite, 뒤돌아봐, one to a stretch on the
+	 *  right-hand wall of whoever walks out with the right hand on the wall instead; and on the far wall of some stretches
+	 *  of the left-hand way a letter of no word at all, so that whether a letter is a clue is not told by how it looks.
+	 *  The eighth letter is 47 steps from the door, past where the footsteps may first come (35 m): they are kept to as
+	 *  anywhere else on the way
+	 */
+	TArray<FChalkSpot> Floor7ChalkSpots()
+	{
+		const int32 Floor = UnchangedMaze::FirstFloor;
+		// the shortcut is on nobody's map, and the chalk does not lead into it
+		const auto Open = [Floor](int32 X, int32 R) { return UnchangedMaze::IsWalkable(UnchangedMaze::At(Floor, X, R)) && !UnchangedMaze::IsShortcut(Floor, X, R); };
+		const int32 DX[] = { 0, 1, 0, -1 };
+		const int32 DR[] = { -1, 0, 1, 0 };
+		struct FStep { int32 X; int32 R; int32 Dir; int32 Left; int32 Right; int32 Front; };
+		// a walk from the cell outside the stair door, facing out of it, with one hand on the wall (Hand 3 left, 1 right),
+		// cut into the stretches between turns
+		const auto Walk = [&](int32 Hand, int32 Steps)
+		{
+			TArray<TArray<FStep>> Stretches;
+			int32 X = 17, R = 12, Dir = 2;
+			for (int32 Step = 0; Step < Steps; ++Step)
+			{
+				const int32 Side = (Dir + Hand) % 4;
+				if (Open(X + DX[Side], R + DR[Side]))
+				{
+					Dir = Side;
+				}
+				else if (!Open(X + DX[Dir], R + DR[Dir]))
+				{
+					const int32 Other = (Dir + 4 - Hand) % 4;
+					Dir = Open(X + DX[Other], R + DR[Other]) ? Other : (Dir + 2) % 4;
+				}
+				X += DX[Dir];
+				R += DR[Dir];
+				const int32 LeftNow = (Dir + 3) % 4;
+				const int32 RightNow = (Dir + 1) % 4;
+				if (Stretches.IsEmpty() || Stretches.Last().Last().Dir != Dir)
+				{
+					Stretches.AddDefaulted();
+				}
+				Stretches.Last().Add({ X, R, Dir, Open(X + DX[LeftNow], R + DR[LeftNow]) ? -1 : LeftNow, Open(X + DX[RightNow], R + DR[RightNow]) ? -1 : RightNow,
+					Open(X + DX[Dir], R + DR[Dir]) ? -1 : Dir });
+			}
+			return Stretches;
+		};
+
+		// Not on a door: a letter there read as a stamp on the door, not chalk on the wall. Nor on a paper, nor on the wall the central
+		// stair door is in, which stands on the cell line half into the alley, where a letter would sink into it
+		TArray<FVector2D> Doors;
+		for (const FDoorSpot& Door : DoorSpots)
+		{
+			Doors.Add(UnchangedMaze::PlaceDoor(Floor, FVector2D(Door.Location), Door.Yaw));
+		}
+		const auto OnDoor = [&](int32 X, int32 R, int32 Side)
+		{
+			// nor where a paper hangs
+			static const TCHAR SideLetter[] = { TEXT('N'), TEXT('E'), TEXT('S'), TEXT('W') };
+			for (const FWallPaper& Paper : Floor7Papers)
+			{
+				if (Paper.X == X && Paper.Row == R && Paper.Side == SideLetter[Side])
+				{
+					return true;
+				}
+			}
+			const int32 WallX = X + DX[Side];
+			const int32 WallY = UnchangedMaze::CellYOf(R + DR[Side]);
+			if (Side == 0 && WallY == Stairwell.Y0 && WallX >= Stairwell.X0 && WallX < Stairwell.X1)
+			{
+				return true;
+			}
+			const FVector2D Face((X + 0.5f) * Cell + DX[Side] * 47.0f, (UnchangedMaze::CellYOf(R) + 0.5f) * Cell - DR[Side] * 47.0f);
+			return Doors.ContainsByPredicate([&Face](const FVector2D& Door) { return FVector2D::Distance(Face, Door) < 80.0f; });
+		};
+
+		TArray<FChalkSpot> Spots;
+		const auto PutFirst = [&Spots, &OnDoor](const TArray<FStep>& Stretch, bool bLeft, const TCHAR* Letter)
+		{
+			for (const FStep& At : Stretch)
+			{
+				if (const int32 Side = bLeft ? At.Left : At.Right; Side >= 0 && !OnDoor(At.X, At.R, Side))
+				{
+					Spots.Add({ At.X, At.R, Side, Letter });
+					return true;
+				}
+			}
+			// a stretch with nothing along the hand's side, as the first is under the stairwell's door wall: the wall the
+			// hand comes up against at its end, where it turns
+			if (const FStep& End = Stretch.Last(); End.Front >= 0 && !OnDoor(End.X, End.R, End.Front))
+			{
+				Spots.Add({ End.X, End.R, End.Front, Letter });
+				return true;
+			}
+			return false;
+		};
+		const auto PutLastAcross = [&Spots, &OnDoor](const TArray<FStep>& Stretch, bool bLeft, const TCHAR* Letter)
+		{
+			for (int32 i = Stretch.Num() - 1; i >= 0; --i)
+			{
+				if (const int32 Side = bLeft ? Stretch[i].Left : Stretch[i].Right; Side >= 0 && !OnDoor(Stretch[i].X, Stretch[i].R, Side))
+				{
+					Spots.Add({ Stretch[i].X, Stretch[i].R, Side, Letter });
+					return;
+				}
+			}
+		};
+
+		const TCHAR* const Letters[] = { TEXT("어"), TEXT("두"), TEXT("울"), TEXT("때"), TEXT("뒤"), TEXT("돌"), TEXT("지"), TEXT("마") };
+		const TCHAR* const Nothing[] = { TEXT("문"), TEXT("끝"), TEXT("손"), TEXT("나") };
+		// The plan's X runs east and its rows south, but the building's Y is north: seen in the game the plan is mirrored,
+		// and the hand the plan calls right is the walker's left. The real letters go with the walker's left hand (Hand 1
+		// here, the plan's right), its opposite with the walker's right (Hand 3)
+		int32 Next = 0, Other = 0;
+		for (const TArray<FStep>& Stretch : Walk(1, 80))
+		{
+			if (Next >= UE_ARRAY_COUNT(Letters))
+			{
+				break;
+			}
+			if (PutFirst(Stretch, false, Letters[Next]))
+			{
+				// out of the yard, every stretch has a letter of no word on the wall across
+				if (Next >= 3 && Other < UE_ARRAY_COUNT(Nothing))
+				{
+					PutLastAcross(Stretch, true, Nothing[Other++]);
+				}
+				++Next;
+			}
+		}
+		const TCHAR* const Opposite[] = { TEXT("뒤"), TEXT("돌"), TEXT("아"), TEXT("봐") };
+		int32 Wrong = 0;
+		for (const TArray<FStep>& Stretch : Walk(3, 40))
+		{
+			if (Wrong < UE_ARRAY_COUNT(Opposite) && PutFirst(Stretch, true, Opposite[Wrong]))
+			{
+				++Wrong;
+			}
+		}
+		return Spots;
+	}
+}
+
 void AUnchangedVilla::BuildMazeFloor(int32 FloorNumber)
 {
 	const FVector Up = FloorUp(FloorNumber);
@@ -2338,13 +2740,15 @@ void AUnchangedVilla::BuildMazeFloor(int32 FloorNumber)
 
 	// Shared 7/8 finishes; keep the existing shell and gameplay collision.
 	UMaterialInterface* MazeWall = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Unchanged/Art/Floor78/Materials/M_F78_Wall_Block_V2.M_F78_Wall_Block_V2"));
-	UMaterialInterface* MazeFloor = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Unchanged/Art/Floor78/Materials/M_F78_Floor_Dust_V2.M_F78_Floor_Dust_V2"));
+	UMaterialInterface* MazeFloor = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Unchanged/Art/Floor78/Materials/M_F78_ConcreteDust_NaturalV5_2026.M_F78_ConcreteDust_NaturalV5_2026"));
 	UMaterialInterface* MazeCeilingFinish = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Unchanged/Art/Floor78/Materials/M_F78_Ceiling_Concrete_V2.M_F78_Ceiling_Concrete_V2"));
 	if (!MazeWall) MazeWall = WallMaterial;
 	if (!MazeFloor) MazeFloor = FloorMaterial;
+	UMaterialInterface* CleanShortcut = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Unchanged/Art/Floor78/Materials/M_F78_ConcreteClean_DarkV5_2026.M_F78_ConcreteClean_DarkV5_2026"));
+	if (!CleanShortcut) CleanShortcut = MakeTint(FLinearColor(0.5f, 0.5f, 0.48f));
 	if (!MazeCeilingFinish) MazeCeilingFinish = MazeWall;
 
-	enum class EKind : uint8 { None, Walk, Shaft, Opening, Well };
+	enum class EKind : uint8 { None, Walk, Shaft, Opening, Well, Car };
 	const auto InRect = [](const FCellRect& Rect, int32 X, int32 Y)
 	{
 		return X >= Rect.X0 && X < Rect.X1 && Y >= Rect.Y0 && Y < Rect.Y1;
@@ -2361,13 +2765,14 @@ void AUnchangedVilla::BuildMazeFloor(int32 FloorNumber)
 		case UnchangedMaze::ECell::Yard: return EKind::Walk;
 		case UnchangedMaze::ECell::Stair: return EKind::Shaft;
 		case UnchangedMaze::ECell::Void: return EKind::Opening;
+		case UnchangedMaze::ECell::Car: return EKind::Car;
 		default: return EKind::None;
 		}
 	};
 	// the stairs between the two floors stand in a shaft that is open from floor 7's ground to floor 8's ceiling
 	const auto HeightOf = [bLower](EKind Kind) -> float
 	{
-		return Kind == EKind::Well || (Kind == EKind::Shaft && bLower) ? Storey : MazeCeiling;
+		return Kind == EKind::Well || (Kind == EKind::Shaft && bLower) ? Storey : Kind == EKind::Car ? MazeCarCeiling : MazeCeiling;
 	};
 	// where a stair is stepped onto: its low end on floor 7, its high end on floor 8
 	const auto IsWayIn = [bLower](int32 X, int32 Row, int32 StairX, int32 StairRow)
@@ -2391,13 +2796,17 @@ void AUnchangedVilla::BuildMazeFloor(int32 FloorNumber)
 	for (int32 Y = MinY; Y < MaxY; ++Y)
 	{
 		TArray<int32> Ground;
+		TArray<int32> CleanGround;
 		TArray<int32> Roof;
 		for (int32 X = MinX; X < MaxX; ++X)
 		{
 			const EKind Kind = KindAt(X, Y);
 			if (Kind == EKind::Walk)
 			{
-				Ground.Add(X);
+				if (bLower && UnchangedMaze::IsShortcut(FloorNumber, X, UnchangedMaze::RowOf(Y)))
+					CleanGround.Add(X);
+				else
+					Ground.Add(X);
 				// floor 7's yard looks up through floor 8's opening
 				if (!(bLower && UnchangedMaze::IsUnderOpening(X, UnchangedMaze::RowOf(Y))))
 				{
@@ -2407,6 +2816,14 @@ void AUnchangedVilla::BuildMazeFloor(int32 FloorNumber)
 			else if (!bLower && (Kind == EKind::Shaft || Kind == EKind::Opening))
 			{
 				Roof.Add(X);
+			}
+			else if (Kind == EKind::Car)
+			{
+				Ground.Add(X);
+				if (!IsPreview())
+				{
+					AddBox(FVector((X + 0.5f) * Cell, (Y + 0.5f) * Cell, MazeCarCeiling + WallThickness * 0.5f) + Up, FVector(Cell, Cell, WallThickness), MazeCeilingFinish);
+				}
 			}
 		}
 		// The bridge keeps its original continuous floor collision and puzzle cells.
@@ -2422,6 +2839,10 @@ void AUnchangedVilla::BuildMazeFloor(int32 FloorNumber)
 		for (const FIntPoint& Run : ConsecutiveRuns(Ground))
 		{
 			AddBox(FVector((Run.X + Run.Y) * Cell * 0.5f, (Y + 0.5f) * Cell, -WallThickness * 0.5f) + Up, FVector((Run.Y - Run.X) * Cell, Cell, WallThickness), MazeFloor);
+		}
+		for (const FIntPoint& Run : ConsecutiveRuns(CleanGround))
+		{
+			AddBox(FVector((Run.X + Run.Y) * Cell * 0.5f, (Y + 0.5f) * Cell, -WallThickness * 0.5f) + Up, FVector((Run.Y - Run.X) * Cell, Cell, WallThickness), CleanShortcut ? CleanShortcut : MazeFloor);
 		}
 		if (!IsPreview())
 		{
@@ -2498,6 +2919,11 @@ void AUnchangedVilla::BuildMazeFloor(int32 FloorNumber)
 					{
 						Add(0.0f, Storey);
 					}
+				}
+				else if (Mine == EKind::Walk && Theirs == EKind::Car)
+				{
+					// the car's doorway is open from the ground to the alley's ceiling; above it, up to the car's
+					Add(MazeCeiling, MazeCarCeiling);
 				}
 				else if (Mine == EKind::Walk && Theirs == EKind::Opening)
 				{
@@ -2594,12 +3020,12 @@ void AUnchangedVilla::BuildMazeFloor(int32 FloorNumber)
 	// places are clear of the doors, the recorded notes and the coloured clues.
 	struct FWallPatch { const TCHAR* Mesh; FVector Point; float Yaw; };
 	const FWallPatch Patches7[] = {
-		{ TEXT("/Game/Unchanged/Art/Floor78/Meshes/SM_F78_WallPlywoodPatch_UE.SM_F78_WallPlywoodPatch_UE"), FVector(1250.0f, -799.0f, 110.0f), 0.0f },
-		{ TEXT("/Game/Unchanged/Art/Floor78/Meshes/SM_F78_WallCorrugatedPatch_UE.SM_F78_WallCorrugatedPatch_UE"), FVector(1601.0f, -950.0f, 110.0f), -90.0f },
+		{ TEXT("/Game/Unchanged/Art/Floor78/Meshes/SM_F78_WallPlywoodPatch_UE.SM_F78_WallPlywoodPatch_UE"), FVector(950.0f, 1301.0f, 110.0f), 0.0f },
+		{ TEXT("/Game/Unchanged/Art/Floor78/Meshes/SM_F78_WallCorrugatedPatch_UE.SM_F78_WallCorrugatedPatch_UE"), FVector(1201.0f, 750.0f, 110.0f), -90.0f },
 	};
 	const FWallPatch Patches8[] = {
-		{ TEXT("/Game/Unchanged/Art/Floor78/Meshes/SM_F78_WallCorrugatedPatch_UE.SM_F78_WallCorrugatedPatch_UE"), FVector(2050.0f, 599.0f, 110.0f), 180.0f },
-		{ TEXT("/Game/Unchanged/Art/Floor78/Meshes/SM_F78_WallPlywoodPatch_UE.SM_F78_WallPlywoodPatch_UE"), FVector(1550.0f, -1101.0f, 110.0f), 180.0f },
+		{ TEXT("/Game/Unchanged/Art/Floor78/Meshes/SM_F78_WallCorrugatedPatch_UE.SM_F78_WallCorrugatedPatch_UE"), FVector(2199.0f, 750.0f, 110.0f), 90.0f },
+		{ TEXT("/Game/Unchanged/Art/Floor78/Meshes/SM_F78_WallPlywoodPatch_UE.SM_F78_WallPlywoodPatch_UE"), FVector(1050.0f, -1399.0f, 110.0f), 0.0f },
 	};
 	for (const FWallPatch& Patch : bLower ? TConstArrayView<FWallPatch>(Patches7) : TConstArrayView<FWallPatch>(Patches8))
 		AddArt(Patch.Mesh, Patch.Point + Up, Patch.Yaw, false);
@@ -2628,10 +3054,10 @@ void AUnchangedVilla::BuildMazeFloor(int32 FloorNumber)
 	if (bLower)
 	{
 		// the stairs from the lobby come out here, into what is left of the stair lobby
-		AddDoorway(Stairwell.X0, Stairwell.X1, Stairwell.Y0, Storey, Up);
+		AddDoorway(Stairwell.X0, Stairwell.X1, Stairwell.Y0, Storey, Up, true, 0.0f, MazeWall);
 		// the flight on up is boarded off where it starts, like the east one on floor 8; past the boards it climbs to a
 		// landing behind floor 8's bricked-up door
-		BuildStairLevel(false, Up, false, false);
+		BuildStairLevel(false, Up, false, false, MazeFloor);
 		{
 			const float FlightMax = (Stairwell.X0 + Stairwell.X1) * Cell * 0.5f - StairSpine * 0.5f;
 			AddStairBarricade(FVector(FlightMax - StairFlightWidth * 0.5f, Stairwell.Y0 * Cell + StairLanding, 0.0f) + Up,
@@ -2644,7 +3070,8 @@ void AUnchangedVilla::BuildMazeFloor(int32 FloorNumber)
 		// weaker than floors 4 to 6 (0.35): at 1.5 it turned the wall with the boards green, and green on this floor is the
 		// waiting door's colour
 		AddLight(StairDoorSpot(false, 0.0f, 60.0f, 195.0f) + Up, 0.2f, Green, 380.0f);
-		AddExitSign(StairDoorSpot(false, 0.0f, WallThickness * 0.5f + 0.5f) + Up, -90.0f, MazeCeiling, 0.03f);
+		// the alleys' ceiling leaves no wall over the door: the sign is beside it, on the wall to the west, its top at the door's
+		AddNeon(TEXT("SM_ExitSign"), StairDoorSpot(false, -ExitBesideDoor, WallThickness * 0.5f + 0.5f, 200.0f) + Up, -90.0f, FLinearColor(0.1f, 1.0f, 0.35f), 0.15f, 0.03f, 1.0f);
 	}
 	else
 	{
@@ -2653,13 +3080,13 @@ void AUnchangedVilla::BuildMazeFloor(int32 FloorNumber)
 		// The original plate remains behind the visual for collision and as a fallback.
 		AddArt(TEXT("/Game/Unchanged/Art/Floor78/Meshes/SM_F78_BrickedDoor_V2_UE.SM_F78_BrickedDoor_V2_UE"), StairDoorSpot(false, 0.0f, 9.0f, 0.0f) + Up, 180.0f, false);
 		// behind it, the landing floor 7's taped-off flight comes up to, and no flight on from it
-		BuildStairLevel(false, Up, false, true);
+		BuildStairLevel(false, Up, false, true, MazeFloor);
 	}
 
-	AddDoorway(EastStairwell.Y0, EastStairwell.Y1, EastStairwell.X0, Storey, Up, false);
+	AddDoorway(EastStairwell.Y0, EastStairwell.Y1, EastStairwell.X0, Storey, Up, false, 0.0f, MazeWall);
 	// The east stairs go on past floor 8 as a building's would, to a landing on floor 9 whose door is walled up. On floor 8
 	// the flight up is boarded off where it starts (AddStairBarricade)
-	BuildStairLevel(true, Up, false, false);
+	BuildStairLevel(true, Up, false, false, MazeFloor);
 	if (!bLower)
 	{
 		const float FlightMax = (EastStairwell.Y0 + EastStairwell.Y1) * Cell * 0.5f - StairSpine * 0.5f;
@@ -2677,7 +3104,8 @@ void AUnchangedVilla::BuildMazeFloor(int32 FloorNumber)
 	{
 		ExitLights.Add(Lights.Num());
 		AddLight(StairDoorSpot(true, 0.0f, 50.0f, 195.0f) + Up, 0.2f, Green, 380.0f);
-		AddExitSign(StairDoorSpot(true, 0.0f, WallThickness * 0.5f + 0.5f) + Up, 180.0f, MazeCeiling, 0.03f);
+		// beside the door as on floor 7, to the south: the board is on the wall to the north
+		AddNeon(TEXT("SM_ExitSign"), StairDoorSpot(true, -ExitBesideDoor, WallThickness * 0.5f + 0.5f, 200.0f) + Up, 180.0f, FLinearColor(0.1f, 1.0f, 0.35f), 0.15f, 0.03f, 1.0f);
 	}
 
 	// --- the four stairs between the two floors ---------------------------------
@@ -2750,14 +3178,21 @@ void AUnchangedVilla::BuildMazeFloor(int32 FloorNumber)
 	{
 		{ FVector2D(1600.0f, 0.0f), FLinearColor(1.0f, 0.12f, 0.3f) },
 		{ FVector2D(950.0f, 650.0f), FLinearColor(0.1f, 0.6f, 1.0f) },
-		{ FVector2D(2750.0f, -450.0f), FLinearColor(1.0f, 0.7f, 0.15f) },
+		{ FVector2D(2950.0f, -450.0f), FLinearColor(1.0f, 0.7f, 0.15f) },
 	};
 	const FSign Signs8[] =
 	{
 		{ FVector2D(1650.0f, -250.0f), FLinearColor(1.0f, 0.12f, 0.3f) },
-		{ FVector2D(850.0f, 550.0f), FLinearColor(0.1f, 0.6f, 1.0f) },
+		{ FVector2D(950.0f, 550.0f), FLinearColor(0.1f, 0.6f, 1.0f) },
 		{ FVector2D(2650.0f, -950.0f), FLinearColor(1.0f, 0.7f, 0.15f) },
 	};
+	TArray<FVector2D> ChalkFaces;
+	for (const FChalkSpot& Spot : Floor7ChalkSpots())
+	{
+		const int32 SX = Spot.Side == 1 ? 1 : Spot.Side == 3 ? -1 : 0;
+		const int32 SR = Spot.Side == 0 ? -1 : Spot.Side == 2 ? 1 : 0;
+		ChalkFaces.Add(FVector2D((Spot.X + 0.5f) * Cell + SX * 47.0f, (UnchangedMaze::CellYOf(Spot.R) + 0.5f) * Cell - SR * 47.0f));
+	}
 	int32 SignKind = 0;
 	for (const FSign& Sign : bLower ? TConstArrayView<FSign>(Signs7) : TConstArrayView<FSign>(Signs8))
 	{
@@ -2781,13 +3216,26 @@ void AUnchangedVilla::BuildMazeFloor(int32 FloorNumber)
 					const FVector Candidate((X + 0.5f) * Cell + DX * 47.0f,
 						(UnchangedMaze::CellYOf(Row) + 0.5f) * Cell - DR * 47.0f, 0.0f);
 					// The central-yard and stair-entrance walls carry papers and boards.
-					// Their reserved wall-cell centres must stay clear of the bulky fixture.
+					// Their reserved wall-cell centres must stay clear of the bulky fixture, and so must the chalk
+					// (Floor7ChalkSpots): the red one went up on the yard's east wall, over a letter
 					static const FVector2D Reserved7[] = {
-						{1250,98}, {1798,250}, {1798,150}, {1350,98},
-						{1402,350}, {1402,150}, {1998,50}, {1798,350} };
+						{1203,50}, {1203,-150}, {1350,97}, {1403,150},
+						{1797,250}, {1797,150}, {1797,350}, {1997,50} };
 					bool bReserved = false;
 					if (bLower) for (const FVector2D& Note : Reserved7)
 						if (FVector2D::DistSquared(FVector2D(Candidate), Note) < FMath::Square(80.0f)) { bReserved = true; break; }
+					if (bLower && !bReserved) for (const FVector2D& Note : ChalkFaces)
+						if (FVector2D::DistSquared(FVector2D(Candidate), Note) < FMath::Square(80.0f)) { bReserved = true; break; }
+					// The plan can change: reserve the actual current paper and board
+					// positions on both floors instead of only old floor 7 coordinates.
+					if (!bReserved) for (const FWallPaper& Paper : bLower ? TConstArrayView<FWallPaper>(Floor7Papers) : TConstArrayView<FWallPaper>(Floor8Papers))
+					{
+						const int32 PaperDX = Paper.Side == 'E' ? 1 : Paper.Side == 'W' ? -1 : 0;
+						const int32 PaperDR = Paper.Side == 'N' ? -1 : Paper.Side == 'S' ? 1 : 0;
+						const FVector2D PaperFace((Paper.X + 0.5f) * Cell + PaperDX * 48.0f,
+							(UnchangedMaze::CellYOf(Paper.Row) + 0.5f) * Cell - PaperDR * 48.0f);
+						if (FVector2D::DistSquared(FVector2D(Candidate), PaperFace) < FMath::Square(80.0f)) { bReserved = true; break; }
+					}
 					if (bReserved) continue;
 					const float Distance = FVector2D::DistSquared(FVector2D(Candidate), Sign.Spot);
 					if (Distance < Best) { Best = Distance; WallFace = Candidate; Facing = Side == 0 ? 180.0f : Side == 1 ? 0.0f : Side == 2 ? -90.0f : 90.0f; }
@@ -2800,9 +3248,36 @@ void AUnchangedVilla::BuildMazeFloor(int32 FloorNumber)
 				SignKind == 1 ? TEXT("/Game/Unchanged/Art/Floor78/Meshes/SM_F78_AlarmBellBlue_V2_UE.SM_F78_AlarmBellBlue_V2_UE") :
 				TEXT("/Game/Unchanged/Art/Floor78/Meshes/SM_F78_SodiumWallLamp_V2_UE.SM_F78_SodiumWallLamp_V2_UE");
 			AddArt(MeshPath, WallFace + Up + FVector(0,0,SignKind == 0 ? 125.0f : 190.0f), SignKind == 0 ? Facing : Facing - 90.0f, false);
+			// Remove any previously laid cable or conduit crossing this actual fixture.
+			for (UInstancedStaticMeshComponent* Run : { Pipes, Cables })
+			{
+				if (!Run) continue;
+				for (int32 Index = Run->GetInstanceCount() - 1; Index >= 0; --Index)
+				{
+					FTransform Instance;
+					if (!Run->GetInstanceTransform(Index, Instance, false)) continue;
+					const FVector Half = Instance.GetRotation().GetAxisX() * 100.0f;
+					const FVector2D Start(Instance.GetLocation() - Half);
+					const FVector2D Segment(Half * 2.0f);
+					const float T = FMath::Clamp(FVector2D::DotProduct(FVector2D(WallFace) - Start, Segment) / Segment.SizeSquared(), 0.0f, 1.0f);
+					if (FVector2D::DistSquared(FVector2D(WallFace), Start + Segment * T) < FMath::Square(70.0f))
+						Run->RemoveInstance(Index);
+				}
+			}
 		}
-		// Preserve all light positions, colours and gameplay cues.
-		AddLight(FVector(Sign.Spot.X, Sign.Spot.Y, MazeCeiling - 30.0f) + Up, 3.0f, Sign.Color, 650.0f, false);
+		// After a maze edit an old light anchor can be inside a solid wall.
+		// Keep valid anchors, but bring a buried light out in front of its fixture.
+		FVector2D LightSpot = Sign.Spot;
+		float FixtureIntensity = 3.0f;
+		if (!UnchangedMaze::IsWalkableAt(FloorNumber, LightSpot) && Best < TNumericLimits<float>::Max())
+		{
+			const FVector IntoAlley = FRotator(0.0f, Facing, 0.0f).RotateVector(FVector(35.0f, 0.0f, 0.0f));
+			LightSpot = FVector2D(WallFace + IntoAlley);
+			// It was occluded by a solid wall; preserve a legible cue without
+			// flooding the narrow alley now that it is exposed.
+			FixtureIntensity = 0.55f;
+		}
+		AddLight(FVector(LightSpot.X, LightSpot.Y, MazeCeiling - 30.0f) + Up, FixtureIntensity, Sign.Color, 650.0f, false);
 		++SignKind;
 	}
 
@@ -2838,7 +3313,7 @@ void AUnchangedVilla::BuildMazeFloor(int32 FloorNumber)
 			// floor 8: its notes on the doors that take cargo that day, a little off the middle of the door
 			static const TMap<FString, FName> DoorNotes =
 			{
-				{ TEXT("804"), TEXT("EV-8-D1") }, { TEXT("803"), TEXT("EV-8-D2") }, { TEXT("806"), TEXT("EV-8-D3") },
+				{ TEXT("804"), TEXT("EV-8-D1") },
 				{ TEXT("805"), TEXT("EV-8-D4") }, { TEXT("808"), TEXT("EV-8-D5") }, { TEXT("809"), TEXT("EV-8-D6") },
 			};
 			if (const FName* NoteId = DoorNotes.Find(RoomLabel))
@@ -2857,67 +3332,6 @@ void AUnchangedVilla::BuildMazeFloor(int32 FloorNumber)
 	// 8's by the east stair door. The papers that need more than reading (the chalk, what shows under the green lamp,
 	// the torn note's other half, the door notes) come with the puzzles
 	{
-		struct FWallPaper { const TCHAR* Id; int32 X; int32 Row; TCHAR Side; bool bBoard; };
-		static const FWallPaper Floor7Papers[] =
-		{
-			{ TEXT("F7_BOARD"), 12, 15, 'N', true },
-			// The common notice is the first thing in the hall: on the east wall, a step and a half from the
-			// stair door, on the side walked along. What it forbids costs a flower read or unread, so it is where it cannot
-			// well be missed, and before the nailed paper on the wall across (EV-7-C1)
-			{ TEXT("F7_COMMON"), 17, 13, 'E', true },
-			// beside it, the one report of something that catches whoever does as the notice says: a look back from a dark
-			// cell (it hung in the west alley, before the first dark cell)
-			{ TEXT("EV-7-N7"), 17, 14, 'E', false },
-			{ TEXT("EV-7-N1"), 13, 15, 'N', false },   // beside the floor's board: board line 1 holds and line 4 does not
-			{ TEXT("EV-7-N2"), 14, 12, 'W', false },   // the way back over fresh prints
-			{ TEXT("EV-7-C1"), 14, 14, 'W', false },   // its: the struck-out 07-3, signed by a fourth man
-			{ TEXT("EV-7-N4"), 2, 16, 'N', false },    // the long west alley: two rows of prints
-			{ TEXT("EV-7-N5"), 3, 20, 'N', false },    // on the way to the south-west stair: prints going up it
-			{ TEXT("EV-7-N6"), 0, 2, 'E', false },     // the west houses: prints at a door
-			{ TEXT("EV-7-C2"), 0, 3, 'W', false },     // its: 09조, who never came up
-			{ TEXT("EV-7-N8"), 19, 15, 'E', false },   // the yard: 13조's letter, read from the end
-			{ TEXT("EV-7-N10"), 1, 16, 'S', false },   // every third word
-			{ TEXT("EV-7-W1"), 4, 11, 'S', false },    // the waybill on the box in the wall, by the north-west stair
-			{ TEXT("EV-7-MAP"), 17, 12, 'E', false },  // by the stair door: 13조's sketch, with no shortcut on it and 'up' for the east houses
-			{ TEXT("EV-7-T1"), 28, 11, 'S', false },   // the left half of 11조's note
-		};
-		static const FWallPaper Floor8Papers[] =
-		{
-			// Floor 8's own board hangs where floor 8 is come onto: by the east stair door, and at the top of each of the four
-			// stairs inside, facing whoever steps off them. One board in five places: a photo of any is a photo of it
-			{ TEXT("F8_BOARD"), 31, 14, 'W', true },
-			{ TEXT("F8_BOARD"), 3, 5, 'N', true },      // north-west stair
-			{ TEXT("F8_BOARD"), 3, 26, 'S', true },     // south-west
-			{ TEXT("F8_BOARD"), 28, 5, 'N', true },     // north-east
-			{ TEXT("F8_BOARD"), 27, 26, 'S', true },    // south-east
-			{ TEXT("F8_COMMON"), 30, 16, 'N', true },
-			{ TEXT("EV-8-N1"), 30, 16, 'S', false },   // by the boards: walked on under a green lamp
-			{ TEXT("EV-8-N2"), 29, 16, 'N', false },   // looked at, it went out
-			{ TEXT("EV-8-N3"), 2, 8, 'W', false },     // two from one sender in a row
-			// What catches a walker on this floor is told beside the board, at every one of the five places the floor is
-			// come onto: down the stair that was come up (08-5), the lamp that blinks (08-6), running (08-11).
-			// One record in five places, as the board is: a photo of any is a photo of it
-			{ TEXT("EV-8-N5"), 28, 16, 'N', false },   // by the east stair door
-			{ TEXT("EV-8-N6"), 28, 16, 'S', false },
-			{ TEXT("EV-8-N11"), 29, 16, 'S', false },
-			{ TEXT("EV-8-N5"), 2, 5, 'N', false },     // north-west stair
-			{ TEXT("EV-8-N6"), 4, 5, 'N', false },
-			{ TEXT("EV-8-N11"), 5, 5, 'N', false },
-			{ TEXT("EV-8-N5"), 5, 26, 'S', false },    // south-west
-			{ TEXT("EV-8-N6"), 2, 26, 'S', false },
-			{ TEXT("EV-8-N11"), 4, 26, 'S', false },
-			{ TEXT("EV-8-N5"), 29, 5, 'N', false },    // north-east
-			{ TEXT("EV-8-N6"), 27, 5, 'N', false },
-			{ TEXT("EV-8-N11"), 26, 5, 'N', false },
-			{ TEXT("EV-8-N5"), 28, 26, 'S', false },   // south-east
-			{ TEXT("EV-8-N6"), 29, 26, 'S', false },
-			{ TEXT("EV-8-N11"), 30, 26, 'S', false },
-			{ TEXT("EV-8-N8"), 12, 18, 'W', false },   // before the bridge: what was written of us yesterday
-			{ TEXT("EV-8-C1"), 2, 7, 'W', false },     // its: 05조
-			{ TEXT("EV-8-C2"), 20, 18, 'E', false },   // its, by the bridge: 12조 대원 1, who was on floor 7 at the time
-			{ TEXT("EV-8-T1"), 26, 26, 'S', false },   // the right half of 11조's note, from day 12, by the south-east stair
-			{ TEXT("EV-8-M1"), 12, 17, 'W', false },   // its, day 13: what we did yesterday, beside 11조's word on it
-		};
 		for (const FWallPaper& Paper : bLower ? TConstArrayView<FWallPaper>(Floor7Papers) : TConstArrayView<FWallPaper>(Floor8Papers))
 		{
 			const int32 DX = Paper.Side == 'E' ? 1 : Paper.Side == 'W' ? -1 : 0;
@@ -2954,7 +3368,7 @@ void AUnchangedVilla::BuildMazeFloor(int32 FloorNumber)
 					Note->SetEvidenceId(Paper.Id);
 				}
 				// its papers are nailed up, with one silver nail through the top (stand-in: a small bright block). The note about
-				// yesterday (EV-8-M1) hangs from day 13 only, and its nail with it (StartMazeDay)
+				// yesterday (EV-8-M1) hangs from day 12 only, and its nail with it (StartMazeDay)
 				static const TSet<FName> Nailed = { TEXT("EV-7-C1"), TEXT("EV-7-C2"), TEXT("EV-8-C1"), TEXT("EV-8-M1") };
 				if (Nailed.Contains(Paper.Id))
 				{
@@ -2980,17 +3394,10 @@ void AUnchangedVilla::BuildMazeFloor(int32 FloorNumber)
 		}
 	}
 
+	LayHouseSigns(FloorNumber, Up);
 	if (bLower)
 	{
 		LayChalk(Up);
-		// the shortcut's floor has no dust on it: the one way here nobody has walked (stand-in: a paler floor)
-		for (int32 X = 0; X < UnchangedMaze::Size; ++X)
-		{
-			if (UnchangedMaze::IsShortcut(FloorNumber, X, 21))
-			{
-				AddBox(FVector((X + 0.5f) * Cell, (UnchangedMaze::CellYOf(21) + 0.5f) * Cell, 0.6f) + Up, FVector(Cell, Cell, 1.0f), MakeTint(FLinearColor(0.5f, 0.5f, 0.48f)));
-			}
-		}
 	}
 	else
 	{
@@ -3064,10 +3471,16 @@ void AUnchangedVilla::BuildMazeFloor(int32 FloorNumber)
 
 	if (bLower)
 	{
-		// the elevators stopped coming: both doors taped shut
+		// The west car runs again from the alleys' first day (the lobby's car comes up to floor 7, ElevatorBackFromDay) and
+		// opens onto the yard; the east one stays taped shut
 		UMaterialInstanceDynamic* Steel = MakeTint(FLinearColor(0.25f, 0.27f, 0.28f));
 		UMaterialInstanceDynamic* Tape = MakeTint(FLinearColor(0.9f, 0.75f, 0.05f));
-		for (const float CarX : { 1400.0f, 1800.0f })
+		AddArt(TEXT("/Game/Unchanged/Art/Floor78/Meshes/SM_F78_LiftFrame_V2_UE.SM_F78_LiftFrame_V2_UE"), FVector(1400.0f, -498.0f, 0.0f) + Up, 0.0f, false);
+		if (AUnchangedElevatorCabin* Cabin = SpawnPart<AUnchangedElevatorCabin>(FVector(1400.0f, -600.0f, 0.0f) + Up, 90.0f, TEXT("Elevator")))
+		{
+			Cabin->Setup(FloorNumber, 0);
+		}
+		for (const float CarX : { 1800.0f })
 		{
 			// Reuse the finished lobby leaves at their real 56cm width.  The frame is
 			// fitted below the maze's 220cm ceiling; the existing seal stays in front.
@@ -3219,6 +3632,21 @@ void AUnchangedVilla::LayMazePrints(const FVector& Local, float Gap, float Aside
 	{
 		Length += FVector::Dist(MazeTrail[i - 1], MazeTrail[i]);
 	}
+	if (Length < Gap)
+	{
+		return;
+	}
+
+	// The follower's prints are laid in components of their own, which wear off (MazePrintSeconds). The prints up a stair
+	// (LayStairPrints) stay in MazePrints all day: the stair's rule is judged by them
+	UInstancedStaticMeshComponent* Batch = MakeComponent<UInstancedStaticMeshComponent>();
+	Batch->SetStaticMesh(MazePrints->GetStaticMesh());
+	Batch->SetMaterial(0, MazePrints->GetMaterial(0));
+	Batch->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	Batch->SetCastShadow(false);
+	Batch->SetupAttachment(RootComponent);
+	Batch->RegisterComponent();
+	TObjectPtr<UInstancedStaticMeshComponent> BatchRight;
 
 	// one print a stride, left and right in turn, from as far back as the way is remembered up to where they stopped.
 	// Aside puts the whole row that far to one side of the way: a second row beside the first
@@ -3246,87 +3674,164 @@ void AUnchangedVilla::LayMazePrints(const FVector& Local, float Gap, float Aside
 		const FVector2D Normal(-Heading.Y, Heading.X);
 		const FVector2D Side = Normal * (((Foot % 2) ? 9.0f : -9.0f) + Aside);
 		const FVector Place(Spot.X + Side.X, Spot.Y + Side.Y, FloorUp(Floor).Z + 0.5f);
-		AddMazePrint(MazePrints, MazePrintsRight, FTransform(FRotator(0.0f, FMath::RadiansToDegrees(FMath::Atan2(Heading.Y, Heading.X)), 0.0f), Place, MazePrintScale(MazePrints)),
+		AddMazePrint(Batch, BatchRight, FTransform(FRotator(0.0f, FMath::RadiansToDegrees(FMath::Atan2(Heading.Y, Heading.X)), 0.0f), Place, MazePrintScale(MazePrints)),
 			IsRightFoot(Heading, Normal * ((Foot % 2) ? 1.0f : -1.0f)));
+	}
+	const double Now = GetWorld()->GetTimeSeconds();
+	MazePrintBatches.Add(Batch);
+	MazePrintBatchAt.Add(Now);
+	if (BatchRight)
+	{
+		MazePrintBatches.Add(BatchRight);
+		MazePrintBatchAt.Add(Now);
+	}
+}
+
+void AUnchangedVilla::ClearMazePrintBatches()
+{
+	for (UInstancedStaticMeshComponent* Batch : MazePrintBatches)
+	{
+		if (Batch)
+		{
+			Batch->DestroyComponent();
+		}
+	}
+	MazePrintBatches.Reset();
+	MazePrintBatchAt.Reset();
+}
+
+void AUnchangedVilla::LayHouseSigns(int32 FloorNumber, const FVector& Up)
+{
+	// The management's house-number plates: a steel plate screwed to the wall above head height, white figures on it
+	const int32 DX[] = { 0, 1, 0, -1 };
+	const int32 DR[] = { -1, 0, 1, 0 };
+	const float FaceYaw[] = { -90.0f, 180.0f, 90.0f, 0.0f };
+	UMaterialInterface* Letters = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Unchanged/Art/Floor78/Materials/M_F7_ChalkWidget.M_F7_ChalkWidget"));
+	UMaterialInstanceDynamic* Plate = MakeTint(FLinearColor(0.08f, 0.16f, 0.22f));
+	TArray<FVector2D> Doors;
+	TArray<FVector2D> DoorFaces;
+	TArray<int32> Rooms;
+	for (const FDoorSpot& Door : DoorSpots)
+	{
+		const FVector2D Place = UnchangedMaze::PlaceDoor(FloorNumber, FVector2D(Door.Location), Door.Yaw);
+		DoorFaces.Add(Place);
+		const float Radians = FMath::DegreesToRadians(Door.Yaw);
+		// the cell in front of the door
+		Doors.Add(Place + FVector2D(FMath::Cos(Radians), FMath::Sin(Radians)) * 50.0f);
+		Rooms.Add(Door.Room);
+	}
+	const auto Put = [&](const FVector& Spot, float Yaw, const FString& Text)
+	{
+		const FRotator Turn(0.0f, Yaw, 0.0f);
+		// as wide as its text, measured in the font it is drawn in: a plate where many doors part says them all
+		const FSlateFontInfo Font = UnchangedFont::Get(TEXT("Bold"), 64);
+		FVector2D TextSize(0.0f, 0.0f);
+		if (FSlateApplication::IsInitialized() && FSlateApplication::Get().GetRenderer())
+		{
+			TextSize = FSlateApplication::Get().GetRenderer()->GetFontMeasureService()->Measure(Text, Font);
+		}
+		else
+		{
+			TArray<FString> Lines;
+			Text.ParseIntoArray(Lines, TEXT("\n"));
+			for (const FString& Line : Lines)
+			{
+				TextSize.X = FMath::Max(TextSize.X, Line.Len() * 44.0f);
+			}
+			TextSize.Y = Lines.Num() * 96.0f;
+		}
+		const float Width = FMath::Max(560.0f, TextSize.X + 80.0f);
+		const float Height = FMath::Max(220.0f, TextSize.Y + 40.0f);
+		AddBox(Spot + Up - Turn.RotateVector(FVector(1.5f, 0.0f, 0.0f)), FVector(2.0f, Width * 0.1f, Height * 0.1f), Plate, Turn);
+		UWidgetComponent* Sign = MakeComponent<UWidgetComponent>();
+		Sign->SetupAttachment(RootComponent);
+		Sign->SetWidgetSpace(EWidgetSpace::World);
+		Sign->SetDrawSize(FVector2D(Width, Height));
+		Sign->SetPivot(FVector2D(0.5f, 0.5f));
+		Sign->SetBackgroundColor(FLinearColor::Transparent);
+		Sign->SetTwoSided(false);
+		Sign->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Sign->SetCastShadow(false);
+		Sign->SetRelativeLocation(Spot + Up + Turn.RotateVector(FVector(0.2f, 0.0f, 0.0f)));
+		Sign->SetRelativeRotation(Turn);
+		Sign->SetRelativeScale3D(FVector(1.0f, 0.1f, 0.1f));
+		// and if the measure fell short, the figures shrink to the plate rather than run off it
+		Sign->SetSlateWidget(SNew(SBox).Padding(FMargin(30.0f, 12.0f)).HAlign(HAlign_Center).VAlign(VAlign_Center)
+		[
+			SNew(SScaleBox).Stretch(EStretch::ScaleToFit).StretchDirection(EStretchDirection::DownOnly)
+			[
+				SNew(STextBlock).Text(FText::FromString(Text)).Font(Font).Justification(ETextJustify::Center)
+				.ColorAndOpacity(FLinearColor(0.92f, 0.92f, 0.88f, 1.0f))
+			]
+		]);
+		if (Letters) Sign->SetMaterial(0, Letters);
+		Sign->RegisterComponent();
+		Sign->RequestRedraw();
+	};
+	for (const FHouseSign& Sign : HouseSigns(FloorNumber, Doors, Rooms))
+	{
+		const FVector Middle((Sign.X + 0.5f) * Cell, (UnchangedMaze::CellYOf(Sign.R) + 0.5f) * Cell, 0.0f);
+		if (Sign.Side >= 0)
+		{
+			// not over a door: a plate there reads as the door's own. Nor over a stair door, under its exit sign: whoever
+			// comes through it has the wall at their back
+			const FVector2D Face(Middle.X + DX[Sign.Side] * 48.0f, Middle.Y - DR[Sign.Side] * 48.0f);
+			if (DoorFaces.ContainsByPredicate([&Face](const FVector2D& Door) { return FVector2D::Distance(Door, Face) < 90.0f; })
+				|| FVector2D::Distance(FVector2D(StairDoorSpot(false, 0.0f, WallThickness * 0.5f)), Face) < 120.0f
+				|| FVector2D::Distance(FVector2D(StairDoorSpot(true, 0.0f, WallThickness * 0.5f)), Face) < 120.0f)
+			{
+				continue;
+			}
+			Put(Middle + FVector(DX[Sign.Side] * 48.0f, -DR[Sign.Side] * 48.0f, 188.0f), FaceYaw[Sign.Side], Sign.Text);
+		}
+		else
+		{
+			// hung from the ceiling across the mouth, its face to the yard
+			Put(Middle + FVector(Sign.Hang.X * 45.0f, Sign.Hang.Y * 45.0f, 204.0f), FMath::RadiansToDegrees(FMath::Atan2(Sign.Hang.Y, Sign.Hang.X)), Sign.Text);
+		}
 	}
 }
 
 void AUnchangedVilla::LayChalk(const FVector& Up)
 {
-	// Floor 7's chalk: walked from the central stair door with the left hand on the wall, the letters met on the left-hand
-	// wall read 어두울때뒤돌지마. One letter of its own, 안, is on the right-hand wall before the first, so whoever reads every
-	// letter they see in the order they see them reads the opposite. The way is worked out here, on the plan itself
-	const int32 Floor = UnchangedMaze::FirstFloor;
-	// the shortcut is on nobody's map, and the chalk does not lead into it
-	const auto Open = [Floor](int32 X, int32 R) { return UnchangedMaze::IsWalkable(UnchangedMaze::At(Floor, X, R)) && !UnchangedMaze::IsShortcut(Floor, X, R); };
-	// 0 north (a row up), 1 east, 2 south, 3 west
+	// Floor 7's chalk (Floor7ChalkSpots), at the height of a hand on the wall
 	const int32 DX[] = { 0, 1, 0, -1 };
 	const int32 DR[] = { -1, 0, 1, 0 };
 	const float FaceYaw[] = { -90.0f, 180.0f, 90.0f, 0.0f };   // a paper on the wall on that side, turned to the alley
-
 	struct FWallStep { int32 X; int32 R; int32 Side; };
-	TArray<FWallStep> LeftWalls, RightWalls;
-	// The round is over when a cell is walked in the same direction a second time. The yard and the heap in it make it
-	// come past the stair door turned another way, so its own start is not what ends it (142 steps on today's plan)
-	int32 X = 17, R = 12, Dir = 2;   // the cell outside the stair door, facing out of it
-	TSet<int32> Walked;
-	for (int32 Step = 0; Step < 4000; ++Step)
-	{
-		bool bAgain = false;
-		Walked.Add((R * UnchangedMaze::Size + X) * 4 + Dir, &bAgain);
-		if (bAgain)
-		{
-			break;
-		}
-		const int32 Left = (Dir + 3) % 4;
-		if (Open(X + DX[Left], R + DR[Left]))
-		{
-			Dir = Left;
-		}
-		else if (!Open(X + DX[Dir], R + DR[Dir]))
-		{
-			Dir = Open(X + DX[(Dir + 1) % 4], R + DR[(Dir + 1) % 4]) ? (Dir + 1) % 4 : (Dir + 2) % 4;
-		}
-		X += DX[Dir];
-		R += DR[Dir];
-		const int32 LeftNow = (Dir + 3) % 4;
-		const int32 RightNow = (Dir + 1) % 4;
-		LeftWalls.Add({ X, R, Open(X + DX[LeftNow], R + DR[LeftNow]) ? -1 : LeftNow });
-		RightWalls.Add({ X, R, Open(X + DX[RightNow], R + DR[RightNow]) ? -1 : RightNow });
-	}
+	// lit, as chalk is: a widget's own material is unlit, and the letters glowed in the dark like signs
+	UMaterialInterface* ChalkMaterial = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Unchanged/Art/Floor78/Materials/M_F7_ChalkWidget.M_F7_ChalkWidget"));
 
 	const auto Write = [&](const FWallStep& At, const TCHAR* Letter)
 	{
-		const FVector Spot((At.X + 0.5f) * Cell + DX[At.Side] * 47.0f, (UnchangedMaze::CellYOf(At.R) + 0.5f) * Cell - DR[At.Side] * 47.0f, 150.0f);
-		AddLabel(FTransform(FRotator(0.0f, FaceYaw[At.Side], 0.0f), Spot + Up), Letter, 24.0f);
+		const FVector Spot((At.X + 0.5f) * Cell + DX[At.Side] * 47.0f, (UnchangedMaze::CellYOf(At.R) + 0.5f) * Cell - DR[At.Side] * 47.0f, 95.0f);
+		// TextRender's default font has no Korean glyphs. Draw these marks with
+		// the same Korean font as the tablet, as a small world-space inscription.
+		UWidgetComponent* Chalk = MakeComponent<UWidgetComponent>();
+		Chalk->SetupAttachment(RootComponent);
+		Chalk->SetWidgetSpace(EWidgetSpace::World);
+		Chalk->SetDrawSize(FVector2D(256.0f, 256.0f));
+		Chalk->SetPivot(FVector2D(0.5f, 0.5f));
+		Chalk->SetBackgroundColor(FLinearColor::Transparent);
+		Chalk->SetTwoSided(false);
+		Chalk->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Chalk->SetCastShadow(false);
+		Chalk->SetRelativeLocation(Spot + Up);
+		Chalk->SetRelativeRotation(FRotator(0.0f, FaceYaw[At.Side], 0.0f));
+		Chalk->SetRelativeScale3D(FVector(1.0f, 24.0f / 256.0f, 24.0f / 256.0f));
+		Chalk->SetSlateWidget(SNew(SBox).HAlign(HAlign_Center).VAlign(VAlign_Center)
+		[
+			SNew(STextBlock).Text(FText::FromString(Letter)).Font(UnchangedFont::Get(TEXT("Bold"), 150))
+			.ColorAndOpacity(FLinearColor(0.8f, 0.78f, 0.65f, 1.0f))
+		]);
+		if (ChalkMaterial) Chalk->SetMaterial(0, ChalkMaterial);
+		Chalk->RegisterComponent();
+		Chalk->RequestRedraw();
 	};
-	// eight letters spread over the round, each on the first left-hand wall at or after its share of the way
-	const TCHAR* const Letters[] = { TEXT("어"), TEXT("두"), TEXT("울"), TEXT("때"), TEXT("뒤"), TEXT("돌"), TEXT("지"), TEXT("마") };
-	const int32 Count = UE_ARRAY_COUNT(Letters);
-	const int32 Length = LeftWalls.Num();
-	int32 First = INDEX_NONE;
-	for (int32 k = 0; k < Count; ++k)
+	for (const FChalkSpot& Spot : Floor7ChalkSpots())
 	{
-		for (int32 i = (k + 1) * Length / (Count + 1); i < Length; ++i)
-		{
-			if (LeftWalls[i].Side >= 0)
-			{
-				Write(LeftWalls[i], Letters[k]);
-				First = First == INDEX_NONE ? i : First;
-				break;
-			}
-		}
+		Write({ Spot.X, Spot.R, Spot.Side }, Spot.Letter);
 	}
-	// its letter: on the right-hand wall a few steps before the first
-	for (int32 i = FMath::Max(0, First - 3); i >= 0 && First != INDEX_NONE; --i)
-	{
-		if (RightWalls[i].Side >= 0)
-		{
-			Write(RightWalls[i], TEXT("안"));
-			break;
-		}
-	}
-	UE_LOG(LogProjectUnchanged, Log, TEXT("Floor 7 chalk: the left-hand round is %d steps"), Length);
 }
 
 void AUnchangedVilla::StartMazeDay(int32 Day)
@@ -3334,7 +3839,7 @@ void AUnchangedVilla::StartMazeDay(int32 Day)
 	MazeDay = Day;
 	if (MazeMemoNail)
 	{
-		MazeMemoNail->SetVisibility(Day >= 13);
+		MazeMemoNail->SetVisibility(Day >= 12);
 	}
 	MazeFresh.Reset();
 	MazeFreshDir.Reset();
@@ -3342,6 +3847,8 @@ void AUnchangedVilla::StartMazeDay(int32 Day)
 	MazeSecondAt = -1.0;
 	bMazeSecond = false;
 	bMazeClimbingPrinted = false;
+	ClearMazePrintBatches();
+	MazeFreshAt = -1.0;
 	MazeCameUpStair = INDEX_NONE;
 	MazeOnStair = INDEX_NONE;
 	MazeLastGround = 0;
@@ -3460,6 +3967,28 @@ void AUnchangedVilla::TickMaze(UUnchangedDeliverySubsystem* Delivery, const APla
 	const int32 Row = UnchangedMaze::RowOf(FMath::FloorToInt32(Local.Y / Cell));
 	const double Now = GetWorld()->GetTimeSeconds();
 
+	// The follower's prints wear off. Gone from the floor, they are no longer there to be walked back over: a way taken
+	// wrong can be gone back along once they have worn off
+	for (int32 i = MazePrintBatches.Num() - 1; i >= 0; --i)
+	{
+		if (Now - MazePrintBatchAt[i] >= MazePrintSeconds)
+		{
+			if (MazePrintBatches[i])
+			{
+				MazePrintBatches[i]->DestroyComponent();
+			}
+			MazePrintBatches.RemoveAt(i);
+			MazePrintBatchAt.RemoveAt(i);
+		}
+	}
+	if (MazeFreshAt >= 0.0 && Now - MazeFreshAt >= MazePrintSeconds)
+	{
+		MazeFresh.Reset();
+		MazeFreshDir.Reset();
+		MazeBackOnPrints = 0.0f;
+		MazeFreshAt = -1.0;
+	}
+
 	if (Delivery->GetCurrentDay() != MazeDay)
 	{
 		StartMazeDay(Delivery->GetCurrentDay());
@@ -3528,7 +4057,7 @@ void AUnchangedVilla::TickMaze(UUnchangedDeliverySubsystem* Delivery, const APla
 		{
 			MazeShortcutEntry = FIntPoint(CellX, Row);
 		}
-		else if (MazeShortcutEntry.X >= 0 && FMath::Abs(CellX - MazeShortcutEntry.X) >= 2)
+		else if (MazeShortcutEntry.X >= 0 && FMath::Max(FMath::Abs(CellX - MazeShortcutEntry.X), FMath::Abs(Row - MazeShortcutEntry.Y)) >= 2)
 		{
 			MazeShortcutEntry = FIntPoint(-100, -100);   // judged once for this way in
 			Delivery->MazeHarm(PlayerId, UnchangedRuleId::OffTheMap,
@@ -3538,26 +4067,6 @@ void AUnchangedVilla::TickMaze(UUnchangedDeliverySubsystem* Delivery, const APla
 	else if (bOnGround)
 	{
 		MazeShortcutEntry = FIntPoint(-1, -1);
-	}
-
-	// Floor 8: the alleys are not run in (8층 수칙 12). A running step rings to the end of the alley and is heard; two
-	// seconds of it cost a flower. Walking is 2.5 m a second and running 6 (AFieldAgentCharacter), so the speed tells
-	const bool bRunning = bOnGround && Lowest == UnchangedMaze::LastFloor && Pawn->GetVelocity().Size2D() > 400.0f;
-	MazeRunning = bRunning ? MazeRunning + 0.1f : 0.0f;
-	if (bRunning && !bMazeRunHeard)
-	{
-		bMazeRunHeard = true;
-		Delivery->MazeRunHeard(PlayerId);
-	}
-	else if (!bRunning)
-	{
-		bMazeRunHeard = false;
-	}
-	if (MazeRunning >= MazeRunSeconds)
-	{
-		MazeRunning = -1000.0f;   // once for this run; walking again starts it over
-		Delivery->MazeHarm(PlayerId, UnchangedRuleId::NoRunning,
-			LOCTEXT("HarmedRunning", "골목을 뛰어 모퉁이를 돌았다. 모퉁이 너머에서 같은 걸음이 마주 오다가 내 앞에서 멎었다. 무릎이 한 번 꺾였다가 펴졌다.\n꽃 한 송이가 시들었다."));
 	}
 
 	// Floor 8: the bridge over the opening is crossed with cargo in hand. Judged at its middle
@@ -3635,12 +4144,30 @@ void AUnchangedVilla::TickMaze(UUnchangedDeliverySubsystem* Delivery, const APla
 		}
 	}
 
-	// looking back: the way just walked is in view, wherever on it the thing is. Floor 7 judges setting cargo down by it
+	// looking back: the way just walked is in view, wherever on it the thing is. Floor 7 judges setting cargo down by it.
+	// For that alone, whoever at a door turns their back to it has looked behind them too, though the alley they came by
+	// turns the corner there: a door at a T is come up to from the side. The steps behind are only watched down the way
 	const FVector Back = MazeBehind(Local, 250.0f) - Local;
 	const FVector View = GetActorTransform().InverseTransformVector(PC->GetControlRotation().Vector());
+	const FVector2D Facing = FVector2D(View.X, View.Y).GetSafeNormal();
 	const bool bLooking = Back.SizeSquared2D() > FMath::Square(100.0f)
-		&& FVector2D::DotProduct(FVector2D(View.X, View.Y).GetSafeNormal(), FVector2D(Back.X, Back.Y).GetSafeNormal()) > 0.5f;
-	if (bLooking && bOnGround)
+		&& FVector2D::DotProduct(Facing, FVector2D(Back.X, Back.Y).GetSafeNormal()) > 0.5f;
+	bool bBackToDoor = false;
+	if (!bLooking && bOnGround)
+	{
+		for (TActorIterator<AUnchangedDeliveryDoor> It(GetWorld()); It; ++It)
+		{
+			const FVector At = GetActorTransform().InverseTransformPosition(It->GetActorLocation());
+			const FVector2D Away = FVector2D(Local - At);
+			if (FMath::Abs(At.Z - Local.Z) < 250.0f && Away.SizeSquared() < FMath::Square(250.0f)
+				&& FVector2D::DotProduct(Facing, Away.GetSafeNormal()) > 0.5f)
+			{
+				bBackToDoor = true;
+				break;
+			}
+		}
+	}
+	if ((bLooking || bBackToDoor) && bOnGround)
 	{
 		Delivery->NoteLookedBack(PlayerId);
 	}
@@ -3683,7 +4210,9 @@ void AUnchangedVilla::TickMaze(UUnchangedDeliverySubsystem* Delivery, const APla
 		// Floor 7's is the central one; floor 8's is the east one (its central door is bricked up, and floor 7 has no way through to the east stairs)
 		const FVector2D Flat(Local.X, Local.Y);
 		const FVector2D StairDoor = FVector2D(StairDoorSpot(Lowest != UnchangedMaze::FirstFloor));
-		const bool bByStairs = FVector2D::Distance(Flat, StairDoor) < 800.0f;
+		// floor 7's elevator door is let off the same way: whoever steps out of the car is not met by steps at once
+		const bool bByStairs = FVector2D::Distance(Flat, StairDoor) < 800.0f
+			|| (Lowest == UnchangedMaze::FirstFloor && FVector2D::Distance(Flat, FVector2D(1400.0f, -600.0f)) < 800.0f);
 		// Floor 7: prints in two rows mean a second one. It comes a moment after the player has turned to go on, however
 		// little has been walked
 		const bool bSecond = MazeSecondAt > 0.0 && Now >= MazeSecondAt;
@@ -3702,6 +4231,7 @@ void AUnchangedVilla::TickMaze(UUnchangedDeliverySubsystem* Delivery, const APla
 		MazeSecondAt = -1.0;
 		MazeFollowTime = 0.0f;
 		MazeLookTime = 0.0f;
+		MazeFollowBack = -Facing;
 		bMazeLookedInDark = false;
 		if (USoundBase* Sound = LoadObject<USoundBase>(nullptr, TEXT("/Game/Unchanged/Audio/SW_Follow.SW_Follow")))
 		{
@@ -3710,13 +4240,16 @@ void AUnchangedVilla::TickMaze(UUnchangedDeliverySubsystem* Delivery, const APla
 				MazeAttenuation = NewObject<USoundAttenuation>(this);
 				MazeAttenuation->Attenuation.bAttenuate = true;
 				MazeAttenuation->Attenuation.bSpatialize = true;
-				MazeAttenuation->Attenuation.AttenuationShapeExtents = FVector(120.0f, 0.0f, 0.0f);
-				MazeAttenuation->Attenuation.FalloffDistance = 2200.0f;
+				// The steps start 14 m back. With the replaced recording (a step a second, no louder than the worker's
+				// own) they were lost under the worker's steps for most of the eight seconds: full loudness out to 3 m and a
+				// long fall-off past it, so they are heard from the start and grow as they come
+				MazeAttenuation->Attenuation.AttenuationShapeExtents = FVector(300.0f, 0.0f, 0.0f);
+				MazeAttenuation->Attenuation.FalloffDistance = 3500.0f;
 			}
 			const FVector Start = GetActorTransform().TransformPosition(MazeBehind(Local, MazeFollowFrom));
 			if (!MazeSteps)
 			{
-				MazeSteps = UGameplayStatics::SpawnSoundAtLocation(this, Sound, Start, FRotator::ZeroRotator, 0.8f, 1.0f, 0.0f, MazeAttenuation, nullptr, false);
+				MazeSteps = UGameplayStatics::SpawnSoundAtLocation(this, Sound, Start, FRotator::ZeroRotator, 1.6f, 1.0f, 0.0f, MazeAttenuation, nullptr, false);
 			}
 			else
 			{
@@ -3735,7 +4268,7 @@ void AUnchangedVilla::TickMaze(UUnchangedDeliverySubsystem* Delivery, const APla
 	if (MazeSteps)
 	{
 		MazeSteps->SetWorldLocation(GetActorTransform().TransformPosition(MazeBehind(Local, Gap)));
-		MazeSteps->SetVolumeMultiplier(FMath::Lerp(0.8f, 1.8f, 1.0f - Left));
+		MazeSteps->SetVolumeMultiplier(FMath::Lerp(1.6f, 3.0f, 1.0f - Left));
 		if (!MazeSteps->IsPlaying())
 		{
 			MazeSteps->Play();
@@ -3745,7 +4278,8 @@ void AUnchangedVilla::TickMaze(UUnchangedDeliverySubsystem* Delivery, const APla
 	// stopped and looking back: the look that counts. A look on the move does not (setting cargo down on floor 7 is
 	// judged by bLooking above, as it was: that rule says to look, not to stop)
 	const APawn* Walker = PC->GetPawn();
-	const bool bWatching = bLooking && Walker && Walker->GetVelocity().SizeSquared2D() < FMath::Square(MazeLookStillSpeed);
+	const bool bTurnedRound = MazeFollowTime >= 0.0f && FVector2D::DotProduct(Facing, MazeFollowBack) > 0.5f;
+	const bool bWatching = (bLooking || bTurnedRound) && Walker && Walker->GetVelocity().SizeSquared2D() < FMath::Square(MazeLookStillSpeed);
 
 	// Floor 7: in a cell whose lamp is out, looking back does not stop it. The prints are seen coming on, a stride at a time
 	const bool bDark = Lowest == UnchangedMaze::FirstFloor && bOnGround && IsMazeDark(Local, Lowest);
@@ -3760,7 +4294,7 @@ void AUnchangedVilla::TickMaze(UUnchangedDeliverySubsystem* Delivery, const APla
 	}
 	else
 	{
-		MazeLookTime = bWatching ? MazeLookTime + DeltaSeconds : 0.0f;
+		MazeLookTime = bWatching ? MazeLookTime + DeltaSeconds : MazeLookTime;
 	}
 
 	const bool bSeen = MazeLookTime >= MazeLookSeconds;
@@ -3798,6 +4332,7 @@ void AUnchangedVilla::TickMaze(UUnchangedDeliverySubsystem* Delivery, const APla
 		MazeFresh.Add(MazeBehind(Local, D));
 		MazeFreshDir.Add(FVector2D(MazeBehind(Local, FMath::Max(0.0f, D - 30.0f)) - MazeBehind(Local, D)).GetSafeNormal());
 	}
+	MazeFreshAt = Now;
 	MazeBackOnPrints = 0.0f;
 
 	// Floor 7, now and then: the prints are in two rows, and the second comes three seconds after
@@ -4045,19 +4580,20 @@ void AUnchangedVilla::TickMazeGreen(UUnchangedDeliverySubsystem* Delivery, const
 			Lights[Lamp.Light]->SetLightColor(MazeLampGreen);
 			LightLampFactors[Lamp.Light] = 2.5f;
 		}
-		// a stand-in for the lamp head (Astra's): a small block under the ceiling, lit by its own green
+		// Replace the active lamp with a ceiling-mounted shade and green glass cage.
 		if (!MazeGreenBulb)
 		{
 			MazeGreenBulb = MakeComponent<UStaticMeshComponent>();
-			MazeGreenBulb->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube")));
-			MazeGreenBulb->SetMaterial(0, MakeTint(MazeLampGreen));
+			UStaticMesh* GreenLamp = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Unchanged/Art/Floor78/Meshes/SM_F78_GreenCagedLamp.SM_F78_GreenCagedLamp"));
+			MazeGreenBulb->SetStaticMesh(GreenLamp);
+			if (!GreenLamp) UE_LOG(LogProjectUnchanged, Warning, TEXT("Missing green lamp model"));
 			MazeGreenBulb->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 			MazeGreenBulb->SetCastShadow(false);
 			MazeGreenBulb->SetupAttachment(RootComponent);
 			MazeGreenBulb->RegisterComponent();
 		}
-		MazeGreenBulb->SetRelativeLocation(Lamp.Location + FVector(0.0f, 0.0f, 8.0f));
-		MazeGreenBulb->SetRelativeScale3D(FVector(0.16f, 0.16f, 0.08f));
+		MazeGreenBulb->SetRelativeLocation(Lamp.Location);
+		MazeGreenBulb->SetRelativeScale3D(FVector::OneVector);
 		MazeGreenBulb->SetVisibility(true);
 		if (!GetWorldTimerManager().IsTimerActive(FlickerTimer))
 		{
@@ -4101,7 +4637,11 @@ void AUnchangedVilla::TickMazeGreen(UUnchangedDeliverySubsystem* Delivery, const
 				LOCTEXT("HarmedBlinkingGreen", "깜빡이는 초록 불을 바라보고 서 있었다. 불은 꺼지지 않고 점점 환해졌다. 눈앞이 한 번 하얘졌다가 돌아왔다.\n꽃 한 송이가 시들었다."));
 			return;
 		}
-		const float Blink = FMath::Fmod(GetWorld()->GetTimeSeconds(), 0.6) < 0.3 ? 2.5f + MazeGreenStare : 0.3f;
+		// two short flashes and then dark, once a second: a stutter no steady lamp has, told apart at a glance from one
+		// being put out by looking
+		const float Beat = FMath::Fmod(GetWorld()->GetTimeSeconds(), 1.0);
+		const bool bFlash = Beat < 0.12 || (Beat >= 0.24 && Beat < 0.36);
+		const float Blink = bFlash ? 2.5f + MazeGreenStare : 0.0f;
 		if (Lights.IsValidIndex(Lamp.Light) && Lights[Lamp.Light] && LightLampFactors[Lamp.Light] != Blink)
 		{
 			LightLampFactors[Lamp.Light] = Blink;
@@ -4465,8 +5005,9 @@ void AUnchangedVilla::BuildFloodedFloor(int32 FloorNumber)
 		}
 	}
 
-	// the board as the water under it shows it
-	if (AUnchangedReflectedBoard* Mirror = SpawnPart<AUnchangedReflectedBoard>(FVector(1000.0f, 40.0f, 0.0f) + Up, -90.0f, TEXT("MIRROR")))
+	// the board as the water under it shows it: in the water at the foot of the board's wall, where its reflection is
+	// seen. It stood in the middle of the corridor (y 40), so the reflection itself, aimed at or framed, was never it (12-02)
+	if (AUnchangedReflectedBoard* Mirror = SpawnPart<AUnchangedReflectedBoard>(FVector(1000.0f, 75.0f, 0.0f) + Up, -90.0f, TEXT("MIRROR")))
 	{
 		Mirror->BoardId = FName(*FString::Printf(TEXT("MIRROR%d_BOARD"), FloorNumber));
 		Mirror->FloorId = FloorId;
@@ -4975,7 +5516,7 @@ void AUnchangedVilla::Build()
 	{
 		Mat->SetRelativeScale3D(FVector(1.0f, 1.0f, 0.15f));
 	}
-	AddArt(TEXT("/Game/Unchanged/Art/LobbyC/Meshes/SM_LobbyConduit_D"), FVector(1380.0f, 475.0f, 50.0f), 180.0f, false);
+	AddArt(TEXT("/Game/Unchanged/Art/Floor02/Meshes/SM_F2_UtilityCabinet"), FVector(1380.0f, 450.0f, LobbyMax.Z - 86.0f), 180.0f, false);
 	AddArt(TEXT("/Game/Unchanged/Art/LobbyC/Meshes/SM_LobbyOfficeSign_D"), FVector(1155.0f, -159.5f, 224.0f), 90.0f, false);
 
 
@@ -5044,9 +5585,8 @@ void AUnchangedVilla::Build()
 	{
 		Ledger->SetEvidenceId(UUnchangedDeliverySubsystem::LedgerId);
 		Ledger->SetLabel(TEXT(""));
-		// from day 16 the team is on the page twice, written at the foot of the right-hand page where the delivery line
-		// is: the first line a little further from the reader, the second under it. Measured on the open book itself
-		// (its art), which the reader faces from the office's open side (+Y)
+		// from day 15 the team's line is written at the foot of the right-hand page where the delivery line is. Measured
+		// on the open book itself (its art), which the reader faces from the office's open side (+Y)
 		FBox Book(ForceInit);
 		TInlineComponentArray<UStaticMeshComponent*> BookParts(Ledger);
 		for (const UStaticMeshComponent* Part : BookParts)
@@ -5062,11 +5602,11 @@ void AUnchangedVilla::Build()
 		}
 		const FVector TowardReader = GetActorTransform().TransformVectorNoScale(FVector(0.0f, 1.0f, 0.0f));
 		const FVector ReaderRight = FVector::CrossProduct(FVector::UpVector, TowardReader).GetSafeNormal() * -1.0f;
-		for (int32 Line = 0; Line < 2; ++Line)
 		{
+			const int32 Line = 0;
 			const FVector Centre = Book.GetCenter();
 			// the art's box takes in the binders standing on the desk too: the page is a book's thickness over the desk
-			const FVector OnPage = FVector(Centre.X, Centre.Y, Book.Min.Z + 4.5f) + ReaderRight * 9.0f + TowardReader * (Line == 0 ? 2.6f : 6.0f);
+			const FVector OnPage = FVector(Centre.X, Centre.Y, Book.Min.Z + 4.5f) + ReaderRight * 9.0f + TowardReader * 4.0f;
 			FActorSpawnParameters Params;
 			Params.Owner = this;
 			// it lies in the book's own box
@@ -5114,7 +5654,6 @@ void AUnchangedVilla::Build()
 			{ TEXT("EV-9-N1"), FVector(650.0f, -1598.0f, 0.0f), 90.0f },   // where floor 2's first note hangs: on photographing twice
 			// where it always hung, by the stair door (on the door's wall, face at y 390): on walking with the camera up
 			{ TEXT("EV-9-N2"), FVector(1500.0f, 388.0f, 0.0f), -90.0f },
-			{ TEXT("EV-9-N3"), FVector(650.0f, 1598.0f, 0.0f), -90.0f },   // where floor 2's second note hangs: 13조's tally (세지 않는 배달부)
 		};
 		for (const auto& Spot : Floor9Notes)
 		{
@@ -5245,12 +5784,9 @@ void AUnchangedVilla::Build()
 		}
 	}
 
-	// floor 4 still erases at random, like floor 3; the stair story is split between the two stair lobbies
+	// floor 4 still erases at random, like floor 3
 	const struct { const TCHAR* Id; FVector Location; float Yaw; } Floor4Pages[] =
 	{
-		{ TEXT("EV-4-T1"), FVector(3130.0f, -60.0f, 0.0f), 120.0f },
-		{ TEXT("EV-4-T2"), FVector(1600.0f, 260.0f, 0.0f), 30.0f },
-		{ TEXT("EV-4-T3"), FVector(1500.0f, -420.0f, 0.0f), 250.0f },
 		{ TEXT("EV-4-T4"), FVector(2000.0f, 40.0f, 0.0f), 80.0f },      // the blinking lamps: top half on the bar,
 		{ TEXT("EV-4-T5"), FVector(120.0f, -1450.0f, 0.0f), 160.0f },   // bottom half at the far end of the west wing
 	};
@@ -5360,9 +5896,7 @@ void AUnchangedVilla::Build()
 		{ TEXT("EV-6-N2"), FVector(2.0f, 200.0f, 0.0f), 0.0f },          // west wing by 603: the two shelves,
 		{ TEXT("EV-6-N2B"), FVector(2.0f, 260.0f, 0.0f), 0.0f },         // and the same sheet saying the opposite
 		{ TEXT("EV-6-N3"), FVector(2300.0f, 98.0f, 0.0f), -90.0f },      // on the bar, before the tenth door: two 605s,
-		{ TEXT("EV-6-N3B"), FVector(2360.0f, 98.0f, 0.0f), -90.0f },
 		{ TEXT("EV-6-N4"), FVector(1160.0f, 98.0f, 0.0f), -90.0f },      // by the plan: 10조 on the box whose waybill has its boxes swapped,
-		{ TEXT("EV-6-N4B"), FVector(1220.0f, 98.0f, 0.0f), -90.0f },
 		// the stair lobby's north wall is the stair door's, which stands on the cell line (its face at y 390, not 400):
 		// at y 398 these hung inside it. West of the door (x 1645 to 1755), inside the lobby (x 1400 on)
 		{ TEXT("EV-6-N5"), FVector(1500.0f, 388.0f, 0.0f), -90.0f },     // day 10, stair lobby: the flower on 604's shelf,
@@ -5370,7 +5904,6 @@ void AUnchangedVilla::Build()
 		// 13조 on its way up: how many of them there were, for floor 7 to be read against
 		{ TEXT("EV-6-N9"), FVector(1580.0f, 388.0f, 0.0f), -90.0f },
 		{ TEXT("EV-6-N6"), FVector(3198.0f, 500.0f, 0.0f), 180.0f },     // east wing: the reflection that walked off,
-		{ TEXT("EV-6-N6B"), FVector(3198.0f, 560.0f, 0.0f), 180.0f },
 		// Not pairs. A report from floor 5 copied onto this floor's wall, where what it speaks of does not happen; 12조's
 		// entry on what following it cost; and from day 10 a sheet on its own that says the opposite of the office's board
 		{ TEXT("EV-6-C1"), FVector(2.0f, -300.0f, 0.0f), 0.0f },

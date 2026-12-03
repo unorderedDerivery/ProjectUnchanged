@@ -236,7 +236,8 @@ struct FSurface
 				// what it carries goes the way the corridor runs, never at a wall
 				push += out2 * (level * level * 5.0 + topple * w * 7.0) * shelter;
 				// white all down its face and a little way back, thinning into streaks on the water behind
-				Froth += (saturate(1.0 - abs(dd + 25.0) / 95.0) * w * 1.6 + level * (0.3 + 0.3 * churn)) * shelter;
+				// (behind the front only faint streaks: the high water behind it covers the whole floor for seconds)
+				Froth += (saturate(1.0 - abs(dd + 25.0) / 95.0) * w * 1.6 + level * (0.12 + 0.12 * churn)) * shelter;
 				Body += level * shelter;
 
 				// gathering: the floor's water runs in toward the place and sinks, and stands up there in a mound.
@@ -427,8 +428,12 @@ g.wire(bend, bent_uv, "B")
 picture = g.node(unreal.MaterialExpressionTextureSampleParameter2D, parameter_name="Mirror", texture=BLACK,
                  sampler_type=unreal.MaterialSamplerType.SAMPLERTYPE_COLOR)
 g.wire(bent_uv, picture, "UVs")
-# stronger the flatter the surface is looked along, as on any water, but never so weak underfoot that nothing shows
+# stronger the flatter the surface is looked along, as on any water, but never so weak underfoot that nothing shows.
+# Worked out from the level surface, not the moving one: with the ripples' slope every ring, swell and door's ripples
+# turned the water to a glance and let the whole picture through at full strength, a pale sheet over the surface. The
+# slope still bends what is seen (bend above); it no longer brightens it
 glance = g.node(unreal.MaterialExpressionFresnel, exponent=2.5, base_reflect_fraction=0.62)
+g.wire(g.node(unreal.MaterialExpressionConstant3Vector, constant=unreal.LinearColor(0.0, 0.0, 1.0, 0.0)), glance, "Normal")
 shown = g.mul(g.mul(g.mul(picture, glance), g.node(unreal.MaterialExpressionScalarParameter, parameter_name="MirrorStrength", default_value=1.0)),
               g.node(unreal.MaterialExpressionScalarParameter, parameter_name="MirrorOn", default_value=0.0))
 
@@ -502,7 +507,7 @@ g.wire(g.mul(thick, 0.85), film_sum, "B")
 g.wire(film_sum, film)
 g.out(film, unreal.MaterialProperty.MP_OPACITY)
 # the lip of a swell catches what little light there is and gives it back: seen white from the far end of a dim corridor
-foam_glow = g.mul(g.mul(foam_colour, foam), g.node(unreal.MaterialExpressionScalarParameter, parameter_name="FoamGlow", default_value=0.3))
+foam_glow = g.mul(g.mul(foam_colour, foam), g.node(unreal.MaterialExpressionScalarParameter, parameter_name="FoamGlow", default_value=0.15))
 swell_glow = g.mul(g.mul(swell_colour, thick), g.node(unreal.MaterialExpressionScalarParameter, parameter_name="SwellGlow", default_value=0.35))
 glow = g.node(unreal.MaterialExpressionAdd)
 g.wire(foam_glow, glow, "A")

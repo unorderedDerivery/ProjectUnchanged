@@ -349,8 +349,11 @@ protected:
 	/** Seconds the footsteps have been coming; negative while nothing follows */
 	float MazeFollowTime = -1.0f;
 
-	/** Seconds the player has been looking back */
+	/** Seconds the player has looked back while the footsteps come, added up: a look away and back again goes on counting */
 	float MazeLookTime = 0.0f;
+	/** Behind the player as they faced when the footsteps began: turning round to it is looking back too, wherever the way
+	 *  walked lies */
+	FVector2D MazeFollowBack = FVector2D::ZeroVector;
 	double MazeQuietUntil = 0.0;
 
 	UPROPERTY(Transient)
@@ -365,6 +368,16 @@ protected:
 	/** The right boots of MazePrints (the art is one model per foot) */
 	UPROPERTY(Transient)
 	TObjectPtr<UInstancedStaticMeshComponent> MazePrintsRight;
+
+	/** The prints the follower leaves (LayMazePrints), one pair of components to a laying, and when each was laid. They
+	 *  wear off the floor MazePrintSeconds later, and once worn off they are no longer the newest prints (MazeFresh) */
+	UPROPERTY(Transient)
+	TArray<TObjectPtr<UInstancedStaticMeshComponent>> MazePrintBatches;
+	TArray<double> MazePrintBatchAt;
+	double MazeFreshAt = -1.0;
+	// short: a wrong turn is waited out in a few breaths, not half a minute
+	static constexpr double MazePrintSeconds = 10.0;
+	void ClearMazePrintBatches();
 
 	/** Lays one print: a left boot in Left, a right one in Right, which is made like Left the first time it is needed */
 	void AddMazePrint(UInstancedStaticMeshComponent* Left, TObjectPtr<UInstancedStaticMeshComponent>& Right, const FTransform& Where, bool bRightFoot);
@@ -388,13 +401,15 @@ protected:
 	void StartMazeDay(int32 Day);
 	/** Floor 7's chalk letters, on the walls of the left-hand round from the central stair door */
 	void LayChalk(const FVector& Up);
+	/** Floors 7 and 8: the management's house-number plates at the alleys' Ts and floor 7's yard mouths (HouseSigns) */
+	void LayHouseSigns(int32 FloorNumber, const FVector& Up);
 	/** Floor 8: the lamp lit every day on the way to 807 (into MazeLamps), and 11조's letter under it */
 	int32 MazeFixedGreen = INDEX_NONE;
 	bool bMazeFixedLitToday = false;
 	UPROPERTY(Transient)
 	TObjectPtr<AUnchangedExplorerNote> MazeGreenNote;
 
-	/** The nail of the note about yesterday, seen from day 13 when the note is */
+	/** The nail of the note about yesterday, seen from day 12 when the note is */
 	UPROPERTY(Transient)
 	TObjectPtr<UStaticMeshComponent> MazeMemoNail;
 	void LayStairPrints(int32 Which);
@@ -414,8 +429,6 @@ protected:
 	/** Floor 8: how long the eyes have been down over the opening from the bridge */
 	float MazeLookingDown = 0.0f;
 	/** Floor 8: seconds the player has been running in the alleys without a break, and whether they have heard it */
-	float MazeRunning = 0.0f;
-	bool bMazeRunHeard = false;
 	/** Floor 7's shortcut: the cell of it the player stepped into first, while they are in it */
 	FIntPoint MazeShortcutEntry = FIntPoint(-1, -1);
 	/** The green lamp lit now blinks (floor 8), and how many have today */
@@ -457,10 +470,10 @@ protected:
 	bool bMazeOpen = false;
 
 	/** Closes a span of cells along X or Y, leaving a 1.1m opening in the middle */
-	void AddDoorway(int32 Start, int32 End, int32 Line, float Height, const FVector& Up, bool bAlongX = true, float Sill = 0.0f);
+	void AddDoorway(int32 Start, int32 End, int32 Line, float Height, const FVector& Up, bool bAlongX = true, float Sill = 0.0f, UMaterialInterface* Finish = nullptr);
 
 	/** One storey of the central stairwell, or of the east one behind the exit */
-	void BuildStairLevel(bool bEast, const FVector& Up, bool bBottom, bool bTop);
+	void BuildStairLevel(bool bEast, const FVector& Up, bool bBottom, bool bTop, UMaterialInterface* LandingFinish = nullptr);
 	/** Boards and hazard tape across the foot of a flight nobody is to go up */
 	void AddStairBarricade(const FVector& Mouth, const FVector& Across, const FVector& Into, float Width);
 

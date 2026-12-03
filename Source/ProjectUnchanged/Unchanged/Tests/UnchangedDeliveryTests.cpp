@@ -273,7 +273,10 @@ bool FUnchangedFullFlowTest::RunTest(const FString& Parameters)
 	D->TryExit(P1);
 
 	D->PickupCargo(P1);
-	// day 6 hands out a box whose label has no room number; it goes back to the counter
+	// day 6 hands out a box whose label has no room number; it goes back to the counter, once floor 4 has been seen
+	TestFalse(TEXT("the counter does not single it out at once"), D->HasErasedCargo(P1));
+	D->NoteMovement(P1, 4, 0.0f);
+	D->NoteMovement(P1, 1, 0.0f);
 	TestTrue(TEXT("a box with no number came with the rest"), D->HasErasedCargo(P1));
 	D->ReturnCargo(P1);
 	TestTrue(TEXT("402 has one shoe on day 6"), D->IsOneShoe(Door402));
@@ -292,6 +295,10 @@ bool FUnchangedFullFlowTest::RunTest(const FString& Parameters)
 	D->PickupCargo(P1);
 	D->ClearSillBoxes(TEXT("F5"));
 	// the water shows a box on 501's sill: its cargo goes back to the counter
+	TestFalse(TEXT("501's cargo is not taken back before floor 5 is seen"), D->HasErasedCargo(P1));
+	// the box is only known on floor 5: up there once, then back down to the counter
+	D->NoteMovement(P1, 5, 0.0f);
+	D->NoteMovement(P1, 1, 0.0f);
 	D->ReturnCargo(P1);
 	for (const TCHAR* Door : { TEXT("F5_502"), TEXT("F5_503"), TEXT("F5_505"), TEXT("F5_509") })
 	{
@@ -306,7 +313,11 @@ bool FUnchangedFullFlowTest::RunTest(const FString& Parameters)
 	// 507's cargo goes to the door whose plate on the wall reads 505
 	TestEqual(TEXT("the water under 505's plate shows 507 on day 8"), D->GetMirrorLabel(TEXT("F5_505")), FString(TEXT("507")));
 	// and on 508's today
+	// the box is only known on floor 5: up there once, then back down to the counter
+	D->NoteMovement(P1, 5, 0.0f);
+	D->NoteMovement(P1, 1, 0.0f);
 	D->ReturnCargo(P1);
+	TestFalse(TEXT("508's cargo handed in stands at no door"), D->IsCargoAtDoor(TEXT("F5_508")));
 	for (const TCHAR* Door : { TEXT("F5_504"), TEXT("F5_506"), TEXT("F5_505"), TEXT("F5_502") })
 	{
 		D->DeliverToDoor(P1, Door);
@@ -326,6 +337,8 @@ bool FUnchangedFullFlowTest::RunTest(const FString& Parameters)
 	D->TryExit(P1);
 
 	D->PickupCargo(P1);
+	D->NoteMovement(P1, 6, 0.0f);
+	D->NoteMovement(P1, 1, 0.0f);
 	D->ReturnCargo(P1);
 	// day 10: a flower lies on 604's shelf. The cargo goes beside it and the flower is left where it lies
 	TestTrue(TEXT("a flower lies on 604's shelf on day 10"), D->HasShelfFlower(TEXT("F6_604")));
@@ -1169,7 +1182,7 @@ bool FUnchangedFloor4Test::RunTest(const FString& Parameters)
 
 	FinishToDay5(D);
 	TestEqual(TEXT("day 5 goes to floor 4"), D->GetTodayFloorNumber(), 4);
-	TestTrue(TEXT("the elevator is out from day 5"), D->IsElevatorOutOfService());
+	TestTrue(TEXT("the elevator is out from day 3"), D->IsElevatorOutOfService());
 	TestFalse(TEXT("its buttons do nothing"), D->PressElevatorButton(P1, 1, 4));
 	TestEqual(TEXT("and cost nothing"), D->GetFlowers(), 5);
 	TestEqual(TEXT("the door off the plan wears its own number"), D->GetDoorLabel(DoorOffPlan), FString(TEXT("410")));
@@ -1207,6 +1220,8 @@ bool FUnchangedFloor4Test::RunTest(const FString& Parameters)
 	TestEqual(TEXT("the board is wiped"), D->ResolveBoard(TEXT("F4_BOARD")), FName(TEXT("EV-4-02")));
 	TestEqual(TEXT("the door off the plan now says 404"), D->GetDoorLabel(DoorOffPlan), FString(TEXT("404")));
 	D->PickupCargo(P1);
+	D->NoteMovement(P1, 4, 0.0f);
+	D->NoteMovement(P1, 1, 0.0f);
 	D->ReturnCargo(P1);
 	TestFalse(TEXT("the box with no number is handed in"), D->HasErasedCargo(P1));
 	TestTrue(TEXT("it offers to take 404's cargo"), D->IsCarryingFor(P1, DoorOffPlan));
@@ -1442,6 +1457,8 @@ bool FUnchangedFloor5Test::RunTest(const FString& Parameters)
 	for (int32 Day = 5; Day <= 6; ++Day)
 	{
 		D->PickupCargo(P1);
+		D->NoteMovement(P1, 4, 0.0f);
+		D->NoteMovement(P1, 1, 0.0f);
 		D->ReturnCargo(P1);
 		for (const FUnchangedDelivery& Delivery : TArray<FUnchangedDelivery>(D->GetDeliveries()))
 		{
@@ -1461,6 +1478,9 @@ bool FUnchangedFloor5Test::RunTest(const FString& Parameters)
 	D->PickupCargo(P1);
 	D->ClearSillBoxes(F5);
 	// the water shows a box on 501's sill: its cargo goes back to the counter
+	// the box is only known on floor 5: up there once, then back down to the counter
+	D->NoteMovement(P1, 5, 0.0f);
+	D->NoteMovement(P1, 1, 0.0f);
 	D->ReturnCargo(P1);
 	TestFalse(TEXT("501's cargo is back at the counter"), D->IsCarryingFor(P1, Door501));
 

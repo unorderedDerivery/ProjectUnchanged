@@ -1,5 +1,8 @@
 # -*- coding: utf-8 -*-
-"""Draws floors 7 and 8 from gen.py, measures them against the first plan, and writes the design page."""
+"""Draws floors 7 and 8 from gen.py, measures them against the first plan, and writes the design page.
+
+Not what the game uses: the plan in the game is drawn by hand in Source/.../UnchangedMaze.cpp (a ring round the yard
+with alleys out from it). Kept for its checks and as the earlier generated plans."""
 import heapq
 import io
 import random
@@ -278,8 +281,8 @@ def ascii_rows(fl):
 # ---------------------------------------------------------------- the page
 
 def main(out_path):
-    new7 = new_floor('7', 25, 21, 2)
-    new8 = new_floor('8', 57, 20, 3)
+    new7 = new_floor('7', 88, 8, 2)
+    new8 = new_floor('8', 97, 8, 3)
     old7 = old_floor('7')
     old8 = old_floor('8')
     newf = {'7': new7, '8': new8}

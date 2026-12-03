@@ -14,7 +14,7 @@ FUnchangedSaveData UUnchangedDeliverySubsystem::MakeSave(const FString& PlayerId
 	FUnchangedSaveData Data;
 	Data.Version = UnchangedSave::Version;
 	Data.Day = CurrentDay;
-	// No ending is the end of the run: whichever was taken, the save stays the morning of that day (on day 15, before the
+	// No ending is the end of the run: whichever was taken, the save stays the morning of that day (on day 14, before the
 	// last ride's choice), and "이어 하기" goes back to it to take the other. A save from an older build may still say finished
 	Data.bFinished = false;
 	Data.LastDay = Content.LastDay;

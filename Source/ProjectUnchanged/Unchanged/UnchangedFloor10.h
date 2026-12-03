@@ -1,5 +1,5 @@
 // ProjectUnchanged - floor 10's work lamps, day by day (Docs/기획/확정_정리.md): where each stands, which is the one
-// with no cable, which leaves the worker without a shadow and which puts a second shadow on the wall. The villa stands
+// with no cable, which leaves the worker without a shadow and which flickers. The villa stands
 // them and the delivery subsystem judges by them, so both read this one place
 #pragma once
 
@@ -17,7 +17,7 @@ namespace UnchangedFloor10
 	constexpr int32 MaxLamps = 6;
 
 	/** Doors 1..N are finished (ceiling panels, lit); past them the walls are bare and the doors dark */
-	inline int32 FinishedDoors(int32 Day) { return Day >= 17 ? 3 : 5; }
+	inline int32 FinishedDoors(int32 Day) { return Day >= 16 ? 3 : 5; }
 	inline bool IsDarkDoor(int32 Door, int32 Day) { return Door > FinishedDoors(Day); }
 
 	/** A lamp stands against the wall across from its door, a little to one side (Side -1 toward the elevator, +1 away),
@@ -31,29 +31,29 @@ namespace UnchangedFloor10
 		bool bFake = false;
 		/** On its door, its light does not fall on the worker: everything there has a shadow but them */
 		bool bNoShadow = false;
-		/** On its door, a second shadow stands on the wall beside the worker's */
-		bool bTwoShadows = false;
 		/** One more door it can be turned onto (the tenth, from 1008's lamp) */
 		int32 AltDoor = 0;
 		/** Degrees the reel and its cable are turned round the foot, keeping the 45 cm and the socket to the aisle. The
 		 *  first pair met has its far lamp's reel turned out toward the elevator side, so whoever comes up to them sees
 		 *  where both cables go; whether each is plugged in is still read close up, looking down */
 		float ReelTurn = 0.0f;
+		/** On its door, its light keeps breaking off and coming back, as if something kept crossing in front of it */
+		bool bFlicker = false;
 	};
 
 	inline TArray<FLampSpec> Lamps(int32 Day)
 	{
-		if (Day == 16)
+		if (Day == 15)
 		{
-			// 1007: the lamp nearer the elevator has no cable, the other is the one to use.
-			// 1009: the nearer one puts a second shadow up, the other is the one to use
-			return { { 7, -1, true }, { 7, 1, false, false, false, 0, 115.0f }, { 9, -1, false, false, true }, { 9, 1 } };
+			// 1007: the lamp nearer the elevator has no cable, the other is the one to use. 1009: either does, not both
+			return { { 7, -1, true }, { 7, 1, false, false, 0, 115.0f }, { 9, -1 }, { 9, 1 } };
 		}
-		if (Day >= 17)
+		if (Day >= 16)
 		{
 			// 1005: the nearer one leaves the worker without a shadow. 1006: the farther one has no cable.
-			// 1008: either does, but not both at once; the farther one can be turned onto the tenth door
-			return { { 5, -1, false, true }, { 5, 1 }, { 6, -1 }, { 6, 1, true }, { 8, -1 }, { 8, 1, false, false, false, 10 } };
+			// 1008: the nearer one flickers on its door (company sheet 11, whole only on this day), the farther one is the
+			// one to use, and it can be turned onto the tenth door
+			return { { 5, -1, false, true }, { 5, 1 }, { 6, -1 }, { 6, 1, true }, { 8, -1, false, false, 0, 0.0f, true }, { 8, 1, false, false, 10 } };
 		}
 		return {};
 	}
@@ -70,7 +70,7 @@ namespace UnchangedFloor10
 	}
 
 	/** In the morning every lamp faces the floor; on the last day they all stand turned onto the tenth door */
-	inline bool MorningOnTenth(int32 Day) { return Day >= 17; }
+	inline bool MorningOnTenth(int32 Day) { return Day >= 16; }
 
 	/** Door N's spot in the villa's space, on its wall */
 	inline bool IsWestDoor(int32 Door) { return Door % 2 == 1; }
@@ -82,7 +82,10 @@ namespace UnchangedFloor10
 		return FVector2D(X, FirstDoorY + DoorPitch * (Spec.Door - 1) + Spec.Side * 25.0f);
 	}
 
-	/** The car leaves the floor once a day, this long after the worker first stepped out, for this long */
+	/** The car leaves the floor once a day, this long after the worker first stepped out, for this long: early, so it is
+	 *  met shut once. Called from the hall or come up in again, it stands open at least CarHeldAfterCall before it goes: a car called is not one that shuts
+	 *  in the worker's face. Called while it is away, it comes back and its day out is over */
 	constexpr double CarAwayAfter = 45.0;
 	constexpr double CarAwayFor = 25.0;
+	constexpr double CarHeldAfterCall = 180.0;
 }

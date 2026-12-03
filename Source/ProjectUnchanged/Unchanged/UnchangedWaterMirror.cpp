@@ -20,6 +20,13 @@ UUnchangedWaterMirrorComponent::UUnchangedWaterMirrorComponent()
 	CaptureSource = ESceneCaptureSource::SCS_SceneColorHDR;
 	// keeps the history the lighting and the anti-aliasing build up from frame to frame
 	bAlwaysPersistRenderingState = true;
+
+	// No fog in the picture. The mist over the water is a height fog that grows thick fast below the floor it starts
+	// from, and this camera stands as far under the surface as the eye is over it: it looked up through the densest
+	// part of a mist that is not there, and the water showed a milky sheet wherever a ripple or a swell let more of the
+	// picture through. The air between the eye and the water is still fogged in the main view
+	ShowFlags.SetFog(false);
+	ShowFlags.SetVolumetricFog(false);
 }
 
 void UUnchangedWaterMirrorComponent::SetMirroring(bool bOn)

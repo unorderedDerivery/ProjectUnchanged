@@ -55,14 +55,14 @@ namespace
 	constexpr float RecordFacing = 0.42f;
 	constexpr int32 RecordsReadPerDay = 2;
 
-	// the clear run: every day of the game, two on each floor from 2 to 6, three on floors 7 and 8 together, two on 9 and
+	// the clear run: every day of the game, two on each floor from 2 to 6, two on floors 7 and 8 together, two on 9 and
 	// two on 10, and the book carried out on the last of them. Floors 7 and 8 are one stop of the run, named 7 (8 is
 	// taken to mean the same days)
 	constexpr int32 ClearFirstFloor = 2;
 	constexpr int32 ClearLastFloor = 10;
-	constexpr int32 ClearLastDay = 17;
+	constexpr int32 ClearLastDay = 16;
 	constexpr int32 ClearFloors[] = { 2, 3, 4, 5, 6, 7, 9, 10 };
-	constexpr int32 ClearFloorOfDay(int32 Day) { return Day <= 10 ? ClearFirstFloor + (Day - 1) / 2 : Day <= 13 ? 7 : Day <= 15 ? 9 : 10; }
+	constexpr int32 ClearFloorOfDay(int32 Day) { return Day <= 10 ? ClearFirstFloor + (Day - 1) / 2 : Day <= 12 ? 7 : Day <= 14 ? 9 : 10; }
 
 	/** The floors the clear run walks: all of them, or the ones in -UnchangedClearFloors=3,6 ("none": no floor, only the
 	 *  way home; "all": every floor). The package build passes the floors a push touched (Tools/ci/Select-Floors.ps1).
@@ -580,114 +580,6 @@ void UUnchangedAutoPlay::BuildClear()
 	Look(300.0f, -498.0f, 110.0f);
 	Press(EUnchangedInput::Primary, 5.5f);
 
-	// --- day 3: floor 3, nothing is knocked ---
-	StartDay(3);
-	Goto(700.0f, 230.0f);
-	Look(700.0f, 420.0f, 50.0f);
-	Press(EUnchangedInput::Primary, 1.5f);
-
-	TakeElevator(3);
-
-	// the torn page with the rule lies right outside the elevator: read it, then keep it
-	Goto(1400.0f, -420.0f);
-	Look(1470.0f, -320.0f, Floor3 + 1.0f);
-	Press(EUnchangedInput::Primary, 1.0f);
-	Press(EUnchangedInput::Primary, 0.4f);
-	Photo();
-
-	WalkTo(ESpot::Board);
-	Look(1000.0f, 98.0f, Floor3 + 160.0f);
-	Press(EUnchangedInput::Primary, 2.5f);
-	Press(EUnchangedInput::Primary, 0.4f);
-	Photo();
-	Look(850.0f, 98.0f, Floor3 + 140.0f);
-	Photo();
-	Goto(1300.0f, 0.0f);
-	Look(1300.0f, 98.0f, Floor3 + 160.0f);
-	Photo();
-	Spot = ESpot::Board;
-
-	// 303 lights up and goes dark; the piece lying in front of it is the other half of the rule
-	WalkTo(ESpot::West);
-	Look(70.0f, 30.0f, Floor3 + 1.0f);
-	Photo();
-	Look(2.0f, 0.0f, Floor3 + 105.0f);
-	WaitForDark(TEXT("F3_303"));
-	Press(EUnchangedInput::Place, 1.5f);
-
-	DeliverPlain(ESpot::NorthEnd, 100.0f, 1598.0f, Floor3 + 105.0f, 0);
-	DeliverPlain(ESpot::SouthEnd, 100.0f, -1598.0f, Floor3 + 105.0f, 0);
-	DeliverPlain(ESpot::EastNorthTip, 2402.0f, 1500.0f, Floor3 + 105.0f, 0);
-	Wait(0.5f);
-	Check(EUnchangedStage::DayDone);
-
-	// day 3: the two torn pieces dragged next to each other in the list and read as one sheet
-	{
-		using ETabletPage = AUnchangedPlayerController::ETabletPage;
-		OpenTablet(ETabletPage::Records, 0.3f);
-		ShowTabletFloor(TEXT("F3"), 2.0f);
-		DragRecord(TEXT("EV-3-T4"), TEXT("EV-3-T1"), 2.0f);
-		ClickUi(TEXT("together"), TEXT("EV-3-T1"), 0, 1.0f);
-		ClickUi(TEXT("together"), TEXT("EV-3-T4"), 0, 1.0f);
-		ClickUi(TEXT("mode"), nullptr, 1, 4.5f);
-		CloseTablet(0.6f);
-	}
-
-	TakeElevator(1);
-
-	// the day's records read, and what was made of them written down, before the day is left
-	Review(3, TEXT("문 아래 불이 꺼진 뒤에 두면 안전하다."), TEXT("젖은 매트를 밟으면 다친다."), false, TEXT("문 아래 불이 꺼져 있을 때 두면 다친다."));
-	Goto(300.0f, -300.0f);
-	Look(300.0f, -498.0f, 110.0f);
-	Press(EUnchangedInput::Primary, 5.5f);
-
-	// --- day 4: the board is damaged; one knock shows what that costs ---
-	StartDay(4);
-	Goto(700.0f, 230.0f);
-	Look(700.0f, 420.0f, 50.0f);
-	Press(EUnchangedInput::Primary, 1.5f);
-
-	TakeElevator(3);
-
-	WalkTo(ESpot::Board);
-	Look(1000.0f, 98.0f, Floor3 + 160.0f);
-	Press(EUnchangedInput::Primary, 3.5f);
-	Press(EUnchangedInput::Primary, 0.4f);
-	Photo();
-
-	WalkTo(ESpot::NorthTip);
-	Look(798.0f, 1500.0f, Floor3 + 105.0f);
-	Press(EUnchangedInput::Knock, 3.0f);
-	WaitForPages(TEXT("F3_302"));
-	Press(EUnchangedInput::Place, 1.5f);
-
-	WalkTo(ESpot::SouthTip);
-	Look(798.0f, -1500.0f, Floor3 + 105.0f);
-	WaitForPages(TEXT("F3_304"));
-	Press(EUnchangedInput::Place, 1.5f);
-
-	WalkTo(ESpot::EastNorthEnd);
-	Look(3060.0f, 1530.0f, Floor3 + 1.0f);
-	Photo();
-	Look(3100.0f, 1598.0f, Floor3 + 105.0f);
-	WaitForDark(TEXT("F3_306"));
-	Press(EUnchangedInput::Place, 1.5f);
-
-	DeliverPlain(ESpot::EastSouthTip, 2402.0f, -1500.0f, Floor3 + 105.0f, 0);
-	DeliverPlain(ESpot::EastSouthEnd, 3100.0f, -1598.0f, Floor3 + 105.0f, 0);
-	Wait(1.0f);
-	Check(EUnchangedStage::DayDone);
-
-	TakeElevator(1);
-
-	// the day's records read, and what was made of them written down, before the day is left
-	Review(3, TEXT("종이 소리가 그친 뒤에 두면 안전하다."), TEXT("문을 두드리면 다친다."), false);
-	Goto(300.0f, -300.0f);
-	Look(300.0f, -498.0f, 110.0f);
-	Press(EUnchangedInput::Primary, 5.5f);
-
-	// --- days 5 and 6: the elevator is out; floor 4 is reached by changing stairwells on floor 3 ---
-
 	const auto DescendCentral = [this]()
 	{
 		Goto(AUnchangedVilla::StairLane(false, false), 470.0f);
@@ -740,6 +632,133 @@ void UUnchangedAutoPlay::BuildClear()
 		Goto(1300.0f, 250.0f);
 	};
 	const auto DownToLobby = [&]() { DownByStairs(3); };
+	// floor 3 by the stairs: the elevator stops after floor 2. Two central flights, out into floor 3's hall by the cars
+	const auto UpToFloor3 = [&]()
+	{
+		FStep Open;
+		Open.Type = EStep::OpenStairs;
+		Steps.Add(Open);
+		Goto(1300.0f, 250.0f);
+		Goto(1700.0f, 250.0f);
+		Goto(1700.0f, 445.0f);
+		ClimbCentralFlight();
+		ClimbCentralFlight();
+		Goto(1700.0f, 445.0f);
+		Goto(1600.0f, 0.0f);
+		Goto(1400.0f, -420.0f);
+		Spot = ESpot::Cabin;
+	};
+
+	// --- day 3: floor 3, nothing is knocked ---
+	StartDay(3);
+	Goto(700.0f, 230.0f);
+	Look(700.0f, 420.0f, 50.0f);
+	Press(EUnchangedInput::Primary, 1.5f);
+
+	UpToFloor3();
+
+	// the torn page with the rule lies right outside the elevator: read it, then keep it
+	Goto(1400.0f, -420.0f);
+	Look(1470.0f, -320.0f, Floor3 + 1.0f);
+	Press(EUnchangedInput::Primary, 1.0f);
+	Press(EUnchangedInput::Primary, 0.4f);
+	Photo();
+
+	WalkTo(ESpot::Board);
+	Look(1000.0f, 98.0f, Floor3 + 160.0f);
+	Press(EUnchangedInput::Primary, 2.5f);
+	Press(EUnchangedInput::Primary, 0.4f);
+	Photo();
+	Look(850.0f, 98.0f, Floor3 + 140.0f);
+	Photo();
+	Goto(1300.0f, 0.0f);
+	Look(1300.0f, 98.0f, Floor3 + 160.0f);
+	Photo();
+	Spot = ESpot::Board;
+
+	// 303 lights up and goes dark; the piece lying in front of it is the other half of the rule
+	WalkTo(ESpot::West);
+	Look(70.0f, 30.0f, Floor3 + 1.0f);
+	Photo();
+	Look(2.0f, 0.0f, Floor3 + 105.0f);
+	WaitForDark(TEXT("F3_303"));
+	Press(EUnchangedInput::Place, 1.5f);
+
+	DeliverPlain(ESpot::NorthEnd, 100.0f, 1598.0f, Floor3 + 105.0f, 0);
+	DeliverPlain(ESpot::SouthEnd, 100.0f, -1598.0f, Floor3 + 105.0f, 0);
+	DeliverPlain(ESpot::EastNorthTip, 2402.0f, 1500.0f, Floor3 + 105.0f, 0);
+	Wait(0.5f);
+	Check(EUnchangedStage::DayDone);
+
+	// day 3: the two torn pieces dragged next to each other in the list and read as one sheet
+	{
+		using ETabletPage = AUnchangedPlayerController::ETabletPage;
+		OpenTablet(ETabletPage::Records, 0.3f);
+		ShowTabletFloor(TEXT("F3"), 2.0f);
+		DragRecord(TEXT("EV-3-T4"), TEXT("EV-3-T1"), 2.0f);
+		ClickUi(TEXT("together"), TEXT("EV-3-T1"), 0, 1.0f);
+		ClickUi(TEXT("together"), TEXT("EV-3-T4"), 0, 1.0f);
+		ClickUi(TEXT("mode"), nullptr, 1, 4.5f);
+		CloseTablet(0.6f);
+	}
+
+	WalkTo(ESpot::Cabin);
+	DownByStairs(2);
+
+	// the day's records read, and what was made of them written down, before the day is left
+	Review(3, TEXT("문 아래 불이 꺼진 뒤에 두면 안전하다."), TEXT("젖은 매트를 밟으면 다친다."), false, TEXT("문 아래 불이 꺼져 있을 때 두면 다친다."));
+	Goto(300.0f, -300.0f);
+	Look(300.0f, -498.0f, 110.0f);
+	Press(EUnchangedInput::Primary, 5.5f);
+
+	// --- day 4: the board is damaged; one knock shows what that costs ---
+	StartDay(4);
+	Goto(700.0f, 230.0f);
+	Look(700.0f, 420.0f, 50.0f);
+	Press(EUnchangedInput::Primary, 1.5f);
+
+	UpToFloor3();
+
+	WalkTo(ESpot::Board);
+	Look(1000.0f, 98.0f, Floor3 + 160.0f);
+	Press(EUnchangedInput::Primary, 3.5f);
+	Press(EUnchangedInput::Primary, 0.4f);
+	Photo();
+
+	WalkTo(ESpot::NorthTip);
+	Look(798.0f, 1500.0f, Floor3 + 105.0f);
+	Press(EUnchangedInput::Knock, 3.0f);
+	WaitForPages(TEXT("F3_302"));
+	Press(EUnchangedInput::Place, 1.5f);
+
+	WalkTo(ESpot::SouthTip);
+	Look(798.0f, -1500.0f, Floor3 + 105.0f);
+	WaitForPages(TEXT("F3_304"));
+	Press(EUnchangedInput::Place, 1.5f);
+
+	WalkTo(ESpot::EastNorthEnd);
+	Look(3060.0f, 1530.0f, Floor3 + 1.0f);
+	Photo();
+	Look(3100.0f, 1598.0f, Floor3 + 105.0f);
+	WaitForDark(TEXT("F3_306"));
+	Press(EUnchangedInput::Place, 1.5f);
+
+	DeliverPlain(ESpot::EastSouthTip, 2402.0f, -1500.0f, Floor3 + 105.0f, 0);
+	DeliverPlain(ESpot::EastSouthEnd, 3100.0f, -1598.0f, Floor3 + 105.0f, 0);
+	Wait(1.0f);
+	Check(EUnchangedStage::DayDone);
+
+	WalkTo(ESpot::Cabin);
+	DownByStairs(2);
+
+	// the day's records read, and what was made of them written down, before the day is left
+	Review(3, TEXT("종이 소리가 그친 뒤에 두면 안전하다."), TEXT("문을 두드리면 다친다."), false);
+	Goto(300.0f, -300.0f);
+	Look(300.0f, -498.0f, 110.0f);
+	Press(EUnchangedInput::Primary, 5.5f);
+
+	// --- days 5 and 6: floor 4 is reached by changing stairwells on floor 3 ---
+
 	// along the far side of the bar past the door the plan doesn't have
 	const auto ToWestWing = [this]()
 	{
@@ -1083,28 +1102,28 @@ void UUnchangedAutoPlay::BuildClear()
 	};
 	FrontDoor();
 
-	// --- days 11 to 13: floors 7 and 8, up the stairs two storeys to a stairwell and down again by the central one ---
-	for (int32 Day = 11; Day <= 13; ++Day)
+	// --- days 11 and 12: floors 7 and 8, up the stairs two storeys to a stairwell and down again by the central one ---
+	for (int32 Day = 11; Day <= 12; ++Day)
 	{
 		StartDay(Day);
 		AddAlleysDay(Day, true, true);
 		FrontDoor();
 	}
 
-	// --- days 14 and 15: floor 9, by the elevator again ---
-	for (int32 Day = 14; Day <= 15; ++Day)
+	// --- days 13 and 14: floor 9, by the elevator again ---
+	for (int32 Day = 13; Day <= 14; ++Day)
 	{
 		StartDay(Day);
 		AddFloor9Day(Day);
 		FrontDoor();
 	}
 
-	// --- days 16 and 17: floor 10. Day 16 ends at the front door by itself; day 17 leaves the book and the door to the
+	// --- days 15 and 16: floor 10. Day 15 ends at the front door by itself; day 16 leaves the book and the door to the
 	// way out below ---
+	StartDay(15);
+	AddFloor10Day(15, true);
 	StartDay(16);
 	AddFloor10Day(16, true);
-	StartDay(17);
-	AddFloor10Day(17, true);
 
 	// --- the way out: the book from under the lobby board, then the front door ---
 	StartDay(ClearLastDay + 1);
@@ -1769,8 +1788,8 @@ void UUnchangedAutoPlay::BuildFloor1LookQa()
 void UUnchangedAutoPlay::BuildBuiltLookQa()
 {
 	// The top of the stairs and floor 10 as built: the taped-off flight up from floor 7's central landing and from floor
-	// 8's east landing, then floor 10's corridor on day 16 and day 17 from the car, at the tenth door and at the end wall.
-	// Needs -UnchangedLastDay=17. Stills in Saved/Shots/built_*.png
+	// 8's east landing, then floor 10's corridor on day 15 and day 16 from the car, at the tenth door and at the end wall.
+	// Needs -UnchangedLastDay=16. Stills in Saved/Shots/built_*.png
 	const float Floor10 = AUnchangedVilla::DeckZ(10);
 	const auto At = [this](const FString& Name, float Deck, float X, float Y, float LookX, float LookY, float LookZ)
 	{
@@ -1822,7 +1841,7 @@ void UUnchangedAutoPlay::BuildDustQa()
 {
 	// A walk for comparing the dust in the air (-UnchangedDustLook=1..6), on floor 3, the floor whose finish is done:
 	// day 3, from the elevator hall east along the bar, a look up at a lamp, round into the east wing and down it,
-	// then back toward the bar. Needs -UnchangedLastDay=17
+	// then back toward the bar. Needs -UnchangedLastDay=16
 	const auto Day = [this](int32 N)
 	{
 		Console(*FString::Printf(TEXT("Unchanged.Day %d"), N));
@@ -1854,7 +1873,7 @@ void UUnchangedAutoPlay::BuildDustQa()
 void UUnchangedAutoPlay::BuildStairDoorQa()
 {
 	// The fire doors on the stair landings, front on and from the side, on floors 3, 4, 6 and 10. Needs
-	// -UnchangedLastDay=17. Stills in Saved/Shots/doors_*.png
+	// -UnchangedLastDay=16. Stills in Saved/Shots/doors_*.png
 	const auto At = [this](const FString& Name, float Deck, float X, float Y, float LookX, float LookY, float LookZ)
 	{
 		StandOn(X, Y, Deck);
@@ -1880,7 +1899,7 @@ void UUnchangedAutoPlay::BuildStairDoorQa()
 		At(N + TEXT("_east"), F.Deck, 2900.0f, 0.0f, 3200.0f, 0.0f, 120.0f);
 		At(N + TEXT("_east_side"), F.Deck, 3000.0f, -60.0f, 3200.0f, 20.0f, 110.0f);
 	}
-	Day(16);
+	Day(15);
 	const float Floor10 = AUnchangedVilla::DeckZ(10);
 	At(TEXT("doors_f10_end"), Floor10, 1400.0f, 1450.0f, 1455.0f, 1700.0f, 120.0f);
 }
@@ -1889,7 +1908,7 @@ void UUnchangedAutoPlay::BuildFloors4To9LookQa()
 {
 	// Floors 4 to 9 as they stand, each on its days: the bar both ways from the elevator hall, the two wings end to end,
 	// the board and the plan, a door at the end of a wing; floors 7 and 8 along their alleys, and floor 9 the same as the
-	// plain floors. Needs -UnchangedLastDay=15. Stills in Saved/Shots/f4_* .. f9_*
+	// plain floors. Needs -UnchangedLastDay=14. Stills in Saved/Shots/f4_* .. f9_*
 	const auto At = [this](const FString& Name, float Deck, float X, float Y, float LookX, float LookY, float LookZ)
 	{
 		StandOn(X, Y, Deck);
@@ -2012,7 +2031,7 @@ void UUnchangedAutoPlay::BuildFloors4To9LookQa()
 	{
 		// floor 9 alone, in floor 2's finish: its usual looks on both days, the records, the plate, the walled-up stair
 		// door, and the elevator hall the car opens onto
-		Day(14);
+		Day(13);
 		Plain(TEXT("f9_d14"), Floor9, true);
 		Console(TEXT("Unchanged.CheckNotes"));
 		Wait(0.5f);
@@ -2035,7 +2054,7 @@ void UUnchangedAutoPlay::BuildFloors4To9LookQa()
 			TapKey(TEXT("Escape"));
 			Wait(1.0f);
 		}
-		for (const TCHAR* Id : { TEXT("EV-9-01"), TEXT("EV-9-MAP"), TEXT("EV-9-N1"), TEXT("EV-9-N2"), TEXT("EV-9-N3") })
+		for (const TCHAR* Id : { TEXT("EV-9-01"), TEXT("EV-9-MAP"), TEXT("EV-9-N1"), TEXT("EV-9-N2") })
 		{
 			FStep Record;
 			Record.Type = EStep::Capture;
@@ -2059,14 +2078,14 @@ void UUnchangedAutoPlay::BuildFloors4To9LookQa()
 			ShotStep(TEXT("f9_d14_tablet_record_n2"), 1, TEXT("EV-9-N2"), 0.5f);
 			CloseTablet(1.0f);
 		}
-		Day(15);
+		Day(14);
 		Plain(TEXT("f9_d15"), Floor9, false);
 		return;
 	}
 	if (Only == 78)
 	{
 		// floors 7 and 8's finish: the boards and papers, the waybill's box in the wall, the three coloured fixtures, the
-		// heap, floor 8's bricked door, the records before the bridge, the prints up a stair (day 12) and day 13's paper
+		// heap, floor 8's bricked door, the records before the bridge, the prints up a stair and the paper of day 12
 		const auto Fixture = [&](const FString& Name, int32 Floor, FVector2D Light)
 		{
 			// the fixture hangs on the alley wall nearest its lamp (AUnchangedVilla::BuildMazeFloor): stand 1.4 m out from it
@@ -2089,7 +2108,7 @@ void UUnchangedAutoPlay::BuildFloors4To9LookQa()
 						}
 						const FVector2D Spot((X + 0.5f) * 100.0f + D.X * 47.0f, (UnchangedMaze::CellYOf(Row) + 0.5f) * 100.0f - D.Y * 47.0f);
 						// floor 7's walls with papers and boards near the yard are left to them (the same list as the villa's)
-						static const FVector2D Reserved7[] = { {1250,98}, {1798,250}, {1798,150}, {1350,98}, {1402,350}, {1402,150}, {1998,50}, {1798,350} };
+						static const FVector2D Reserved7[] = { {1203,50}, {1203,-150}, {1350,97}, {1403,150}, {1797,250}, {1797,150}, {1797,350}, {1997,50} };
 						// nor the central stairwell (cells 14 to 19 by 4 to 12), as the villa leaves it
 						const int32 NY = UnchangedMaze::CellYOf(Row + D.Y);
 						bool bReserved = X + D.X >= 14 && X + D.X < 20 && NY >= 4 && NY < 13;
@@ -2129,7 +2148,7 @@ void UUnchangedAutoPlay::BuildFloors4To9LookQa()
 		At(TEXT("f7_d11_tops_col5"), Floor7, 550.0f, -50.0f, 550.0f, 600.0f, 200.0f);
 		Fixture(TEXT("f7_d11_red"), 7, FVector2D(1600.0f, 0.0f));
 		Fixture(TEXT("f7_d11_blue"), 7, FVector2D(950.0f, 650.0f));
-		Fixture(TEXT("f7_d11_amber"), 7, FVector2D(2750.0f, -450.0f));
+		Fixture(TEXT("f7_d11_amber"), 7, FVector2D(2950.0f, -450.0f));
 		At(TEXT("f8_d11_board"), Floor8, 3150.0f, 150.0f, 3052.0f, 150.0f, 150.0f);
 		At(TEXT("f8_d11_common"), Floor8, 3050.0f, -50.0f, 3050.0f, -2.0f, 150.0f);
 		// the alleys are a metre wide: the two boards again from along the alley, to see their size against the wall
@@ -2144,7 +2163,7 @@ void UUnchangedAutoPlay::BuildFloors4To9LookQa()
 		At(TEXT("f8_d11_bridge_deck"), Floor8, 1650.0f, 0.0f, 1650.0f, -400.0f, 20.0f);
 		At(TEXT("f8_d11_bridge_rail"), Floor8, 1650.0f, -250.0f, 1500.0f, -250.0f, 60.0f);
 		Fixture(TEXT("f8_d11_red"), 8, FVector2D(1650.0f, -250.0f));
-		Fixture(TEXT("f8_d11_blue"), 8, FVector2D(850.0f, 550.0f));
+		Fixture(TEXT("f8_d11_blue"), 8, FVector2D(950.0f, 550.0f));
 		Fixture(TEXT("f8_d11_amber"), 8, FVector2D(2650.0f, -950.0f));
 
 		// day 12: the prints going up the stair of the day (AUnchangedVilla::LayStairPrints)
@@ -2159,8 +2178,8 @@ void UUnchangedAutoPlay::BuildFloors4To9LookQa()
 			At(TEXT("f7_d12_stair_prints"), Floor7, X, Edge - Up * 260.0f, X, Edge - Up * 60.0f, 0.0f);
 		}
 
-		// day 13: the paper written from what was done the day before, beside 11조's word
-		Day(13);
+		// day 12: the paper written from what was done the day before, beside 11조's word
+		Day(12);
 		Console(TEXT("Unchanged.CheckNotes"));
 		Wait(0.5f);
 		At(TEXT("f8_d13_note_m1"), Floor8, 1290.0f, -150.0f, 1202.0f, -150.0f, 140.0f);
@@ -2242,7 +2261,7 @@ void UUnchangedAutoPlay::BuildFloors4To9LookQa()
 	if (Only == 20)
 	{
 		// -UnchangedLookOnly=20: the shut elevator on each floor the day the cars are out, and days they run, where
-		// nothing may be taped: floor 3 on day 3, floor 9 on day 14
+		// nothing may be taped: floor 3 on day 3, floor 9 on day 13
 		Day(3);
 		At(TEXT("lift_open_f3_d3"), AUnchangedVilla::DeckZ(3), 1600.0f, -150.0f, 1400.0f, -500.0f, 110.0f);
 		Day(7);
@@ -2256,7 +2275,7 @@ void UUnchangedAutoPlay::BuildFloors4To9LookQa()
 			At(FString::Printf(TEXT("lift_close_f%d_a"), F), AUnchangedVilla::DeckZ(F), 1400.0f, -380.0f, 1400.0f, -520.0f, 110.0f);
 			At(FString::Printf(TEXT("lift_close_f%d_b"), F), AUnchangedVilla::DeckZ(F), 1800.0f, -380.0f, 1800.0f, -520.0f, 110.0f);
 		}
-		Day(14);
+		Day(13);
 		At(TEXT("lift_open_f9_d14"), AUnchangedVilla::DeckZ(9), 1600.0f, -150.0f, 1400.0f, -500.0f, 110.0f);
 		return;
 	}
@@ -2303,7 +2322,7 @@ void UUnchangedAutoPlay::BuildFloors4To9LookQa()
 	At(TEXT("f8_d11_bridge_down"), Floor8, 1650.0f, 0.0f, 1650.0f, -250.0f, -200.0f);
 
 	// floor 9 on its first day
-	Day(14); Plain(TEXT("f9_d14"), Floor9, true);
+	Day(13); Plain(TEXT("f9_d14"), Floor9, true);
 }
 
 void UUnchangedAutoPlay::BuildFloor2LookQa()
@@ -3047,7 +3066,7 @@ void UUnchangedAutoPlay::BuildEndingQa()
 	ShotStep(TEXT("end_tablet_tasks"), 1, NAME_None, 0.5f);
 	CloseTablet(0.6f);
 
-	// -UnchangedLedgerStrike=mine|its|both (needs -UnchangedLastDay=17): the office ledger's two team lines, looked at, and
+	// -UnchangedLedgerStrike=mine|its|both (needs -UnchangedLastDay=16): the office ledger's two team lines, looked at, and
 	// the chosen ones struck by holding the real E key on them, as a player does
 	FString Strike;
 	FParse::Value(FCommandLine::Get(), TEXT("UnchangedLedgerStrike="), Strike);
@@ -3270,12 +3289,12 @@ void UUnchangedAutoPlay::BuildAlleysQa()
 {
 	// Not a route through the game: day 11 alone, begun at floor 7's stair door. The six doors of the day in the order
 	// the waybills list them, three on floor 7 and three on floor 8, with the north-west stairs between. The run needs
-	// -UnchangedLastDay=13 (Tools/Record-Clip.ps1 passes it for this mode)
-	// Which day: -UnchangedAlleysDay=11, 12 or 13 (11 when not given). Each day's way is one Tools/map/floor78_route_check.py
+	// -UnchangedLastDay=12 (Tools/Record-Clip.ps1 passes it for this mode)
+	// Which day: -UnchangedAlleysDay=11 or 12 (11 when not given). Each day's way is one Tools/map/floor78_route_check.py
 	// finds that keeps every rule, with the doors that prints have come to looked at first and done after a far one
 	int32 Day = 11;
 	FParse::Value(FCommandLine::Get(), TEXT("UnchangedAlleysDay="), Day);
-	Day = FMath::Clamp(Day, 11, 13);
+	Day = FMath::Clamp(Day, 11, 12);
 
 	// -UnchangedAlleysWalk (day 11 only): nothing is jumped but the days before. Day 10 stands with its round walked, and
 	// is left by the front door as every day is; the morning after has to be day 11, with floors 7 and 8 on its list
@@ -3496,68 +3515,48 @@ void UUnchangedAutoPlay::AddAlleysDay(int32 Day, bool bWalkUp, bool bWalkDown)
 		}
 	};
 
-	// the stairs are listed north-west, south-west, north-east, south-east. Floor 7's east houses (706 to 709) are reached
-	// only from floor 8
+	// the stairs are listed north-west, south-west, north-east, south-east. Every house of floor 7 is reached on floor 7
 	if (Day == 11)
 	{
-		// prints at 703; the north-west stair has prints going up it; 703 and 802 share a sender, so 804 goes between
+		// prints at 703; 703 and 802 share a sender, so the floor-7 doors come first and 804 goes between
 		Deliver(7, 3, Floor7, false);
 		Deliver(7, 1, Floor7);
 		Deliver(7, 3, Floor7);
-		Up(1);
+		Deliver(7, 6, Floor7);
+		Up(2);
 		Deliver(8, 4, Floor8);
 		Deliver(8, 2, Floor8);
 		Deliver(8, 7, Floor8);
-		TakeStairs(2, false);
-		Deliver(7, 6, Floor7);
-	}
-	else if (Day == 12)
-	{
-		// prints at 705; the north-east stair has prints; 702 and 801 share a sender (705 between); 803's bell: last
-		Deliver(7, 5, Floor7, false);
-		Deliver(7, 2, Floor7);
-		Deliver(7, 5, Floor7);
-		Up(0);
-		Deliver(8, 1, Floor8);
-		Deliver(8, 6, Floor8);
-		TakeStairs(2, false);
-		Deliver(7, 9, Floor7);
-		Up(3);
-		Deliver(8, 3, Floor8);
 	}
 	else
 	{
-		// prints at 708; the south-west stair has prints; 707/805 and 708/808 share senders; 805 and 809 ring: the last two
-		Deliver(7, 4, Floor7);
-		Up(0);
-		Deliver(8, 8, Floor8);
-		TakeStairs(2, false);
+		// prints at 708; 707/805 and 708/808 share senders; 805 and 809 ring
 		Deliver(7, 8, Floor7, false);
+		Deliver(7, 4, Floor7);
 		Deliver(7, 7, Floor7);
 		Deliver(7, 8, Floor7);
-		Up(2);
+		Up(3);
 		// A bell rings only when its door is come near, and a door that has rung waits for every door that has not.
-		// 805 is come up to first and left (it rings), then 809 (it rings too: nothing is left that has not), then back.
-		// Set down at once, 805 would cost a flower: 809 has not rung yet
+		// 805 is come up to first and left (it rings), then 809 (it rings too: nothing is left that has not), 808, and
+		// back to 805
 		Deliver(8, 5, Floor8, false);
-		// -UnchangedAlleysCorner: the steps are made to come 15 m after 805 is left. The newest prints then lie on both ways
-		// to that door (it was come up to from the north and left by the east), and no way back keeps off them: the case
-		// in which the run walks up and down until steps have come again (RunStep, EStep::Goto). Left to chance it comes
-		// up in about one run of two
+		// -UnchangedAlleysCorner: the steps are made to come 15 m after 805 is left, the newest prints then lying on the
+		// ways to that door: the case in which the run walks up and down until steps have come again (RunStep, EStep::Goto)
 		if (FParse::Param(FCommandLine::Get(), TEXT("UnchangedAlleysCorner")))
 		{
 			WalkTo(8, FIntPoint(11, 27));
 			Console(TEXT("Unchanged.MazeStepsNow"));
 		}
 		Deliver(8, 9, Floor8);
+		Deliver(8, 8, Floor8);
 		Deliver(8, 5, Floor8);
 	}
 	Wait(2.0f);
 
 	if (bWalkDown)
 	{
-		// Down to the lobby: onto floor 7 by an inner stair that leads back to the yard (floor 7's east houses are an island
-		// reached only from floor 8), then the central stairs all the way down. Going down has no count of storeys
+		// Down to the lobby: onto floor 7 by an inner stair that leads back to the yard, then the central stairs all the
+		// way down. Going down has no count of storeys
 		const FIntPoint StairDoor = CellOf(1700.0f, 250.0f);
 		const TArrayView<const UnchangedMaze::FInnerStair> Inner = UnchangedMaze::InnerStairs();
 		const auto Bottom = [&](int32 i) { return FIntPoint(Inner[i].X0, Inner[i].LowRow); };
@@ -3632,19 +3631,19 @@ void UUnchangedAutoPlay::AddAlleysDay(int32 Day, bool bWalkUp, bool bWalkDown)
 
 void UUnchangedAutoPlay::BuildFloor9Qa()
 {
-	// Not a route through the game: one of floor 9's two days (-UnchangedFloor9Day=14 or 15), kept by its manners. The
-	// run needs -UnchangedLastDay=15 (Tools/Record-Clip.ps1 passes it for this mode)
-	int32 Day = 14;
+	// Not a route through the game: one of floor 9's two days (-UnchangedFloor9Day=13 or 14), kept by its manners. The
+	// run needs -UnchangedLastDay=14 (Tools/Record-Clip.ps1 passes it for this mode)
+	int32 Day = 13;
 	FParse::Value(FCommandLine::Get(), TEXT("UnchangedFloor9Day="), Day);
-	Day = FMath::Clamp(Day, 14, 15);
+	Day = FMath::Clamp(Day, 13, 14);
 
-	// -UnchangedFloor9Walk (day 14 only): day 13 stands with its round walked and is left by the front door as every
-	// day is; the morning after has to be day 14, with floor 9 on its list and the elevator running again
-	if (Day == 14 && FParse::Param(FCommandLine::Get(), TEXT("UnchangedFloor9Walk")))
+	// -UnchangedFloor9Walk (day 13 only): day 12 stands with its round walked and is left by the front door as every
+	// day is; the morning after has to be day 13, with floor 9 on its list and the elevator running again
+	if (Day == 13 && FParse::Param(FCommandLine::Get(), TEXT("UnchangedFloor9Walk")))
 	{
 		// the first day's instructions are read before anything is skipped
 		Wait(5.0f);
-		Console(TEXT("Unchanged.Day 13"));
+		Console(TEXT("Unchanged.Day 12"));
 		Wait(7.0f);
 		Console(TEXT("Unchanged.FinishDay"));
 		Wait(2.0f);
@@ -3736,9 +3735,9 @@ void UUnchangedAutoPlay::AddFloor9Day(int32 Day)
 	CloseTablet(0.6f);
 	PeekRecords(9);
 
-	if (Day == 14)
+	if (Day == 13)
 	{
-		// 904 takes the heavy box first and the fragile one on top; 908 asks for the office
+		// 908 asks for the office
 		// -UnchangedFloor9Frames: before 902's photo, the viewfinder is held at five heights from where the box was set down
 		// and again from close to the door, and each time the log says whether the photo would count (Unchanged.PhotoFramed)
 		FVector2D Door;
@@ -3777,20 +3776,21 @@ void UUnchangedAutoPlay::AddFloor9Day(int32 Day)
 		{
 			Deliver(2, 1, !bBreak);
 		}
-		Deliver(4, 2);
+		Deliver(3, 1);
+		Deliver(4, 1);
 		Deliver(6, 1);
 	}
 	else
 	{
-		// 903: heavy first; 905 is fragile; 906's box is the one the list does not have; 907 asks for the office
+		// 907 asks for the office
 		Deliver(1, 1);
-		Deliver(3, 2);
+		Deliver(3, 1);
+		Deliver(4, 1);
 		Deliver(5, 1);
-		Deliver(6, 1);
 		Deliver(9, 1);
 	}
 
-	if (Day == 15 && FParse::Param(FCommandLine::Get(), TEXT("UnchangedFloor9Ride")))
+	if (Day == 14 && FParse::Param(FCommandLine::Get(), TEXT("UnchangedFloor9Ride")))
 	{
 		// in the car with its doors open long enough for the offer, then the door-open button it asks for
 		WalkTo(ESpot::Cabin);
@@ -3848,11 +3848,11 @@ void UUnchangedAutoPlay::TurnLampTo(int32 LampDoor, int32 Side, int32 Door)
 
 void UUnchangedAutoPlay::BuildFloor10Qa()
 {
-	// Not a route through the game: one of floor 10's two days (-UnchangedFloor10Day=16 or 17), kept by its rules. The
-	// run needs -UnchangedLastDay=17
-	int32 Day = 16;
+	// Not a route through the game: one of floor 10's two days (-UnchangedFloor10Day=15 or 16), kept by its rules. The
+	// run needs -UnchangedLastDay=16
+	int32 Day = 15;
 	FParse::Value(FCommandLine::Get(), TEXT("UnchangedFloor10Day="), Day);
-	Day = FMath::Clamp(Day, 16, 17);
+	Day = FMath::Clamp(Day, 15, 16);
 	Console(*FString::Printf(TEXT("Unchanged.Day %d"), Day));
 	Wait(7.0f);
 	AddFloor10Day(Day, false);
@@ -3910,7 +3910,7 @@ void UUnchangedAutoPlay::AddFloor10Day(int32 Day, bool bClear)
 
 	// Optional visual check at roughly one metre: both the empty socket and
 	// the same reel with its plug inserted, without changing their rule state.
-	if (Day == 16 && FParse::Param(FCommandLine::Get(), TEXT("UnchangedShotReel")))
+	if (Day == 15 && FParse::Param(FCommandLine::Get(), TEXT("UnchangedShotReel")))
 	{
 		Goto(1400.0f, -200.0f);
 		Look(1498.0f, -400.0f, Floor10 + 160.0f);
@@ -3936,9 +3936,9 @@ void UUnchangedAutoPlay::AddFloor10Day(int32 Day, bool bClear)
 		Goto(1400.0f, -380.0f);
 	}
 
-	if (Day == 17 && FParse::Param(FCommandLine::Get(), TEXT("UnchangedShotReel")))
+	if (Day == 16 && FParse::Param(FCommandLine::Get(), TEXT("UnchangedShotReel")))
 	{
-		// Day 17's paired lamps are on the other wall. Check the socket still
+		// Day 16's paired lamps are on the other wall. Check the socket still
 		// faces the corridor and both cable states remain distinguishable.
 		Goto(1412.0f, 870.0f);
 		Look(1342.0f, 870.0f, Floor10 + 15.0f);
@@ -3963,7 +3963,7 @@ void UUnchangedAutoPlay::AddFloor10Day(int32 Day, bool bClear)
 	Photo();
 
 	// the break run: every one of the floor's rules broken on purpose, once each, the box always still in hand after
-	// (day 16: board 4, 5, 6, 7, 10 and the sheet's 11; day 17: board 9 and the sheet's 12, 13, 14 and board 8). The
+	// (day 15: board 4, 5, 6, 7, 10 and the sheet's 11; day 16: board 9 and the sheet's 12, 12, 13 and board 8). The
 	// flowers are filled again halfway so that the day is walked to its end
 	const auto Refill = [&]()
 	{
@@ -3971,7 +3971,7 @@ void UUnchangedAutoPlay::AddFloor10Day(int32 Day, bool bClear)
 		Wait(0.3f);
 	};
 
-	if (bBreak && Day == 16)
+	if (bBreak && Day == 15)
 	{
 		// board 10: the board read a second time
 		Goto(1400.0f, -380.0f);
@@ -3992,7 +3992,7 @@ void UUnchangedAutoPlay::AddFloor10Day(int32 Day, bool bClear)
 		Steps[Steps.Num() - 2].Floor = 1;
 	}
 
-	if (Day == 16)
+	if (Day == 15)
 	{
 		// 1002 and 1004 are under the ceiling's panels. 1007 and 1009 each from the lamp farther from the elevator
 		Deliver(2);
@@ -4032,8 +4032,8 @@ void UUnchangedAutoPlay::AddFloor10Day(int32 Day, bool bClear)
 	}
 	else
 	{
-		// 1001 and 1003 are under the panels. 1005 from its farther lamp, 1006 from its nearer one, 1008 from one of its
-		// two; the box from 탐사 14조 stays in hand
+		// 1001 and 1003 are under the panels. 1005 from its farther lamp, 1006 from its nearer one, 1008 from its farther
+		// one; the box from 탐사 14조 stays in hand
 		Deliver(1);
 		Deliver(3);
 		if (bBreak)
@@ -4054,16 +4054,16 @@ void UUnchangedAutoPlay::AddFloor10Day(int32 Day, bool bClear)
 		Deliver(5);
 		TurnLampTo(6, -1, 6);
 		Deliver(6);
-		TurnLampTo(8, -1, 8);
 		if (bBreak)
 		{
-			// the sheet's 12: both of 1008's lamps on its door; the farther one goes back round to the floor (past the
-			// tenth door, with the worker still at its foot)
+			// the sheet's 12: both of 1008's lamps on its door; then the nearer one back to the floor
+			TurnLampTo(8, -1, 8);
 			TurnLampTo(8, 1, 8);
 			Deliver(8);
-			TurnLampTo(8, 1, 0);
+			TurnLampTo(8, -1, 0);
 			Refill();
 		}
+		TurnLampTo(8, 1, 8);
 		Deliver(8);
 		if (bBreak)
 		{
@@ -4115,7 +4115,7 @@ void UUnchangedAutoPlay::AddFloor10Day(int32 Day, bool bClear)
 	TakeElevator(1);
 
 	// the break run: what was made of the day, written in the notebook in the lobby (and a guess the day says no to)
-	if (bBreak && Day == 16)
+	if (bBreak && Day == 15)
 	{
 		Review(10, TEXT("어두운 문 앞에 작업등으로 비추지 않고 두면 다친다."), TEXT("같은 날 게시판을 두 번 읽으면 다친다."), false, TEXT("어두운 문을 작업등으로 비추지 않고 둬도 안전하다."));
 	}
@@ -4124,7 +4124,7 @@ void UUnchangedAutoPlay::AddFloor10Day(int32 Day, bool bClear)
 		Review(10, TEXT("작업등 빛 속에 내 그림자가 없는 자리에 두면 다친다."), TEXT("한 문을 작업등 두 대로 비추고 두면 다친다."), false, TEXT("볼펜으로 고친 호수에 둬도 안전하다."));
 	}
 
-	if (Day == 16)
+	if (Day == 15)
 	{
 		FStep Done;
 		Done.Type = EStep::Check;
@@ -5127,7 +5127,7 @@ void UUnchangedAutoPlay::BuildSidesQa()
 {
 	// Not a route: the notebook only. One sentence a floor, each of a shape a single reading takes by the wrong side:
 	// a thing still going on read as ended, a sentence that says to wait read as not having waited.
-	// The log says what was read, and whether the two further questions changed it. Needs -UnchangedLastDay=13
+	// The log says what was read, and whether the two further questions changed it. Needs -UnchangedLastDay=12
 	FStep Day;
 	Day.Type = EStep::Console;
 	Day.Sentence = TEXT("Unchanged.Day 11");
@@ -5867,7 +5867,7 @@ bool UUnchangedAutoPlay::RunStep(const FStep& Step, float DeltaTime)
 			GreenWaited = 0.0f;
 			return true;
 		}
-		// Floors 7 and 8, the runs that play them (their own, and the whole game's days 11 to 13): what follows is on, and the
+		// Floors 7 and 8, the runs that play them (their own, and the whole game's days 11 and 12): what follows is on, and the
 		// run keeps the rules it meets
 		static const bool bAlleys = GetMode() == TEXT("qaalleys") || GetMode() == TEXT("clear");
 		static const bool bHeedless = FParse::Param(FCommandLine::Get(), TEXT("UnchangedAlleysBreak"));
@@ -5996,7 +5996,7 @@ bool UUnchangedAutoPlay::RunStep(const FStep& Step, float DeltaTime)
 				}
 			}
 			// Prints that would have to be walked along lie just ahead, and no way went round them: a door in a corner with
-			// the newest prints on both ways to it (805 on day 13: come up to from the north, left by the east, and the
+			// the newest prints on both ways to it (805 on day 12: come up to from the north, left by the east, and the
 			// steps answered within 27 m of it; no way on either floor then keeps off them). Only the newest prints are
 			// judged, and they are the newest until steps have come again: 90 seconds at the least after the last, and 35 to
 			// 60 m walked. Standing still walks nothing (the run stood two minutes and nothing came), so it walks up and down

@@ -93,18 +93,21 @@ namespace UnchangedDemoContent
 	FUnchangedContent Make()
 	{
 		FUnchangedContent Content;
-		// A run goes up to floor 10: floors 7 and 8 (days 11 to 13), floor 9 (days 14 and 15), floor 10 (days 16 and 17),
-		// and day 17 ends it. -UnchangedLastDay stops it earlier
-		Content.LastDay = 17;
+		// A run goes up to floor 10: floors 7 and 8 (days 11 and 12), floor 9 (days 13 and 14), floor 10 (days 15 and 16),
+		// and day 16 ends it. -UnchangedLastDay stops it earlier
+		Content.LastDay = 16;
 		if (int32 Asked = 0; FParse::Value(FCommandLine::Get(), TEXT("UnchangedLastDay="), Asked))
 		{
-			Content.LastDay = FMath::Clamp(Asked, 10, 17);
+			Content.LastDay = FMath::Clamp(Asked, 10, 16);
 		}
 
-		// the elevator stops on day 5; from then on the stairs have their own rules
-		Content.StairsFromDay = 5;
-		// "계단에서 너무 오래있는다": floors 9 and 10 are reached by the elevator again
-		Content.ElevatorBackFromDay = 14;
+		// the elevator stops on day 3, after floor 2; from then on the stairs have their own rules
+		Content.StairsFromDay = 3;
+		// "계단에서 너무 오래있는다": from floors 7 and 8 the elevator runs again. It stops at floor 7 (the alleys' yard),
+		// then floors 9 and 10, and its double chime is first heard there
+		Content.ElevatorBackFromDay = 11;
+		Content.DoubleChimeFromDay = 11;
+		Content.DoubleChimeDays = { 11 };
 
 		{
 			FUnchangedFloorDefinition Lobby;
@@ -183,16 +186,14 @@ namespace UnchangedDemoContent
 			}
 			// one door a day on floor 7 has prints come up to it before the player; the last day's is one of its last
 			Content.DoorPrints.Add({ 11, TEXT("F7_703") });
-			Content.DoorPrints.Add({ 12, TEXT("F7_705") });
-			Content.DoorPrints.Add({ 13, TEXT("F7_708") });
-			// floor 8's bells ring from the day its board has the fourth line: one door, then two
+			Content.DoorPrints.Add({ 12, TEXT("F7_708") });
+			// floor 8's bells ring from the day its board has the fourth line, at two doors
 			// its papers on floors 7 and 8 are the nailed ones: read, never photographed (공통 게시문 4번)
 			// EV-8-C2 (12조 대원 1 by the bridge) is its too, but taped up like a real one: the deepest of them shows nothing
 			// on its face, and only the movement log (EV-78-L2) gives it away
 			Content.NailedRecords = { TEXT("EV-7-C1"), TEXT("EV-7-C2"), TEXT("EV-8-C1"), TEXT("EV-8-M1") };
-			Content.BellDoors.Add({ 12, TEXT("F8_803") });
-			Content.BellDoors.Add({ 13, TEXT("F8_805") });
-			Content.BellDoors.Add({ 13, TEXT("F8_809") });
+			Content.BellDoors.Add({ 12, TEXT("F8_805") });
+			Content.BellDoors.Add({ 12, TEXT("F8_809") });
 
 			// floor 9: the plan of floor 2 again, an ordinary floor after the alleys. Its rules are a courier's manners
 			// (Docs/기획/확정_정리.md). Knocking and the waybill's marks are judged on setting down; the photos, the
@@ -201,7 +202,7 @@ namespace UnchangedDemoContent
 			Floor9.FloorId = TEXT("F9");
 			Floor9.FloorNumber = 9;
 			Floor9.SceneId = TEXT("Corridor");
-			Floor9.RuleIds = { UnchangedRuleId::NoKnock, UnchangedRuleId::ReadWaybill, UnchangedRuleId::RequestNote, UnchangedRuleId::StackOrder, UnchangedRuleId::OneVisit };
+			Floor9.RuleIds = { UnchangedRuleId::NoKnock, UnchangedRuleId::RequestNote, UnchangedRuleId::OneVisit };
 			Content.Floors.Add(Floor9);
 
 			// Floor 10: one corridor straight out of the one elevator, finished as far as some door and bare concrete
@@ -399,7 +400,7 @@ namespace UnchangedDemoContent
 		Content.Doors.Add(Door(TEXT("F10_1008"), TEXT("F10"), TEXT("1008"), TEXT("문만 새것이다. 문틀 둘레의 벽은 맨 콘크리트다.")));
 		Content.Doors.Add(Door(TEXT("F10_1009"), TEXT("F10"), TEXT("1009"), TEXT("호수판의 나사가 아직 반쯤만 조여져 있다.")));
 		// the tenth door past 1009, which the board and the plan do not count: its plate is blank until the last day
-		Content.Doors.Add_GetRef(Door(TEXT("F10_1010"), TEXT("F10"), TEXT("1010"), TEXT("문만 새것이다. 문틀 둘레의 벽은 맨 콘크리트다."))).PlateFromDay = 17;
+		Content.Doors.Add_GetRef(Door(TEXT("F10_1010"), TEXT("F10"), TEXT("1010"), TEXT("문만 새것이다. 문틀 둘레의 벽은 맨 콘크리트다."))).PlateFromDay = 16;
 		{
 			FUnchangedDoorDefinition& Copy = Content.Doors.Add_GetRef(Door(TEXT("F6_X"), TEXT("F6"), TEXT("605"), TEXT("문패가 문 옆 벽에 붙어 있다.")));
 			Copy.bOffPlan = true;
@@ -530,7 +531,7 @@ namespace UnchangedDemoContent
 			Copied.Sender = TEXT("606호");
 		}
 
-		// Days 11 to 13: three doors on floor 7 and three on floor 8 each day. From here the waybills name a sender,
+		// Days 11 and 12: three doors on floor 7 and three on floor 8 each day. From here the waybills name a sender,
 		// and the names are the leaders of teams that did not come back (10조 and below). Every day two of the six share a
 		// sender, one of them for floor 8 (floor 8's rule: not two from one sender in a row), the last day twice
 		{
@@ -545,21 +546,15 @@ namespace UnchangedDemoContent
 			Sent(Delivery(TEXT("D-053"), 11, TEXT("F8"), TEXT("F8_802"), TEXT("C-802"), TEXT("비닐에 싼 상자. 비닐 안쪽에 김이 서려 있다. 상자가 미지근하다.")), 2);
 			Sent(Delivery(TEXT("D-054"), 11, TEXT("F8"), TEXT("F8_804"), TEXT("C-804"), TEXT("한 손에 들리는 작은 상자. 바닥이 손바닥만큼 축축하다. 손을 떼도 손자국이 그대로 남는다.")), 4);
 			Sent(Delivery(TEXT("D-055"), 11, TEXT("F8"), TEXT("F8_807"), TEXT("C-807"), TEXT("길쭉한 상자. 한쪽이 무겁다. 들고 걸으면 무거운 쪽이 반 박자 늦게 따라온다.")), 5);
-			Sent(Delivery(TEXT("D-056"), 12, TEXT("F7"), TEXT("F7_702"), TEXT("C-702"), TEXT("옆구리 틈으로 운동화 끈 한 가닥이 비어져 나와 있다. 매듭이 지어진 채다.")), 6);
-			Sent(Delivery(TEXT("D-057"), 12, TEXT("F7"), TEXT("F7_705"), TEXT("C-705"), TEXT("상자 밑이 젖어 있다. 귀를 대면 안에서 물이 아주 작게 출렁인다.")), 7);
-			Sent(Delivery(TEXT("D-058"), 12, TEXT("F7"), TEXT("F7_709"), TEXT("C-709"), TEXT("흔들면 안에서 무언가 한 짝이 구른다. 나머지 한 짝을 찾는 것처럼 한쪽 벽에만 부딪힌다.")), 8);
-			Sent(Delivery(TEXT("D-059"), 12, TEXT("F8"), TEXT("F8_801"), TEXT("C-801"), TEXT("운동화 끈 한 가닥이 비어져 나와 있다. 702호 상자의 끈과 매듭이 같다. 끈 끝이 닳아 있다.")), 6);
-			Sent(Delivery(TEXT("D-060"), 12, TEXT("F8"), TEXT("F8_803"), TEXT("C-803"), TEXT("한쪽만 물에 불어 부풀었다. 위로 떠 있던 쪽은 바싹 말라 있다.")), 9);
-			Sent(Delivery(TEXT("D-061"), 12, TEXT("F8"), TEXT("F8_806"), TEXT("C-806"), TEXT("송장 서식이 6층 것과 같다. 보내는 이 칸의 글씨가 안쪽에서 번진 것처럼 젖어 있다.")), 10);
-			Sent(Delivery(TEXT("D-062"), 13, TEXT("F7"), TEXT("F7_704"), TEXT("C-704"), TEXT("11일차 701호 상자와 같은 감은 법이다. 테이프 사이 머리카락이 그때보다 길다.")), 1);
-			Sent(Delivery(TEXT("D-063"), 13, TEXT("F7"), TEXT("F7_707"), TEXT("C-707"), TEXT("축축하고 차다. 들 때마다 안에서 물을 한 모금씩 토해 낸다.")), 9);
-			Sent(Delivery(TEXT("D-064"), 13, TEXT("F7"), TEXT("F7_708"), TEXT("C-708"), TEXT("길쭉한 상자. 무거운 쪽이 이제 들고 있는 손 쪽으로 기울어 온다.")), 5);
-			Sent(Delivery(TEXT("D-065"), 13, TEXT("F8"), TEXT("F8_805"), TEXT("C-805"), TEXT("밑이 젖어 있다. 내려놓을 자리를 찾는 것처럼 손 안에서 한 번 미끄러진다.")), 9);
-			Sent(Delivery(TEXT("D-066"), 13, TEXT("F8"), TEXT("F8_808"), TEXT("C-808"), TEXT("길쭉한 상자. 귀를 대면 안에서 숨을 참는 것처럼 조용하다.")), 5);
-			Sent(Delivery(TEXT("D-067"), 13, TEXT("F8"), TEXT("F8_809"), TEXT("C-809"), TEXT("6층 송장 서식이다. 보내는 이 칸에 609라고 쓰다 만 자국이 있다.")), 10);
+			Sent(Delivery(TEXT("D-062"), 12, TEXT("F7"), TEXT("F7_704"), TEXT("C-704"), TEXT("11일차 701호 상자와 같은 감은 법이다. 테이프 사이 머리카락이 그때보다 길다.")), 1);
+			Sent(Delivery(TEXT("D-063"), 12, TEXT("F7"), TEXT("F7_707"), TEXT("C-707"), TEXT("축축하고 차다. 들 때마다 안에서 물을 한 모금씩 토해 낸다.")), 9);
+			Sent(Delivery(TEXT("D-064"), 12, TEXT("F7"), TEXT("F7_708"), TEXT("C-708"), TEXT("길쭉한 상자. 무거운 쪽이 이제 들고 있는 손 쪽으로 기울어 온다.")), 5);
+			Sent(Delivery(TEXT("D-065"), 12, TEXT("F8"), TEXT("F8_805"), TEXT("C-805"), TEXT("밑이 젖어 있다. 내려놓을 자리를 찾는 것처럼 손 안에서 한 번 미끄러진다.")), 9);
+			Sent(Delivery(TEXT("D-066"), 12, TEXT("F8"), TEXT("F8_808"), TEXT("C-808"), TEXT("길쭉한 상자. 귀를 대면 안에서 숨을 참는 것처럼 조용하다.")), 5);
+			Sent(Delivery(TEXT("D-067"), 12, TEXT("F8"), TEXT("F8_809"), TEXT("C-809"), TEXT("6층 송장 서식이다. 보내는 이 칸에 609라고 쓰다 만 자국이 있다.")), 10);
 		}
-		// Days 14 and 15: floor 9. Ordinary boxes, ordinary waybills. Two go to one door each day (heavy under, fragile
-		// on top, both at once); one each day asks to be left at the office; day 15 hands out one box more than the list
+		// Days 13 and 14: floor 9. Ordinary boxes, ordinary waybills, one to a door. One each day asks to be left at the
+		// office
 		{
 			const auto Mark = [&Content](FUnchangedDelivery Def, bool bHeavy, bool bFragile, bool bToCounter = false, bool bUnlisted = false)
 			{
@@ -569,34 +564,32 @@ namespace UnchangedDemoContent
 				Def.bUnlisted = bUnlisted;
 				Content.Deliveries.Add(Def);
 			};
-			Mark(Delivery(TEXT("D-068"), 14, TEXT("F9"), TEXT("F9_902"), TEXT("C-902"), TEXT("편지 봉투 묶음. 고무줄로 묶었다.")), false, false);
-			Mark(Delivery(TEXT("D-069"), 14, TEXT("F9"), TEXT("F9_904"), TEXT("C-904"), TEXT("생수 묶음.")), true, false);
-			Mark(Delivery(TEXT("D-070"), 14, TEXT("F9"), TEXT("F9_904"), TEXT("C-914"), TEXT("유리컵 세트.")), false, true);
-			Mark(Delivery(TEXT("D-071"), 14, TEXT("F9"), TEXT("F9_906"), TEXT("C-906"), TEXT("얇은 상자. 가볍다.")), false, false);
-			Mark(Delivery(TEXT("D-072"), 14, TEXT("F9"), TEXT("F9_908"), TEXT("C-908"), TEXT("책 두 권 크기의 상자.")), false, false, true);
-			Mark(Delivery(TEXT("D-073"), 15, TEXT("F9"), TEXT("F9_901"), TEXT("C-901"), TEXT("수건 세트.")), false, false);
-			Mark(Delivery(TEXT("D-074"), 15, TEXT("F9"), TEXT("F9_903"), TEXT("C-903"), TEXT("쌀 한 포대.")), true, false);
-			Mark(Delivery(TEXT("D-075"), 15, TEXT("F9"), TEXT("F9_903"), TEXT("C-913"), TEXT("반찬 통 묶음.")), false, false);
-			Mark(Delivery(TEXT("D-076"), 15, TEXT("F9"), TEXT("F9_905"), TEXT("C-905"), TEXT("액자 하나.")), false, true);
-			Mark(Delivery(TEXT("D-077"), 15, TEXT("F9"), TEXT("F9_907"), TEXT("C-907"), TEXT("서류 봉투.")), false, false, true);
-			Mark(Delivery(TEXT("D-078"), 15, TEXT("F9"), TEXT("F9_909"), TEXT("C-909"), TEXT("전구 상자.")), false, false);
-			// the one nobody counted. Its waybill is in order: 906, which had a box yesterday
-			Mark(Delivery(TEXT("D-079"), 15, TEXT("F9"), TEXT("F9_906"), TEXT("C-916"), TEXT("얇은 상자. 어제 906호 상자와 크기가 같다.")), false, false, false, true);
+			Mark(Delivery(TEXT("D-068"), 13, TEXT("F9"), TEXT("F9_902"), TEXT("C-902"), TEXT("편지 봉투 묶음. 고무줄로 묶었다.")), false, false);
+			Mark(Delivery(TEXT("D-069"), 13, TEXT("F9"), TEXT("F9_904"), TEXT("C-904"), TEXT("생수 묶음.")), true, false);
+			Mark(Delivery(TEXT("D-070"), 13, TEXT("F9"), TEXT("F9_903"), TEXT("C-913"), TEXT("유리컵 세트.")), false, true);
+			Mark(Delivery(TEXT("D-071"), 13, TEXT("F9"), TEXT("F9_906"), TEXT("C-906"), TEXT("얇은 상자. 가볍다.")), false, false);
+			Mark(Delivery(TEXT("D-072"), 13, TEXT("F9"), TEXT("F9_908"), TEXT("C-908"), TEXT("책 두 권 크기의 상자.")), false, false, true);
+			Mark(Delivery(TEXT("D-073"), 14, TEXT("F9"), TEXT("F9_901"), TEXT("C-901"), TEXT("수건 세트.")), false, false);
+			Mark(Delivery(TEXT("D-074"), 14, TEXT("F9"), TEXT("F9_903"), TEXT("C-903"), TEXT("쌀 한 포대.")), true, false);
+			Mark(Delivery(TEXT("D-075"), 14, TEXT("F9"), TEXT("F9_904"), TEXT("C-914"), TEXT("반찬 통 묶음.")), false, false);
+			Mark(Delivery(TEXT("D-076"), 14, TEXT("F9"), TEXT("F9_905"), TEXT("C-905"), TEXT("액자 하나.")), false, true);
+			Mark(Delivery(TEXT("D-077"), 14, TEXT("F9"), TEXT("F9_907"), TEXT("C-907"), TEXT("서류 봉투.")), false, false, true);
+			Mark(Delivery(TEXT("D-078"), 14, TEXT("F9"), TEXT("F9_909"), TEXT("C-909"), TEXT("전구 상자.")), false, false);
 		}
-		// Days 16 and 17: floor 10. One box to a door; each day's doors lie on both sides of where the finish stops that
-		// day (after 1005, then after 1003), so some are lit by the ceiling and the rest by a work lamp. Day 17's 1005
+		// Days 15 and 16: floor 10. One box to a door; each day's doors lie on both sides of where the finish stops that
+		// day (after 1005, then after 1003), so some are lit by the ceiling and the rest by a work lamp. Day 16's 1005
 		// has its number corrected in pen to 1007 (the printed one is right), and one box more is the worker's own
-		Content.Deliveries.Add(Delivery(TEXT("D-080"), 16, TEXT("F10"), TEXT("F10_1002"), TEXT("C-1002"), TEXT("새 상자. 테이프가 한 줄이다.")));
-		Content.Deliveries.Add(Delivery(TEXT("D-081"), 16, TEXT("F10"), TEXT("F10_1004"), TEXT("C-1004"), TEXT("새 상자. 모서리가 하나도 눌리지 않았다.")));
-		Content.Deliveries.Add(Delivery(TEXT("D-082"), 16, TEXT("F10"), TEXT("F10_1007"), TEXT("C-1007"), TEXT("새 상자. 가볍다.")));
-		Content.Deliveries.Add(Delivery(TEXT("D-083"), 16, TEXT("F10"), TEXT("F10_1009"), TEXT("C-1009"), TEXT("새 상자. 송장이 반듯하게 붙어 있다.")));
-		Content.Deliveries.Add(Delivery(TEXT("D-084"), 17, TEXT("F10"), TEXT("F10_1001"), TEXT("C-1001"), TEXT("새 상자. 테이프가 한 줄이다.")));
-		Content.Deliveries.Add(Delivery(TEXT("D-085"), 17, TEXT("F10"), TEXT("F10_1003"), TEXT("C-1003"), TEXT("새 상자. 가볍다.")));
-		Content.Deliveries.Add_GetRef(Delivery(TEXT("D-086"), 17, TEXT("F10"), TEXT("F10_1005"), TEXT("C-1005"), TEXT("새 상자. 송장의 받는 곳에 볼펜 자국이 있다."))).CorrectedDoorId = TEXT("F10_1007");
-		Content.Deliveries.Add(Delivery(TEXT("D-087"), 17, TEXT("F10"), TEXT("F10_1006"), TEXT("C-1006"), TEXT("새 상자. 모서리가 하나도 눌리지 않았다.")));
-		Content.Deliveries.Add(Delivery(TEXT("D-088"), 17, TEXT("F10"), TEXT("F10_1008"), TEXT("C-1008"), TEXT("새 상자. 송장이 반듯하게 붙어 있다.")));
+		Content.Deliveries.Add(Delivery(TEXT("D-080"), 15, TEXT("F10"), TEXT("F10_1002"), TEXT("C-1002"), TEXT("새 상자. 테이프가 한 줄이다.")));
+		Content.Deliveries.Add(Delivery(TEXT("D-081"), 15, TEXT("F10"), TEXT("F10_1004"), TEXT("C-1004"), TEXT("새 상자. 모서리가 하나도 눌리지 않았다.")));
+		Content.Deliveries.Add(Delivery(TEXT("D-082"), 15, TEXT("F10"), TEXT("F10_1007"), TEXT("C-1007"), TEXT("새 상자. 가볍다.")));
+		Content.Deliveries.Add(Delivery(TEXT("D-083"), 15, TEXT("F10"), TEXT("F10_1009"), TEXT("C-1009"), TEXT("새 상자. 송장이 반듯하게 붙어 있다.")));
+		Content.Deliveries.Add(Delivery(TEXT("D-084"), 16, TEXT("F10"), TEXT("F10_1001"), TEXT("C-1001"), TEXT("새 상자. 테이프가 한 줄이다.")));
+		Content.Deliveries.Add(Delivery(TEXT("D-085"), 16, TEXT("F10"), TEXT("F10_1003"), TEXT("C-1003"), TEXT("새 상자. 가볍다.")));
+		Content.Deliveries.Add_GetRef(Delivery(TEXT("D-086"), 16, TEXT("F10"), TEXT("F10_1005"), TEXT("C-1005"), TEXT("새 상자. 송장의 받는 곳에 볼펜 자국이 있다."))).CorrectedDoorId = TEXT("F10_1007");
+		Content.Deliveries.Add(Delivery(TEXT("D-087"), 16, TEXT("F10"), TEXT("F10_1006"), TEXT("C-1006"), TEXT("새 상자. 모서리가 하나도 눌리지 않았다.")));
+		Content.Deliveries.Add(Delivery(TEXT("D-088"), 16, TEXT("F10"), TEXT("F10_1008"), TEXT("C-1008"), TEXT("새 상자. 송장이 반듯하게 붙어 있다.")));
 		{
-			FUnchangedDelivery& Own = Content.Deliveries.Add_GetRef(Delivery(TEXT("D-089"), 17, TEXT("F10"), TEXT("F10_1010"), TEXT("C-1010"), TEXT("새 상자. 들어 보면 생각보다 무겁다.")));
+			FUnchangedDelivery& Own = Content.Deliveries.Add_GetRef(Delivery(TEXT("D-089"), 16, TEXT("F10"), TEXT("F10_1010"), TEXT("C-1010"), TEXT("새 상자. 들어 보면 생각보다 무겁다.")));
 			Own.Sender = TEXT("탐사 14조");
 			Own.bOwnBox = true;
 		}
@@ -646,15 +639,15 @@ namespace UnchangedDemoContent
 		Content.BoardPostings.Add(Posting(TEXT("F7_BOARD"), 11, TEXT("EV-7-01")));
 		Content.BoardPostings.Add(Posting(TEXT("F8_BOARD"), 11, TEXT("EV-8-01")));
 		Content.BoardPostings.Add(Posting(TEXT("F8_BOARD"), 12, TEXT("EV-8-02")));
-		Content.BoardPostings.Add(Posting(TEXT("F9_BOARD"), 14, TEXT("EV-9-01")));
+		Content.BoardPostings.Add(Posting(TEXT("F9_BOARD"), 13, TEXT("EV-9-01")));
 		Content.BoardPostings.Add(Posting(TEXT("F9_MAP"), 1, TEXT("EV-9-MAP"), false));
-		Content.BoardPostings.Add(Posting(TEXT("F10_BOARD"), 16, TEXT("EV-10-01")));
-		// the company's sheet beside the board: torn under its ninth line on day 16, whole on day 17 with the five lines the
+		Content.BoardPostings.Add(Posting(TEXT("F10_BOARD"), 15, TEXT("EV-10-01")));
+		// the company's sheet beside the board: torn under its ninth line on day 15, whole on day 16 with the five lines the
 		// player worked out that day already printed
-		Content.BoardPostings.Add(Posting(TEXT("F10_PAPER"), 16, TEXT("EV-10-02"), false));
-		Content.BoardPostings.Add(Posting(TEXT("F10_PAPER"), 17, TEXT("EV-10-03"), false));
+		Content.BoardPostings.Add(Posting(TEXT("F10_PAPER"), 15, TEXT("EV-10-02"), false));
+		Content.BoardPostings.Add(Posting(TEXT("F10_PAPER"), 16, TEXT("EV-10-03"), false));
 		// the office's notice for the stairs, on the lobby board the day the elevator stops
-		Content.BoardPostings.Add(Posting(TEXT("F1_BOARD"), 5, TEXT("EV-L-03")));
+		Content.BoardPostings.Add(Posting(TEXT("F1_BOARD"), 3, TEXT("EV-L-03")));
 
 		Content.AfterReadNotes.Add(TEXT("EV-3-N5"), TEXT("보고 아래에 붙은 사진이 없다."));
 		Content.AfterReadNotes.Add(TEXT("EV-5-N5"), TEXT("세 줄 가운데 돌아오지 않은 것은 한 줄이다."));
@@ -667,13 +660,14 @@ namespace UnchangedDemoContent
 		Content.StaysOnWall.Add(TEXT("EV-5-C1"));
 		Content.EvidenceImages.Add(TEXT("EV-5-N8"), TEXT("/Game/Unchanged/Art/Floor05/Textures/T_EV5N8_Photos_V3.T_EV5N8_Photos_V3"));
 		// 13조's sketch of floor 7: a stand-in drawing from the real plan (Tools/map/make_13jo_map.py) until Astra's
-		Content.EvidenceImages.Add(TEXT("EV-7-MAP"), TEXT("/Game/Unchanged/Data/Photos/T_EV7_Map13.T_EV7_Map13"));
-		// floor 6's notes hang in pairs that say opposite things; the water under them tells which is whose
+		Content.EvidenceImages.Add(TEXT("EV-7-MAP"), TEXT("/Game/Unchanged/Art/Floor78/Textures/T_F78_Map13_Readable.T_F78_Map13_Readable"));
+		// floor 6's notes: two of them hang in pairs that say opposite things (603's shelves, 604's flower), and the water
+		// under them tells which is whose. The other twins came out (12-02): once the water is understood they only repeat
 		for (const TCHAR* Real : { TEXT("EV-6-N1"), TEXT("EV-6-N2"), TEXT("EV-6-N3"), TEXT("EV-6-N4"), TEXT("EV-6-N7"), TEXT("EV-6-N9") })
 		{
 			Content.AfterReadNotes.Add(Real, TEXT("이 종이는 발밑의 물에 비친다."));
 		}
-		for (const TCHAR* Copy : { TEXT("EV-6-N2B"), TEXT("EV-6-N3B"), TEXT("EV-6-N4B"), TEXT("EV-6-C1"), TEXT("EV-6-C2") })
+		for (const TCHAR* Copy : { TEXT("EV-6-N2B"), TEXT("EV-6-C1"), TEXT("EV-6-C2") })
 		{
 			Content.AfterReadNotes.Add(Copy, TEXT("이 종이는 물에 비치지 않는다."));
 		}
@@ -703,7 +697,7 @@ namespace UnchangedDemoContent
 			Hidden(TEXT("L8"), 8, TEXT("EV-8-N8"), TEXT("우"), TEXT("으"));
 			Hidden(TEXT("L9"), 9, TEXT("EV-9-N2"), TEXT("고"), TEXT("거"));
 			Hidden(TEXT("L10"), 10, TEXT("EV-10-N0"), TEXT("가"), TEXT("거"));
-			// floor 10: 13조's report sheets, each read its own way, and day 17's letters
+			// floor 10: 13조's report sheets, each read its own way, and day 16's letters
 			Hidden(TEXT("H10_FOLD"), 10, TEXT("EV-10-N1"), TEXT("벽에그림자가둘이면그등말고다른등으로비추고둔다"));
 			Hidden(TEXT("H10_INSERTED"), 10, TEXT("EV-10-N2"), TEXT("한문에등은하나만"));
 			Hidden(TEXT("H10_THIRD"), 10, TEXT("EV-10-L1"), TEXT("이번엔미리안쪽으로다녀라"));
@@ -718,7 +712,6 @@ namespace UnchangedDemoContent
 		Content.AfterReadNotes.Add(TEXT("EV-6-N5"), TEXT("이 종이는 발밑의 물에 비친다."));
 		Content.AfterReadNotes.Add(TEXT("EV-6-N5B"), TEXT("이 종이는 물에 비치지 않는다."));
 		Content.AfterReadNotes.Add(TEXT("EV-6-N6"), TEXT("이 종이는 발밑의 물에 비친다."));
-		Content.AfterReadNotes.Add(TEXT("EV-6-N6B"), TEXT("이 종이는 물에 비치지 않는다."));
 
 		// What the company had before the player was sent: every rule the player worked out, already in one list that was
 		// never handed down. It reaches the tablet with the book, and nothing says what the two dates on it mean together
@@ -732,18 +725,18 @@ namespace UnchangedDemoContent
 			Summary.ClaimedTime = TEXT("탐사 14조 배정 전");
 			Summary.RawText = TEXT("현장 수칙 정리본\n취합 대상: 탐사 01조 ~ 13조\n취합 완료: 탐사 14조 배정 전\n배포: 하지 않음\n회수 담당: 탐사 14조\n\n[이동]  확인: 탐사 14조 · 매일\n1. 엘리베이터 도착음이 두 번 울리면 내리지 않는다.\n2. 한 계단으로 세 층 이상 오르지 않는다.\n3. 계단에서 뒤를 돌아보지 않는다.\n\n[2층]  확인: 탐사 14조 · 1·2일차\n1. 두기 전에 문을 두 번 두드린다. 대답을 들은 뒤에는 다시 두드리지 않는다.\n2. 화물은 문 앞에 둔다. 문을 열지 않는다.\n3. 문 아래로 불빛이 새는 동안에는 두지 않는다.\n4. 안에서 먼저 두드리면 대답하지 않는다. 그칠 때까지 문에 손대지 않는다.\n5. 안에서 대답하는 동안에는 내려놓지 않는다.\n\n[3층]  확인: 탐사 14조 · 3·4일차\n1. 문을 두드리지 않는다.\n2. 복도 불이 꺼지면 켜질 때까지 움직이지 않는다. 사진도 찍지 않는다.\n3. 불 켜진 문 앞에 두지 않는다.\n4. 젖은 매트를 밟지 않는다.\n5. 종이 넘기는 소리가 그친 뒤에 둔다.\n6. 발밑에서 풀 밟는 소리가 나는 동안에는 두지 않는다. 비상계단에 다녀온 뒤에 둔다.\n\n[4층]  확인: 탐사 14조 · 5·6일차\n1. 안내도에 없는 문에 손대지 않는다.\n2. 마지막 등이 꺼지기 전에 계단실로 나간다.\n3. 신발 코가 복도 쪽이면 두지 않는다.\n4. 등이 깜빡이는 동안에는 내려놓지 않는다.\n5. 호수가 지워진 화물은 카운터에 되돌린다.\n6. 신발이 한 짝뿐인 집에는 나머지 한 짝을 맞춰 놓은 뒤에 둔다.\n7. 걷는데 내 발소리가 나지 않으면 더 나아가지 않는다. 소리가 돌아올 때까지 물러난다.\n\n[5층]  확인: 탐사 14조 · 7·8일차\n1. 화물은 문 옆 받침 위에 둔다. 노란 선이 없는 받침에는 두지 않는다.\n2. 문 아래에서 물결이 번져 나오는 동안에는 두지 않는다.\n3. 받침이 물에 잠겨 있거나 이미 상자가 놓여 있으면 두지 않는다.\n4. 물에 뜬 상자와 종이는 건지지 않는다.\n5. 벽의 문패와 물에 비친 문패가 다르면 비친 쪽을 따른다.\n6. 물이 가운데로 모여들면, 물이 지나가는 길에 서 있지 않는다.\n7. 물에 비친 받침에 상자가 있으면 그 문에 두지 않고 카운터에 되돌린다.\n\n[6층]  확인: 탐사 14조 · 9·10일차\n1. 화물은 문 옆 선반 위에 둔다. 물에 내려놓지 않는다.\n2. 물이 벽의 빨간 줄을 넘으면 계단참으로 올라간다.\n3. 같은 것이 둘이면 물에 비치는 쪽이 진짜다.\n4. 같은 호수의 문이 둘이면 문패가 문 위 가운데에 붙은 쪽에 둔다.\n5. 물에 비친 내 모습이 발밑에 없는 동안에는 선반에 올리지 않는다.\n6. 송장의 보내는 이와 받는 곳이 뒤바뀐 화물은 카운터에 되돌린다.\n7. 선반이 둘인 문에서는 가슴 높이 선반에 둔다.\n8. 선반 위에 내가 지닌 것과 같은 것이 놓여 있으면 집지 않는다.");
 			// floors 7 to 10 are in the list only when the run reaches them (-UnchangedLastDay); otherwise it would name days nobody worked
-			if (Content.LastDay >= 13)
+			if (Content.LastDay >= 12)
 			{
-				Summary.RawText += TEXT("\n\n[7층]  확인: 탐사 14조 · 11~13일차\n1. 발소리가 따라오면 돌아본다. 안쪽 계단에서도.\n2. 초록 불은 끄고 지나간다.\n3. 내려놓기 전에 뒤를 한 번 돌아본다.\n4. 새 발자국이 찍힌 길로는 되돌아가지 않는다.\n5. 못으로 박힌 종이는 찍지 않는다.\n6. 돌아봤을 때 발자국이 두 줄이면 한 번 더 돌아본다.\n7. 발자국이 올라간 안쪽 계단으로는 그날 오르지 않는다.\n8. 문 앞에 발자국이 먼저 와 있는 집에는 두지 않는다.\n9. 등이 꺼진 칸에서는 돌아보지 않는다.\n10. 13조의 지도에 없는 길로 들어서지 않는다.");
-				Summary.RawText += TEXT("\n\n[8층]  확인: 탐사 14조 · 11~13일차\n1. 발소리가 따라오면 돌아본다. 안쪽 계단에서도.\n2. 초록 불은 끄고 지나간다. 빈손일 때는 꺼지지 않는다.\n3. 다리 위에서는 아래를 내려다보지 않는다.\n4. 다리는 화물을 든 채로만 건넌다.\n5. 누르지 않았는데 벨이 울린 집에는 다른 화물을 든 채로 두지 않는다.\n6. 새 발자국이 찍힌 길로는 되돌아가지 않는다.\n7. 못으로 박힌 종이는 찍지 않는다.\n8. 보내는 이가 같은 화물 둘은 이어서 두지 않는다.\n9. 올라온 안쪽 계단으로는 내려가지 않는다.\n10. 깜빡이는 초록 불은 바라보지 않는다.\n11. 골목을 뛰지 않는다.");
+				Summary.RawText += TEXT("\n\n[7층]  확인: 탐사 14조 · 11·12일차\n1. 발소리가 따라오면 돌아본다. 안쪽 계단에서도.\n2. 초록 불은 끄고 지나간다.\n3. 내려놓기 전에 뒤를 한 번 돌아본다.\n4. 새 발자국이 찍힌 길로는 되돌아가지 않는다.\n5. 못으로 박힌 종이는 찍지 않는다.\n6. 돌아봤을 때 발자국이 두 줄이면 한 번 더 돌아본다.\n7. 발자국이 올라간 안쪽 계단으로는 그날 오르지 않는다.\n8. 문 앞에 발자국이 먼저 와 있는 집에는 두지 않는다.\n9. 등이 꺼진 칸에서는 돌아보지 않는다.\n10. 13조의 지도에 없는 길로 들어서지 않는다.");
+				Summary.RawText += TEXT("\n\n[8층]  확인: 탐사 14조 · 11·12일차\n1. 발소리가 따라오면 돌아본다. 안쪽 계단에서도.\n2. 초록 불은 끄고 지나간다. 빈손일 때는 꺼지지 않는다.\n3. 다리 위에서는 아래를 내려다보지 않는다.\n4. 다리는 화물을 든 채로만 건넌다.\n5. 누르지 않았는데 벨이 울린 집에는 다른 화물을 든 채로 두지 않는다.\n6. 새 발자국이 찍힌 길로는 되돌아가지 않는다.\n7. 못으로 박힌 종이는 찍지 않는다.\n8. 보내는 이가 같은 화물 둘은 이어서 두지 않는다.\n9. 올라온 안쪽 계단으로는 내려가지 않는다.\n10. 깜빡이는 초록 불은 바라보지 않는다.\n11. 8층에는 7층의 안쪽 계단으로만 올라간다.");
 			}
-			if (Content.LastDay >= 15)
+			if (Content.LastDay >= 14)
 			{
-				Summary.RawText += TEXT("\n\n[9층]  확인: 탐사 14조 · 14·15일차\n1. 문을 두드리지 않는다.\n2. 배송 사진은 상자를 둔 뒤, 그 집 호수가 같이 나오게, 한 번만 찍는다.\n3. 배송하지 않는 집의 문은 찍지 않는다.\n4. 송장의 받는 곳을 확인하고 둔다.\n5. 목록에 없는 상자도 송장의 집에 둔다.\n6. 송장의 요청 사항대로 둔다.\n7. 무거운 상자는 아래에, 취급 주의는 맨 위에 쌓는다.\n8. 다녀간 집 문 앞에 다시 가지 않는다.\n9. 남의 집 문을 조사하지 않는다.\n10. 카메라를 든 채 복도를 걷지 않는다.");
+				Summary.RawText += TEXT("\n\n[9층]  확인: 탐사 14조 · 13·14일차\n1. 문을 두드리지 않는다.\n2. 배송 사진은 상자를 둔 뒤, 그 집 호수가 같이 나오게, 한 번만 찍는다.\n3. 배송하지 않는 집의 문은 찍지 않는다.\n4. 송장의 받는 곳을 확인하고 둔다.\n5. 송장의 요청 사항대로 둔다.\n6. 배송한 호수에는 다시 배송하지 않는다.\n7. 남의 집 문을 조사하지 않는다.\n8. 카메라를 든 채 복도를 걷지 않는다.\n9. 서로 웃으면서 인사한다.\n10. 서로 얼굴 붉힐 일을 만들지 않는다.");
 			}
-			if (Content.LastDay >= 17)
+			if (Content.LastDay >= 16)
 			{
-				Summary.RawText += TEXT("\n\n[10층]  확인: 탐사 14조 · 16·17일차\n1. 엘리베이터 문이 닫혀 있는 동안 두지 않는다.\n2. 어두운 문 앞에는 작업등으로 비춘 뒤에 둔다.\n3. 전선이 꽂혀 있지 않은데 켜진 작업등에는 손대지 않는다.\n4. 화물을 둔 문을 비추던 작업등은 돌리지 않는다.\n5. 1010호 문은 작업등으로 비추지 않는다.\n6. 작업등 빛 속에 내 그림자가 없는 자리에는 두지 않는다.\n7. 게시판은 하루에 한 번만 읽는다.\n8. 벽에 그림자가 둘 지는 작업등으로는 비추고 두지 않는다.\n9. 한 문을 작업등 두 대로 비춘 채 두지 않는다.\n10. 송장의 호수가 볼펜으로 고쳐져 있으면 인쇄된 호수에 둔다.\n11. 내가 보낸 것 같은 화물은 어디에도 두지 않고 들고 현관으로 나간다.");
+				Summary.RawText += TEXT("\n\n[10층]  확인: 탐사 14조 · 15·16일차\n1. 엘리베이터 문이 닫혀 있는 동안 두지 않는다.\n2. 어두운 문 앞에는 작업등으로 비춘 뒤에 둔다.\n3. 전선이 꽂혀 있지 않은데 켜진 작업등에는 손대지 않는다.\n4. 화물을 둔 문을 비추던 작업등은 돌리지 않는다.\n5. 1010호 문은 작업등으로 비추지 않는다.\n6. 작업등 빛 속에 내 그림자가 없는 자리에는 두지 않는다.\n7. 게시판은 하루에 한 번만 읽는다.\n8. 작업등 빛이 깜빡이면 그 등으로 비추고 두지 않는다.\n9. 한 문을 작업등 두 대로 비춘 채 두지 않는다.\n10. 송장의 호수가 볼펜으로 고쳐져 있으면 인쇄된 호수에 둔다.\n11. 내가 보낸 것 같은 화물은 어디에도 두지 않고 들고 현관으로 나간다.");
 			}
 			Summary.RawText += TEXT("\n\n확인 종료. 탐사 14조 귀환 처리 예정.");
 		}

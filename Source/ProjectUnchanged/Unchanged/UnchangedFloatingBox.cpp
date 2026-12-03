@@ -20,6 +20,11 @@ AUnchangedFloatingBox::AUnchangedFloatingBox()
 	PrimaryActorTick.bCanEverTick = true;
 
 	SetBox(BoxSize, FLinearColor(0.42f, 0.31f, 0.2f));
+	// Something afloat is aimed at and never walked on: the walker wades through it. It blocked the body, and walking
+	// into it lifted the worker onto a floating box or sheet and dropped them off again
+	Mesh->SetCollisionResponseToChannel(ECC_Pawn, ECR_Ignore);
+	Mesh->SetCollisionResponseToChannel(ECC_Camera, ECR_Ignore);
+	Mesh->CanCharacterStepUpOn = ECB_No;
 	Label->SetText(FText::GetEmpty());
 	DisplayName = LOCTEXT("FloatingBoxName", "상자");
 }

@@ -21,6 +21,64 @@ namespace
 void SUnchangedFloorMap::Construct(const FArguments& InArgs)
 {
 	FloorNumber = InArgs._FloorNumber;
+	bInteractive = InArgs._Interactive;
+	if (bInteractive) SetClipping(EWidgetClipping::ClipToBounds);
+}
+
+FVector2D SUnchangedFloorMap::BoundedPan(FVector2D Offset, FVector2D Size) const
+{
+	const FVector2D Limit = Size * (Zoom - 1.0f) * 0.5f;
+	return FVector2D(FMath::Clamp(Offset.X, -Limit.X, Limit.X), FMath::Clamp(Offset.Y, -Limit.Y, Limit.Y));
+}
+
+void SUnchangedFloorMap::ResetView()
+{
+	Zoom = 1.0f;
+	Pan = FVector2D::ZeroVector;
+	Invalidate(EInvalidateWidgetReason::Paint);
+}
+
+void SUnchangedFloorMap::ZoomAt(float Steps, FVector2D Anchor, FVector2D Size)
+{
+	const float OldZoom = Zoom;
+	Zoom = FMath::Clamp(Zoom * FMath::Pow(1.5f, Steps), 1.0f, 4.0f);
+	const FVector2D Point = Anchor - Size * 0.5f;
+	Pan = BoundedPan(Point - (Point - Pan) * (Zoom / OldZoom), Size);
+	Invalidate(EInvalidateWidgetReason::Paint);
+}
+
+void SUnchangedFloorMap::ChangeZoom(float Steps)
+{
+	const FVector2D Size = GetCachedGeometry().GetLocalSize();
+	ZoomAt(Steps, Size * 0.5f, Size);
+}
+
+FReply SUnchangedFloorMap::OnMouseWheel(const FGeometry& Geometry, const FPointerEvent& Event)
+{
+	if (!bInteractive) return FReply::Unhandled();
+	ZoomAt(Event.GetWheelDelta(), Geometry.AbsoluteToLocal(Event.GetScreenSpacePosition()), Geometry.GetLocalSize());
+	return FReply::Handled();
+}
+
+FReply SUnchangedFloorMap::OnMouseButtonDown(const FGeometry& Geometry, const FPointerEvent& Event)
+{
+	if (!bInteractive || Zoom <= 1.0f || Event.GetEffectingButton() != EKeys::LeftMouseButton) return FReply::Unhandled();
+	return FReply::Handled().CaptureMouse(AsShared());
+}
+
+FReply SUnchangedFloorMap::OnMouseMove(const FGeometry& Geometry, const FPointerEvent& Event)
+{
+	if (!HasMouseCapture() || !Event.IsMouseButtonDown(EKeys::LeftMouseButton)) return FReply::Unhandled();
+	const FVector2D Delta = Geometry.AbsoluteToLocal(Event.GetScreenSpacePosition()) - Geometry.AbsoluteToLocal(Event.GetLastScreenSpacePosition());
+	Pan = BoundedPan(Pan + Delta, Geometry.GetLocalSize());
+	Invalidate(EInvalidateWidgetReason::Paint);
+	return FReply::Handled();
+}
+
+FReply SUnchangedFloorMap::OnMouseButtonUp(const FGeometry& Geometry, const FPointerEvent& Event)
+{
+	if (!HasMouseCapture() || Event.GetEffectingButton() != EKeys::LeftMouseButton) return FReply::Unhandled();
+	return FReply::Handled().ReleaseMouseCapture();
 }
 
 const FSlateBrush* SUnchangedFloorMap::PrintFor(int32 Floor) const
@@ -57,9 +115,12 @@ FVector2D SUnchangedFloorMap::ComputeDesiredSize(float LayoutScaleMultiplier) co
 	return FVector2D(620.0f, 400.0f);
 }
 
-int32 SUnchangedFloorMap::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry, const FSlateRect& MyCullingRect, FSlateWindowElementList& OutDrawElements,
+int32 SUnchangedFloorMap::OnPaint(const FPaintArgs& Args, const FGeometry& Viewport, const FSlateRect& MyCullingRect, FSlateWindowElementList& OutDrawElements,
 	int32 LayerId, const FWidgetStyle& InWidgetStyle, bool bParentEnabled) const
 {
+	const FVector2D ViewSize = Viewport.GetLocalSize();
+	const FVector2D Offset = ViewSize * ((1.0f - Zoom) * 0.5f) + BoundedPan(Pan, ViewSize);
+	const FGeometry AllottedGeometry = Viewport.MakeChild(ViewSize, FSlateLayoutTransform(Zoom, FVector2f(Offset)));
 	if (const FSlateBrush* Print = PrintFor(FloorNumber.Get()))
 	{
 		const FVector2D Available = AllottedGeometry.GetLocalSize();

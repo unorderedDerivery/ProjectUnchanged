@@ -8,12 +8,12 @@
 #include "UnchangedReactions.h"
 #include "UnchangedDeliverySubsystem.h"
 #include "UnchangedHud.h"
-#include "UnchangedWaybill.h"
 #include "UnchangedCameraStatic.h"
 #include "Camera/CameraComponent.h"
 #include "UnchangedSettings.h"
 #include "UnchangedSave.h"
 #include "UnchangedVilla.h"
+#include "UnchangedWaterProps.h"
 #include "ProjectUnchanged.h"
 #include "HAL/IConsoleManager.h"
 #include "Components/AudioComponent.h"
@@ -360,6 +360,7 @@ void AUnchangedPlayerController::SetupInputComponent()
 		{ TEXT("IA_Page3"), { EKeys::Three }, &AUnchangedPlayerController::OnPage3 },
 		{ TEXT("IA_Page4"), { EKeys::Four }, &AUnchangedPlayerController::OnPage4 },
 		{ TEXT("IA_Page5"), { EKeys::Five }, &AUnchangedPlayerController::OnPage5 },
+		{ TEXT("IA_Page6"), { EKeys::Six }, &AUnchangedPlayerController::OnPage6 },
 		// Escape is taken by the editor to stop PIE, so M opens the menu there too
 		{ TEXT("IA_Menu"), { EKeys::Escape, EKeys::M }, &AUnchangedPlayerController::OnToggleMenu },
 		// the hint warning's default button; a text box that has the keyboard takes Enter before this does
@@ -368,7 +369,13 @@ void AUnchangedPlayerController::SetupInputComponent()
 	// the menu stops the game, so its own keys have to go on working while it stands still
 	const auto WorksWhilePaused = [](void (AUnchangedPlayerController::*Handler)())
 	{
-		return Handler == &AUnchangedPlayerController::OnToggleMenu || Handler == &AUnchangedPlayerController::OnConfirm;
+		// the tablet and the reader stop it too: what opens and closes them, and the tablet's pages, go on working
+		return Handler == &AUnchangedPlayerController::OnToggleMenu || Handler == &AUnchangedPlayerController::OnConfirm
+			|| Handler == &AUnchangedPlayerController::OnToggleTablet || Handler == &AUnchangedPlayerController::OnWaybill
+			|| Handler == &AUnchangedPlayerController::OnPrimary
+			|| Handler == &AUnchangedPlayerController::OnPage1 || Handler == &AUnchangedPlayerController::OnPage2
+			|| Handler == &AUnchangedPlayerController::OnPage3 || Handler == &AUnchangedPlayerController::OnPage4
+			|| Handler == &AUnchangedPlayerController::OnPage5 || Handler == &AUnchangedPlayerController::OnPage6;
 	};
 
 	UEnhancedInputComponent* Enhanced = Cast<UEnhancedInputComponent>(InputComponent);
@@ -418,14 +425,13 @@ void AUnchangedPlayerController::SetTabletOpen(bool bOpen)
 	}
 
 	bTabletOpen = bOpen;
-	MarkedCargo = NAME_None;
 	if (auto* Tablet = GetPawn() ? GetPawn()->FindComponentByClass<UFieldAgentTabletComponent>() : nullptr) Tablet->SetRaised(bOpen);
 	if (bOpen)
 	{
 		OpenDocumentId = NAME_None;
 	OpenWaybillId = NAME_None;
 		bMenuOpen = false;
-		UnreadCount = 0;
+		if (TabletPage == ETabletPage::Messages) UnreadCount = 0;
 		if (Hud.IsValid())
 		{
 			Hud->FollowCurrentFloor();
@@ -447,6 +453,8 @@ void AUnchangedPlayerController::SetMenuOpen(bool bOpen)
 		CloseDocument();
 		return;
 	}
+
+	if (bOpen && bTabletOpen && Hud.IsValid() && Hud->CloseEvidenceMap()) return;
 
 	// Escape closes an open tablet before it opens the menu
 	if (bOpen && bTabletOpen)
@@ -581,6 +589,11 @@ void AUnchangedPlayerController::OnPrimary()
 	if (IsDocumentOpen())
 	{
 		CloseDocument();
+		return;
+	}
+	// E closes a paper while the game stands still; it does nothing else then
+	if (IsPaused())
+	{
 		return;
 	}
 	Interact(EUnchangedInput::Primary);
@@ -747,6 +760,7 @@ void AUnchangedPlayerController::ShowPage(ETabletPage Page)
 	if (bTabletOpen)
 	{
 		TabletPage = Page;
+		if (Page == ETabletPage::Messages) UnreadCount = 0;
 	}
 }
 
@@ -776,9 +790,12 @@ void AUnchangedPlayerController::RefreshInputMode()
 {
 	const bool bWindowOpen = bTabletOpen || bMenuOpen || bTitleOpen || IsDocumentOpen();
 
-	// the menu stops the building's clocks, and so does the title; the tablet and the reader do not, reading under
-	// pressure is part of the floor
-	const bool bStill = bMenuOpen || (bTitleOpen && bTitleSettled);
+	// the menu stops the building's clocks, and so do the title, the settings, the tablet and a paper being read: what is
+	// read and worked out is read and worked out with the floor standing still. The bot's runs keep the clocks going, as
+	// they wait on them with the tablet or a paper up
+	const bool bSettings = Hud.IsValid() && Hud->IsSettingsOpen();
+	const bool bReadingStill = (bTabletOpen || IsDocumentOpen()) && !UUnchangedAutoPlay::IsRequested();
+	const bool bStill = bMenuOpen || bSettings || (bTitleOpen && bTitleSettled) || bReadingStill;
 	if (IsPaused() != bStill)
 	{
 		SetPause(bStill);
@@ -894,10 +911,27 @@ void AUnchangedPlayerController::UpdateFocus()
 
 	FCollisionQueryParams Params(SCENE_QUERY_STAT(UnchangedInteract), false, MyPawn);
 	FHitResult Hit;
-	if (GetWorld()->LineTraceSingleByChannel(Hit, ViewLocation, ViewLocation + ViewRotation.Vector() * InteractDistance, ECC_Visibility, Params))
+	if (GetWorld()->LineTraceSingleByChannel(Hit, ViewLocation, ViewLocation + ViewRotation.Vector() * (InteractDistance + 65.0f), ECC_Visibility, Params))
 	{
 		AUnchangedInteractable* Target = Cast<AUnchangedInteractable>(Hit.GetActor());
-		if (Target && Target->IsInteractable())
+		// The shelf's aim (AUnchangedDeliveryDoor::ShelfAim) is a box round the shelf and what lies on it. A flower lying
+		// there is aimed at for itself: looked through the shelf's box, the flower behind it takes the aim
+		if (const auto* Door = Cast<AUnchangedDeliveryDoor>(Target); Door && Door->IsShelfAim(Hit.GetComponent()))
+		{
+			FCollisionQueryParams Through(Params);
+			Through.AddIgnoredActor(Door);
+			FHitResult Behind;
+			if (GetWorld()->LineTraceSingleByChannel(Behind, ViewLocation, ViewLocation + ViewRotation.Vector() * (InteractDistance + 65.0f), ECC_Visibility, Through))
+			{
+				AUnchangedInteractable* Flower = Cast<AUnchangedShelfFlower>(Behind.GetActor());
+				if (Flower && Flower->IsInteractable() && Behind.Distance <= InteractDistance)
+				{
+					Target = Flower;
+				}
+			}
+		}
+		const auto* Button = Cast<AUnchangedElevatorButton>(Target);
+		if (Target && Target->IsInteractable() && (Hit.Distance <= InteractDistance || (Button && Button->IsLobbyCall())))
 		{
 			Focused = Target;
 		}
@@ -935,15 +969,15 @@ namespace
 	}
 }
 
-bool AUnchangedPlayerController::GetLatestMessage(EUnchangedSpeaker& OutSpeaker, FText& OutText) const
+bool AUnchangedPlayerController::GetLatestMessage(bool bFelt, EUnchangedSpeaker& OutSpeaker, FText& OutText) const
 {
-	const double Now = GetWorld() ? GetWorld()->GetTimeSeconds() : 0.0;
+	const double Now = GetWorld() ? GetWorld()->GetRealTimeSeconds() : 0.0;
 
-	// only the latest one that is shown; older messages stay readable in the tablet. One that is not shown does not
-	// take the place of the one before it
-	for (int32 i = Messages.Num() - 1; i >= 0 && Now - Messages[i].Time < MessageLifetime; --i)
+	// Skip hidden captions so they do not replace a visible notification.
+	for (int32 i = Messages.Num() - 1; i >= 0 && Now - Messages[i].ShownAt < MessageLifetime; --i)
 	{
-		if (IsOnScreen(Messages[i].Speaker))
+		const bool bThisFelt = Messages[i].Speaker == EUnchangedSpeaker::Field || Messages[i].Speaker == EUnchangedSpeaker::Heard;
+		if (bThisFelt == bFelt && IsOnScreen(Messages[i].Speaker))
 		{
 			OutSpeaker = Messages[i].Speaker;
 			OutText = Messages[i].Text;
@@ -971,10 +1005,22 @@ void AUnchangedPlayerController::HandleMessage(const FString& PlayerId, EUnchang
 		return;
 	}
 
-	Messages.Add({ Speaker, Message, GetWorld()->GetTimeSeconds() });
-	if (!bTabletOpen && IsOnScreen(Speaker))
+	const FTimedMessage Entry{ Speaker, Message, GetWorld()->GetTimeSeconds(), GetWorld()->GetRealTimeSeconds() };
+	Messages.Add(Entry);
+	const bool bIncoming = Speaker == EUnchangedSpeaker::Company || Speaker == EUnchangedSpeaker::HeadOffice;
+	const bool bReply = Speaker == EUnchangedSpeaker::Reply || Speaker == EUnchangedSpeaker::ReplyUnsent;
+	if (bIncoming || bReply)
 	{
-		++UnreadCount;
+		Conversation.Add(Entry);
+		if (Conversation.Num() > 40)
+		{
+			Conversation.RemoveAt(0);
+		}
+		++ConversationRevision;
+		if (bIncoming && (!bTabletOpen || TabletPage != ETabletPage::Messages))
+		{
+			++UnreadCount;
+		}
 	}
 	if (Messages.Num() > 60)
 	{
@@ -998,6 +1044,11 @@ void AUnchangedPlayerController::HandleStateChanged()
 			MyPawn->DisableInput(this);
 		}
 		SetIgnoreLookInput(true);
+		// the ending's record is shown for a while, and then the title again. A bot run ends on its own
+		if (!EndingTimer.IsValid() && !UUnchangedAutoPlay::IsRequested())
+		{
+			GetWorldTimerManager().SetTimer(EndingTimer, this, &AUnchangedPlayerController::ReturnToTitle, EndingSeconds, false);
+		}
 		break;
 
 	case EUnchangedStage::Failed:
@@ -1122,25 +1173,6 @@ void AUnchangedPlayerController::OnCycleCharacterView()
   if(auto* Appearance=ControlledPawn->FindComponentByClass<UFieldAgentAppearanceComponent>()) Appearance->CycleView();
 }
 
-void AUnchangedPlayerController::OpenWaybill(FName Id)
-{
-	// The waybills are the tablet's list: whatever asks for one opens the tablet at it, with that one marked. The player
-	// raises the tablet to read it, and on floor 9 that is what is not done at a door
-	auto* D = GetWorld()->GetSubsystem<UUnchangedDeliverySubsystem>();
-	const auto* Item = UnchangedWaybill::Find(D, Id);
-	if (!Item || Item->Day != D->GetCurrentDay() || bMenuOpen || bTitleOpen || IsDayFading())
-	{
-		return;
-	}
-	TabletPage = ETabletPage::Tasks;
-	SetTabletOpen(true);
-	MarkedCargo = Id;
-	if (Hud.IsValid())
-	{
-		Hud->RequestWaybillFocus();
-	}
-}
-
 void AUnchangedPlayerController::OnWaybill()
 {
 	if (bMenuOpen || bTitleOpen || IsDayFading() || IsDocumentOpen())
@@ -1152,40 +1184,6 @@ void AUnchangedPlayerController::OnWaybill()
 	{
 		SetTabletOpen(false);
 		return;
-	}
-	if (auto* Counter = Cast<AUnchangedCargoCounter>(Focused.Get()))
-	{
-		const FName Id = Counter->GetAimedCargo(this);
-		if (!Id.IsNone())
-		{
-			OpenWaybill(Id);
-			return;
-		}
-	}
-	if (const auto* Delivery = GetWorld()->GetSubsystem<UUnchangedDeliverySubsystem>())
-	{
-		const FUnchangedDelivery* First = nullptr;
-		for (const FUnchangedDelivery& Item : Delivery->GetDeliveries())
-		{
-			if (Item.Day != Delivery->GetCurrentDay() || Item.bUnlisted)
-			{
-				continue;
-			}
-			if (!First)
-			{
-				First = &Item;
-			}
-			if (Item.Status != EUnchangedDeliveryStatus::Delivered)
-			{
-				OpenWaybill(Item.DeliveryId);
-				return;
-			}
-		}
-		if (First)
-		{
-			OpenWaybill(First->DeliveryId);
-			return;
-		}
 	}
 	TabletPage = ETabletPage::Tasks;
 	SetTabletOpen(true);

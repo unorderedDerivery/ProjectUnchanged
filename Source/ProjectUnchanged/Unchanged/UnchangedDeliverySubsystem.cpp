@@ -10,6 +10,7 @@
 #include "HAL/IConsoleManager.h"
 #include "Engine/World.h"
 #include "TimerManager.h"
+#include "UnchangedFloor10.h"
 #include "ProjectUnchanged.h"
 
 #define LOCTEXT_NAMESPACE "Unchanged"
@@ -32,11 +33,15 @@ namespace
 	// The average is what the fixed cycle was (55 s)
 	constexpr float BlackoutWaitMin = 22.0f;
 	constexpr float BlackoutWaitMax = 80.0f;
+	// the floor's first day: the first blackout waits until the board has been read and a round begun (12-02)
+	constexpr float FirstDayBlackoutMin = 90.0f;
+	constexpr float FirstDayBlackoutMax = 120.0f;
 	constexpr float BlackoutSeconds = 4.0f;
 	constexpr float BlackoutWarningSeconds = 1.2f;
 
 	/** Time to stop after the lights go out before moving counts */
-	constexpr float BlackoutGraceSeconds = 0.6f;
+	// time to stop: a worker mid-stride when the lights go cannot be still at once (0.6 s caught them walking, 12-02)
+	constexpr float BlackoutGraceSeconds = 1.5f;
 	constexpr float StillSpeed = 40.0f;
 	constexpr float MatHarmCooldownSeconds = 3.0f;
 	constexpr float DoorHarmCooldownSeconds = 1.5f;
@@ -291,7 +296,7 @@ bool UUnchangedDeliverySubsystem::IsCargoAtDoor(FName DoorId) const
 	{
 		const FUnchangedDoorDefinition* Named = bSwapped ? FindDoor(D.DoorId) : nullptr;
 		const bool bHere = bSwapped ? Named && Named->FloorId == Door->FloorId && Named->RoomLabel == Door->TrueLabel : D.DoorId == DoorId;
-		return bHere && D.Status == EUnchangedDeliveryStatus::Delivered && D.Day == CurrentDay;
+		return bHere && D.Status == EUnchangedDeliveryStatus::Delivered && !D.bReturnedToCounter && D.Day == CurrentDay;
 	});
 }
 
@@ -1093,9 +1098,8 @@ void UUnchangedDeliverySubsystem::PickupCargo(const FString& PlayerId)
 			{
 				continue;
 			}
-			Picked.Add(D.bLabelErased
-				? FString::Printf(TEXT("%s → %s 화물"), *D.CargoId.ToString(), *D.LabelNote)
-				: FString::Printf(TEXT("%s → %s호"), *D.CargoId.ToString(), Door ? *Door->RoomLabel : TEXT("?")));
+			Picked.Add(D.bLabelErased ? D.LabelNote + TEXT(" 화물")
+				: FString::Printf(TEXT("%s호"), Door ? *Door->RoomLabel : TEXT("?")));
 
 			FUnchangedObservation& Obs = AddObservation(PlayerId, EUnchangedAction::PickupCargo, TEXT("F1"), NAME_None);
 			Obs.Conditions.Add(TEXT("cargo"), D.CargoId.ToString());
@@ -1242,10 +1246,9 @@ void UUnchangedDeliverySubsystem::PhotographDoor(const FString& PlayerId, FName 
 			OnStateChanged.Broadcast();
 			return;
 		}
-		if (bForToday)
+		if (bForToday && IsCargoAtDoor(DoorId))
 		{
-			HeadOfficeAsk(PlayerId, TEXT("shot"), LOCTEXT("HO_Shot", "배송 사진 확인했습니다. 사진은 한 장이면 충분합니다. 늦은 시간입니다."),
-				LOCTEXT("HO_ShotOk", "확인"), LOCTEXT("HO_ShotWho", "누구십니까?"), 1, LOCTEXT("HO_ShotWhoReply", "회사입니다."));
+			F9GuideNext(PlayerId, DoorId);
 		}
 	}
 
@@ -1464,11 +1467,11 @@ void UUnchangedDeliverySubsystem::InvestigateDoor(const FString& PlayerId, FName
 		}
 		if (D.DoorId == CargoDoor && D.Status == EUnchangedDeliveryStatus::Carrying && D.AssignedPlayer == PlayerId)
 		{
-			Text += FString::Printf(TEXT("\n이 호실로 가는 화물: %s (%s)"), *D.CargoId.ToString(), *D.CargoDescription);
+			Text += FString::Printf(TEXT("\n이 호실로 가는 화물: %s (화물 번호 %s)"), *D.CargoDescription, *D.CargoId.ToString());
 		}
-		else if (D.DoorId == DoorId && D.Status == EUnchangedDeliveryStatus::Delivered && D.Day == CurrentDay)
+		else if (D.DoorId == DoorId && D.Status == EUnchangedDeliveryStatus::Delivered && !D.bReturnedToCounter && D.Day == CurrentDay)
 		{
-			Text += FString::Printf(TEXT("\n문 앞에 %s 화물이 놓여 있다."), *D.CargoId.ToString());
+			Text += FString::Printf(TEXT("\n문 앞에 화물이 놓여 있다. (화물 번호 %s)"), *D.CargoId.ToString());
 		}
 	}
 
@@ -1929,7 +1932,7 @@ void UUnchangedDeliverySubsystem::MazeHarm(const FString& PlayerId, FName RuleId
 		{ UnchangedRuleId::PrintedStair, TEXT("printedStair") }, { UnchangedRuleId::DarkCell, TEXT("darkCell") },
 		{ UnchangedRuleId::OffTheMap, TEXT("offMap") }, { UnchangedRuleId::BridgeCarrying, TEXT("bridgeEmpty") },
 		{ UnchangedRuleId::NotDownTheWayUp, TEXT("downWayUp") }, { UnchangedRuleId::BlinkingGreen, TEXT("blinkingGreen") },
-		{ UnchangedRuleId::NoRunning, TEXT("running") }, { UnchangedRuleId::NoLookDown, TEXT("lookDown") },
+		{ UnchangedRuleId::NoLookDown, TEXT("lookDown") },
 	};
 	if (const TCHAR* const* Key = Keys.Find(RuleId))
 	{
@@ -1937,11 +1940,6 @@ void UUnchangedDeliverySubsystem::MazeHarm(const FString& PlayerId, FName RuleId
 	}
 	ApplyHarm(PlayerId, RuleId, GetPlayerFloor(PlayerId), NAME_None, Message);
 	OnStateChanged.Broadcast();
-}
-
-void UUnchangedDeliverySubsystem::MazeRunHeard(const FString& PlayerId)
-{
-	Say(PlayerId, EUnchangedSpeaker::Heard, LOCTEXT("RunningHeard", "뛰는 발소리가 골목 끝까지 울린다."));
 }
 
 void UUnchangedDeliverySubsystem::NoteLookedBack(const FString& PlayerId)
@@ -1998,8 +1996,8 @@ void UUnchangedDeliverySubsystem::RingBell(const FString& PlayerId, FName DoorId
 void UUnchangedDeliverySubsystem::WriteYesterdayNote()
 {
 	// Every line but the last is what happened; the last tells to do the opposite of what the board says. It is signed by a
-	// team that never came up here (Docs/기획/확정_정리.md, 어제의 나를 적은 메모). It hangs from day 13
-	const int32 NoteDay = 13;
+	// team that never came up here (Docs/기획/확정_정리.md, 어제의 나를 적은 메모). It hangs from day 12
+	const int32 NoteDay = 12;
 	FUnchangedEvidence* Note = Content.Evidence.FindByPredicate([](const FUnchangedEvidence& E) { return E.EvidenceId == FName(TEXT("EV-8-M1")); });
 	if (!Note || CurrentDay != NoteDay)
 	{
@@ -2113,7 +2111,9 @@ void UUnchangedDeliverySubsystem::TickBlackouts(double Now)
 		double& Next = NextBlackoutAt.FindOrAdd(FloorId, -1.0);
 		if (Next < 0.0)
 		{
-			Next = FMath::Max(Now, *Entered) + DrawWait();
+			// on the floor's first day of work the first one comes late; after it, and on its other days, as ever
+			const bool bFirstDay = !Deliveries.ContainsByPredicate([&](const FUnchangedDelivery& D) { return D.FloorId == FloorId && D.Day < CurrentDay; });
+			Next = FMath::Max(Now, *Entered) + (bFirstDay ? FMath::FRandRange(FirstDayBlackoutMin, FirstDayBlackoutMax) : DrawWait());
 		}
 		if (Now >= Next + BlackoutSeconds)
 		{
@@ -2206,7 +2206,18 @@ void UUnchangedDeliverySubsystem::NoteMovement(const FString& PlayerId, int32 Fl
 			}
 		}
 	}
+	const bool bNewFloor = PlayerFloors.FindRef(PlayerId) != FloorId;
 	PlayerFloors.Add(PlayerId, FloorId);
+	// the last day is called done only back in the lobby (RefreshStage)
+	if (bNewFloor && FloorId == FName(TEXT("F1")) && CurrentDay >= Content.LastDay && Stage == EUnchangedStage::Working)
+	{
+		RefreshStage(PlayerId);
+		// the book and the rest of the lobby read the state when it changes: said here, not only on a box set down
+		if (Stage != EUnchangedStage::Working)
+		{
+			OnStateChanged.Broadcast();
+		}
+	}
 	if (!FloorEnteredAt.Contains(FloorId))
 	{
 		FloorEnteredAt.Add(FloorId, Now);
@@ -2216,6 +2227,24 @@ void UUnchangedDeliverySubsystem::NoteMovement(const FString& PlayerId, int32 Fl
 		if (RequiresBoardPhotos(FloorNumber) && HasBoardChanged(Board) && CanAct())
 		{
 			Say(PlayerId, EUnchangedSpeaker::Field, LOCTEXT("BoardLooksChanged", "게시판이 어제 본 것과 달라 보인다. 찍어서 어제 사진과 견주어 본다."));
+		}
+
+		// floor 3, the first floor whose notes are scattered: on stepping onto it on a day of work there, with notes still
+		// to find, the company says to find them first
+		int32 Found = 0, Total = 0;
+		GetRecoveryProgress(Found, Total);
+		if (FloorNumber == 3 && GetTodayFloorNumber() == 3 && Found < Total && CanAct())
+		{
+			Say(PlayerId, EUnchangedSpeaker::Company, LOCTEXT("Floor3NotesFirst", "3층 도착을 확인했습니다. 배송에 앞서 복도에 남은 탐사 기록부터 모두 찾아 촬영하십시오."));
+		}
+
+		// floor 5: the rule that sends a box back to the counter is only in the water under the board, and the first door
+		// with that box is on the first day's round. Until the reflection is photographed the company says to watch the
+		// water, and nothing of the board or the stands: the water is the whole of floors 5 and 6, and finding it is the player's (12-02, the developer: the flowers were gone before the record was had)
+		const FName MirrorRecord = ResolveBoard(FName(*FString::Printf(TEXT("MIRROR%d_BOARD"), FloorNumber)));
+		if (FloorNumber == 5 && GetTodayFloorNumber() == 5 && !MirrorRecord.IsNone() && !IsRecordCaptured(MirrorRecord) && CanAct())
+		{
+			Say(PlayerId, EUnchangedSpeaker::Company, LOCTEXT("Floor5MirrorFirst", "5층 도착을 확인했습니다. 이 층은 물이 고여 있습니다. 수면에 비친 모습도 주의 깊게 확인하십시오."));
 		}
 	}
 
@@ -2313,18 +2342,6 @@ void UUnchangedDeliverySubsystem::SetDoorProbing(FName DoorId, bool bProbing)
 
 void UUnchangedDeliverySubsystem::LeaveFloor(const FString& PlayerId, FName FloorId)
 {
-	// floor 9: the box the list did not have, carried off the floor instead of left where its waybill says
-	if (FloorId == FName(TEXT("F9")) && CanAct())
-	{
-		if (FUnchangedDelivery* Unlisted = Deliveries.FindByPredicate([&](const FUnchangedDelivery& D)
-		{
-			return D.bUnlisted && D.Status == EUnchangedDeliveryStatus::Carrying && D.AssignedPlayer == PlayerId;
-		}))
-		{
-			F9Judge(PlayerId, UnchangedRuleId::UnlistedToo, Unlisted->DoorId, LOCTEXT("HarmedUnlisted", "목록에 없는 상자를 든 채 층을 떠났다. 상자가 한순간 두 개의 무게가 되었다가 돌아왔다. 어깨가 내려앉았다가 풀렸다.\n꽃 한 송이가 시들었다."));
-		}
-	}
-
 	for (auto It = KnockCounts.CreateIterator(); It; ++It)
 	{
 		const FUnchangedDoorDefinition* Door = FindDoor(It.Key());
@@ -2360,7 +2377,7 @@ bool UUnchangedDeliverySubsystem::PressElevatorButton(const FString& PlayerId, i
 	}
 	if (!RodeDownWith.IsEmpty())
 	{
-		// after the door-open button on day 15 the car is not the player's to send any more
+		// after the door-open button on day 14 the car is not the player's to send any more
 		Say(PlayerId, EUnchangedSpeaker::Field, LOCTEXT("ElevatorDead", "버튼이 눌리지 않는다."));
 		return false;
 	}
@@ -2390,11 +2407,8 @@ int32 UUnchangedDeliverySubsystem::ArriveByElevator(int32 Floor)
 				continue;
 			}
 			const FString& Rider = D.AssignedPlayer;
+			HeadOfficeSay(Rider, TEXT("arrive"), F9GuideArrival());
 			if (CurrentDay == 14)
-			{
-				HeadOfficeSay(Rider, TEXT("arrive"), LOCTEXT("HO_Arrive", "엘리베이터 운행을 재개했습니다. 9층 배송을 시작하십시오."));
-			}
-			else if (CurrentDay == 15)
 			{
 				// the morning's briefing downstairs said yesterday's questions were never received
 				HeadOfficeAskBoth(Rider, TEXT("field"), LOCTEXT("HO_Field", "1층 안내는 전일 마감 기준입니다. 현장에서는 이 안내가 우선합니다."),
@@ -2404,7 +2418,7 @@ int32 UUnchangedDeliverySubsystem::ArriveByElevator(int32 Floor)
 		}
 	}
 
-	// Day 15, down in the lobby after the door-open button: the real company files it, and the ledger in the office no
+	// Day 14, down in the lobby after the door-open button: the real company files it, and the ledger in the office no
 	// longer has the team. There were two lines to strike
 	if (Floor == 1 && !RodeDownWith.IsEmpty() && !bRideFiled)
 	{
@@ -2419,15 +2433,15 @@ int32 UUnchangedDeliverySubsystem::ArriveByElevator(int32 Floor)
 		OnStateChanged.Broadcast();
 	}
 
-	// once a day, on the first or the second arrival at the day's floor, once the building has started doing it
-	const bool bAtDayFloor = Content.DoubleChimeFromDay > 0 && CurrentDay >= Content.DoubleChimeFromDay && DoubleChimeDay != CurrentDay
+	// on a few days only, on the first arrival at the day's floor
+	const bool bAtDayFloor = Content.DoubleChimeDays.Contains(CurrentDay) && DoubleChimeDay != CurrentDay
 		&& Stage == EUnchangedStage::Working && Floor != 1 && Floor == GetTodayFloorNumber();
 	if (bAtDayFloor && ChimeArrivalDay != CurrentDay)
 	{
 		ChimeArrivalDay = CurrentDay;
 		ChimeArrivals = 0;
 	}
-	const bool bDouble = bAtDayFloor && (ChimeArrivals++ >= 1 || FMath::FRand() < Content.DoubleChimeChance);
+	const bool bDouble = bAtDayFloor && ChimeArrivals++ == 0 && FMath::FRand() < Content.DoubleChimeChance;
 	if (bAtDayFloor)
 	{
 		UE_LOG(LogProjectUnchanged, Log, TEXT("Elevator: day %d, arrival %d at floor %d rang %s"), CurrentDay, ChimeArrivals, Floor, bDouble ? TEXT("twice") : TEXT("once"));
@@ -2457,6 +2471,12 @@ void UUnchangedDeliverySubsystem::StepOutOfElevator(const FString& PlayerId, int
 		if (F10SteppedOutAt < 0.0)
 		{
 			F10SteppedOutAt = GetWorld()->GetTimeSeconds();
+			F10AwayAt = F10SteppedOutAt + UnchangedFloor10::CarAwayAfter;
+		}
+		else
+		{
+			// come up again later in the day: like a call
+			F10HoldCar();
 		}
 	}
 	const FUnchangedRuleVerdict Verdict = UnchangedRules::EvaluateElevatorExit(Content.BuildingRuleIds, Chimes);
@@ -2584,12 +2604,6 @@ void UUnchangedDeliverySubsystem::DeliverToDoor(const FString& PlayerId, FName D
 	{
 		Context.bWaybillUnread = !F9WaybillsRead.Contains(PlayerId);
 		Context.bToCounter = Delivery->bToCounter;
-		const FUnchangedDelivery* Placing = Delivery;
-		Context.bStackWrong = Deliveries.ContainsByPredicate([&](const FUnchangedDelivery& D)
-		{
-			return &D != Placing && D.Day == CurrentDay && D.DoorId == CargoDoor && D.Status == EUnchangedDeliveryStatus::Delivered
-				&& (D.bFragile || (Placing->bHeavy && !D.bHeavy));
-		});
 		Context.bSecondVisit = F9LeftDoors.Contains(PlayerId + TEXT("|") + DoorId.ToString());
 	}
 
@@ -2677,9 +2691,8 @@ void UUnchangedDeliverySubsystem::DeliverToDoor(const FString& PlayerId, FName D
 			Obs.Conditions.Add(TEXT("requestIgnored"), TEXT("true"));
 		}
 		// a second box for a door: on top of the first in the same visit, or brought back for
-		if (Context.bSecondVisit || Deliveries.ContainsByPredicate([&](const FUnchangedDelivery& D) { return &D != Delivery && D.Day == CurrentDay && D.DoorId == CargoDoor && D.Status == EUnchangedDeliveryStatus::Delivered; }))
+		if (Context.bSecondVisit || Deliveries.ContainsByPredicate([&](const FUnchangedDelivery& D) { return &D != Delivery && D.Day == CurrentDay && D.DoorId == CargoDoor && D.Status == EUnchangedDeliveryStatus::Delivered && !D.bReturnedToCounter; }))
 		{
-			Obs.Conditions.Add(TEXT("stackWrong"), Context.bStackWrong ? TEXT("true") : TEXT("false"));
 			Obs.Conditions.Add(TEXT("secondVisit"), Context.bSecondVisit ? TEXT("true") : TEXT("false"));
 		}
 	}
@@ -2712,8 +2725,6 @@ void UUnchangedDeliverySubsystem::DeliverToDoor(const FString& PlayerId, FName D
 			? LOCTEXT("HarmedReadWaybill", "송장을 보지 않고 상자를 내려놓았다. 문 안쪽에서 종이 넘기는 소리가 한 번 났다. 손끝이 저렸다가 풀렸다.\n꽃 한 송이가 시들었다. 화물은 아직 손에 있다.")
 			: Verdict.ViolatedRuleId == UnchangedRuleId::RequestNote
 			? LOCTEXT("HarmedRequestNote", "관리실에 맡겨 달라는 상자를 문 앞에 내려놓았다. 아무도 없는 집 안에서 현관 쪽으로 걸어오는 소리가 났다가 멎었다. 무릎이 꺾였다가 펴졌다.\n꽃 한 송이가 시들었다. 화물은 아직 손에 있다.")
-			: Verdict.ViolatedRuleId == UnchangedRuleId::StackOrder
-			? LOCTEXT("HarmedStackOrder", "먼저 둔 상자 위에 상자를 올렸다. 밑의 상자 안에서 무언가 눌리는 소리가 났다. 허리가 접혔다가 펴졌다.\n꽃 한 송이가 시들었다. 화물은 아직 손에 있다.")
 			: Verdict.ViolatedRuleId == UnchangedRuleId::OneVisit
 			? LOCTEXT("HarmedOneVisit", "다녀간 집 앞에 다시 와서 상자를 내려놓았다. 문 안쪽에서 아까와 같은 자리로 발소리가 다가왔다. 발목이 저렸다가 풀렸다.\n꽃 한 송이가 시들었다. 화물은 아직 손에 있다.")
 			: Verdict.ViolatedRuleId == UnchangedRuleId::MirrorPlate
@@ -2721,7 +2732,7 @@ void UUnchangedDeliverySubsystem::DeliverToDoor(const FString& PlayerId, FName D
 			: Verdict.ViolatedRuleId == UnchangedRuleId::SillTaken
 			? LOCTEXT("HarmedSillTaken", "먼저 놓인 상자 옆에 상자를 올렸다. 먼저 있던 상자가 저절로 이쪽으로 밀려왔고, 그 밑에 깔린 손등이 눌렸다가 빠졌다. 상자는 들어 보니 비어 있는 무게였다.\n꽃 한 송이가 시들었다. 화물은 아직 손에 있다.")
 			: Verdict.ViolatedRuleId == UnchangedRuleId::MirroredBox
-			? LOCTEXT("HarmedMirroredBox", "받침에 상자를 올렸다. 상자가 받침 위에서 한 뼘 밀려났다. 상자를 쥔 손목이 물 쪽으로 꺾였다가 풀렸다.\n꽃 한 송이가 시들었다. 화물은 아직 손에 있다.")
+			? LOCTEXT("HarmedMirroredBox", "받침에 상자를 올렸다. 상자가 무언가에 부딪힌 듯 받침 위에서 한 뼘 밀려났다. 발밑 물에 비친 받침 위에는 상자가 하나 놓여 있었다. 상자를 쥔 손목이 물 쪽으로 꺾였다가 풀렸다.\n꽃 한 송이가 시들었다. 화물은 아직 손에 있다.")
 			: Verdict.ViolatedRuleId == UnchangedRuleId::ErasedLabel
 			? FText::Format(LOCTEXT("HarmedErasedLabel", "{0} 상자를 문 앞에 내려놓았다. 문이 한 뼘쯤 열렸다. 상자는 그 자리에 있는데 손목이 문 안쪽으로 당겨졌다가 풀렸다.\n꽃 한 송이가 시들었다. 화물은 아직 손에 있다."), FText::FromString(Delivery->LabelNote))
 			: Verdict.ViolatedRuleId == UnchangedRuleId::OneShoe
@@ -2810,6 +2821,12 @@ void UUnchangedDeliverySubsystem::RefreshStage(const FString& PlayerId)
 		return;
 	}
 
+	// The last day is called done only once the worker is back down in the lobby: up on floor 10 the box of one's own is
+	// still to be made up one's mind about, and a "done" there would make it up for them
+	if (GetPlayerFloor(PlayerId) != FName(TEXT("F1")))
+	{
+		return;
+	}
 	// the book only exists after the last day is finished. The company says the day is done as on every other day, and
 	// what is to be carried out: the building's own sign (the lights, the sound) does not say where to go
 	Stage = EUnchangedStage::AllDelivered;
@@ -2897,12 +2914,18 @@ FString UUnchangedDeliverySubsystem::MakeDayBriefing() const
 	}
 	if (Content.ElevatorBackFromDay > 0 && CurrentDay == Content.ElevatorBackFromDay)
 	{
-		Text += TEXT("\n엘리베이터 점검이 끝났습니다. 오늘부터 엘리베이터를 이용하십시오.");
+		Text += TEXT("\n엘리베이터 운행을 재개합니다. 7층 외에는 정차하지 않습니다. 계단 이용 시 이동 시 유의 사항을 지키십시오.");
+	}
+	// floor 9's first day: every floor is said to be open again, yet the car still goes only to the lobby and today's floor
+	// (any other button lights and goes out)
+	if (CurrentDay == 13 && FindFloor(TEXT("F9")))
+	{
+		Text += TEXT("\n엘리베이터 점검이 모두 끝났습니다. 이제 전 층 이용이 가능합니다.");
 	}
 	// from the lobby, where the tablet has service: nothing sent from floor 9 ever reached the company
-	if (CurrentDay == 15 && FindFloor(TEXT("F9")))
+	if (CurrentDay == 14 && FindFloor(TEXT("F9")))
 	{
-		Text += TEXT("\n14일차 문의 내역 없음.");
+		Text += TEXT("\n13일차 문의 내역 없음.");
 	}
 	return Text;
 }
@@ -2974,6 +2997,7 @@ void UUnchangedDeliverySubsystem::ResetDayState()
 	// floor 10: the lamps stand where the morning has them again
 	++F10Serial;
 	F10SteppedOutAt = -1.0;
+	F10AwayAt = -1.0;
 	F10BoardRead.Reset();
 	F10Visited.Reset();
 	F10LitBoxes.Reset();
@@ -2988,7 +3012,7 @@ void UUnchangedDeliverySubsystem::ResetDayState()
 	RodeDownWith.Reset();
 	bRideFiled = false;
 	// the ledger as the morning has it: a day started over brings back what was struck
-	LedgerStruck[0] = LedgerStruck[1] = false;
+	bLedgerStruck = false;
 	RefreshLedgerText();
 	F9CameraFrom.Reset();
 	F9CameraJudged.Reset();
@@ -3102,7 +3126,7 @@ void UUnchangedDeliverySubsystem::TryExit(const FString& PlayerId)
 		return;
 	}
 
-	// day 15, after the door-open button: the work is "complete" whatever is left of it, and this is the way out
+	// day 14, after the door-open button: the work is "complete" whatever is left of it, and this is the way out
 	if (!RodeDownWith.IsEmpty())
 	{
 		FUnchangedObservation& Left = AddObservation(PlayerId, EUnchangedAction::Exit, TEXT("F1"), NAME_None);
@@ -3131,7 +3155,7 @@ void UUnchangedDeliverySubsystem::TryExit(const FString& PlayerId)
 		return;
 	}
 
-	// floor 10, day 17: the box that seems to be one's own goes out of the door with whoever carries it
+	// floor 10, day 16: the box that seems to be one's own goes out of the door with whoever carries it
 	for (FUnchangedDelivery& D : Deliveries)
 	{
 		if (D.bOwnBox && D.Day == CurrentDay && D.Status == EUnchangedDeliveryStatus::Carrying && D.AssignedPlayer == PlayerId)
@@ -3168,12 +3192,12 @@ int32 UUnchangedDeliverySubsystem::GetReceivedTotal(bool bListedOnly) const
 
 FString UUnchangedDeliverySubsystem::GetLedgerLineText(int32 Line) const
 {
-	// struck with the same marks the day-15 ride strikes the team with, and the office's own manager line has
+	// struck with the same marks the day-14 ride strikes the team with, and the office's own manager line has
 	if (IsLedgerLineStruck(Line))
 	{
 		return TEXT("■■ ■■■    ■■ ■■ ■■");
 	}
-	return FString::Printf(TEXT("탐사 %d조    수령 확인 %d건"), UnchangedTeams::PlayerTeam, GetReceivedTotal(Line == 1));
+	return FString::Printf(TEXT("탐사 %d조    수령 확인 %d건"), UnchangedTeams::PlayerTeam, GetReceivedTotal(false));
 }
 
 void UUnchangedDeliverySubsystem::RefreshLedgerText()
@@ -3189,7 +3213,7 @@ void UUnchangedDeliverySubsystem::RefreshLedgerText()
 	}
 	if (!AreLedgerTwinsShown())
 	{
-		// before day 16 the page is the data's; only a day's start puts it back (the day-15 ride strikes it later)
+		// before day 15 the page is the data's; only a day's start puts it back (the day-14 ride strikes it later)
 		if (Stage != EUnchangedStage::Working || !RodeDownWith.IsEmpty())
 		{
 			return;
@@ -3198,19 +3222,19 @@ void UUnchangedDeliverySubsystem::RefreshLedgerText()
 		return;
 	}
 	const FString Block = FString::Printf(TEXT("배송 담당\n탐사 %d조"), UnchangedTeams::PlayerTeam);
-	const FString Twins = FString::Printf(TEXT("배송 담당\n%s\n%s\n\n인원이 맞지 않습니다."), *GetLedgerLineText(0), *GetLedgerLineText(1));
+	const FString Twins = FString::Printf(TEXT("배송 담당\n%s"), *GetLedgerLineText(0));
 	Ledger->RawText = LedgerOriginalText.Contains(Block) ? LedgerOriginalText.Replace(*Block, *Twins) : LedgerOriginalText + TEXT("\n\n") + Twins;
 }
 
 void UUnchangedDeliverySubsystem::StrikeLedgerLine(const FString& PlayerId, int32 Line)
 {
-	if (!CanStrikeLedger() || Line < 0 || Line > 1 || LedgerStruck[Line])
+	if (!CanStrikeLedger() || Line != 0 || bLedgerStruck)
 	{
 		return;
 	}
-	// nothing brings a struck line back: which were struck decides how the run is filed at the front door
-	LedgerStruck[Line] = true;
-	UE_LOG(LogProjectUnchanged, Log, TEXT("Ledger: %s struck the %s line on day %d"), *PlayerId, Line == 0 ? TEXT("player's") : TEXT("other"), CurrentDay);
+	// nothing brings a struck line back: struck, the run is filed differently at the front door
+	bLedgerStruck = true;
+	UE_LOG(LogProjectUnchanged, Log, TEXT("Ledger: %s struck the team's line on day %d"), *PlayerId, CurrentDay);
 	RefreshLedgerText();
 	OnStateChanged.Broadcast();
 }

@@ -57,7 +57,7 @@ void UUnchangedReactions::BeginPlay()
 	}
 
 	for (const TCHAR* Name : { TEXT("SW_Knock"), TEXT("SW_Reply"), TEXT("SW_Delivered"), TEXT("SW_Pickup"), TEXT("SW_Shutter"), TEXT("SW_Harm"),
-		TEXT("SW_Failed"), TEXT("SW_Elevator"), TEXT("SW_DayEnd"), TEXT("SW_BookAppear"), TEXT("SW_BookPick"), TEXT("SW_Ambience"), TEXT("SW_PageTurn"), TEXT("SW_LightsOut"), TEXT("SW_Follow"), TEXT("SW_Shoes"), TEXT("SW_ElevatorOut"), TEXT("SW_LampOut"), TEXT("SW_DoorCreak"), TEXT("SW_Dread"), TEXT("SW_Lap"), TEXT("SW_Wade"), TEXT("SW_WaterShift"), TEXT("SW_Drip"), TEXT("SW_SurgeGather"), TEXT("SW_Surge"), TEXT("SW_Step"), TEXT("SW_StepGrass"), TEXT("SW_Knock_2"), TEXT("SW_Knock_3"), TEXT("SW_Doorbell"), TEXT("SW_LampHumTube") })
+		TEXT("SW_Failed"), TEXT("SW_Elevator"), TEXT("SW_DayEnd"), TEXT("SW_BookAppear"), TEXT("SW_BookPick"), TEXT("SW_Ambience"), TEXT("SW_PageTurn"), TEXT("SW_LightsOut"), TEXT("SW_Follow"), TEXT("SW_Shoes"), TEXT("SW_ElevatorOut"), TEXT("SW_LampOut"), TEXT("SW_DoorCreak"), TEXT("SW_Dread"), TEXT("SW_Lap"), TEXT("SW_Wade"), TEXT("SW_WaterShift"), TEXT("SW_Drip"), TEXT("SW_SurgeGather"), TEXT("SW_Surge"), TEXT("SW_Knock_2"), TEXT("SW_Knock_3"), TEXT("SW_Doorbell"), TEXT("SW_LampHumTube") })
 	{
 		const FString Path = FString::Printf(TEXT("/Game/Unchanged/Audio/%s.%s"), Name, Name);
 		if (USoundBase* Sound = LoadObject<USoundBase>(nullptr, *Path))
@@ -248,15 +248,11 @@ void UUnchangedReactions::TickSteps(const APawn* Pawn, const UUnchangedDeliveryS
 		Pick = FName(*FString::Printf(TEXT("SW_Step_%s_%d"), *Surface.ToString(), Which));
 	}
 	LastStep = Pick;
-	const TObjectPtr<USoundBase>* Sound = Sounds.Find(Pick);
-	if (!Sound)
+	if (const TObjectPtr<USoundBase>* Sound = Sounds.Find(Pick))
 	{
-		Sound = Sounds.Find(bGrass ? FName(TEXT("SW_StepGrass")) : FName(TEXT("SW_Step")));
-	}
-	if (Sound)
-	{
-		// under the building's hum, not over it
-		UGameplayStatics::PlaySound2D(this, *Sound, bGrass ? 0.4f : 0.22f, FMath::FRandRange(0.96f, 1.04f));
+		// Heard plainly, a little under the steps that follow on floors 7 and 8 (SW_Follow, 1.6 and up as they come):
+		// at 0.22 they were lost under the building's hum
+		UGameplayStatics::PlaySound2D(this, *Sound, bGrass ? 0.75f : 0.45f, FMath::FRandRange(0.96f, 1.04f));
 	}
 }
 

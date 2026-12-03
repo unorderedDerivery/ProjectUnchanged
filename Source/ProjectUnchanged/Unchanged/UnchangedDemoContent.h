@@ -32,10 +32,12 @@ struct FUnchangedContent
 	/** From this day on, the day's first elevator arrival at its delivery floor rings twice; 0 = never */
 	int32 DoubleChimeFromDay = 3;
 
-	/** Chance that the day's first arrival at its floor rings twice. If it didn't, the next arrival there does: every
-	 *  day the elevator runs, it rings twice once, on one of the first two arrivals (at a lower chance and at most once a
-	 *  day, a player could ride both elevator days without ever hearing it) */
-	float DoubleChimeChance = 0.5f;
+	/** The days the car rings twice: once, on the day's first arrival at its floor. Only a few days, the first of each
+	 *  floor the car goes up to again, so that the rule is met and learnt without the car being blocked on every ride */
+	TArray<int32> DoubleChimeDays;
+
+	/** Chance that it does on one of those days (tests set 0 or 1) */
+	float DoubleChimeChance = 1.0f;
 
 	/** From this day on the elevator is out of service and the stairs wake up: footsteps follow, long climbs go wrong; 0 = never */
 	int32 StairsFromDay = 0;
@@ -121,7 +123,7 @@ struct FUnchangedContent
 	float ReflectionAwaySeconds = 8.0f;
 
 	/** Floor 7: a look back along the way come counts for setting cargo down this many seconds after it */
-	float LookBackSeconds = 5.0f;
+	float LookBackSeconds = 10.0f;
 
 	/** Floor 7: doors that prints have come up to before the player, by day. Gone once the player has been far off */
 	TArray<TPair<int32, FName>> DoorPrints;

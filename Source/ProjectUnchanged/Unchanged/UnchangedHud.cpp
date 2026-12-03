@@ -26,6 +26,8 @@
 #include "UnrealClient.h"
 #include "UnrealEngine.h"
 #include "Brushes/SlateNoResource.h"
+#include "Brushes/SlateDynamicImageBrush.h"
+#include "Misc/Paths.h"
 #include "Brushes/SlateRoundedBoxBrush.h"
 #include "Engine/World.h"
 #include "Framework/Application/SlateApplication.h"
@@ -135,7 +137,7 @@ namespace
 
 	/** Rose, crimson lily, white lily, cream bloom, red bud — the five flowers of the vessel design */
 	const FLinearColor FlowerColors[] = {
-		Srgb(170, 24, 36), Srgb(196, 34, 40), Srgb(240, 236, 224), Srgb(236, 214, 180), Srgb(130, 20, 34)
+		Srgb(229, 140, 144), Srgb(214, 101, 112), Srgb(243, 233, 210), Srgb(230, 201, 156), Srgb(214, 145, 153)
 	};
 
 	// the mock-up draws the pad 900 wide on a 1280 screen; Slate lays the HUD out on a 1920 one
@@ -292,23 +294,44 @@ void SUnchangedHud::Construct(const FArguments& InArgs)
 						.Visibility_Lambda([this]() { return GetCarryingText().IsEmpty() ? EVisibility::Collapsed : EVisibility::HitTestInvisible; })
 						.Text(this, &SUnchangedHud::GetCarryingText)
 					]
+					// the tutorial (days 1 and 2): what to do now in bold, and how it is done under it. From day 3 the
+					// delivery is the player's own to work out, and these lines are gone
+					+ SVerticalBox::Slot().AutoHeight().Padding(0.0f, 8.0f, 0.0f, 0.0f)
+					[
+						SNew(SVerticalBox)
+						.Visibility_Lambda([this]() { return GetTrainingStep().IsEmpty() ? EVisibility::Collapsed : EVisibility::HitTestInvisible; })
+						+ SVerticalBox::Slot().AutoHeight()
+						[
+							SNew(STextBlock).Font(SmallFont).ColorAndOpacity(Srgb(164, 212, 196))
+							.Text(LOCTEXT("TrainingHead", "지금 할 일"))
+						]
+						+ SVerticalBox::Slot().AutoHeight().Padding(0.0f, 2.0f, 0.0f, 0.0f)
+						[
+							SNew(STextBlock).Font(UnchangedFont::Get("Bold", 18)).ColorAndOpacity(Text).AutoWrapText(true)
+							.Text(this, &SUnchangedHud::GetTrainingStep)
+						]
+						+ SVerticalBox::Slot().AutoHeight().Padding(0.0f, 3.0f, 0.0f, 0.0f)
+						[
+							SNew(STextBlock).Font(BodyFont).ColorAndOpacity(Srgb(201, 205, 200)).AutoWrapText(true)
+							.Visibility_Lambda([this]() { return GetTrainingHow().IsEmpty() ? EVisibility::Collapsed : EVisibility::HitTestInvisible; })
+							.Text(this, &SUnchangedHud::GetTrainingHow)
+						]
+					]
 				]
 			]
 		]
 
-		// flowers, top right
-		+ SOverlay::Slot()
-		.HAlign(HAlign_Right)
-		.VAlign(VAlign_Top)
-		.Padding(26.0f, 24.0f)
+		// the five flowers, top right
+		+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(26.0f, 24.0f)
 		[
-			SNew(SBorder)
-			.Visibility(this, &SUnchangedHud::GetPlayVisibility)
-			.BorderImage(Pill(GlassThin))
-			.Padding(FMargin(15.0f, 10.0f))
-			[
-				MakeFlowers(18.0f)
-			]
+			SNew(SBorder).BorderImage(Box(Srgb(40, 40, 36, 192), 5.0f)).Padding(FMargin(8.0f, 5.0f))
+			.Visibility_Lambda([this]()
+			{
+				const auto* PC = Controller.Get();
+				return PC && !PC->IsTabletOpen() && !PC->IsDocumentOpen() && !PC->IsMenuOpen()
+					? GetPlayVisibility() : EVisibility::Collapsed;
+			})
+			[ MakeFlowers(22.0f) ]
 		]
 
 		// always-visible shortcuts, bottom right
@@ -625,11 +648,19 @@ void SUnchangedHud::Construct(const FArguments& InArgs)
 										]
 										+ SOverlay::Slot()
 										[
+											MakeMessagesPage()
+										]
+										+ SOverlay::Slot()
+										[
 											MakeNotebook()
 										]
 										+ SOverlay::Slot()
 										[
 											MakeEvidencePage()
+										]
+										+ SOverlay::Slot()
+										[
+											MakeEvidenceMapViewer()
 										]
 										+ SOverlay::Slot()
 										[
@@ -678,7 +709,7 @@ void SUnchangedHud::Construct(const FArguments& InArgs)
 
 		// messages are drawn over the tablet: it fills most of the screen now, and what the game says while it is open
 		// (a line was kept, a sentence could not be read) would otherwise be hidden behind it
-		// a short message comes down from the top like a notification
+		// a message comes down from the top like a notification, and stays there whatever is felt meanwhile at the foot
 		+ SOverlay::Slot()
 		.HAlign(HAlign_Center)
 		.VAlign(VAlign_Top)
@@ -748,10 +779,7 @@ void SUnchangedHud::Construct(const FArguments& InArgs)
 			SNew(SBox)
 			.MinDesiredWidth(560.0f)
 			.MaxDesiredWidth(720.0f)
-			.Visibility_Lambda([this]()
-			{
-				return GetSubtitleVisibility() != EVisibility::Collapsed && IsLatestMessageFelt() ? EVisibility::HitTestInvisible : EVisibility::Collapsed;
-			})
+			.Visibility(this, &SUnchangedHud::GetFeltVisibility)
 			[
 				SNew(SBorder)
 				.BorderImage(Box(Glass, 20.0f, GlassEdge, 1.0f))
@@ -760,43 +788,7 @@ void SUnchangedHud::Construct(const FArguments& InArgs)
 					SNew(STextBlock).Font(BodyFont).ColorAndOpacity(Text)
 					.Justification(ETextJustify::Center)
 					.AutoWrapText(true)
-					.Text(this, &SUnchangedHud::GetSubtitleText)
-				]
-			]
-		]
-
-		// a long message keeps the wide box at the bottom: it would not fit in the notification
-		+ SOverlay::Slot()
-		.HAlign(HAlign_Center)
-		.VAlign(VAlign_Bottom)
-		// the viewfinder keeps its hint on this line, so the subtitle sits above it while the camera is up
-		.Padding(TAttribute<FMargin>::CreateLambda([this]()
-		{
-			return FMargin(0.0f, 0.0f, 0.0f, GetCameraVisibility() == EVisibility::Collapsed ? 70.0f : 130.0f);
-		}))
-		[
-			SNew(SBox)
-			.MinDesiredWidth(560.0f)
-			.MaxDesiredWidth(720.0f)
-			.Visibility(this, &SUnchangedHud::GetLongMessageVisibility)
-			[
-				SNew(SBorder)
-				.BorderImage(Box(Glass, 20.0f, GlassEdge, 1.0f))
-				.Padding(FMargin(24.0f, 12.0f, 24.0f, 16.0f))
-				[
-					SNew(SVerticalBox)
-					+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
-					[
-						SNew(STextBlock).Font(LabelFont).ColorAndOpacity(Dim)
-						.Text(this, &SUnchangedHud::GetSpeakerText)
-					]
-					+ SVerticalBox::Slot().AutoHeight().Padding(0.0f, 4.0f, 0.0f, 0.0f)
-					[
-						SNew(STextBlock).Font(BodyFont).ColorAndOpacity(Text)
-						.Justification(ETextJustify::Center)
-						.AutoWrapText(true)
-						.Text(this, &SUnchangedHud::GetSubtitleText)
-					]
+					.Text(this, &SUnchangedHud::GetFeltText)
 				]
 			]
 		]
@@ -1050,24 +1042,18 @@ void SUnchangedHud::Construct(const FArguments& InArgs)
 					// cargo has a sender. Nothing says what either line means
 					.Text_Lambda([this]()
 					{
-						// day 15's door-open button: filed as complete, with two who came back. Who the second was is not said
+						// day 14's door-open button: filed as complete, with two who came back. Who the second was is not said
 						const UUnchangedDeliverySubsystem* Delivery = GetDelivery();
-						// the last day's ledger: which of the two team lines was struck before the front door. Both struck
-						// is the same as going down together on day 15
-						const bool bMineStruck = Delivery && Delivery->IsLedgerLineStruck(0);
-						const bool bItsStruck = Delivery && Delivery->IsLedgerLineStruck(1);
-						if (Delivery && !Delivery->HasLeftTogether() && bMineStruck != bItsStruck)
+						// the last day's ledger: the team's line struck before the front door. The record ends at the team
+						// before, and the pickup has no team to go to
+						if (Delivery && !Delivery->HasLeftTogether() && Delivery->IsLedgerLineStruck(0))
 						{
-							return bMineStruck
-								// the player's line only: the record ends at the team before, and the pickup has no team to go to
-								? FText::Format(LOCTEXT("EpilogueStruckMine", "회사 기록: 마지막 기록  탐사 {0}조  ·  귀환 처리함\n회수 의뢰: 받는 조 없음  ·  종료"), FText::AsNumber(UnchangedTeams::PlayerTeam - 1))
-								// its line only: one came back, and the parcel from the player's team is there as when nothing is struck
-								: FText::Format(LOCTEXT("EpilogueStruckIts", "회사 기록: 탐사 {0}조  ·  귀환 완료  ·  귀환 대원 1\n배정 화물 1건  ·  보내는 이: 탐사 {0}조"), FText::AsNumber(UnchangedTeams::PlayerTeam));
+							return FText::Format(LOCTEXT("EpilogueStruckMine", "회사 기록: 마지막 기록  탐사 {0}조  ·  귀환 처리함\n회수 의뢰: 받는 조 없음  ·  종료"), FText::AsNumber(UnchangedTeams::PlayerTeam - 1));
 						}
-						return Delivery && (Delivery->HasLeftTogether() || (bMineStruck && bItsStruck))
+						return Delivery && Delivery->HasLeftTogether()
 							? FText::Format(LOCTEXT("EpilogueTogether", "회사 기록: 탐사 {0}조  ·  회수 완료  ·  귀환 대원 2\n배정 화물 없음"), FText::AsNumber(UnchangedTeams::PlayerTeam))
 							// one who got to floor 10 is told one more thing about the sheet by its board, and only that
-							: Delivery && Delivery->GetCurrentDay() >= 17
+							: Delivery && Delivery->GetCurrentDay() >= 16
 							? FText::Format(LOCTEXT("EpilogueFiledTen", "회사 기록: 탐사 {0}조  ·  귀환 처리함\n배정 화물 1건  ·  보내는 이: 탐사 {0}조\n10층 배포본: 발송 내역 없음"), FText::AsNumber(UnchangedTeams::PlayerTeam))
 							: FText::Format(LOCTEXT("EpilogueFiled", "회사 기록: 탐사 {0}조  ·  귀환 처리함\n배정 화물 1건  ·  보내는 이: 탐사 {0}조"), FText::AsNumber(UnchangedTeams::PlayerTeam));
 					})
@@ -1233,19 +1219,23 @@ TSharedRef<SWidget> SUnchangedHud::MakeSidebar()
 				]
 				+ SVerticalBox::Slot().AutoHeight().Padding(0.0f, 0.0f, 0.0f, Px(2.0f))
 				[
-					MakeTabletTab(ETabletPage::Records, LOCTEXT("PageRecordsName", "증거"), LOCTEXT("PageRecordsKey", "2"), LOCTEXT("PageRecordsGlyph", "증"), Srgb(205, 154, 61), FLinearColor::White)
+					MakeTabletTab(ETabletPage::Messages, LOCTEXT("PageMessagesName", "메시지"), LOCTEXT("PageMessagesKey", "2"), LOCTEXT("PageMessagesGlyph", "메"), Srgb(74, 113, 131), FLinearColor::White)
 				]
 				+ SVerticalBox::Slot().AutoHeight().Padding(0.0f, 0.0f, 0.0f, Px(2.0f))
 				[
-					MakeTabletTab(ETabletPage::Notebook, LOCTEXT("PageNotebookName", "추론"), LOCTEXT("PageNotebookKey", "3"), LOCTEXT("PageNotebookGlyph", "추"), Srgb(218, 193, 101), Srgb(58, 49, 16))
+					MakeTabletTab(ETabletPage::Records, LOCTEXT("PageRecordsName", "증거"), LOCTEXT("PageRecordsKey", "3"), LOCTEXT("PageRecordsGlyph", "증"), Srgb(205, 154, 61), FLinearColor::White)
 				]
 				+ SVerticalBox::Slot().AutoHeight().Padding(0.0f, 0.0f, 0.0f, Px(2.0f))
 				[
-					MakeTabletTab(ETabletPage::Rulebook, LOCTEXT("PageRulebookName", "규칙집"), LOCTEXT("PageRulebookKey", "4"), LOCTEXT("PageRulebookGlyph", "규"), Srgb(192, 78, 69), FLinearColor::White)
+					MakeTabletTab(ETabletPage::Notebook, LOCTEXT("PageNotebookName", "추론"), LOCTEXT("PageNotebookKey", "4"), LOCTEXT("PageNotebookGlyph", "추"), Srgb(218, 193, 101), Srgb(58, 49, 16))
+				]
+				+ SVerticalBox::Slot().AutoHeight().Padding(0.0f, 0.0f, 0.0f, Px(2.0f))
+				[
+					MakeTabletTab(ETabletPage::Rulebook, LOCTEXT("PageRulebookName", "규칙집"), LOCTEXT("PageRulebookKey", "5"), LOCTEXT("PageRulebookGlyph", "규"), Srgb(192, 78, 69), FLinearColor::White)
 				]
 				+ SVerticalBox::Slot().AutoHeight()
 				[
-					MakeTabletTab(ETabletPage::Controls, LOCTEXT("PageControlsName", "조작"), LOCTEXT("PageControlsKey", "5"), LOCTEXT("PageControlsGlyph", "조"), Srgb(114, 122, 119), FLinearColor::White)
+					MakeTabletTab(ETabletPage::Controls, LOCTEXT("PageControlsName", "조작"), LOCTEXT("PageControlsKey", "6"), LOCTEXT("PageControlsGlyph", "조"), Srgb(114, 122, 119), FLinearColor::White)
 				]
 				+ SVerticalBox::Slot().FillHeight(1.0f)
 				[
@@ -1300,22 +1290,24 @@ TSharedRef<SWidget> SUnchangedHud::MakeFlowers(float Size)
 {
 	TSharedRef<SHorizontalBox> Row = SNew(SHorizontalBox);
 
+	static const FSlateDynamicImageBrush Bloom(FName(FPaths::ProjectContentDir() / TEXT("Unchanged/HudIcons/FlowerLive.png")), FVector2D(22.0f));
+	static const FSlateDynamicImageBrush Calyx(FName(FPaths::ProjectContentDir() / TEXT("Unchanged/HudIcons/FlowerSpent.png")), FVector2D(22.0f));
 	for (int32 i = 0; i < UUnchangedDeliverySubsystem::MaxFlowers; ++i)
 	{
-		const FSlateBrush* Alive = Pill(FlowerColors[i]);
-		const FSlateBrush* Gone = Box(FLinearColor::Transparent, Size * 0.5f, Faint, 1.5f);
-
-		Row->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(i == 0 ? 0.0f : Size * 0.38f, 0.0f, 0.0f, 0.0f)
+		Row->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(i ? 2.0f : 0.0f, 0.0f, 0.0f, 0.0f)
 		[
-			SNew(SBox)
-			.WidthOverride(Size)
-			.HeightOverride(Size)
+			SNew(SBox).WidthOverride(Size).HeightOverride(Size)
 			[
 				SNew(SImage)
-				.Image_Lambda([this, i, Alive, Gone]()
+				.Image_Lambda([this, i]()
 				{
-					const UUnchangedDeliverySubsystem* Delivery = GetDelivery();
-					return Delivery && i < Delivery->GetFlowers() ? Alive : Gone;
+					const auto* D = GetDelivery();
+					return D && i < D->GetFlowers() ? &Bloom : &Calyx;
+				})
+				.ColorAndOpacity_Lambda([this, i]()
+				{
+					const auto* D = GetDelivery();
+					return FSlateColor(D && i < D->GetFlowers() ? FlowerColors[i] : Srgb(164, 166, 158));
 				})
 			]
 		];
@@ -1371,7 +1363,13 @@ TSharedRef<SWidget> SUnchangedHud::MakeTabletTab(ETabletPage Page, const FText& 
 				.Font(PadFont("Regular", 15.0f))
 				.ColorAndOpacity_Lambda([IsActive]() { return FSlateColor(IsActive() ? Tint : Text); })
 				.Visibility_Lambda([this]() { return IsMenuFolded() ? EVisibility::Collapsed : EVisibility::Visible; })
-				.Text(Name)
+				.Text_Lambda([this, Page, Name]()
+				{
+					const auto* PC = Controller.Get();
+					if (Page == ETabletPage::Messages && PC && PC->GetUnreadCount() > 0)
+						return FText::Format(LOCTEXT("MessageMenuUnread", "{0}  {1}"), Name, FText::AsNumber(PC->GetUnreadCount()));
+					return Name;
+				})
 			]
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
 			[
@@ -1905,8 +1903,8 @@ void SUnchangedHud::RebuildTasksList()
 	{
 		return;
 	}
-	const bool bOffline = Delivery->IsOffline(UUnchangedDeliverySubsystem::GetPlayerId(PC));
-	TSharedPtr<SWidget> MarkedRow;
+	const FString PlayerId = UUnchangedDeliverySubsystem::GetPlayerId(PC);
+	const bool bOffline = Delivery->IsOffline(PlayerId);
 	TSharedPtr<SWidget> CargoLabel;
 
 	// the day's work in order; the company's checks first, so the tutorial needs no board text
@@ -1914,7 +1912,7 @@ void SUnchangedHud::RebuildTasksList()
 		int32 Done = 0, Total = 0;
 		for (const FUnchangedDelivery& D : Delivery->GetDeliveries())
 		{
-			if (D.Day == Delivery->GetCurrentDay() && !D.bUnlisted)
+			if (UnchangedWaybill::IsOnTablet(D, Delivery->GetCurrentDay(), PlayerId))
 			{
 				++Total;
 				Done += D.Status == EUnchangedDeliveryStatus::Delivered ? 1 : 0;
@@ -1957,7 +1955,7 @@ void SUnchangedHud::RebuildTasksList()
 				Step(Found == Records, FString::Printf(TEXT("%s층 탐사 기록부터 회수"), *Delivery->GetTodayFloorsLabel()), FString::Printf(TEXT("%d / %d"), Found, Records));
 			}
 		}
-		Step(Total > 0 && Done == Total, FString::Printf(TEXT("%s층 배송"), *Delivery->GetTodayFloorsLabel()), FString::Printf(TEXT("%d / %d"), Done, Total));
+		Step(Total > 0 && Done == Total, FString::Printf(TEXT("%s층 배송"), *Delivery->GetTodayFloorsLabel()), Total ? FString::Printf(TEXT("%d / %d"), Done, Total) : FString());
 		Step(false, Delivery->GetCurrentDay() == Delivery->GetLastDay() ? TEXT("1층의 회수품을 지참하여 현관으로 귀환") : TEXT("1층 현관으로 퇴근"));
 
 		TasksList->AddSlot().AutoHeight()
@@ -1971,7 +1969,7 @@ void SUnchangedHud::RebuildTasksList()
 	}
 
 	// every parcel the counter has handed over since the first day, the one the list did not have too: what the
-	// ledger's own line counts from day 16 (the other line counts as it counted on floor 9, the list only)
+	// ledger's own line counts from day 15 (the other line counts as it counted on floor 9, the list only)
 	if (const int32 Received = Delivery->GetReceivedTotal(false); Received > 0)
 	{
 		TasksList->AddSlot().AutoHeight().Padding(0.0f, 0.0f, 0.0f, Px(6.0f))
@@ -1981,34 +1979,28 @@ void SUnchangedHud::RebuildTasksList()
 	}
 
 
-	// only today's list; later days stay hidden and earlier days are done
+	// Only the listed parcels issued to this player today.
 	{
 		const TSharedRef<SVerticalBox> Cargo = SNew(SVerticalBox);
 		int32 CargoCount = 0;
 		for (const FUnchangedDelivery& D : Delivery->GetDeliveries())
 		{
-			// the box the counter handed over that the list does not have (floor 9, day 15)
-			if (D.Day != Delivery->GetCurrentDay() || D.bUnlisted)
+			// the unlisted box from floor 9 never appears here
+			if (!UnchangedWaybill::IsOnTablet(D, Delivery->GetCurrentDay(), PlayerId))
 			{
 				continue;
 			}
-			const bool bMarked = Controller.IsValid() && Controller->GetMarkedCargo() == D.DeliveryId;
 			const TSharedRef<SWidget> Row =
 				MakeCell(CargoCount++ > 0, D.Status == EUnchangedDeliveryStatus::Delivered,
-					// the box whose waybill was asked for (G at the counter) is the one pointed at
-					FString::Printf(TEXT("%s%s → %s"), bMarked ? TEXT("▶ ") : TEXT(""), *D.CargoId.ToString(), *RoomOf(Delivery, D)),
+					RoomOf(Delivery, D),
 					// the waybill's sender: a blank on a building nobody lives in, until floor 7. With no service, the
 					// photo of a box set down has not gone anywhere
-					FString::Printf(TEXT("%s · %s · 보내는 이: %s%s%s%s%s"), *D.DeliveryId.ToString(), *D.CargoDescription, D.Sender.IsEmpty() ? TEXT("(기재 없음)") : *D.Sender,
+					FString::Printf(TEXT("화물 번호 %s · %s · 보내는 이: %s%s%s%s%s"), *D.CargoId.ToString(), *D.CargoDescription, D.Sender.IsEmpty() ? TEXT("(기재 없음)") : *D.Sender,
 						D.bHeavy ? TEXT(" · 무거움") : TEXT(""), D.bFragile ? TEXT(" · 취급 주의") : TEXT(""),
 						D.bToCounter ? TEXT(" · 요청 사항: 부재 시 관리실에 맡겨 주세요") : TEXT(""),
 						D.Status == EUnchangedDeliveryStatus::Delivered && bOffline && D.FloorId == FName(TEXT("F9")) ? TEXT(" · 배송 사진 전송 대기") : TEXT("")),
 					StatusText(D.Status),
 					D.Status == EUnchangedDeliveryStatus::Delivered ? EPillTone::Ok : D.Status == EUnchangedDeliveryStatus::Carrying ? EPillTone::Hold : EPillTone::Neutral);
-			if (bMarked)
-			{
-				MarkedRow = Row;
-			}
 			Cargo->AddSlot().AutoHeight()
 			[
 				Row
@@ -2048,115 +2040,261 @@ void SUnchangedHud::RebuildTasksList()
 		];
 	}
 
-	// the messages as a phone shows them: what comes in on the left, what was sent on the right, everything else a small
-	// line in the middle. Oldest first, so the last thing said is at the bottom with the answers under it
-	TasksList->AddSlot().AutoHeight()
-	[
-		MakeGroupLabel(LOCTEXT("TasksLog", "메시지"))
-	];
+	if (bFocusWaybill && TasksScroll.IsValid())
+	{
+		if (CargoLabel.IsValid())
+			TasksScroll->ScrollDescendantIntoView(CargoLabel, false, EDescendantScrollDestination::TopOrLeft);
+		else
+			TasksScroll->ScrollToStart();
+	}
+	bFocusWaybill = false;
+}
+
+TSharedRef<SWidget> SUnchangedHud::MakeMessagesPage()
+{
+	// laid out like the phone's own messages app: the one contact at the top, the thread on black, and a line to type in
+	// at the bottom (shown, never typed in: only the quick replies answer)
+	return SNew(SBox)
+		.Visibility_Lambda([this]()
+		{
+			const auto* PC = Controller.Get();
+			return PC && PC->IsTabletOpen() && PC->GetTabletPage() == ETabletPage::Messages ? EVisibility::Visible : EVisibility::Collapsed;
+		})
+		[
+			SNew(SBorder)
+			.BorderImage(Box(Srgb(0, 0, 0), Px(14.0f)))
+			.Padding(0.0f)
+			[
+				SNew(SVerticalBox)
+				// the contact
+				+ SVerticalBox::Slot().AutoHeight()
+				[
+					SNew(SBorder)
+					.BorderImage(Box(Srgb(22, 22, 24), FVector4(Px(14.0f), Px(14.0f), 0.0f, 0.0f), FLinearColor::Transparent, 0.0f))
+					.Padding(FMargin(Px(12.0f), Px(10.0f), Px(12.0f), Px(9.0f)))
+					[
+						SNew(SVerticalBox)
+						+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
+						[
+							SNew(SBox).WidthOverride(Px(40.0f)).HeightOverride(Px(40.0f))
+							[
+								SNew(SBorder)
+								.BorderImage(Box(Srgb(128, 134, 145), Px(20.0f)))
+								.HAlign(HAlign_Center).VAlign(VAlign_Center)
+								[
+									SNew(STextBlock).Font(PadFont("Bold", 16.0f)).ColorAndOpacity(FLinearColor::White)
+									.Text(LOCTEXT("ThreadAvatar", "회"))
+								]
+							]
+						]
+						+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.0f, Px(4.0f), 0.0f, 0.0f)
+						[
+							SNew(STextBlock).Font(PadFont("Regular", 12.0f)).ColorAndOpacity(Srgb(235, 235, 240))
+							.Text(LOCTEXT("ThreadContact", "회사 ›"))
+						]
+						+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.0f, Px(1.0f), 0.0f, 0.0f)
+						[
+							SNew(STextBlock).Font(PadFont("Regular", 10.0f)).ColorAndOpacity(Srgb(142, 142, 147))
+							.Text_Lambda([this]()
+							{
+								const auto* Delivery = GetDelivery();
+								const auto* PC = Controller.Get();
+								return Delivery && PC && Delivery->IsOffline(UUnchangedDeliverySubsystem::GetPlayerId(PC))
+									? LOCTEXT("ThreadNoService", "서비스 없음") : LOCTEXT("ThreadService", "업무망");
+							})
+						]
+					]
+				]
+				+ SVerticalBox::Slot().AutoHeight()
+				[
+					SNew(SBox).HeightOverride(1.0f)
+					[
+						SNew(SImage).Image(WhiteBrush()).ColorAndOpacity(Srgb(44, 44, 46))
+					]
+				]
+				// the thread
+				+ SVerticalBox::Slot().FillHeight(1.0f).Padding(FMargin(Px(12.0f), 0.0f))
+				[
+					SAssignNew(MessagesScroll, SScrollBox)
+					.OnUserScrolled_Lambda([this](float Offset)
+					{
+						bFollowMessages = Offset + 2.0f >= MessagesScroll->GetScrollOffsetOfEnd();
+					})
+					+ SScrollBox::Slot()
+					[ SAssignNew(MessagesList, SVerticalBox) ]
+				]
+				// quick replies, then the line to type in
+				+ SVerticalBox::Slot().AutoHeight().Padding(FMargin(Px(12.0f), 0.0f))
+				[ SAssignNew(ReplyOptions, SVerticalBox) ]
+				+ SVerticalBox::Slot().AutoHeight().Padding(FMargin(Px(10.0f), Px(6.0f), Px(10.0f), Px(10.0f)))
+				[
+					SNew(SHorizontalBox)
+					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.0f, 0.0f, Px(8.0f), 0.0f)
+					[
+						SNew(SBox).WidthOverride(Px(30.0f)).HeightOverride(Px(30.0f))
+						[
+							SNew(SBorder)
+							.BorderImage(Box(Srgb(44, 44, 46), Px(15.0f)))
+							.HAlign(HAlign_Center).VAlign(VAlign_Center)
+							[
+								SNew(STextBlock).Font(PadFont("Regular", 17.0f)).ColorAndOpacity(Srgb(142, 142, 147)).Text(FText::FromString(TEXT("+")))
+							]
+						]
+					]
+					+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Center)
+					[
+						SNew(SBorder)
+						.BorderImage(Box(FLinearColor::Transparent, Px(17.0f), Srgb(58, 58, 60), 1.0f))
+						.Padding(FMargin(Px(14.0f), Px(7.0f)))
+						[
+							SNew(STextBlock).Font(PadFont("Regular", 13.0f)).ColorAndOpacity(Srgb(99, 99, 102))
+							.Text(LOCTEXT("ThreadInput", "문자 메시지"))
+						]
+					]
+				]
+			]
+		];
+}
+
+void SUnchangedHud::RebuildMessagesList()
+{
+	MessagesList->ClearChildren();
+	ReplyOptions->ClearChildren();
+	const auto* Delivery = GetDelivery();
+	const auto* PC = Controller.Get();
+	if (!Delivery || !PC) return;
+	const FString PlayerId = UUnchangedDeliverySubsystem::GetPlayerId(PC);
+	const bool bOffline = Delivery->IsOffline(PlayerId);
 	const TSharedRef<SVerticalBox> Thread = SNew(SVerticalBox);
 	{
-		const int32 Count = PC->GetMessageCount();
+		// the phone's colours: grey for what came in, blue for what was sent
+		const FLinearColor InFill = Srgb(38, 38, 41);
+		const FLinearColor OutFill = Srgb(10, 132, 255);
+		const float BubbleWidth = Px(402.0f);
+		const auto IsIncoming = [](EUnchangedSpeaker Who) { return Who == EUnchangedSpeaker::Company || Who == EUnchangedSpeaker::HeadOffice; };
+
+		const int32 Count = PC->GetConversationCount();
 		double LastTime = -1.0e9;
-		EUnchangedSpeaker LastSpeaker = EUnchangedSpeaker::Field;
-		const float BubbleWidth = Px(380.0f);
-		for (int32 i = FMath::Max(0, Count - 40); i < Count; ++i)
+		bool bHadAny = false;
+		bool bLastIn = false;
+		for (int32 i = 0; i < Count; ++i)
 		{
 			EUnchangedSpeaker Speaker;
 			FText Said;
 			double Time;
-			PC->GetMessageAt(i, Speaker, Said, Time);
-			if (Speaker == EUnchangedSpeaker::Heard && !UnchangedSettings::Get().bCaptions)
+			PC->GetConversationAt(i, Speaker, Said, Time);
+			const bool bIn = IsIncoming(Speaker);
+
+			// the next one, to know whether this bubble ends its run (only the last of a run has the tail)
+			bool bEndsRun = true;
+			if (i + 1 < Count)
 			{
-				continue;
+				EUnchangedSpeaker NextWho;
+				FText NextSaid;
+				double NextTime;
+				PC->GetConversationAt(i + 1, NextWho, NextSaid, NextTime);
+				bEndsRun = IsIncoming(NextWho) != bIn || NextTime - Time >= 60.0;
 			}
-			const bool bIn = Speaker == EUnchangedSpeaker::Company || Speaker == EUnchangedSpeaker::HeadOffice;
-			const bool bOut = Speaker == EUnchangedSpeaker::Reply || Speaker == EUnchangedSpeaker::ReplyUnsent;
 
 			// the time, centred, when a minute has gone by
-			if (Time - LastTime >= 60.0)
+			const bool bNewMinute = Time - LastTime >= 60.0;
+			if (bNewMinute)
 			{
 				const int32 Seconds = FMath::FloorToInt32(Time);
-				Thread->AddSlot().AutoHeight().HAlign(HAlign_Center).Padding(0.0f, Px(8.0f), 0.0f, Px(4.0f))
+				Thread->AddSlot().AutoHeight().HAlign(HAlign_Center).Padding(0.0f, Px(bHadAny ? 22.0f : 12.0f), 0.0f, Px(10.0f))
 				[
-					SNew(STextBlock).Font(PadFont("Regular", 11.0f)).ColorAndOpacity(Faint)
-					.Text(FText::FromString(FString::Printf(TEXT("%02d:%02d"), Seconds / 60, Seconds % 60)))
+					SNew(STextBlock).Font(PadFont("Regular", 10.5f)).ColorAndOpacity(Srgb(142, 142, 147))
+					.Text(FText::Format(LOCTEXT("ThreadTime", "오늘 {0}"), FText::FromString(FString::Printf(TEXT("%02d:%02d"), Seconds / 60, Seconds % 60))))
 				];
 			}
-			// the sender's name over the first of a run of incoming bubbles
-			if (bIn && (LastSpeaker != EUnchangedSpeaker::Company && LastSpeaker != EUnchangedSpeaker::HeadOffice || Time - LastTime >= 60.0))
-			{
-				Thread->AddSlot().AutoHeight().HAlign(HAlign_Left).Padding(Px(12.0f), Px(4.0f), 0.0f, Px(2.0f))
-				[
-					SNew(STextBlock).Font(PadFont("Regular", 11.0f)).ColorAndOpacity(Dim).Text(LOCTEXT("ThreadCompany", "회사"))
-				];
-			}
+			// close together within a run, a little apart where the other side starts
+			const float Above = bNewMinute || !bHadAny ? 0.0f : (bIn == bLastIn ? Px(7.0f) : Px(18.0f));
 			LastTime = Time;
-			LastSpeaker = Speaker;
+			bLastIn = bIn;
+			bHadAny = true;
 
-			if (bIn || bOut)
-			{
-				// rounded all round but for the corner that points at who said it
-				const FVector4 Corners = bIn ? FVector4(Px(18.0f), Px(18.0f), Px(18.0f), Px(5.0f)) : FVector4(Px(18.0f), Px(18.0f), Px(5.0f), Px(18.0f));
-				Thread->AddSlot().AutoHeight().HAlign(bIn ? HAlign_Left : HAlign_Right).Padding(bIn ? 0.0f : Px(60.0f), Px(2.0f), bIn ? Px(60.0f) : 0.0f, Px(2.0f))
+			const float Round = Px(17.0f);
+			const float Tail = bEndsRun ? Px(4.0f) : Round;
+			const FVector4 Corners = bIn ? FVector4(Round, Round, Round, Tail) : FVector4(Round, Round, Tail, Round);
+			const bool bUnsent = Speaker == EUnchangedSpeaker::ReplyUnsent && !bOffline;
+
+			const TSharedRef<SWidget> Bubble = SNew(SBox).MaxDesiredWidth(BubbleWidth)
 				[
-					SNew(SBox).MaxDesiredWidth(BubbleWidth)
+					SNew(SBorder)
+					.BorderImage(Box(bIn ? InFill : OutFill, Corners, FLinearColor::Transparent, 0.0f))
+					.Padding(FMargin(Px(14.0f), Px(10.0f)))
 					[
-						SNew(SBorder)
-						.BorderImage(Box(bIn ? Card2 : Tint, Corners, FLinearColor::Transparent, 0.0f))
-						.Padding(FMargin(Px(13.0f), Px(8.0f)))
-						[
-							SNew(STextBlock).Font(PadFont("Regular", 13.0f)).ColorAndOpacity(bIn ? Text : TintInk).AutoWrapText(true).Text(Said)
-						]
+						SNew(STextBlock).Font(PadFont("Regular", 14.5f)).ColorAndOpacity(FLinearColor::White)
+							.LineHeightPercentage(1.25f).ApplyLineHeightToBottomLine(false).AutoWrapText(true).Text(Said)
 					]
 				];
-				if (Speaker == EUnchangedSpeaker::ReplyUnsent)
-				{
-					Thread->AddSlot().AutoHeight().HAlign(HAlign_Right).Padding(0.0f, Px(1.0f), Px(4.0f), Px(4.0f))
-					[
-						// on floor 9 it only looks slow, and stays so while the reply comes; back where there is service it
-						// shows what it was
-						SNew(STextBlock).Font(PadFont("Regular", 11.0f)).ColorAndOpacity(bOffline ? Faint : Red)
-						.Text(bOffline ? LOCTEXT("ThreadSending", "전송 중…") : LOCTEXT("ThreadUnsent", "전송되지 않음"))
-					];
-				}
-			}
-			else
-			{
-				// what happened, what was read, what the tablet says: not from anyone
-				Thread->AddSlot().AutoHeight().HAlign(HAlign_Center).Padding(Px(30.0f), Px(3.0f))
+			Thread->AddSlot().AutoHeight().HAlign(bIn ? HAlign_Left : HAlign_Right).Padding(bIn ? 0.0f : Px(60.0f), Above, bIn ? Px(60.0f) : 0.0f, 0.0f)
+			[
+				SNew(SHorizontalBox)
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
 				[
-					SNew(STextBlock).Font(PadFont("Regular", 11.5f)).ColorAndOpacity(Dim).AutoWrapText(true).Justification(ETextJustify::Center).Text(Said)
+					Bubble
+				]
+				// a reply that did not go: the red mark beside it
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(Px(6.0f), 0.0f, 0.0f, 0.0f)
+				[
+					SNew(SBox).WidthOverride(Px(18.0f)).HeightOverride(Px(18.0f))
+					.Visibility(bUnsent ? EVisibility::Visible : EVisibility::Collapsed)
+					[
+						SNew(SBorder).BorderImage(Box(Red, Px(9.0f))).HAlign(HAlign_Center).VAlign(VAlign_Center).Padding(0.0f)
+						[
+							SNew(STextBlock).Font(PadFont("Bold", 11.0f)).ColorAndOpacity(FLinearColor::White).Text(FText::FromString(TEXT("!")))
+						]
+					]
+				]
+			];
+			if (Speaker == EUnchangedSpeaker::ReplyUnsent)
+			{
+				Thread->AddSlot().AutoHeight().HAlign(HAlign_Right).Padding(0.0f, Px(2.0f), Px(bUnsent ? 26.0f : 4.0f), Px(2.0f))
+				[
+					// on floor 9 it only looks slow, and stays so while the reply comes; back where there is service it
+					// shows what it was
+					SNew(STextBlock).Font(PadFont("Regular", 10.5f)).ColorAndOpacity(bOffline ? Srgb(142, 142, 147) : Red)
+					.Text(bOffline ? LOCTEXT("ThreadSending", "전송 중…") : LOCTEXT("ThreadUnsent", "전송되지 않음"))
+				];
+			}
+			else if (Speaker == EUnchangedSpeaker::Reply && i == Count - 1)
+			{
+				Thread->AddSlot().AutoHeight().HAlign(HAlign_Right).Padding(0.0f, Px(2.0f), Px(4.0f), Px(2.0f))
+				[
+					SNew(STextBlock).Font(PadFont("Regular", 10.5f)).ColorAndOpacity(Srgb(142, 142, 147)).Text(LOCTEXT("ThreadDelivered", "전송됨"))
 				];
 			}
 		}
+		Thread->AddSlot().AutoHeight()[ SNew(SBox).HeightOverride(Px(10.0f)) ];
 	}
 
 	// floor 9: the two answers as quick replies under the last message
 	FText Asked, AnswerA, AnswerB;
-	if (Delivery->GetHeadOfficeQuestion(UUnchangedDeliverySubsystem::GetPlayerId(PC), Asked, AnswerA, AnswerB))
+	if (Delivery->GetHeadOfficeQuestion(PlayerId, Asked, AnswerA, AnswerB))
 	{
 		const TWeakObjectPtr<const UUnchangedDeliverySubsystem> WeakDelivery(Delivery);
-		const FString PlayerId = UUnchangedDeliverySubsystem::GetPlayerId(PC);
 		const auto QuickReply = [&](const FText& Label, int32 Index) -> TSharedRef<SWidget>
 		{
 			return SNew(SBorder)
-				.BorderImage(Box(FLinearColor::Transparent, Px(16.0f), Tint, 1.5f))
+				.BorderImage(Box(FLinearColor::Transparent, Px(16.0f), Srgb(10, 132, 255), 1.5f))
 				.Padding(FMargin(Px(14.0f), Px(6.0f)))
 				.Cursor(EMouseCursor::Hand)
-				.OnMouseButtonDown_Lambda([WeakDelivery, PlayerId, Index](const FGeometry&, const FPointerEvent&)
+				.OnMouseButtonDown_Lambda([WeakDelivery, PlayerId, Index, Asked](const FGeometry&, const FPointerEvent& Event)
 				{
-					if (WeakDelivery.IsValid())
+					FText Current, A, B;
+					if (Event.GetEffectingButton() == EKeys::LeftMouseButton && WeakDelivery.IsValid()
+						&& WeakDelivery->GetHeadOfficeQuestion(PlayerId, Current, A, B) && Current.EqualTo(Asked))
 					{
 						const_cast<UUnchangedDeliverySubsystem*>(WeakDelivery.Get())->AnswerHeadOffice(PlayerId, Index);
 					}
 					return FReply::Handled();
 				})
 				[
-					SNew(STextBlock).Font(PadFont("Regular", 13.0f)).ColorAndOpacity(Tint).Text(Label)
+					SNew(STextBlock).Font(PadFont("Regular", 14.0f)).ColorAndOpacity(Srgb(10, 132, 255)).Text(Label)
 				];
 		};
-		Thread->AddSlot().AutoHeight().HAlign(HAlign_Right).Padding(0.0f, Px(10.0f), 0.0f, Px(2.0f))
+		ReplyOptions->AddSlot().AutoHeight().HAlign(HAlign_Right).Padding(0.0f, Px(8.0f), 0.0f, Px(2.0f))
 		[
 			SNew(SHorizontalBox)
 			+ SHorizontalBox::Slot().AutoWidth().Padding(0.0f, 0.0f, Px(8.0f), 0.0f)
@@ -2170,36 +2308,11 @@ void SUnchangedHud::RebuildTasksList()
 		];
 	}
 
-	TasksList->AddSlot().AutoHeight()
+	MessagesList->AddSlot().AutoHeight()
 	[
-		MakeGroup(SNew(SBox)
-			.Padding(FMargin(Px(12.0f), Px(8.0f), Px(12.0f), Px(12.0f)))
-			[
-				Thread
-			])
+		Thread
 	];
 
-	// Where the page is looked at: the box G (or the counter) asked for, else the newest message once one has come in
-	// since the page was last built. The answers to a question sit under the last message, so they come into view too
-	const int32 Messages = PC->GetMessageCount();
-	if (TasksScroll.IsValid())
-	{
-		if (bFocusWaybill && MarkedRow.IsValid())
-		{
-			TasksScroll->ScrollDescendantIntoView(MarkedRow, false, EDescendantScrollDestination::TopOrLeft);
-		}
-		else if (bFocusWaybill && CargoLabel.IsValid())
-		{
-			TasksScroll->ScrollDescendantIntoView(CargoLabel, false, EDescendantScrollDestination::TopOrLeft);
-		}
-		else if (!MarkedRow.IsValid() && TasksMessagesShown >= 0 && Messages > TasksMessagesShown)
-		{
-			TasksScroll->ScrollToEnd();
-			UE_LOG(LogProjectUnchanged, Log, TEXT("HUD: the tasks page went down to the newest message (%d)"), Messages);
-		}
-	}
-	bFocusWaybill = false;
-	TasksMessagesShown = Messages;
 }
 
 // --- notebook ----------------------------------------------------------------
@@ -2242,13 +2355,13 @@ TSharedRef<SWidget> SUnchangedHud::MakeControlsPage()
 		{ TEXT("확인 · 사용"), TEXT("E") },
 		{ TEXT("노크"), TEXT("R") },
 		{ TEXT("화물 두기 · 수령"), TEXT("F   (카운터에서는 수령)") },
-		{ TEXT("송장 확인"), TEXT("G   (태블릿 화물 목록을 열고 닫음 · 카운터에서는 겨눈 상자에 ▶)") },
+		{ TEXT("송장 확인"), TEXT("G   (오늘 받은 송장 목록 열기 · 닫기)") },
 		{ nullptr, nullptr },
 		{ TEXT("카메라"), TEXT("C   (든 동안 좌클릭으로 촬영)") },
 		{ nullptr, TEXT("문서와 메모는 읽기만 해서는 남지 않습니다. 촬영한 것만 태블릿에 저장됩니다.") },
 		{ nullptr, nullptr },
 		{ TEXT("태블릿"), TEXT("Tab") },
-		{ TEXT("페이지"), TEXT("1  업무 · 2  증거 · 3  추론 · 4  규칙집 · 5  조작") },
+		{ TEXT("페이지"), TEXT("1  업무 · 2  증거 · 3  추론 · 4  규칙집 · 5  조작 · 6  메시지") },
 		{ TEXT("증거"), TEXT("찍은 기록과 겪은 사례를 층별로 본다.") },
 		{ TEXT("추론"), TEXT("규칙을 적고 판정을 받는다. 적기는 Enter로 마친다.") },
 		{ TEXT("규칙집"), TEXT("증거와 추론에서 맞다고 본 것을 담으면 층별로 모인다.") },
@@ -2712,14 +2825,34 @@ void SUnchangedHud::Tick(const FGeometry& AllottedGeometry, const double InCurre
 	// the tasks page is cells now, not one text: it is rebuilt when what the text would have said changes
 	if (TasksList.IsValid() && PC->IsTabletOpen() && PC->GetTabletPage() == ETabletPage::Tasks)
 	{
-		FText Asked, AnswerA, AnswerB;
-		const bool bAsked = Delivery->GetHeadOfficeQuestion(UUnchangedDeliverySubsystem::GetPlayerId(PC), Asked, AnswerA, AnswerB);
-		const uint32 Tasks = HashCombine(HashCombine(GetTypeHash(GetTabletPageText().ToString()), HashCombine(GetTypeHash(bAsked ? Asked.ToString() : FString()), GetTypeHash(Delivery->IsOffline(UUnchangedDeliverySubsystem::GetPlayerId(PC))))), HashCombine(GetTypeHash(PC->GetMarkedCargo()), GetTypeHash(PC->GetMessageCount())));
+		const uint32 Tasks = HashCombine(GetTypeHash(GetTabletPageText().ToString()),
+			GetTypeHash(Delivery->IsOffline(UUnchangedDeliverySubsystem::GetPlayerId(PC))));
 		if (bFocusWaybill || Tasks != TasksSignature)
 		{
 			TasksSignature = Tasks;
 			RebuildTasksList();
 		}
+	}
+
+	if (MessagesList.IsValid() && PC->IsTabletOpen() && PC->GetTabletPage() == ETabletPage::Messages)
+	{
+		FText Asked, A, B;
+		const FString PlayerId = UUnchangedDeliverySubsystem::GetPlayerId(PC);
+		Delivery->GetHeadOfficeQuestion(PlayerId, Asked, A, B);
+		uint32 State = HashCombine(PC->GetConversationRevision(), GetTypeHash(Asked.ToString()));
+		State = HashCombine(State, GetTypeHash(Delivery->IsOffline(PlayerId)));
+		if (State != MessagesSignature)
+		{
+			MessagesSignature = State;
+			RebuildMessagesList();
+		}
+		// Wrapped bubbles acquire their final height after layout.
+		if (bFollowMessages && MessagesScroll->GetScrollOffset() + 1.0f < MessagesScroll->GetScrollOffsetOfEnd())
+			MessagesScroll->ScrollToEnd();
+	}
+	else
+	{
+		bFollowMessages = true;
 	}
 
 	// every add or strike changes either the count or an entry's edit count
@@ -2748,6 +2881,25 @@ void SUnchangedHud::Tick(const FGeometry& AllottedGeometry, const double InCurre
 		|| !FSlateApplication::Get().GetPressedMouseButtons().Contains(EKeys::LeftMouseButton)))
 	{
 		LetGoOfRow();
+	}
+
+	if (MapViewerFloor && (!PC->IsTabletOpen() || PC->GetTabletPage() != ETabletPage::Records)) CloseEvidenceMap();
+
+	if (bDragging && EvidenceIndexScroll.IsValid())
+	{
+		const FGeometry& View = EvidenceIndexScroll->GetCachedGeometry();
+		const FVector2D Cursor = FSlateApplication::Get().GetCursorPos();
+		const double LocalY = View.AbsoluteToLocal(Cursor).Y;
+		const double Edge = Px(26.0f);
+		const double Height = View.GetLocalSize().Y;
+		const double Speed = FMath::Clamp((LocalY - Height + Edge) / Edge, 0.0, 1.0)
+			- FMath::Clamp((Edge - LocalY) / Edge, 0.0, 1.0);
+		if (Speed != 0.0)
+		{
+			EvidenceIndexScroll->SetScrollOffset(FMath::Clamp(EvidenceIndexScroll->GetScrollOffset() + float(Speed * 340.0 * InDeltaTime),
+				0.0f, EvidenceIndexScroll->GetScrollOffsetOfEnd()));
+			DropIndex = FindDropIndex(Cursor.Y);
+		}
 	}
 
 	// the lists wait while a row is held: rebuilding would take the row out of the hand
@@ -2865,13 +3017,68 @@ TSharedRef<SWidget> SUnchangedHud::MakeKeepRow(FName FloorId, const FString& Sho
 // A record's row is dragged up or down to put the floor's records in order, and its mark at the right sets it to be
 // read together with others: side by side to compare, or one under the other to read torn pieces as one sheet.
 
+void SUnchangedHud::OpenEvidenceMap(int32 Floor)
+{
+	if (!MapViewer || Floor <= 0) return;
+	MapViewerFloor = Floor;
+	MapViewer->ResetView();
+}
+
+bool SUnchangedHud::CloseEvidenceMap()
+{
+	if (MapViewerFloor == 0) return false;
+	MapViewerFloor = 0;
+	return true;
+}
+
+TSharedRef<SWidget> SUnchangedHud::MakeEvidenceMapViewer()
+{
+	return SNew(SBorder)
+		.Visibility_Lambda([this]() { return MapViewerFloor > 0 ? EVisibility::Visible : EVisibility::Collapsed; })
+		.BorderImage(Box(Screen, 0.0f)).Padding(Px(12.0f))
+		[
+			SNew(SVerticalBox)
+			+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, Px(8.0f))
+			[
+				SNew(SHorizontalBox)
+				+ SHorizontalBox::Slot().FillWidth(1).VAlign(VAlign_Center)
+				[
+					SNew(STextBlock).Font(PadFont("Bold", 16)).ColorAndOpacity(Text)
+					.Text_Lambda([this]() { return FText::Format(LOCTEXT("MapViewerFloor", "{0}층 안내도"), MapViewerFloor); })
+				]
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
+				[ MakeClickable(LOCTEXT("MapMinus", "−"), [this]() { MapViewer->ChangeZoom(-1); }) ]
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(Px(7), 0)
+				[
+					SNew(STextBlock).Font(PadFont("Regular", 13)).ColorAndOpacity(Text)
+					.Text_Lambda([this]() { return FText::AsPercent(MapViewer.IsValid() ? MapViewer->GetZoom() : 1.0f); })
+				]
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
+				[ MakeClickable(LOCTEXT("MapPlus", "+"), [this]() { MapViewer->ChangeZoom(1); }) ]
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(Px(6), 0)
+				[ MakeClickable(LOCTEXT("MapFit", "전체 보기"), [this]() { MapViewer->ResetView(); }) ]
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
+				[ MakeClickable(LOCTEXT("MapClose", "닫기"), [this]() { CloseEvidenceMap(); }) ]
+			]
+			+ SVerticalBox::Slot().FillHeight(1)
+			[
+				SNew(SBorder).BorderImage(Box(Paper, 0)).Padding(0)
+				[
+					SAssignNew(MapViewer, SUnchangedFloorMap).Interactive(true).FloorNumber_Lambda([this]() { return MapViewerFloor; })
+					.ToolTipText(LOCTEXT("MapPan", "휠로 확대 · 축소, 드래그로 이동"))
+					.Cursor(EMouseCursor::GrabHand)
+				]
+			]
+		];
+}
+
 TSharedRef<SWidget> SUnchangedHud::MakeEvidencePage()
 {
 	return SNew(SHorizontalBox)
 		.Visibility_Lambda([this]()
 		{
 			const AUnchangedPlayerController* PC = Controller.Get();
-			return PC && PC->IsTabletOpen() && PC->GetTabletPage() == ETabletPage::Records ? EVisibility::Visible : EVisibility::Collapsed;
+			return PC && PC->IsTabletOpen() && PC->GetTabletPage() == ETabletPage::Records && MapViewerFloor == 0 ? EVisibility::Visible : EVisibility::Collapsed;
 		})
 		+ SHorizontalBox::Slot().AutoWidth()
 		[
@@ -2974,7 +3181,7 @@ TSharedRef<SWidget> SUnchangedHud::MakeEvidencePage()
 bool SUnchangedHud::IsMenuFolded() const
 {
 	const AUnchangedPlayerController* PC = Controller.Get();
-	return PC && PC->GetTabletPage() == ETabletPage::Records && bTogetherSideBySide && TogetherShown == 2;
+	return PC && PC->GetTabletPage() == ETabletPage::Records && (MapViewerFloor > 0 || (bTogetherSideBySide && TogetherShown == 2));
 }
 
 void SUnchangedHud::ToggleTogether(const FString& Key)
@@ -3041,39 +3248,18 @@ bool SUnchangedHud::GetTogetherModeSpot(int32 Which, FVector2D& OutCentre) const
 	return Which >= 0 && Which < 2 && WidgetBox(TogetherModeButtons[Which], OutCentre, nullptr);
 }
 
-int32 SUnchangedHud::FindDropIndex(int32 From, float LocalY) const
+int32 SUnchangedHud::FindDropIndex(double ScreenY) const
 {
-	// rows are of different heights, so where each begins is added up from what each asked for
-	TArray<float> Tops;
-	TArray<float> Heights;
-	float Top = 0.0f;
-	for (const TWeakPtr<SWidget>& Weak : OrderBoxes)
+	int32 LastVisible = INDEX_NONE;
+	for (int32 Index = 0; Index < OrderBoxes.Num(); ++Index)
 	{
-		FVector2D Size = FVector2D::ZeroVector;
-		if (const TSharedPtr<SWidget> Holder = Weak.Pin())
-		{
-			Size = Holder->GetDesiredSize();
-		}
-		Tops.Add(Top);
-		Heights.Add(Size.Y);
-		Top += Size.Y;
+		const TSharedPtr<SWidget> Row = OrderBoxes[Index].Pin();
+		if (!Row || !Row->GetVisibility().IsVisible()) continue;
+		const FGeometry& Geometry = Row->GetCachedGeometry();
+		if (ScreenY < Geometry.GetAbsolutePositionAtCoordinates(FVector2D(0.5, 0.5)).Y) return Index;
+		LastVisible = Index;
 	}
-	if (!Tops.IsValidIndex(From))
-	{
-		return INDEX_NONE;
-	}
-
-	// LocalY is measured inside the row, which sits under its holder's drop line
-	const float Y = Tops[From] + Px(3.0f) + LocalY;
-	int32 Gap = 0;
-	for (int32 i = 0; i < Tops.Num(); ++i)
-	{
-		if (Y > Tops[i] + Heights[i] * 0.5f)
-		{
-			Gap = i + 1;
-		}
-	}
-	return Gap;
+	return LastVisible == INDEX_NONE ? INDEX_NONE : LastVisible + 1;
 }
 
 int32 SUnchangedHud::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry, const FSlateRect& MyCullingRect, FSlateWindowElementList& OutDrawElements,
@@ -3226,11 +3412,24 @@ void SUnchangedHud::RebuildEvidenceList()
 		{
 			// the plan draws itself to whatever room it is given
 			const FUnchangedFloorDefinition* Floor = Delivery->FindFloor(E.AppliesToFloor);
+			const int32 FloorNumber = Floor ? Floor->FloorNumber : 0;
+			Into.AddSlot().AutoHeight().HAlign(HAlign_Left).Padding(0, 0, 0, Px(4))
+			[
+				MakeClickable(LOCTEXT("MapExpand", "지도 확대"), [this, FloorNumber]() { OpenEvidenceMap(FloorNumber); }, EPillTone::Paper)
+			];
 			Into.AddSlot().AutoHeight().HAlign(HAlign_Left).Padding(0.0f, 0.0f, 0.0f, 6.0f)
 			[
 				SNew(SBox).WidthOverride(Width).HeightOverride(Width * 400.0f / 620.0f)
 				[
-					SNew(SUnchangedFloorMap).FloorNumber(Floor ? Floor->FloorNumber : 0)
+					SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("NoBrush")).Padding(0)
+					.Cursor(EMouseCursor::Hand)
+					.OnMouseButtonDown_Lambda([this, FloorNumber](const FGeometry&, const FPointerEvent& Event)
+					{
+						if (Event.GetEffectingButton() != EKeys::LeftMouseButton) return FReply::Unhandled();
+						OpenEvidenceMap(FloorNumber);
+						return FReply::Handled();
+					})
+					[ SNew(SUnchangedFloorMap).FloorNumber(FloorNumber) ]
 				]
 			];
 		}
@@ -3339,12 +3538,6 @@ void SUnchangedHud::RebuildEvidenceList()
 	// OrderKey is what the row's place in the list is kept under. A board keeps the same one when a second photo of it
 	// turns its row from a single record into a pair, so the row stays where the player put it
 	struct FIndexRow { FString Key; FString OrderKey; FString Title; FString Small; FString Preview; FString SearchText; int32 Thumb = 0; };
-	const auto HeadingRow = [](const TCHAR* Heading)
-	{
-		FIndexRow Row;
-		Row.Title = Heading;
-		return Row;
-	};
 	const auto RecordRow = [&](const FUnchangedEvidence& E)
 	{
 		FIndexRow Row;
@@ -3379,7 +3572,8 @@ void SUnchangedHud::RebuildEvidenceList()
 
 	// the floor's own records: notices first. Photos of one board taken on different days are one row, and open next to
 	// each other, oldest on the left, so they are compared by looking across rather than by scrolling up and down
-	TArray<FIndexRow> FloorRows;
+	TArray<FIndexRow> Rows;
+	TMap<FString, const FUnchangedObservation*> Cases;
 	TArray<FString> Places;
 	TMap<FString, TArray<const FUnchangedEvidence*>> ByPlace;
 	for (const FUnchangedEvidence& E : Delivery->GetCapturedEvidence())
@@ -3408,65 +3602,63 @@ void SUnchangedHud::RebuildEvidenceList()
 			for (int32 i = 1; i < Photos.Num(); ++i) Row.SearchText += TEXT(" ") + Photos[i]->RawText;
 		}
 		Row.OrderKey = TEXT("place:") + Place;
-		FloorRows.Add(Row);
+		Rows.Add(Row);
 	}
 	for (const FUnchangedEvidence& E : Delivery->GetCapturedEvidence())
 	{
 		if (E.AppliesToFloor == FloorId && E.Medium != EUnchangedEvidenceMedium::PostedNotice)
 		{
-			FloorRows.Add(RecordRow(E));
+			Rows.Add(RecordRow(E));
 		}
+	}
+
+	// what the player went through comes last, all together under its own heading, wherever the records were dragged
+	TArray<FIndexRow> CaseRows;
+	for (const FUnchangedObservation& Case : Delivery->GetObservations())
+	{
+		if (Case.PlayerId != PlayerId || Case.FloorId != FloorId
+			|| (Case.Outcome != EUnchangedOutcome::Delivered && Case.Outcome != EUnchangedOutcome::Harmed)) continue;
+		FIndexRow Row;
+		Row.Key = FString::Printf(TEXT("case:%d"), Case.EventId);
+		Row.OrderKey = Row.Key;
+		Row.Title = UnchangedReview::DescribeAsMemory(Case, Delivery->GetDoors()).ToString();
+		Row.Small = FString::Printf(TEXT("겪은 사례 · %d일차"), Case.Day);
+		Row.SearchText = Row.Small + TEXT(" ") + Row.Title;
+		Row.Thumb = 2;
+		Cases.Add(Row.Key, &Case);
+		CaseRows.Add(MoveTemp(Row));
+	}
+	for (const FUnchangedEvidence& E : Delivery->GetCapturedEvidence())
+	{
+		if (!E.AppliesToFloor.IsNone()) continue;
+		FIndexRow Row = RecordRow(E);
+		Row.Small = FString(MediumName(E)) + TEXT(" · ") + Row.Small;
+		Row.SearchText = Row.Small + TEXT(" ") + Row.SearchText;
+		Rows.Add(MoveTemp(Row));
 	}
 
 	// then the way the player dragged them. A record taken since is not in that order and stays at the end
 	const TArray<FString> Saved = Delivery->GetEvidenceOrder(PlayerId, FloorId);
 	if (Saved.Num() > 0)
 	{
-		FloorRows.StableSort([&Saved](const FIndexRow& A, const FIndexRow& B)
+		Rows.StableSort([&Saved](const FIndexRow& A, const FIndexRow& B)
 		{
 			const int32 PlaceA = Saved.IndexOfByKey(A.OrderKey);
 			const int32 PlaceB = Saved.IndexOfByKey(B.OrderKey);
 			return (PlaceA == INDEX_NONE ? MAX_int32 : PlaceA) < (PlaceB == INDEX_NONE ? MAX_int32 : PlaceB);
 		});
 	}
-	for (const FIndexRow& Row : FloorRows)
+	const int32 FirstCaseRow = CaseRows.Num() > 0 ? Rows.Num() : INDEX_NONE;
+	Rows.Append(MoveTemp(CaseRows));
+	for (const FIndexRow& Row : Rows)
 	{
 		OrderKeys.Add(Row.OrderKey);
 	}
 
-	TArray<FIndexRow> Rows;
-	Rows.Add(HeadingRow(TEXT("찍은 기록")));
-	const int32 FirstOrdered = Rows.Num();
-	const int32 OrderedCount = FloorRows.Num();
-	Rows.Append(FloorRows);
-	if (OrderedCount == 0)
-	{
-		FIndexRow Row;
-		Row.Small = TEXT("이 층에서 찍은 기록이 아직 없다.");
-		Rows.Add(Row);
-	}
-
-	{
-		FIndexRow Row;
-		Row.Key = TEXT("cases");
-		Row.Title = TEXT("겪은 사례");
-		Row.Thumb = 2;
-		Rows.Add(Row);
-	}
-
-	// company papers belong to no floor, so every floor shows them
-	Rows.Add(HeadingRow(TEXT("회사 안내")));
-	for (const FUnchangedEvidence& E : Delivery->GetCapturedEvidence())
-	{
-		if (E.AppliesToFloor.IsNone())
-		{
-			Rows.Add(RecordRow(E));
-		}
-	}
 	EvidenceSearchItems.Reset();
 	for (const FIndexRow& Row : Rows)
 	{
-		if (!Row.Key.IsEmpty() && Row.Key != TEXT("cases")) EvidenceSearchItems.Add(Row.SearchText.IsEmpty() ? Row.Title + TEXT(" ") + Row.Small : Row.SearchText);
+		EvidenceSearchItems.Add(Row.SearchText);
 	}
 
 	// the choice falls back to the first record when the floor changes or the chosen one is gone
@@ -3515,17 +3707,6 @@ void SUnchangedHud::RebuildEvidenceList()
 	for (int32 RowIndex = 0; RowIndex < Rows.Num(); ++RowIndex)
 	{
 		const FIndexRow& Row = Rows[RowIndex];
-		if (Row.Key.IsEmpty())
-		{
-			// a heading, or the line that says the floor has nothing yet
-			EvidenceIndex->AddSlot().AutoHeight().Padding(Px(8.0f), Px(6.0f), Px(8.0f), Px(4.0f))
-			[
-				SNew(STextBlock).Font(PadFont(Row.Title.IsEmpty() ? "Regular" : "Bold", 11.5f)).ColorAndOpacity(Dim).AutoWrapText(true)
-				.Text(FText::FromString(Row.Title.IsEmpty() ? Row.Small : Row.Title))
-			];
-			continue;
-		}
-
 		// a small sheet stands for a record; a dark one for a picture or for what the player went through
 		TSharedRef<SWidget> Thumb = SNullWidget::NullWidget;
 		if (Row.Thumb == 0)
@@ -3591,7 +3772,6 @@ void SUnchangedHud::RebuildEvidenceList()
 		// "비교": read this record beside the others that have theirs lit. A word, not a mark: the two small sheets that
 		// stood here were not taken for a button. With one picked so far, that one says a second is wanted
 		TSharedPtr<SWidget> TogetherButton;
-		if (Key != TEXT("cases"))
 		{
 			const bool bTogether = Together.Contains(Key);
 			TogetherButton = SNew(SBorder)
@@ -3624,32 +3804,6 @@ void SUnchangedHud::RebuildEvidenceList()
 		}
 
 		const FSlateBrush* Rest = Box(bChosen ? Tint.CopyWithNewOpacity(0.18f) : FLinearColor::Transparent, Px(11.0f));
-		const int32 OrderIndex = RowIndex - FirstOrdered;
-		if (OrderIndex < 0 || OrderIndex >= OrderedCount)
-		{
-			// what the player went through and the company's papers stay where they are; a press chooses the row
-			EvidenceIndex->AddSlot().AutoHeight().Padding(0.0f, 0.0f, 0.0f, Px(2.0f))
-			[
-				SNew(SBorder)
-				.Visibility_Lambda([this, SearchText]() { return EvidenceSearch.IsEmpty() || SearchText.Contains(EvidenceSearch, ESearchCase::IgnoreCase) ? EVisibility::Visible : EVisibility::Collapsed; })
-				.BorderImage(Rest)
-				.Padding(Px(7.0f))
-				.Cursor(EMouseCursor::Hand)
-				.OnMouseButtonDown_Lambda([this, Key](const FGeometry&, const FPointerEvent&)
-				{
-					bEvidenceOverview = false;
-					SelectedEvidence = Key;
-					TogetherKeys.Remove(GetDraftFloor());
-					NotebookSignature = 0;
-					return FReply::Handled();
-				})
-				[
-					Body
-				]
-			];
-			continue;
-		}
-
 		// one of the floor's records: pressed and let go it is chosen, pressed and carried it moves up or down the list.
 		// The row holds the mouse from the press, so it hears where the cursor went and where the button came up
 		const FSlateBrush* Lifted = Box(Tint.CopyWithNewOpacity(0.1f), Px(11.0f), Tint.CopyWithNewOpacity(0.7f), 1.0f);
@@ -3659,24 +3813,15 @@ void SUnchangedHud::RebuildEvidenceList()
 			.ColorAndOpacity_Lambda([this, Key]() { return FLinearColor(1.0f, 1.0f, 1.0f, bDragging && DragKey == Key ? 0.35f : 1.0f); })
 			.Padding(Px(7.0f))
 			.Cursor(EMouseCursor::Hand)
-			.OnMouseButtonDown_Lambda([this, Key, OrderIndex, Self, Title = Row.Title](const FGeometry&, const FPointerEvent& Event)
+			.OnMouseButtonDown_Lambda([this, Key, RowIndex, Self, Title = Row.Title](const FGeometry&, const FPointerEvent& Event)
 			{
 				if (Event.GetEffectingButton() != EKeys::LeftMouseButton)
 				{
 					return FReply::Unhandled();
 				}
-				// Filtered rows are not in visual order; select instead of reordering the hidden rows.
-				if (!EvidenceSearch.IsEmpty())
-				{
-					bEvidenceOverview = false;
-					SelectedEvidence = Key;
-					TogetherKeys.Remove(GetDraftFloor());
-					NotebookSignature = 0;
-					return FReply::Handled();
-				}
 				DragKey = Key;
 				DragTitle = Title;
-				DragFrom = OrderIndex;
+				DragFrom = RowIndex;
 				DragStart = Event.GetScreenSpacePosition();
 				bDragging = false;
 				DropIndex = INDEX_NONE;
@@ -3684,9 +3829,9 @@ void SUnchangedHud::RebuildEvidenceList()
 				const TSharedPtr<SWidget> Held = Self->Pin();
 				return Held.IsValid() ? FReply::Handled().CaptureMouse(Held.ToSharedRef()) : FReply::Handled();
 			})
-			.OnMouseMove_Lambda([this, Key, OrderIndex](const FGeometry& Geometry, const FPointerEvent& Event)
+			.OnMouseMove_Lambda([this, Key, RowIndex](const FGeometry& Geometry, const FPointerEvent& Event)
 			{
-				if (DragKey != Key || DragFrom != OrderIndex || !Event.IsMouseButtonDown(EKeys::LeftMouseButton))
+				if (DragKey != Key || DragFrom != RowIndex || !Event.IsMouseButtonDown(EKeys::LeftMouseButton))
 				{
 					return FReply::Unhandled();
 				}
@@ -3697,14 +3842,13 @@ void SUnchangedHud::RebuildEvidenceList()
 				}
 				if (bDragging)
 				{
-					const FVector2D Local = Geometry.AbsoluteToLocal(At);
-					DropIndex = FindDropIndex(OrderIndex, Local.Y);
+					DropIndex = FindDropIndex(At.Y);
 				}
 				return FReply::Handled();
 			})
-			.OnMouseButtonUp_Lambda([this, Key, OrderIndex](const FGeometry&, const FPointerEvent& Event)
+			.OnMouseButtonUp_Lambda([this, Key, RowIndex](const FGeometry&, const FPointerEvent& Event)
 			{
-				if (Event.GetEffectingButton() != EKeys::LeftMouseButton || DragKey != Key || DragFrom != OrderIndex)
+				if (Event.GetEffectingButton() != EKeys::LeftMouseButton || DragKey != Key || DragFrom != RowIndex)
 				{
 					return FReply::Unhandled();
 				}
@@ -3733,9 +3877,16 @@ void SUnchangedHud::RebuildEvidenceList()
 
 		const TSharedRef<SVerticalBox> Holder = SNew(SVerticalBox)
 			.Visibility_Lambda([this, SearchText]() { return EvidenceSearch.IsEmpty() || SearchText.Contains(EvidenceSearch, ESearchCase::IgnoreCase) ? EVisibility::Visible : EVisibility::Collapsed; })
+			+ SVerticalBox::Slot().AutoHeight().Padding(0.0f, Px(10.0f), 0.0f, Px(2.0f))
+			[
+				SNew(SBox).Visibility(RowIndex == FirstCaseRow ? EVisibility::Visible : EVisibility::Collapsed)
+				[
+					MakeGroupLabel(LOCTEXT("EvidenceCasesGroup", "겪은 사례"))
+				]
+			]
 			+ SVerticalBox::Slot().AutoHeight()
 			[
-				MakeDropLine(OrderIndex)
+				MakeDropLine(RowIndex)
 			]
 			+ SVerticalBox::Slot().AutoHeight()
 			[
@@ -3748,11 +3899,11 @@ void SUnchangedHud::RebuildEvidenceList()
 		[
 			Holder
 		];
-		if (OrderIndex == OrderedCount - 1)
+		if (RowIndex == Rows.Num() - 1)
 		{
 			EvidenceIndex->AddSlot().AutoHeight()
 			[
-				MakeDropLine(OrderedCount)
+				MakeDropLine(Rows.Num())
 			];
 		}
 	}
@@ -3785,6 +3936,47 @@ void SUnchangedHud::RebuildEvidenceList()
 		]
 	];
 
+	// Photos of the same board expand to their original sheets. A case keeps its
+	// observation and its notebook action wherever the player places it.
+	struct FSheet
+	{
+		const FUnchangedEvidence* Record;
+		const FUnchangedObservation* Case;
+	};
+	const auto AppendSheets = [&](const FString& Key, TArray<FSheet>& Sheets)
+	{
+		if (const FUnchangedObservation* const* Case = Cases.Find(Key))
+		{
+			Sheets.Add({nullptr, *Case});
+		}
+		else if (Key.StartsWith(TEXT("place:")))
+		{
+			if (const auto* Photos = ByPlace.Find(Key.RightChop(6)))
+				for (const FUnchangedEvidence* Photo : *Photos) Sheets.Add({Photo, nullptr});
+		}
+		else if (Key.StartsWith(TEXT("id:")))
+		{
+			for (const FUnchangedEvidence& E : Delivery->GetCapturedEvidence())
+				if (E.EvidenceId == FName(*Key.RightChop(3))) { Sheets.Add({&E, nullptr}); break; }
+		}
+	};
+	const auto AddSheet = [&](SVerticalBox& Into, const FSheet& Entry, bool bKeepBlanks, float Width, bool bHeader)
+	{
+		if (Entry.Record)
+		{
+			AddRecordTo(Into, *Entry.Record, bKeepBlanks, Width, bHeader);
+			return;
+		}
+		const auto& Case = *Entry.Case;
+		const FString Memory = UnchangedReview::DescribeAsMemory(Case, Delivery->GetDoors()).ToString();
+		AddPlainTo(Into, FString::Printf(TEXT("겪은 사례 · %d일차"), Case.Day), 15, 5.0f);
+		AddPlainTo(Into, FString::Printf(TEXT("현장 보고 · 탐사 %02d조"), UnchangedTeams::PlayerTeam), 11, 8.0f);
+		Into.AddSlot().AutoHeight()
+		[
+			MakeKeepRow(FloorId, Memory, Memory, TEXT("겪은 일"), Delivery->IsRuleKept(PlayerId, FloorId, Memory) ? Kept : Keep, 14, true)
+		];
+	};
+
 	// All captured records on this floor, in the same order as the list. The player can read and search without opening each one.
 	if (bEvidenceOverview)
 	{
@@ -3795,18 +3987,9 @@ void SUnchangedHud::RebuildEvidenceList()
 		];
 		for (const FIndexRow& Row : Rows)
 		{
-			if (Row.Key.IsEmpty() || Row.Key == TEXT("cases")) continue;
-			TArray<const FUnchangedEvidence*> Records;
-			if (Row.Key.StartsWith(TEXT("place:")))
-			{
-				if (const TArray<const FUnchangedEvidence*>* Photos = ByPlace.Find(Row.Key.RightChop(6))) Records.Append(*Photos);
-			}
-			else
-			{
-				for (const FUnchangedEvidence& E : Delivery->GetCapturedEvidence())
-					if (TEXT("id:") + E.EvidenceId.ToString() == Row.Key) { Records.Add(&E); break; }
-			}
-			for (const FUnchangedEvidence* Record : Records)
+			TArray<FSheet> Records;
+			AppendSheets(Row.Key, Records);
+			for (const FSheet& Record : Records)
 			{
 				// Floor plans and company papers are searchable sheets too.
 				const TSharedRef<SVerticalBox> Sheet = SNew(SVerticalBox);
@@ -3825,7 +4008,7 @@ void SUnchangedHud::RebuildEvidenceList()
 							[this, Key = Row.Key]() { ToggleTogether(Key); }, Together.Contains(Row.Key) ? EPillTone::Tint : EPillTone::Neutral)
 					]
 				];
-				AddRecordTo(*Sheet, *Record, false, 400.0f, true);
+				AddSheet(*Sheet, Record, false, 400.0f, true);
 				const FString SearchText = Row.SearchText;
 				EvidenceList->AddSlot().AutoHeight().Padding(0.0f, 0.0f, 0.0f, Px(10.0f))
 				[
@@ -3842,28 +4025,10 @@ void SUnchangedHud::RebuildEvidenceList()
 
 	// --- the records set to be read together ---
 
-	TArray<const FUnchangedEvidence*> Shown;
+	TArray<FSheet> Shown;
 	if (Together.Num() >= 2)
 	{
-		for (const FString& Key : Together)
-		{
-			if (Key.StartsWith(TEXT("place:")))
-			{
-				if (const TArray<const FUnchangedEvidence*>* Photos = ByPlace.Find(Key.RightChop(6)))
-				{
-					Shown.Append(*Photos);
-				}
-				continue;
-			}
-			for (const FUnchangedEvidence& E : Delivery->GetCapturedEvidence())
-			{
-				if (TEXT("id:") + E.EvidenceId.ToString() == Key)
-				{
-					Shown.Add(&E);
-					break;
-				}
-			}
-		}
+		for (const FString& Key : Together) AppendSheets(Key, Shown);
 	}
 	if (Shown.Num() >= 2)
 	{
@@ -3935,7 +4100,7 @@ void SUnchangedHud::RebuildEvidenceList()
 						]
 					];
 				}
-				AddRecordTo(*Sheet, *Shown[i], false, SheetWidth, false);
+				AddSheet(*Sheet, Shown[i], false, SheetWidth, false);
 			}
 			EvidenceList->AddSlot().AutoHeight()
 			[
@@ -3950,7 +4115,7 @@ void SUnchangedHud::RebuildEvidenceList()
 		for (int32 i = 0; i < Shown.Num(); ++i)
 		{
 			const TSharedRef<SVerticalBox> Column = SNew(SVerticalBox);
-			AddRecordTo(*Column, *Shown[i], true, PairWidth, true);
+			AddSheet(*Column, Shown[i], true, PairWidth, true);
 			const FMargin Gap(i == 0 ? 0.0f : Px(8.0f), 0.0f, 0.0f, 0.0f);
 			if (bShareWidth)
 			{
@@ -4009,40 +4174,9 @@ void SUnchangedHud::RebuildEvidenceList()
 		MakePaper(Sheet)
 	];
 
-	if (SelectedEvidence == TEXT("cases"))
+	if (const FUnchangedObservation* const* Case = Cases.Find(SelectedEvidence))
 	{
-		TArray<FUnchangedObservation> Cases = Delivery->GetObservations().FilterByPredicate([&](const FUnchangedObservation& O)
-		{
-			return O.PlayerId == PlayerId && O.FloorId == FloorId && (O.Outcome == EUnchangedOutcome::Delivered || O.Outcome == EUnchangedOutcome::Harmed);
-		});
-		// by door, and in the order it happened within a door
-		Cases.StableSort([](const FUnchangedObservation& A, const FUnchangedObservation& B) { return A.DoorId.ToString() < B.DoorId.ToString(); });
-
-		Sheet->AddSlot().AutoHeight().Padding(0.0f, 0.0f, 0.0f, 8.0f)
-		[
-			// What the player went through, set down in the form the teams before left on the walls: the player is writing
-			// the same report they did. The company's line under it is the one their reports carry, not yet closed
-			SNew(STextBlock).Font(UnchangedFont::Get("Bold", 15)).ColorAndOpacity(PaperInk)
-			.Text(FText::FromString(FString::Printf(TEXT("현장 보고 · 탐사 %02d조"), UnchangedTeams::PlayerTeam)))
-		];
-		AddPlainTo(*Sheet, FString::Printf(TEXT("회사 기록: 탐사 %02d조  ·  현장 투입 중"), UnchangedTeams::PlayerTeam), 11, 8.0f);
-		int32 CaseNumber = 0;
-		for (const FUnchangedObservation& Case : Cases)
-		{
-			// the sentence the rest of the game knows this case by stays as it is: it is what gets kept and what the review recalls
-			const FString Memory = UnchangedReview::DescribeAsMemory(Case, Delivery->GetDoors()).ToString();
-			const bool bHarmed = Case.Outcome == EUnchangedOutcome::Harmed;
-			const FString Did = UnchangedReview::DescribeAsMemory(Case, Delivery->GetDoors(), false).ToString();
-			const FString Line = FString::Printf(TEXT("사례 %d.  %d일차  %s → %s"), ++CaseNumber, Case.Day, *Did, bHarmed ? TEXT("대원 부상.") : TEXT("이상 없음."));
-			Sheet->AddSlot().AutoHeight().Padding(0.0f, 0.0f, 0.0f, 6.0f)
-			[
-				MakeKeepRow(FloorId, Line, Memory, TEXT("겪은 일"), Delivery->IsRuleKept(PlayerId, FloorId, Memory) ? Kept : Keep, 14, true)
-			];
-		}
-		if (Cases.Num() == 0)
-		{
-			AddPlainTo(*Sheet, TEXT("이 층에서 겪은 일이 아직 없다."), 14, 0.0f);
-		}
+		AddSheet(*Sheet, {nullptr, *Case}, false, SheetWidth, true);
 		return;
 	}
 
@@ -4565,6 +4699,103 @@ void SUnchangedHud::RequestSlotsFromLlm(const FString& Sentence)
 	});
 }
 
+namespace
+{
+	/** The tutorial steps (days 1 and 2, floor 2), in the order they come */
+	enum class ETraining : uint8 { None, Ledger, Pickup, GoUp, Boards, Deliver, GoHome };
+
+	ETraining CurrentTraining(const UUnchangedDeliverySubsystem* D, const AUnchangedPlayerController* PC)
+	{
+		if (!D || !PC)
+		{
+			return ETraining::None;
+		}
+		// From day 3 only the boards are told: a floor whose board has to be photographed before its cargo is taken
+		// (day 4's scratched board on floor 3, and so on). The rest of the round is the player's own
+		if (D->GetCurrentDay() > 2)
+		{
+			const int32 Here = PC->GetCurrentFloorNumber();
+			return D->GetStage() == EUnchangedStage::Working && D->CountCarried(UUnchangedDeliverySubsystem::GetPlayerId(PC)) > 0
+				&& D->GetTodayFloorNumbers().Contains(Here) && D->RequiresBoardPhotos(Here) && !D->HasCheckedBoards(Here, nullptr)
+				? ETraining::Boards : ETraining::None;
+		}
+		if (!D->RequiresBoardPhotos(2))
+		{
+			return ETraining::None;
+		}
+		if (D->GetStage() == EUnchangedStage::DayDone)
+		{
+			return ETraining::GoHome;
+		}
+		if (D->GetCurrentDay() == 1 && D->FindEvidence(UUnchangedDeliverySubsystem::LedgerId) && !D->IsRecordCaptured(UUnchangedDeliverySubsystem::LedgerId))
+		{
+			return ETraining::Ledger;
+		}
+		if (D->CountCarried(UUnchangedDeliverySubsystem::GetPlayerId(PC)) == 0)
+		{
+			return D->HasPendingCargo() ? ETraining::Pickup : ETraining::None;
+		}
+		if (PC->GetCurrentFloorNumber() != 2)
+		{
+			return ETraining::GoUp;
+		}
+		return D->HasCheckedBoards(2, nullptr) ? ETraining::Deliver : ETraining::Boards;
+	}
+}
+
+FText SUnchangedHud::GetTrainingStep() const
+{
+	const auto* D = GetDelivery();
+	const auto* PC = Controller.Get();
+	switch (CurrentTraining(D, PC))
+	{
+	case ETraining::Ledger: return LOCTEXT("TrainingLedger", "1층 관리실의 세대 대장 촬영");
+	case ETraining::Pickup: return LOCTEXT("TrainingPickup", "1층 카운터에서 화물 수령");
+	case ETraining::GoUp: return LOCTEXT("TrainingGoUp", "엘리베이터를 타고 2층으로");
+	case ETraining::Boards:
+	{
+		const int32 Here = PC->GetCurrentFloorNumber();
+		TArray<FString> Missing;
+		D->HasCheckedBoards(Here, &Missing);
+		return FText::Format(LOCTEXT("TrainingBoardPhoto", "{0}층 {1} 촬영"), FText::AsNumber(Here), FText::FromString(FString::Join(Missing, TEXT(" · "))));
+	}
+	case ETraining::Deliver:
+	{
+		TArray<FString> Rooms;
+		const FString PlayerId = UUnchangedDeliverySubsystem::GetPlayerId(PC);
+		for (const FUnchangedDelivery& Item : D->GetDeliveries())
+		{
+			if (Item.Status == EUnchangedDeliveryStatus::Carrying && Item.AssignedPlayer == PlayerId)
+			{
+				Rooms.Add(RoomOf(D, Item));
+			}
+		}
+		return FText::Format(LOCTEXT("TrainingDeliver", "{0} 배송"), FText::FromString(FString::Join(Rooms, TEXT(", "))));
+	}
+	case ETraining::GoHome: return LOCTEXT("TrainingGoHome", "1층 현관으로 퇴근");
+	default: return FText::GetEmpty();
+	}
+}
+
+FText SUnchangedHud::GetTrainingHow() const
+{
+	const auto* PC = Controller.Get();
+	const bool bRaised = PC && PC->IsCameraRaised();
+	switch (CurrentTraining(GetDelivery(), PC))
+	{
+	case ETraining::Ledger:
+	case ETraining::Boards:
+		return bRaised
+			? LOCTEXT("TrainingHowShutter", "화면 가운데에 두고 좌클릭으로 찍습니다. 찍은 글은 태블릿(Tab) 증거에 남습니다.")
+			: LOCTEXT("TrainingHowCamera", "C로 카메라를 들고, 화면 가운데에 두고 좌클릭으로 찍습니다.");
+	case ETraining::Pickup: return LOCTEXT("TrainingHowPickup", "카운터 위 상자를 바라보고 E. 받은 화물의 송장은 G로 봅니다.");
+	case ETraining::GoUp: return LOCTEXT("TrainingHowGoUp", "엘리베이터 앞 호출 버튼을 E로 누르고, 안에서 버튼 패널을 E로 누릅니다.");
+	case ETraining::Deliver: return LOCTEXT("TrainingHowDeliver", "문 앞에서 게시판 수칙대로. R로 노크하고, F로 화물을 문 앞에 둡니다.");
+	case ETraining::GoHome: return LOCTEXT("TrainingHowGoHome", "엘리베이터로 1층에 내려가 현관문을 E로 엽니다.");
+	default: return FText::GetEmpty();
+	}
+}
+
 FText SUnchangedHud::GetLocationText() const
 {
 	const AUnchangedPlayerController* PC = Controller.Get();
@@ -4598,7 +4829,7 @@ FText SUnchangedHud::GetSpeakerText() const
 	const AUnchangedPlayerController* PC = Controller.Get();
 	EUnchangedSpeaker Speaker;
 	FText Message;
-	return PC && PC->GetLatestMessage(Speaker, Message) ? FText::FromString(GetSpeakerLabel(Speaker)) : FText::GetEmpty();
+	return PC && PC->GetLatestMessage(false, Speaker, Message) ? FText::FromString(GetSpeakerLabel(Speaker)) : FText::GetEmpty();
 }
 
 FText SUnchangedHud::GetSubtitleText() const
@@ -4606,7 +4837,15 @@ FText SUnchangedHud::GetSubtitleText() const
 	const AUnchangedPlayerController* PC = Controller.Get();
 	EUnchangedSpeaker Speaker;
 	FText Message;
-	return PC && PC->GetLatestMessage(Speaker, Message) ? Message : FText::GetEmpty();
+	return PC && PC->GetLatestMessage(false, Speaker, Message) ? Message : FText::GetEmpty();
+}
+
+FText SUnchangedHud::GetFeltText() const
+{
+	const AUnchangedPlayerController* PC = Controller.Get();
+	EUnchangedSpeaker Speaker;
+	FText Message;
+	return PC && PC->GetLatestMessage(true, Speaker, Message) ? Message : FText::GetEmpty();
 }
 
 FText SUnchangedHud::GetTabletPageText() const
@@ -4623,6 +4862,7 @@ FText SUnchangedHud::GetTabletPageText() const
 	{
 	case ETabletPage::Tasks:
 	{
+		const FString PlayerId = UUnchangedDeliverySubsystem::GetPlayerId(PC);
 		Out += FString::Printf(TEXT("%d일차 업무\n\n"), Delivery->GetCurrentDay());
 
 		// the day's work in order; the company's checks first, so the tutorial needs no board text
@@ -4630,7 +4870,7 @@ FText SUnchangedHud::GetTabletPageText() const
 			int32 Done = 0, Total = 0;
 			for (const FUnchangedDelivery& D : Delivery->GetDeliveries())
 			{
-				if (D.Day == Delivery->GetCurrentDay() && !D.bUnlisted)
+				if (UnchangedWaybill::IsOnTablet(D, Delivery->GetCurrentDay(), PlayerId))
 				{
 					++Total;
 					Done += D.Status == EUnchangedDeliveryStatus::Delivered ? 1 : 0;
@@ -4667,20 +4907,20 @@ FText SUnchangedHud::GetTabletPageText() const
 					Step(Found == Records, FString::Printf(TEXT("%s층 탐사 기록부터 회수  %d / %d"), *Delivery->GetTodayFloorsLabel(), Found, Records));
 				}
 			}
-			Step(Total > 0 && Done == Total, FString::Printf(TEXT("%s층 배송  %d / %d"), *Delivery->GetTodayFloorsLabel(), Done, Total));
+			Step(Total > 0 && Done == Total, FString::Printf(TEXT("%s층 배송"), *Delivery->GetTodayFloorsLabel()) + (Total ? FString::Printf(TEXT("  %d / %d"), Done, Total) : FString()));
 			Step(false, Delivery->GetCurrentDay() == Delivery->GetLastDay() ? TEXT("1층의 회수품을 지참하여 현관으로 귀환") : TEXT("1층 현관으로 퇴근"));
 			Out += TEXT("\n");
 		}
 
-		// only today's list; later days stay hidden and earlier days are done
+		// Only the listed parcels issued to this player today.
 		for (const FUnchangedDelivery& D : Delivery->GetDeliveries())
 		{
-			if (D.Day != Delivery->GetCurrentDay() || D.bUnlisted)
+			if (!UnchangedWaybill::IsOnTablet(D, Delivery->GetCurrentDay(), PlayerId))
 			{
 				continue;
 			}
-			Out += FString::Printf(TEXT("%s   %s → %s   %s\n      %s%s%s%s\n\n"), *D.DeliveryId.ToString(), *D.CargoId.ToString(),
-				*RoomOf(Delivery, D), StatusText(D.Status), *D.CargoDescription, D.bHeavy ? TEXT(" · 무거움") : TEXT(""),
+			Out += FString::Printf(TEXT("%s   %s\n      화물 번호 %s · %s%s%s%s\n\n"), *RoomOf(Delivery, D), StatusText(D.Status),
+				*D.CargoId.ToString(), *D.CargoDescription, D.bHeavy ? TEXT(" · 무거움") : TEXT(""),
 				D.bFragile ? TEXT(" · 취급 주의") : TEXT(""), D.bToCounter ? TEXT(" · 요청 사항: 부재 시 관리실에 맡겨 주세요") : TEXT(""));
 		}
 
@@ -4696,10 +4936,10 @@ FText SUnchangedHud::GetTabletPageText() const
 			Out += FString::Printf(TEXT("탐사 기록 회수   %d / %d\n\n"), Found, Total);
 		}
 
-		Out += TEXT("알림 기록\n\n") + PC->GetMessageLog(60).ToString();
 		break;
 	}
 
+	case ETabletPage::Messages:
 	case ETabletPage::Records:
 	case ETabletPage::Notebook:
 	case ETabletPage::Rulebook:
@@ -4725,32 +4965,28 @@ EVisibility SUnchangedHud::GetTargetVisibility() const
 
 EVisibility SUnchangedHud::GetSubtitleVisibility() const
 {
-	return GetPlayVisibility() == EVisibility::HitTestInvisible && !GetSubtitleText().IsEmpty() ? EVisibility::HitTestInvisible : EVisibility::Collapsed;
+	const AUnchangedPlayerController* PC = Controller.Get();
+	EUnchangedSpeaker Speaker;
+	FText Message;
+	return GetPlayVisibility() == EVisibility::HitTestInvisible && PC && PC->GetLatestMessage(false, Speaker, Message) && !Message.IsEmpty()
+		? EVisibility::HitTestInvisible : EVisibility::Collapsed;
 }
 
-bool SUnchangedHud::IsLatestMessageShort() const
-{
-	// what fits in the notification at the top: two lines or so. Anything longer keeps the wide box at the bottom
-	const FString Message = GetSubtitleText().ToString();
-	return Message.Len() <= 56 && !Message.Contains(TEXT("\n"));
-}
-
-bool SUnchangedHud::IsLatestMessageFelt() const
+EVisibility SUnchangedHud::GetFeltVisibility() const
 {
 	const AUnchangedPlayerController* PC = Controller.Get();
 	EUnchangedSpeaker Speaker;
 	FText Message;
-	return PC && PC->GetLatestMessage(Speaker, Message) && (Speaker == EUnchangedSpeaker::Field || Speaker == EUnchangedSpeaker::Heard);
+	if (GetPlayVisibility() != EVisibility::HitTestInvisible || !PC || !PC->GetLatestMessage(true, Speaker, Message) || Message.IsEmpty())
+		return EVisibility::Collapsed;
+	if (Speaker == EUnchangedSpeaker::Field && PC->IsTabletOpen() && PC->GetTabletPage() == ETabletPage::Messages)
+		return EVisibility::Collapsed;
+	return EVisibility::HitTestInvisible;
 }
 
 EVisibility SUnchangedHud::GetBannerVisibility() const
 {
-	return GetSubtitleVisibility() != EVisibility::Collapsed && IsLatestMessageShort() && !IsLatestMessageFelt() ? EVisibility::HitTestInvisible : EVisibility::Collapsed;
-}
-
-EVisibility SUnchangedHud::GetLongMessageVisibility() const
-{
-	return GetSubtitleVisibility() != EVisibility::Collapsed && !IsLatestMessageShort() && !IsLatestMessageFelt() ? EVisibility::HitTestInvisible : EVisibility::Collapsed;
+	return GetSubtitleVisibility();
 }
 
 EVisibility SUnchangedHud::GetTabletVisibility() const
@@ -5844,7 +6080,7 @@ FText SUnchangedHud::GetDocumentTitleText() const
 {
 	const UUnchangedDeliverySubsystem* Delivery = GetDelivery();
 	const AUnchangedPlayerController* PC = Controller.Get();
-	if(PC && PC->IsWaybillOpen())if(const auto* W=UnchangedWaybill::Find(Delivery,PC->GetOpenWaybillId())){return FText::FromString(TEXT("운송장  ·  ")+W->CargoId.ToString());}
+	if(PC && PC->IsWaybillOpen())if(const auto* W=UnchangedWaybill::Find(Delivery,PC->GetOpenWaybillId())){return FText::FromString(TEXT("화물 번호  ")+W->CargoId.ToString());}
 	const FUnchangedEvidence* E = Delivery && PC ? Delivery->FindEvidence(PC->GetOpenDocumentId()) : nullptr;
 	if (E && E->Medium == EUnchangedEvidenceMedium::TornPage)
 	{

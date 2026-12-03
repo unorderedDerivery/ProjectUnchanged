@@ -43,7 +43,6 @@ bool UUnchangedDeliverySubsystem::F9Judge(const FString& PlayerId, FName RuleId,
 		{ UnchangedRuleId::PhotoAfterPlacing, TEXT("noPhoto") }, { UnchangedRuleId::PlateInPhoto, TEXT("plateOut") },
 		{ UnchangedRuleId::OneShutter, TEXT("secondShutter") }, { UnchangedRuleId::NotOthersDoors, TEXT("othersDoor") },
 		{ UnchangedRuleId::NoPeeking, TEXT("peeked") }, { UnchangedRuleId::NoCameraWalking, TEXT("cameraWalk") },
-		{ UnchangedRuleId::UnlistedToo, TEXT("unlisted") },
 	};
 	if (const TCHAR* const* Key = Keys.Find(RuleId))
 	{
@@ -61,6 +60,75 @@ void UUnchangedDeliverySubsystem::HeadOfficeSay(const FString& PlayerId, const T
 	{
 		Say(PlayerId, EUnchangedSpeaker::HeadOffice, Message);
 	}
+}
+
+TArray<FName> UUnchangedDeliverySubsystem::F9GuideDoors(bool bLeftOnly) const
+{
+	// the doors the list sends a box to today, in the order of their numbers: what the guide walks the worker along
+	TArray<FName> Doors;
+	for (const FUnchangedDelivery& D : Deliveries)
+	{
+		if (D.Day == CurrentDay && !D.bUnlisted && !D.bToCounter && !D.DoorId.IsNone()
+			&& (!bLeftOnly || D.Status != EUnchangedDeliveryStatus::Delivered))
+		{
+			Doors.AddUnique(D.DoorId);
+		}
+	}
+	Doors.Sort([this](FName A, FName B)
+	{
+		const FUnchangedDoorDefinition* DA = FindDoor(A);
+		const FUnchangedDoorDefinition* DB = FindDoor(B);
+		return (DA ? DA->RoomLabel : A.ToString()) < (DB ? DB->RoomLabel : B.ToString());
+	});
+	return Doors;
+}
+
+FText UUnchangedDeliverySubsystem::F9GuideArrival() const
+{
+	TArray<FString> Labels;
+	for (const FName DoorId : F9GuideDoors(false))
+	{
+		const FUnchangedDoorDefinition* Door = FindDoor(DoorId);
+		Labels.Add((Door ? Door->RoomLabel : DoorId.ToString()) + TEXT("호"));
+	}
+	return FText::Format(LOCTEXT("HO_Arrive", "9층 배송을 시작하십시오. 오늘 배송은 {0}입니다. 화물을 두고, 호수와 화물이 함께 보이게 한 장만 찍으면 안전합니다. 배송한 호수에는 다시 배송하지 마십시오."),
+		FText::FromString(FString::Join(Labels, TEXT(", "))));
+}
+
+void UUnchangedDeliverySubsystem::F9GuideNext(const FString& PlayerId, FName DoneDoor)
+{
+	// said once a door's box is down and photographed: the next door the list has left, or, with none left, the office
+	const TArray<FName> Left = F9GuideDoors(true);
+	FText Message;
+	FString Key;
+	if (Left.Num() > 0)
+	{
+		const FUnchangedDoorDefinition* Next = FindDoor(Left[0]);
+		Message = FText::Format(LOCTEXT("HO_Next", "확인했습니다. 다음은 {0}호입니다."), FText::FromString(Next ? Next->RoomLabel : Left[0].ToString()));
+		Key = TEXT("next|") + DoneDoor.ToString();
+	}
+	else
+	{
+		const FUnchangedDelivery* Counter = Deliveries.FindByPredicate([&](const FUnchangedDelivery& D)
+		{
+			return D.Day == CurrentDay && D.bToCounter && D.Status != EUnchangedDeliveryStatus::Delivered && !D.bReturnedToCounter;
+		});
+		if (!Counter)
+		{
+			return;
+		}
+		const FUnchangedDoorDefinition* Door = FindDoor(Counter->DoorId);
+		Message = FText::Format(LOCTEXT("HO_ToCounter", "확인했습니다. {0}호 화물은 관리실에 반납해야 합니다. 1층으로 내려가십시오."), FText::FromString(Door ? Door->RoomLabel : Counter->DoorId.ToString()));
+		Key = TEXT("toCounter");
+	}
+	// the first one can be asked back, and answers who is asking
+	if (!F9Said.Contains(PlayerId + TEXT("|shot")))
+	{
+		F9Said.Add(PlayerId + TEXT("|") + Key);
+		HeadOfficeAsk(PlayerId, TEXT("shot"), Message, LOCTEXT("HO_ShotOk", "확인"), LOCTEXT("HO_ShotWho", "누구십니까?"), 1, LOCTEXT("HO_ShotWhoReply", "회사입니다."));
+		return;
+	}
+	HeadOfficeSay(PlayerId, *Key, Message);
 }
 
 void UUnchangedDeliverySubsystem::HeadOfficeAsk(const FString& PlayerId, const TCHAR* Key, const FText& Message, const FText& AnswerA, const FText& AnswerB, int32 ReplyIndex, const FText& Reply)
@@ -129,19 +197,9 @@ void UUnchangedDeliverySubsystem::F9AfterPlacing(const FString& PlayerId, FName 
 	F9PlacedDoors.Add(PlayerId + TEXT("|") + DoorId.ToString(), &bOldDoor);
 	const bool bNewDoor = !bOldDoor;
 
-	// another box for this door still in hand: it is to go down now, not on a second visit
-	const bool bMoreHere = Deliveries.ContainsByPredicate([&](const FUnchangedDelivery& D)
-	{
-		return D.DoorId == DoorId && D.Status == EUnchangedDeliveryStatus::Carrying && D.AssignedPlayer == PlayerId && !D.bToCounter;
-	});
-	if (bMoreHere)
-	{
-		HeadOfficeSay(PlayerId, TEXT("oneVisit"), LOCTEXT("HO_OneVisit", "이 세대 화물이 하나 더 있습니다. 다녀간 집 문 앞에는 다시 가지 마십시오."));
-	}
-
-	// Day 15: the three that weigh on the last ride come one at a door, as a box is set down at it, from the second door
+	// Day 14: the three that weigh on the last ride come one at a door, as a box is set down at it, from the second door
 	// on (the first has the photo's message). Read there, not in passing between two boxes
-	if (CurrentDay == 15 && bNewDoor)
+	if (CurrentDay == 14 && bNewDoor)
 	{
 		const int32 Stood = ++F9DoorsStood.FindOrAdd(PlayerId);
 		UE_LOG(LogProjectUnchanged, Log, TEXT("Floor 9: %s set a box down at %s, door %d of the day"), *PlayerId, *DoorId.ToString(), Stood);
@@ -176,19 +234,11 @@ void UUnchangedDeliverySubsystem::F9AfterPlacing(const FString& PlayerId, FName 
 		}
 	}
 	// kept to what it was told and not hurt: it is told so, as a count
-	if (CurrentDay == 14 && Done == 2 && Flowers == MaxFlowers)
+	if (CurrentDay == 13 && Done == 2 && Flowers == MaxFlowers)
 	{
 		HeadOfficeSay(PlayerId, TEXT("noharm"), LOCTEXT("HO_NoHarm", "안내에 따른 배송 2건. 부상 없음."));
 	}
-	// the box the list does not have: said here at the latest, if the question about the count was never answered
-	if (CurrentDay == 15 && !F9Said.Contains(PlayerId + TEXT("|count.answered")) && Deliveries.ContainsByPredicate([&](const FUnchangedDelivery& U)
-	{
-		return U.bUnlisted && U.Day == CurrentDay && U.Status == EUnchangedDeliveryStatus::Carrying && U.AssignedPlayer == PlayerId;
-	}))
-	{
-		HeadOfficeSay(PlayerId, TEXT("unlisted"), LOCTEXT("HO_Unlisted", "목록에 없는 화물도 송장의 세대에 두십시오."));
-	}
-	if (CurrentDay == 14 && Done == Listed)
+	if (CurrentDay == 13 && Done == Listed)
 	{
 		HeadOfficeSay(PlayerId, TEXT("done14"), LOCTEXT("HO_Done14", "금일 배송 완료. 이 메시지는 회사에 보고되지 않습니다."));
 	}
@@ -217,29 +267,7 @@ void UUnchangedDeliverySubsystem::NoteFloor9DoorDistance(const FString& PlayerId
 	if (Distance < 150.0f)
 	{
 		const bool bForToday = Deliveries.ContainsByPredicate([&](const FUnchangedDelivery& D) { return D.Day == CurrentDay && D.DoorId == DoorId; });
-		const bool bCarrying = IsCarryingFor(PlayerId, DoorId);
-		if (bCarrying)
-		{
-			HeadOfficeSay(PlayerId, TEXT("photo"), LOCTEXT("HO_Photo", "배송 완료 사진은 상자를 둔 뒤, 상자와 호수가 함께 나오게, 한 번만 찍으십시오."));
-			int32 HereCount = 0;
-			bool bHeavy = false, bFragile = false;
-			for (const FUnchangedDelivery& D : Deliveries)
-			{
-				if (D.Day == CurrentDay && D.DoorId == DoorId)
-				{
-					++HereCount;
-					bHeavy |= D.bHeavy;
-					bFragile |= D.bFragile;
-				}
-			}
-			// said while walking past the door too, so it names the door
-			const FUnchangedDoorDefinition* Door = FindDoor(DoorId);
-			if (Door && HereCount >= 2 && (bHeavy || bFragile))
-			{
-				HeadOfficeSay(PlayerId, TEXT("stack"), FText::Format(LOCTEXT("HO_Stack", "{0}호는 무거운 화물부터 두십시오. 취급 주의 화물은 맨 위입니다."), FText::FromString(Door->RoomLabel)));
-			}
-		}
-		else if (!bForToday && CurrentDay == 14)
+		if (!bForToday && CurrentDay == 13 && !IsCarryingFor(PlayerId, DoorId))
 		{
 			HeadOfficeSay(PlayerId, TEXT("others"), LOCTEXT("HO_Others", "해당 세대는 금일 배송이 없습니다. 촬영하지 마십시오."));
 			HeadOfficeSay(PlayerId, TEXT("peek"), LOCTEXT("HO_Peek", "세대 안을 살피지 마십시오."));
@@ -254,44 +282,20 @@ void UUnchangedDeliverySubsystem::NoteWaybillsRead(const FString& PlayerId)
 		F9WaybillsRead.Add(PlayerId);
 	}
 
-	// Day 15, on floor 9, with one box more in hand than the list has: the only thing it says that is not so. The counter
-	// downstairs gave the true number; the hint that follows either answer is right
-	if (CurrentDay != 15 || !IsOffline(PlayerId) || F9Said.Contains(PlayerId + TEXT("|count")))
-	{
-		return;
-	}
-	int32 Listed = 0, Got = 0;
-	bool bExtraInHand = false;
-	for (const FUnchangedDelivery& D : Deliveries)
-	{
-		if (D.Day == CurrentDay)
-		{
-			++Got;
-			Listed += D.bUnlisted ? 0 : 1;
-			bExtraInHand |= D.bUnlisted && D.Status == EUnchangedDeliveryStatus::Carrying && D.AssignedPlayer == PlayerId;
-		}
-	}
-	if (bExtraInHand)
-	{
-		const FText Hint = LOCTEXT("HO_Unlisted", "목록에 없는 화물도 송장의 세대에 두십시오.");
-		HeadOfficeAskBoth(PlayerId, TEXT("count"), FText::Format(LOCTEXT("HO_Count", "금일 수령 화물은 {0}건입니다."), Listed),
-			LOCTEXT("HO_CountOk", "확인"), FText::Format(LOCTEXT("HO_CountNo", "{0}건을 받았습니다"), Got),
-			Hint, FText::Format(LOCTEXT("HO_CountReply", "수령 기록은 {0}건입니다. {1}"), Listed, Hint));
-	}
 }
 
 void UUnchangedDeliverySubsystem::NoteInElevator(const FString& PlayerId, int32 CarFloor)
 {
-	if (CarFloor != 9 || CurrentDay != 15 || !CanAct() || F9RideOffered.Contains(PlayerId) || !RodeDownWith.IsEmpty())
+	if (CarFloor != 9 || CurrentDay != 14 || !CanAct() || F9RideOffered.Contains(PlayerId) || !RodeDownWith.IsEmpty())
 	{
 		return;
 	}
-	// everything that goes to a door of this floor is down, the box the list did not have too. What the waybill sends
-	// to the office downstairs may still be in hand
+	// everything the list sends to a door of this floor is down, as the guide led. What the waybill sends to the office
+	// downstairs may still be in hand, and so may the box the list does not have
 	bool bAny = false;
 	for (const FUnchangedDelivery& D : Deliveries)
 	{
-		if (D.Day != CurrentDay || D.bToCounter)
+		if (D.Day != CurrentDay || D.bToCounter || D.bUnlisted)
 		{
 			continue;
 		}

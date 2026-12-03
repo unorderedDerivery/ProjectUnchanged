@@ -132,6 +132,9 @@ public:
 	void ReturnCargo(const FString& PlayerId);
 	bool HasErasedCargo(const FString& PlayerId) const;
 
+	/** Cargo that goes to no door and back to the counter, once its floor has been stepped onto today */
+	bool IsReturnableAtCounter(const FUnchangedDelivery& D) const;
+
 	/** Floors where every door has a lamp over it */
 	bool HasDoorLamp(FName DoorId) const;
 	bool IsDoorLampOut(FName DoorId) const;
@@ -209,11 +212,14 @@ public:
 	void HeadOfficeSay(const FString& PlayerId, const TCHAR* Key, const FText& Message);
 	/** An offline message that waits for one of two answers on the tablet. The answer only changes the next message: no
 	 *  rule and no judgement hangs on it (기획서 "답 고르기"). Reply is what comes back for the answer at ReplyIndex */
+	TArray<FName> F9GuideDoors(bool bLeftOnly) const;
+	FText F9GuideArrival() const;
+	void F9GuideNext(const FString& PlayerId, FName DoneDoor);
 	void HeadOfficeAsk(const FString& PlayerId, const TCHAR* Key, const FText& Message, const FText& AnswerA, const FText& AnswerB, int32 ReplyIndex, const FText& Reply);
 	/** The same, with something coming back for either answer */
 	void HeadOfficeAskBoth(const FString& PlayerId, const TCHAR* Key, const FText& Message, const FText& AnswerA, const FText& AnswerB, const FText& ReplyA, const FText& ReplyB);
 
-	// Day 15's last ride down (Docs/기획/확정_정리.md): the offline tablet asks for the door-open button
+	// Day 14's last ride down (Docs/기획/확정_정리.md): the offline tablet asks for the door-open button
 	/** Someone has stood a moment in the car at this floor */
 	void NoteInElevator(const FString& PlayerId, int32 CarFloor);
 	/** The door-open button, pressed in the car on floor 9: true when it was the answer to what was asked */
@@ -224,7 +230,7 @@ public:
 	bool HasLeftTogether() const { return !RodeDownWith.IsEmpty(); }
 
 	/** From this day the office ledger has the player's team twice: the second line is it, imitating them (11-21, 11-29) */
-	static constexpr int32 LedgerTwinsFromDay = 16;
+	static constexpr int32 LedgerTwinsFromDay = 15;
 	bool AreLedgerTwinsShown() const { return CurrentDay >= LedgerTwinsFromDay && Content.LastDay >= LedgerTwinsFromDay; }
 	/**
 	 * Only on the last day, until the front door: what is struck stays struck until the run ends (a day started over
@@ -232,7 +238,7 @@ public:
 	 */
 	bool CanStrikeLedger() const { return AreLedgerTwinsShown() && CurrentDay >= Content.LastDay && Stage != EUnchangedStage::Exited && Stage != EUnchangedStage::Failed; }
 	/** Line 0 is the player's own, line 1 is its */
-	bool IsLedgerLineStruck(int32 Line) const { return Line >= 0 && Line < 2 && LedgerStruck[Line]; }
+	bool IsLedgerLineStruck(int32 Line) const { return Line == 0 && bLedgerStruck; }
 	void StrikeLedgerLine(const FString& PlayerId, int32 Line);
 	/** The line as it reads on the page: the team and the parcels its holder has taken, or the marks over it */
 	FString GetLedgerLineText(int32 Line) const;
@@ -259,6 +265,8 @@ public:
 	void F10LeftOnTenth(const FString& PlayerId, class AUnchangedWorkLamp* Lamp);
 	/** Once a day the car shuts its doors on floor 10 and is gone a while (board line 4) */
 	bool F10CarAway() const;
+	/** Floor 10's car called from the hall or come up in: it stays open a while (UnchangedFloor10::CarHeldAfterCall) */
+	void F10HoldCar();
 	/** Whether floor 10's car stands with its doors open now */
 	bool IsF10CarOpen() const;
 	/** E on a notice board: the record to show. Floor 10's board is read once a day; the second time it has a line more */
@@ -436,7 +444,6 @@ public:
 	void MazeHarm(const FString& PlayerId, FName RuleId, const FText& Message);
 
 	/** Floor 8: the player broke into a run, and hears it ring down the alley */
-	void MazeRunHeard(const FString& PlayerId);
 
 	/** Floor 7: the player looked back along the way they came; setting cargo down is judged by how long ago */
 	void NoteLookedBack(const FString& PlayerId);
@@ -453,7 +460,7 @@ public:
 	float GetBellNearCm() const { return Content.BellNearCm; }
 	void RingBell(const FString& PlayerId, FName DoorId);
 
-	/** Floor 8, the morning of day 13: its note of what the player did yesterday, written from what they did */
+	/** Floor 8, the morning of day 12: its note of what the player did yesterday, written from what they did */
 	void WriteYesterdayNote();
 
 	/** Floors 7 and 8: this record is nailed to the wall */
@@ -900,7 +907,7 @@ protected:
 	void ResetSteps();
 	TSet<FString> F9CameraJudged;
 	TMap<FString, double> F9CameraToldAt;
-	/** day 15: how many doors each player has set a box down at; the company's three come at the second to fourth */
+	/** day 14: how many doors each player has set a box down at; the company's three come at the second to fourth */
 	TMap<FString, int32> F9DoorsStood;
 	struct FHeadOfficeQuestion
 	{
@@ -909,14 +916,14 @@ protected:
 		FText Answers[2];
 		FText Replies[2];
 	};
-	// day 15's last ride: who has been asked to press the button, and who did (nobody else is told who)
+	// day 14's last ride: who has been asked to press the button, and who did (nobody else is told who)
 	TSet<FString> F9RideOffered;
 	FString RodeDownWith;
 	bool bRideFiled = false;
 	// the last day's ledger: which of the two team lines has been struck, and the page as the data has it
-	bool LedgerStruck[2] = { false, false };
+	bool bLedgerStruck = false;
 	FString LedgerOriginalText;
-	/** Writes the ledger's page for the day: one team line before day 16, two after, with the counts and the strikes */
+	/** Writes the ledger's page for the day: one team line before day 15, two after, with the counts and the strikes */
 	void RefreshLedgerText();
 	/** by player: the one offline question still unanswered. A newer one takes its place; the night ends it */
 	TMap<FString, FHeadOfficeQuestion> F9Questions;
@@ -928,6 +935,8 @@ protected:
 	// set down in its light
 	int32 F10Serial = 0;
 	double F10SteppedOutAt = -1.0;
+	/** When the car's day out starts: set on the first step onto the floor, put off by every call */
+	double F10AwayAt = -1.0;
 	TSet<FString> F10BoardRead;
 	TSet<FString> F10Visited;
 	TMap<FName, TWeakObjectPtr<class AUnchangedWorkLamp>> F10LitBoxes;

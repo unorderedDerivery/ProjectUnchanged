@@ -75,8 +75,6 @@ namespace UnchangedRuleId
 	inline const FName SenderApart(TEXT("R8_SENDER_APART"));
 	inline const FName NotDownTheWayUp(TEXT("R8_NOT_DOWN_THE_WAY_UP"));
 	inline const FName BlinkingGreen(TEXT("R8_BLINKING_GREEN"));
-	// floor 8's waits ahead, and a running step carries to where it waits
-	inline const FName NoRunning(TEXT("R8_NO_RUNNING"));
 
 	// floor 9 (Docs/기획/확정_정리.md): an ordinary floor, so its rules are a courier's manners. Knocking is floor 3's
 	// NoKnock. The rest: the photo after setting down, the room number in it, one shutter at a door, no photo of a door with
@@ -87,9 +85,7 @@ namespace UnchangedRuleId
 	inline const FName OneShutter(TEXT("R9_ONE_SHUTTER"));
 	inline const FName NotOthersDoors(TEXT("R9_NOT_OTHERS_DOORS"));
 	inline const FName ReadWaybill(TEXT("R9_READ_WAYBILL"));
-	inline const FName UnlistedToo(TEXT("R9_UNLISTED_TOO"));
 	inline const FName RequestNote(TEXT("R9_REQUEST_NOTE"));
-	inline const FName StackOrder(TEXT("R9_STACK_ORDER"));
 	inline const FName OneVisit(TEXT("R9_ONE_VISIT"));
 	inline const FName NoPeeking(TEXT("R9_NO_PEEKING"));
 	inline const FName NoCameraWalking(TEXT("R9_NO_CAMERA_WALKING"));
@@ -102,8 +98,8 @@ namespace UnchangedRuleId
 	inline const FName KeepTheLight(TEXT("R10_KEEP_THE_LIGHT"));
 	inline const FName NotTheTenth(TEXT("R10_NOT_THE_TENTH"));
 	inline const FName OwnShadow(TEXT("R10_OWN_SHADOW"));
+	inline const FName Flicker(TEXT("R10_FLICKER"));
 	inline const FName BoardOnce(TEXT("R10_BOARD_ONCE"));
-	inline const FName TwoShadows(TEXT("R10_TWO_SHADOWS"));
 	inline const FName OneLamp(TEXT("R10_ONE_LAMP"));
 	inline const FName PrintedNumber(TEXT("R10_PRINTED_NUMBER"));
 	inline const FName OwnBox(TEXT("R10_OWN_BOX"));

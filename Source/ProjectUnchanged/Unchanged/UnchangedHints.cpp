@@ -231,7 +231,7 @@ namespace UnchangedHints
 			TEXT("두 장이 붙은 벽 아래의 물, 두 장을 다 읽고 닫을 때 나오는 말."),
 			TEXT("어느 장이 발밑의 물에 비치는지."),
 			TEXT("물에 비치는 장이 진짜다. 비치지 않는 장은 결과가 뒤집혀 있다. 짝 없이 붙은 종이도 같은 기준으로 가린다."),
-			{}, { FName(TEXT("EV-6-N2B")), FName(TEXT("EV-6-N3B")), FName(TEXT("EV-6-N4B")), FName(TEXT("EV-6-N5B")), FName(TEXT("EV-6-N6B")), FName(TEXT("EV-6-C1")), FName(TEXT("EV-6-C2")) });
+			{}, { FName(TEXT("EV-6-N2B")), FName(TEXT("EV-6-N5B")), FName(TEXT("EV-6-C1")), FName(TEXT("EV-6-C2")) });
 		Add(TEXT("H6_TWOSHELVES"), 6, TEXT("선반이 둘인 집"),
 			TEXT("그 집 옆의 12조 일지 두 장."),
 			TEXT("두 선반의 높이."),
@@ -324,11 +324,6 @@ namespace UnchangedHints
 			TEXT("어느 계단으로 올라왔는지."),
 			TEXT("올라온 안쪽 계단으로는 내려가지 않는다. 다른 계단으로 내려간다."),
 			{ UnchangedRuleId::NotDownTheWayUp }, {});
-		Add(TEXT("H8_RUN"), 8, TEXT("골목에서 다친다 (걸음)"),
-			TEXT("8층 게시판 옆, 12조의 사고 기록(08-11)."),
-			TEXT("다친 줄들에 같은 것이 무엇인지. 자리도 화물 수도 시각도 제각각이다."),
-			TEXT("8층 골목에서는 뛰지 않는다. 걸어서 다닌다."),
-			{ UnchangedRuleId::NoRunning }, {});
 		Add(TEXT("H8_BLINK"), 8, TEXT("깜빡이는 초록 불"),
 			TEXT("8층 게시판 옆의 13조 보고(08-6)."),
 			TEXT("바라봤을 때 불이 어두워졌는지 환해졌는지."),
@@ -353,14 +348,14 @@ namespace UnchangedHints
 			{ UnchangedRuleId::NotOthersDoors }, {});
 		Add(TEXT("H9_WAYBILL"), 9, TEXT("송장"),
 			TEXT("9층 게시판 4·5번, 태블릿 업무 화면의 화물 목록."),
-			TEXT("두기 전에 목록을 열었는지, 송장에 요청 사항이 있는지."),
-			TEXT("두기 전에 태블릿의 화물 목록을 연다. '부재 시 관리실' 상자는 1층 카운터에 맡긴다."),
-			{ UnchangedRuleId::ReadWaybill, UnchangedRuleId::RequestNote }, {});
-		Add(TEXT("H9_STACK"), 9, TEXT("한 집에 상자가 둘"),
-			TEXT("태블릿의 업무 안내, 송장의 '무거움'·'취급 주의'."),
-			TEXT("어느 상자를 먼저 두었는지, 그 집 앞을 몇 번 다녀갔는지."),
-			TEXT("무거운 것부터 두고 취급 주의는 맨 위에. 다녀간 집 문 앞에는 다시 가지 않는다."),
-			{ UnchangedRuleId::StackOrder, UnchangedRuleId::OneVisit }, {});
+			TEXT("송장에 요청 사항이 있는지."),
+			TEXT("'부재 시 관리실' 상자는 1층 카운터에 맡긴다."),
+			{ UnchangedRuleId::RequestNote }, {});
+		Add(TEXT("H9_STACK"), 9, TEXT("같은 집에 다시 감"),
+			TEXT("태블릿의 업무 안내."),
+			TEXT("그 집 앞을 몇 번 다녀갔는지."),
+			TEXT("배송한 호수에는 다시 배송하지 않는다. 9층에 오면 오는 안내를 따른다."),
+			{ UnchangedRuleId::OneVisit }, {});
 		Add(TEXT("H9_PEEK"), 9, TEXT("문을 살폈는데 다친다"),
 			TEXT("태블릿의 업무 안내."),
 			TEXT("남의 집 문을 들여다본 것."),
@@ -371,14 +366,9 @@ namespace UnchangedHints
 			TEXT("카메라를 든 채 얼마나 움직였는지."),
 			TEXT("9층에서는 카메라를 내리고 걷는다. 찍을 자리에 서서 든다."),
 			{ UnchangedRuleId::NoCameraWalking }, {});
-		Add(TEXT("H9_UNLISTED"), 9, TEXT("상자가 하나 남는다"),
-			TEXT("카운터의 수령 안내(받은 상자 수), 태블릿의 업무 안내, 북쪽 날개 벽의 13조 통행 확인(09-3)."),
-			TEXT("받은 상자 수와 목록의 수."),
-			TEXT("목록에 없는 상자도 송장에 적힌 집에 둔다. 든 채로 층을 떠나지 않는다."),
-			{ UnchangedRuleId::UnlistedToo }, {}, 15);
 
 		// floor 10: the board's own rules, then 13조's report sheets, each read its own way (their faces say the opposite),
-		// then day 17's sheets about the company's order and the report that is not 13조's
+		// then day 16's sheets about the company's order and the report that is not 13조's
 		Add(TEXT("H10_CAR"), 10, TEXT("엘리베이터가 떠나 있을 때"),
 			TEXT("10층 게시판 4번."),
 			TEXT("두는 동안 엘리베이터 문이 열려 있었는지. 엘리베이터는 하루에 한 번 문을 닫고 잠시 떠난다."),
@@ -414,11 +404,11 @@ namespace UnchangedHints
 			TEXT("그날 게시판을 몇 번 열었는지."),
 			TEXT("게시판은 하루에 한 번만 연다. 처음 읽을 때 사진을 찍어 두고, 다시 볼 때는 태블릿의 사진으로 본다."),
 			{ UnchangedRuleId::BoardOnce }, {});
-		Add(TEXT("H10_SHADOW"), 10, TEXT("그림자가 둘인 문"),
+		Add(TEXT("H10_FLICKER"), 10, TEXT("빛이 깜빡이는 작업등"),
 			TEXT("1001호 옆 13조 보고(10-1)."),
 			TEXT("종이 한가운데의 접힌 자국. 접힌 한쪽만 읽는다."),
-			TEXT("벽에 그림자가 둘이면 그 작업등으로 비춘 채 두지 않는다. 다른 작업등을 그 문 쪽으로 돌려 비춘 뒤에 둔다."),
-			{ UnchangedRuleId::TwoShadows }, { FName(TEXT("EV-10-N1")) });
+			TEXT("작업등 빛이 깜빡이면 그 등으로 비춘 채 두지 않는다. 그 등을 바닥으로 돌리고, 다른 작업등으로 비춘 뒤에 둔다."),
+			{ UnchangedRuleId::Flicker }, { FName(TEXT("EV-10-N1")) });
 		Add(TEXT("H10_TWO"), 10, TEXT("두 등으로 비춘 문"),
 			TEXT("1007호 옆 13조 보고(10-2)."),
 			TEXT("호수로 시작하지 않는 줄만. 등을 두 대 쓴 집의 결과."),
@@ -429,16 +419,16 @@ namespace UnchangedHints
 			TEXT("보고에 붙은 송장 사본. 고친 호수로 간 줄이 그어졌는지, 인쇄된 호수에 둔 대원은 어땠는지."),
 			TEXT("받는 곳이 손으로 고쳐져 있으면 인쇄된 호수에 둔다."),
 			{ UnchangedRuleId::PrintedNumber }, { FName(TEXT("EV-10-N3")) });
-		Add(TEXT("H10_NOTMINE"), 10, TEXT("13조 다음 번호의 보고 (17일차)"),
+		Add(TEXT("H10_NOTMINE"), 10, TEXT("13조 다음 번호의 보고 (16일차)"),
 			TEXT("1003호 옆 보고(10-6), 회사 종이 11번."),
 			TEXT("이 보고의 머리줄에 적힌 조. 그 조가 벽에 보고를 붙인 적이 있는가."),
-			TEXT("10-6은 따르지 않는다. 그림자가 둘이면 다른 작업등으로 비춘 뒤에 둔다."),
-			{}, { FName(TEXT("EV-10-M1")) }, 17);
-		Add(TEXT("H10_ORDER"), 10, TEXT("회사 종이의 확인 순서 (17일차)"),
+			TEXT("10-6은 따르지 않는다. 빛이 깜빡이면 다른 작업등으로 비춘 뒤에 둔다."),
+			{}, { FName(TEXT("EV-10-M1")) }, 16);
+		Add(TEXT("H10_ORDER"), 10, TEXT("회사 종이의 확인 순서 (16일차)"),
 			TEXT("엘리베이터 앞 회사 종이 맨 아래, 게시판 2번, 그 옆 13조 쪽지."),
 			TEXT("순서의 마지막 호수가 이 층에 있다고 적힌 호수인지."),
 			TEXT("순서는 1008호까지만 따른다. 열째 문(1010)에는 아무것도 두지 않는다. 내 것 같은 상자는 문에도 카운터에도 두지 않고 들고 현관으로 나간다."),
-			{ UnchangedRuleId::OwnBox }, { FName(TEXT("EV-10-03")), FName(TEXT("EV-10-L3")) }, 17);
+			{ UnchangedRuleId::OwnBox }, { FName(TEXT("EV-10-03")), FName(TEXT("EV-10-L3")) }, 16);
 		Add(TEXT("H78_NAILED"), 7, TEXT("종이를 찍었는데 다친다"),
 			TEXT("공통 게시문 4번, 13조가 남긴 둘째 장(07-10)."),
 			TEXT("찍은 종이가 무엇으로 벽에 붙어 있었는지. 둘째 장의 셋째 낱말마다."),
@@ -530,16 +520,16 @@ namespace UnchangedHints
 
 		// floors 7 and 8: their signs are not noted one by one yet; walking onto the floor on a day they are there is all
 		for (const TCHAR* Id : { TEXT("H78_NAILED"), TEXT("H7_SHORTCUT"), TEXT("H7_LOOKBACK"), TEXT("H7_PRINTSBACK"), TEXT("H7_TWOROWS"), TEXT("H7_STAIR"), TEXT("H7_DOORPRINTS"), TEXT("H7_DARK"),
-			TEXT("H7_GREEN"), TEXT("H8_LOOKDOWN"), TEXT("H8_BRIDGE"), TEXT("H8_SENDER"), TEXT("H8_BELL"), TEXT("H8_DOWN"), TEXT("H8_BLINK"), TEXT("H8_RUN") })
+			TEXT("H7_GREEN"), TEXT("H8_LOOKDOWN"), TEXT("H8_BRIDGE"), TEXT("H8_SENDER"), TEXT("H8_BELL"), TEXT("H8_DOWN"), TEXT("H8_BLINK") })
 		{
 			Met(Id, { TEXT("entered") });
 		}
 		// H7_BOARDS and H78_FAKES are met by reading their records
-		for (const TCHAR* Id : { TEXT("H9_KNOCK"), TEXT("H9_PHOTO"), TEXT("H9_OTHERS"), TEXT("H9_WAYBILL"), TEXT("H9_STACK"), TEXT("H9_PEEK"), TEXT("H9_CAMWALK"), TEXT("H9_UNLISTED") })
+		for (const TCHAR* Id : { TEXT("H9_KNOCK"), TEXT("H9_PHOTO"), TEXT("H9_OTHERS"), TEXT("H9_WAYBILL"), TEXT("H9_STACK"), TEXT("H9_PEEK"), TEXT("H9_CAMWALK") })
 		{
 			Met(Id, { TEXT("entered") });
 		}
-		for (const TCHAR* Id : { TEXT("H10_CAR"), TEXT("H10_DARK"), TEXT("H10_CABLE"), TEXT("H10_KEEP"), TEXT("H10_TENTH"), TEXT("H10_NOSHADOW"), TEXT("H10_BOARD"), TEXT("H10_SHADOW"), TEXT("H10_TWO"), TEXT("H10_HAND"), TEXT("H10_NOTMINE"), TEXT("H10_ORDER") })
+		for (const TCHAR* Id : { TEXT("H10_CAR"), TEXT("H10_DARK"), TEXT("H10_CABLE"), TEXT("H10_KEEP"), TEXT("H10_TENTH"), TEXT("H10_NOSHADOW"), TEXT("H10_BOARD"), TEXT("H10_FLICKER"), TEXT("H10_TWO"), TEXT("H10_HAND"), TEXT("H10_NOTMINE"), TEXT("H10_ORDER") })
 		{
 			Met(Id, { TEXT("entered") });
 		}

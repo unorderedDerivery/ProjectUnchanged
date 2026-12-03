@@ -35,8 +35,8 @@ public:
 
 	// read by the HUD
 
-	/** Pages of the full tablet, switched with 1-4 while it is open. The observation log stays internal; the player keeps a notebook instead. */
-	enum class ETabletPage : uint8 { Tasks, Records, Notebook, Rulebook, Controls };
+	/** Pages of the full tablet, switched with 1-6 while it is open. The observation log stays internal; the player keeps a notebook instead. */
+	enum class ETabletPage : uint8 { Tasks, Records, Notebook, Rulebook, Controls, Messages };
 
 	AUnchangedInteractable* GetFocused() const { return Focused.Get(); }
 	UFUNCTION(BlueprintPure, Category="Tablet") bool IsTabletOpen() const { return bTabletOpen; }
@@ -54,9 +54,6 @@ public:
 	bool IsDocumentOpen() const { return !OpenDocumentId.IsNone() || !OpenWaybillId.IsNone(); }
 	bool IsWaybillOpen() const { return !OpenWaybillId.IsNone(); }
 	FName GetOpenWaybillId() const { return OpenWaybillId; }
-	/** The box whose waybill was asked for (G at the counter, or the one in hand): marked in the tablet's list */
-	FName GetMarkedCargo() const { return MarkedCargo; }
-	void OpenWaybill(FName DeliveryId);
 	void OnWaybill();
 	FName GetOpenDocumentId() const { return OpenDocumentId; }
 	ETabletPage GetTabletPage() const { return TabletPage; }
@@ -123,18 +120,21 @@ public:
 	AUnchangedInteractable* GetPhotoSubject() const { return PhotoSubject.Get(); }
 
 	/** Latest message while it is still fresh; false when nothing should be shown */
-	bool GetLatestMessage(EUnchangedSpeaker& OutSpeaker, FText& OutText) const;
+	/** The newest line still on screen of one kind: sent (the company, the tablet, a record) or felt (what the player
+	 *  did and heard). The two are shown apart, so a line felt does not push a message off the screen */
+	bool GetLatestMessage(bool bFelt, EUnchangedSpeaker& OutSpeaker, FText& OutText) const;
 
 	/** Kept messages, newest first, with timestamps */
 	FText GetMessageLog(int32 MaxCount) const;
 
-	/** Kept messages oldest first, for the tablet's thread */
-	int32 GetMessageCount() const { return Messages.Num(); }
-	void GetMessageAt(int32 Index, EUnchangedSpeaker& OutSpeaker, FText& OutText, double& OutTime) const
+	/** Company messages and player replies, oldest first, for the tablet's thread */
+	int32 GetConversationCount() const { return Conversation.Num(); }
+	uint32 GetConversationRevision() const { return ConversationRevision; }
+	void GetConversationAt(int32 Index, EUnchangedSpeaker& OutSpeaker, FText& OutText, double& OutTime) const
 	{
-		OutSpeaker = Messages[Index].Speaker;
-		OutText = Messages[Index].Text;
-		OutTime = Messages[Index].Time;
+		OutSpeaker = Conversation[Index].Speaker;
+		OutText = Conversation[Index].Text;
+		OutTime = Conversation[Index].Time;
 	}
 
 	/** Floor number the pawn is on, from its height */
@@ -221,11 +221,13 @@ protected:
 
 	/** Enter: the default button of whatever in the menu is asking */
 	void OnConfirm();
+	// the keys follow the tabs top to bottom: tasks, messages, records, notebook, rulebook, controls
 	void OnPage1() { ShowPage(ETabletPage::Tasks); }
-	void OnPage2() { ShowPage(ETabletPage::Records); }
-	void OnPage3() { ShowPage(ETabletPage::Notebook); }
-	void OnPage4() { ShowPage(ETabletPage::Rulebook); }
-	void OnPage5() { ShowPage(ETabletPage::Controls); }
+	void OnPage2() { ShowPage(ETabletPage::Messages); }
+	void OnPage3() { ShowPage(ETabletPage::Records); }
+	void OnPage4() { ShowPage(ETabletPage::Notebook); }
+	void OnPage5() { ShowPage(ETabletPage::Rulebook); }
+	void OnPage6() { ShowPage(ETabletPage::Controls); }
 
 	void HandleMessage(const FString& PlayerId, EUnchangedSpeaker Speaker, const FText& Message);
 	void HandleStateChanged();
@@ -270,7 +272,6 @@ protected:
 	TObjectPtr<UAudioComponent> TitleSound;
 	FName OpenWaybillId = NAME_None;
 	bool bWaybillFromTablet = false;
-	FName MarkedCargo = NAME_None;
 	FName OpenDocumentId;
 	bool bCameraRaised = false;
 	double LastShutterTime = -100.0;
@@ -284,6 +285,7 @@ protected:
 	/** A text box has keyboard focus: every key goes to it, none to the game (Korean jamo share keys with WASD/E/R/F) */
 	bool bTyping = false;
 	int32 UnreadCount = 0;
+	uint32 ConversationRevision = 0;
 
 	/** The company's first message: read the ledger, then look up the rules and the day's work on the tablet */
 	void ShowIntro();
@@ -294,8 +296,12 @@ protected:
 		EUnchangedSpeaker Speaker;
 		FText Text;
 		double Time;
+		/** When it came in on the clock that runs on through a pause: what is on screen goes when it has been there long
+		 *  enough, the tablet or the settings open or not */
+		double ShownAt = 0.0;
 	};
 	TArray<FTimedMessage> Messages;
+	TArray<FTimedMessage> Conversation;
 
 	TSharedPtr<SUnchangedHud> Hud;
 	TSharedPtr<SWidget> HudContainer;
@@ -303,6 +309,8 @@ protected:
 	FDelegateHandle StateHandle;
 	FDelegateHandle DayHandle;
 	FTimerHandle RestartTimer;
+	FTimerHandle EndingTimer;
+	float EndingSeconds = 10.0f;
 	FTimerHandle DayMoveTimer;
 	FTimerHandle DayEndTimer;
 

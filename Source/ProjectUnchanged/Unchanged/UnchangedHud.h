@@ -32,6 +32,7 @@ public:
 	void RequestWaybillFocus() { bFocusWaybill = true; }
 
 	/** Autoplay: the floor chip the records, the notebook and the rulebook show */
+	bool CloseEvidenceMap();
 	void SetShownFloor(FName FloorId) { DraftFloor = FloorId; NotebookSignature = MAX_uint32; }
 
 	/** Autoplay: the place in the list of the record with this id; INDEX_NONE when it is not listed on the shown floor */
@@ -64,6 +65,9 @@ public:
 
 	/** Esc while the settings screen is up: an unanswered "이대로 둘까요?" goes back to the window it was, otherwise back to the menu. False when it is not up */
 	bool StepBackFromSettings();
+
+	/** The settings screen is up, from the menu or the title */
+	bool IsSettingsOpen() const { return SettingsView != ESettingsView::Closed; }
 
 	/** Esc while a question is up ("지운다 · 그만둔다"): the question goes, nothing is done. False when none is up */
 	bool StepBackFromAsk();
@@ -116,10 +120,16 @@ private:
 	TSharedRef<SWidget> MakeNotebookEntry(const FUnchangedNotebookEntry& Entry);
 	TSharedRef<SWidget> MakeTextAction(const FText& Label, TFunction<void()> OnClick);
 	TSharedRef<SWidget> MakeTasksPage();
+	TSharedRef<SWidget> MakeMessagesPage();
 	TSharedRef<SWidget> MakeEvidencePage();
+	TSharedRef<SWidget> MakeEvidenceMapViewer();
+	void OpenEvidenceMap(int32 Floor);
+	int32 MapViewerFloor = 0;
+	TSharedPtr<class SUnchangedFloorMap> MapViewer;
 	TSharedRef<SWidget> MakeRulebookPage();
 	TSharedRef<SWidget> MakeControlsPage();
 	void RebuildTasksList();
+	void RebuildMessagesList();
 	void RebuildEvidenceList();
 	void RebuildRulebookList();
 
@@ -162,6 +172,9 @@ private:
 	TSharedRef<SWidget> MakeTitleLine(int32 Order, const FText& Label, TFunction<void()> OnClick, TAttribute<FText> Under);
 	TSharedRef<SWidget> MakeCornerButton(const FText& Label, const FText& Key, bool bShowUnread, TFunction<void()> OnClick);
 
+	FText GetTrainingStep() const;
+	/** the tutorial step, second line: how it is done (the keys) */
+	FText GetTrainingHow() const;
 	FText GetLocationText() const;
 	FText GetCarryingText() const;
 	FText GetTargetNameText() const;
@@ -188,12 +201,11 @@ private:
 	EVisibility GetSubtitleVisibility() const;
 
 	/** A message of a line or two comes down from the top; a longer one keeps the wide box at the bottom */
-	bool IsLatestMessageShort() const;
 	EVisibility GetBannerVisibility() const;
 
 	/** The latest message is something the player did, felt, heard or saw, not something sent to the tablet */
-	bool IsLatestMessageFelt() const;
-	EVisibility GetLongMessageVisibility() const;
+	FText GetFeltText() const;
+	EVisibility GetFeltVisibility() const;
 	EVisibility GetTabletVisibility() const;
 	EVisibility GetMenuVisibility() const;
 
@@ -278,9 +290,13 @@ private:
 
 	/** The tasks page's cells */
 	TSharedPtr<class SVerticalBox> TasksList;
-	/** the tasks page's scroll: down to a new message, or to the box G asked for */
+	/** G scrolls to the issued waybills as a group. */
 	TSharedPtr<class SScrollBox> TasksScroll;
-	int32 TasksMessagesShown = -1;
+	TSharedPtr<class SVerticalBox> MessagesList;
+	TSharedPtr<class SVerticalBox> ReplyOptions;
+	bool bFollowMessages = true;
+	TSharedPtr<class SScrollBox> MessagesScroll;
+	uint32 MessagesSignature = MAX_uint32;
 	bool bFocusWaybill = false;
 	uint32 TasksSignature = MAX_uint32;
 
@@ -319,8 +335,8 @@ private:
 	TArray<TWeakPtr<SWidget>> OrderTogether;
 	TWeakPtr<SWidget> TogetherModeButtons[2];
 
-	/** The gap LocalY falls in, LocalY measured down from the top of the row being dragged */
-	int32 FindDropIndex(int32 From, float LocalY) const;
+	/** Gap in the saved order under the cursor, ignoring rows hidden by search. */
+	int32 FindDropIndex(double ScreenY) const;
 	void DropDraggedRow();
 	void LetGoOfRow();
 

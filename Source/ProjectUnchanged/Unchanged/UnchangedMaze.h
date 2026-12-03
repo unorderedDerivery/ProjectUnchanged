@@ -6,7 +6,8 @@
 
 /**
  *  The plans of floors 7 and 8, on the building's own 32 x 32 m footprint. Tools/map/floor78_gen.py draws them
- *  (Docs/기획/확정_정리.md): every alley is a loop, and outside the middle no straight run is longer than 8 m.
+ *  (Docs/기획/확정_정리.md): every alley is a loop, and outside the middle no straight run is longer than 14 m. Eight loops a floor: simpler than the
+ *  first plans, which had twenty and were too hard to find a way through.
  *  X runs east. Row runs south from the north wall, so the building's cell Y is 15 - Row.
  */
 namespace UnchangedMaze
@@ -25,7 +26,9 @@ namespace UnchangedMaze
 		/** One of the four stairs that join the two floors; the same cells on both */
 		Stair,
 		/** Floor 8 only: no floor here, floor 7's yard lies below */
-		Void
+		Void,
+		/** Floor 7 only: the elevator car's cell, entered from the yard. Not alley: the walk round the floor never goes in */
+		Car
 	};
 
 	ECell At(int32 Floor, int32 X, int32 Row);
@@ -38,8 +41,8 @@ namespace UnchangedMaze
 	/** Under floor 8's opening: floor 7 has no ceiling here */
 	bool IsUnderOpening(int32 X, int32 Row);
 
-	/** Floor 7's way that is on nobody's map: four cells cut straight through from the west part to the east one, beside
-	 *  the east stairs. Walked into, it costs a flower (7층: 13조의 지도에 없는 길로 들어서지 않는다). The generated plan
+	/** Floor 7's way that is on nobody's map: a straight cut from the yard's east way south to the bottom alley, where
+	 *  a walker with the left hand on the wall never turns (the chalk's way). Walked into, it costs a flower (7층: 13조의 지도에 없는 길로 들어서지 않는다). The generated plan
 	 *  does not have it; it is opened here, as the heap in the yard is */
 	bool IsShortcut(int32 Floor, int32 X, int32 Row);
 

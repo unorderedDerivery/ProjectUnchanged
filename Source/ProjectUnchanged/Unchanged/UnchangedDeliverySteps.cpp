@@ -21,10 +21,11 @@ namespace
 	// below this the worker is standing, and makes no step to hear
 	constexpr float WalkingSpeed = 40.0f;
 
-	// floor 3: the grass comes after this much of the corridor has been walked, this many times a day
-	constexpr float GrassWalkMin = 2500.0f;
-	constexpr float GrassWalkMax = 4500.0f;
-	constexpr int32 GrassPerDay = 2;
+	// floor 3: the grass comes after this much of the corridor has been walked, once or twice a day (which, the day
+	// decides, the same again if the day is begun over). Twice a day, each after 25 to 45 m, sent the worker to the
+	// stairs after nearly every box (12-02)
+	constexpr float GrassWalkMin = 6000.0f;
+	constexpr float GrassWalkMax = 9000.0f;
 
 	// Floor 4: the same for the silence. From where it began, this much further on costs a flower; this far back the way
 	// the worker came, kept for this long, brings the sound back, and then the stretch can be walked
@@ -94,6 +95,7 @@ void UUnchangedDeliverySubsystem::NoteSteps(const FString& PlayerId, int32 Floor
 		float& Sum = F3GrassWalked.FindOrAdd(PlayerId);
 		Sum += Walked;
 		int32& Today = F3GrassToday.FindOrAdd(PlayerId);
+		const int32 GrassPerDay = 1 + int32(HashCombine(GetTypeHash(PlayerId), GetTypeHash(CurrentDay)) % 2u);
 		if (Today < GrassPerDay && Sum >= At)
 		{
 			++Today;

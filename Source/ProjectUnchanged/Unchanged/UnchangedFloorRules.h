@@ -69,7 +69,6 @@ struct FUnchangedDoorContext
 	/** Floor 9: the waybill asks for the office, not the door */
 	bool bToCounter = false;
 	/** Floor 9: heavy on top of something lighter, or anything on top of a fragile box */
-	bool bStackWrong = false;
 	/** Floor 9: the player set a box down here, walked off, and came back with another */
 	bool bSecondVisit = false;
 

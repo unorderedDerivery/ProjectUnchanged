@@ -15,6 +15,7 @@
 #include "Engine/World.h"
 #include "UObject/ConstructorHelpers.h"
 #include "Kismet/GameplayStatics.h"
+#include "ProjectUnchanged.h"
 
 #define LOCTEXT_NAMESPACE "Unchanged"
 
@@ -59,8 +60,6 @@ AUnchangedWorkLamp::AUnchangedWorkLamp()
 	Beam->SetCastShadows(true);
 	// a faint beam in the dust, not a wall of light
 	Beam->SetVolumetricScatteringIntensity(0.35f);
-	// channel 0 is everything; channel 2 is only the second shadow (Ghost)
-	Beam->SetLightingChannels(true, false, true);
 	Beam->SetMobility(EComponentMobility::Movable);
 
 	// A small, non-shadowing bounce near the reel keeps the plug readable
@@ -160,23 +159,6 @@ AUnchangedWorkLamp::AUnchangedWorkLamp()
 		LooseCable->SetRelativeTransform(FTransform::Identity);
 	}
 
-	// a body's worth of shape standing nowhere anyone can see: only this lamp's light, on channel 2, finds it
-	for (int32 i = 0; i < 2; ++i)
-	{
-		UStaticMeshComponent* Piece = CreateDefaultSubobject<UStaticMeshComponent>(i == 0 ? TEXT("GhostBody") : TEXT("GhostHead"));
-		Piece->SetStaticMesh(i == 0 ? Cylinder.Object : Sphere.Object);
-		Piece->SetupAttachment(Root);
-		Piece->SetUsingAbsoluteLocation(true);
-		Piece->SetUsingAbsoluteRotation(true);
-		Piece->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-		Piece->SetHiddenInGame(true);
-		Piece->SetCastHiddenShadow(true);
-		Piece->SetCastShadow(false);
-		Piece->bCastDynamicShadow = true;
-		Piece->SetLightingChannels(false, false, true);
-		Piece->SetRelativeScale3D(i == 0 ? FVector(0.36f, 0.30f, 1.45f) : FVector(0.24f));
-		Ghost.Add(Piece);
-	}
 }
 
 void AUnchangedWorkLamp::BeginPlay()
@@ -299,15 +281,6 @@ void AUnchangedWorkLamp::ResetForDay(int32 Day)
 		Head->SetWorldRotation((AimPoint(AimDoor) - GetHeadLocation()).Rotation());
 	}
 	ShowParts(bActive && bOnFloor);
-	// where the second shadow stands: beside the worker at the door, a step out from the wall
-	if (Spec.bTwoShadows)
-	{
-		const FVector2D Spot = UnchangedFloor10::DoorSpot(Spec.Door);
-		const FVector2D On = FMath::Lerp(Foot, Spot, 0.55f) + FVector2D(0.0f, -Spec.Side * 55.0f);
-		const FVector Body = VillaPoint(FVector(On.X, On.Y, DeckZ + 72.0f));
-		Ghost[0]->SetWorldLocation(Body);
-		Ghost[1]->SetWorldLocation(Body + FVector(0.0f, 0.0f, 86.0f));
-	}
 }
 
 void AUnchangedWorkLamp::SetAim(int32 Door, bool bByWorker)
@@ -426,6 +399,23 @@ void AUnchangedWorkLamp::Tick(float DeltaSeconds)
 		Delivery->F10LeftOnTenth(UUnchangedDeliverySubsystem::GetPlayerId(PC), this);
 	}
 
+	// this lamp on its door keeps going out and coming back: in slices of a seventh of a second, about one in five goes
+	// nearly dark and another few dim, so it reads from down the corridor
+	if (Spec.bFlicker)
+	{
+		float Scale = 1.0f;
+		if (AimDoor == Spec.Door)
+		{
+			const uint32 Slice = HashCombine(GetTypeHash(FMath::FloorToInt32(Now * 7.0)), 0x9E3779B9u);
+			Scale = Slice % 5 == 0 ? 0.06f : Slice % 7 == 0 ? 0.4f : 1.0f;
+		}
+		if (Scale != BeamScale)
+		{
+			BeamScale = Scale;
+			Beam->SetIntensity(Candelas * Scale);
+		}
+	}
+
 	// this lamp on its door does not light the worker: nothing of theirs throws a shadow while they stand in it
 	if (Spec.bNoShadow)
 	{
@@ -433,21 +423,10 @@ void AUnchangedWorkLamp::Tick(float DeltaSeconds)
 		if (bHide != bShadowHidden)
 		{
 			bShadowHidden = bHide;
+			UE_LOG(LogProjectUnchanged, Log, TEXT("Floor 10: the lamp on %d %s the worker's shadow"), 1000 + Spec.Door, bHide ? TEXT("takes away") : TEXT("gives back"));
 			if (UFieldAgentAppearanceComponent* Look = Worker->FindComponentByClass<UFieldAgentAppearanceComponent>())
 			{
 				Look->SetWorldShadowHidden(bHide);
-			}
-		}
-	}
-	// and this one, on its door, has someone standing in its light
-	if (Spec.bTwoShadows)
-	{
-		const bool bThere = AimDoor == Spec.Door;
-		for (UStaticMeshComponent* Piece : Ghost)
-		{
-			if (Piece->CastShadow != bThere)
-			{
-				Piece->SetCastShadow(bThere);
 			}
 		}
 	}

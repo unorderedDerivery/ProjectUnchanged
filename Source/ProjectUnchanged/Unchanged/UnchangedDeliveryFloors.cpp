@@ -33,12 +33,21 @@ void UUnchangedDeliverySubsystem::NoteDocumentClosed(const FString& PlayerId, FN
 	}
 }
 
+bool UUnchangedDeliverySubsystem::IsReturnableAtCounter(const FUnchangedDelivery& D) const
+{
+	// Cargo that goes to no door (a label with no room number, one whose boxes are swapped, one asking to be left at the
+	// office, floor 5's box that only the water shows) is taken back at the counter only once its floor has been stepped
+	// onto today. Before that the counter takes it for ordinary cargo and offers nothing: the prompt changing the moment
+	// the round was handed out said which box was wrong, and a second press of E sent it back unread and done
+	return (D.bLabelErased || D.bToCounter || D.bMirroredBox) && FloorEnteredAt.Contains(D.FloorId);
+}
+
 bool UUnchangedDeliverySubsystem::HasErasedCargo(const FString& PlayerId) const
 {
 	return Deliveries.ContainsByPredicate([&](const FUnchangedDelivery& D)
 	{
 		// floor 10: one's own box brought back down is offered at the counter (and refused there)
-		return (D.bLabelErased || D.bToCounter || D.bMirroredBox || (D.bOwnBox && F10Visited.Contains(PlayerId)))
+		return (IsReturnableAtCounter(D) || (D.bOwnBox && F10Visited.Contains(PlayerId)))
 			&& D.Status == EUnchangedDeliveryStatus::Carrying && D.AssignedPlayer == PlayerId;
 	});
 }
@@ -62,12 +71,13 @@ void UUnchangedDeliverySubsystem::ReturnCargo(const FString& PlayerId)
 
 	for (FUnchangedDelivery& D : Deliveries)
 	{
-		if (!(D.bLabelErased || D.bToCounter || D.bMirroredBox) || D.Status != EUnchangedDeliveryStatus::Carrying || D.AssignedPlayer != PlayerId)
+		if (!IsReturnableAtCounter(D) || D.Status != EUnchangedDeliveryStatus::Carrying || D.AssignedPlayer != PlayerId)
 		{
 			continue;
 		}
-		// handed in rather than left at a door: the day's work counts it as done
+		// handed in rather than left at a door: the day's work counts it as done, and its door stays empty
 		D.Status = EUnchangedDeliveryStatus::Delivered;
+		D.bReturnedToCounter = true;
 		++D.Revision;
 
 		FUnchangedObservation& Obs = AddObservation(PlayerId, EUnchangedAction::ReturnCargo, TEXT("F1"), NAME_None);

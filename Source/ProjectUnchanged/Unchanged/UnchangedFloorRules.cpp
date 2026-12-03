@@ -133,10 +133,6 @@ namespace UnchangedRules
 		{
 			return Context.bToCounter;
 		}
-		if (RuleId == UnchangedRuleId::StackOrder)
-		{
-			return Context.bStackWrong;
-		}
 		if (RuleId == UnchangedRuleId::OneVisit)
 		{
 			return Context.bSecondVisit;

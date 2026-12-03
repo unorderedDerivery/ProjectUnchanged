@@ -14,6 +14,10 @@ inline const FUnchangedDelivery* Find(const UUnchangedDeliverySubsystem* D,FName
  if(D)for(const auto& Item:D->GetDeliveries())if(Item.DeliveryId==Id)return &Item;
  return nullptr;
 }
+inline bool IsOnTablet(const FUnchangedDelivery& Item, int32 Day, const FString& PlayerId)
+{
+ return Item.Day == Day && !Item.bUnlisted && Item.Status != EUnchangedDeliveryStatus::Pending && Item.AssignedPlayer == PlayerId;
+}
 inline FString Receiver(const UUnchangedDeliverySubsystem* S,const FUnchangedDelivery& D)
 {
  if(D.bLabelErased)return D.LabelNote.Contains(TEXT("뒤바뀐"))?UnchangedTeams::LeaderOf(10):TEXT("________");
@@ -26,7 +30,7 @@ inline FString Request(const FUnchangedDelivery& D){return D.bToCounter?TEXT("�
 inline FString Handling(const FUnchangedDelivery& D){return D.bHeavy?TEXT("무거움"):D.bFragile?TEXT("취급 주의"):TEXT("—");}
 inline FText Body(const UUnchangedDeliverySubsystem* S,const FUnchangedDelivery& D)
 {
- return FText::FromString(FString::Printf(TEXT("운송장   %s\n\n받는 곳     %s\n\n보내는 이   %s\n\n요청 사항   %s\n\n취급 표시   %s"),*D.CargoId.ToString(),*Receiver(S,D),*Sender(D),*Request(D),*Handling(D)));
+ return FText::FromString(FString::Printf(TEXT("화물 번호   %s\n\n받는 곳     %s\n\n보내는 이   %s\n\n요청 사항   %s\n\n취급 표시   %s"),*D.CargoId.ToString(),*Receiver(S,D),*Sender(D),*Request(D),*Handling(D)));
 }
 inline TSharedRef<SWidget> Label(const UUnchangedDeliverySubsystem* S,const FUnchangedDelivery& D)
 {
@@ -35,7 +39,7 @@ inline TSharedRef<SWidget> Label(const UUnchangedDeliverySubsystem* S,const FUnc
  {return SNew(STextBlock).Text(FText::FromString(T)).Font(UnchangedFont::Get(Bold?TEXT("Bold"):TEXT("Regular"),Size)).ColorAndOpacity(Ink).AutoWrapText(true);};
  return SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("NoBrush")).Padding(24)
  [SNew(SVerticalBox)
- +SVerticalBox::Slot().AutoHeight()[Text(TEXT("운송장  ")+D.CargoId.ToString(),26)]
+ +SVerticalBox::Slot().AutoHeight()[Text(TEXT("화물 번호  ")+D.CargoId.ToString(),26)]
  +SVerticalBox::Slot().AutoHeight().Padding(0,12)[Text(Receiver(S,D),72,true)]
  +SVerticalBox::Slot().AutoHeight().Padding(0,8)[Text(TEXT("보내는 이  ")+Sender(D),34)]
  +SVerticalBox::Slot().AutoHeight().Padding(0,8)[Text(TEXT("요청  ")+Request(D),28)]
