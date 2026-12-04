@@ -5418,6 +5418,30 @@ namespace
 		const UGameUserSettings* Saved = GEngine ? GEngine->GetGameUserSettings() : nullptr;
 		return Saved ? Saved->GetDesktopResolution() : FIntPoint::ZeroValue;
 	}
+
+	// The engine multiplies a window's size by the monitor's Windows scaling (at 150%, 1280x768 opened as 1920x1152 and
+	// ran off the screen). The list shows real pixels, so a window's size is divided back before the engine gets it.
+	// Fullscreen sizes are the monitor's own modes and are left alone
+	FIntPoint ToEngineSize(const FIntPoint& Pixels, int32 Mode)
+	{
+		if (Mode != EWindowMode::Windowed)
+		{
+			return Pixels;
+		}
+		float Scale = 1.0f;
+		if (GEngine && GEngine->GameViewport)
+		{
+			if (const TSharedPtr<SWindow> Window = GEngine->GameViewport->GetWindow())
+			{
+				Scale = Window->GetDPIScaleFactor();
+			}
+		}
+		if (Scale <= 1.0f)
+		{
+			return Pixels;
+		}
+		return FIntPoint(FMath::RoundToInt32(Pixels.X / Scale), FMath::RoundToInt32(Pixels.Y / Scale));
+	}
 }
 
 EVisibility SUnchangedHud::GetSettingsVisibility() const
@@ -5498,7 +5522,8 @@ void SUnchangedHud::ApplyWindow()
 	// The window changes now, the engine's saved settings only on a yes: a mode this monitor cannot show leaves
 	// nothing to press, so ten seconds without an answer put the window back as it was
 	GetWindowNow(PreviousWindowMode, PreviousResolution);
-	FSystemResolution::RequestResolutionChange(PendingResolution.X, PendingResolution.Y, EWindowMode::ConvertIntToWindowMode(PendingWindowMode));
+	const FIntPoint Request = ToEngineSize(PendingResolution, PendingWindowMode);
+	FSystemResolution::RequestResolutionChange(Request.X, Request.Y, EWindowMode::ConvertIntToWindowMode(PendingWindowMode));
 	ConfirmDeadline = FPlatformTime::Seconds() + 10.0;
 	SettingsNote = FText::GetEmpty();
 	ShowSettingsView(ESettingsView::Confirm);
@@ -5515,7 +5540,7 @@ void SUnchangedHud::KeepWindow()
 	if (UGameUserSettings* Saved = GEngine && UnchangedSettings::IsKept() ? GEngine->GetGameUserSettings() : nullptr)
 	{
 		Saved->SetFullscreenMode(EWindowMode::ConvertIntToWindowMode(PendingWindowMode));
-		Saved->SetScreenResolution(PendingResolution);
+		Saved->SetScreenResolution(ToEngineSize(PendingResolution, PendingWindowMode));
 		Saved->ConfirmVideoMode();
 		Saved->SaveSettings();
 	}
@@ -5531,7 +5556,8 @@ void SUnchangedHud::RevertWindow()
 
 	if (PreviousResolution.X > 0 && PreviousResolution.Y > 0)
 	{
-		FSystemResolution::RequestResolutionChange(PreviousResolution.X, PreviousResolution.Y, EWindowMode::ConvertIntToWindowMode(PreviousWindowMode));
+		const FIntPoint Back = ToEngineSize(PreviousResolution, PreviousWindowMode);
+		FSystemResolution::RequestResolutionChange(Back.X, Back.Y, EWindowMode::ConvertIntToWindowMode(PreviousWindowMode));
 	}
 	PendingWindowMode = PreviousWindowMode;
 	PendingResolution = PreviousResolution;

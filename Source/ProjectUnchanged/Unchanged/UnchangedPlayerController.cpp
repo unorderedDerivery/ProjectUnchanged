@@ -35,6 +35,79 @@
 #include "Misc/ScopeExit.h"
 #include "UObject/ConstructorHelpers.h"
 #include "Widgets/SWeakWidget.h"
+#include "Widgets/SWindow.h"
+#include "GameFramework/GameUserSettings.h"
+#include "GenericPlatform/GenericApplication.h"
+#include "Framework/Application/SlateApplication.h"
+#include "Containers/Ticker.h"
+#include "UnrealEngine.h"
+
+namespace
+{
+	// A window kept from an older build, or from a monitor with less Windows scaling, can open larger than the monitor it
+	// is on (the engine multiplies a window's size by that scaling). Such a window becomes borderless on its monitor, and
+	// that is kept. Bot and test runs choose their own window and are left alone
+	void FitWindowToMonitor()
+	{
+		if (!GEngine || !GEngine->GameViewport || !GEngine->GameViewport->Viewport || UUnchangedAutoPlay::IsRequested()
+			|| FParse::Param(FCommandLine::Get(), TEXT("windowed")))
+		{
+			return;
+		}
+		if (GEngine->GameViewport->Viewport->GetWindowMode() != EWindowMode::Windowed)
+		{
+			return;
+		}
+		// the game's window, which the viewport client does not hold yet when the first level begins
+		TSharedPtr<SWindow> Window = GEngine->GameViewport->GetWindow();
+		if (!Window && FSlateApplication::IsInitialized())
+		{
+			for (const TSharedRef<SWindow>& Top : FSlateApplication::Get().GetTopLevelWindows())
+			{
+				if (Top->IsRegularWindow() && Top->IsVisible())
+				{
+					Window = Top;
+					break;
+				}
+			}
+		}
+		if (!Window)
+		{
+			return;
+		}
+		const FVector2D Size = Window->GetSizeInScreen();
+		const FVector2D Middle = Window->GetPositionInScreen() + Size * 0.5f;
+		if (!FSlateApplication::IsInitialized())
+		{
+			return;
+		}
+		FDisplayMetrics Metrics;
+		FSlateApplication::Get().GetCachedDisplayMetrics(Metrics);
+		for (const FMonitorInfo& Monitor : Metrics.MonitorInfo)
+		{
+			const FPlatformRect& Work = Monitor.WorkArea;
+			if (Middle.X < Work.Left || Middle.X >= Work.Right || Middle.Y < Work.Top || Middle.Y >= Work.Bottom)
+			{
+				continue;
+			}
+			if (Size.X <= Work.Right - Work.Left && Size.Y <= Work.Bottom - Work.Top)
+			{
+				return;
+			}
+			FSystemResolution::RequestResolutionChange(Monitor.NativeWidth, Monitor.NativeHeight, EWindowMode::WindowedFullscreen);
+			if (UGameUserSettings* Saved = UnchangedSettings::IsKept() ? GEngine->GetGameUserSettings() : nullptr)
+			{
+				Saved->SetFullscreenMode(EWindowMode::WindowedFullscreen);
+				Saved->SetScreenResolution(FIntPoint(Monitor.NativeWidth, Monitor.NativeHeight));
+				Saved->ConfirmVideoMode();
+				Saved->SaveSettings();
+			}
+			UE_LOG(LogProjectUnchanged, Display, TEXT("Window %.0fx%.0f was larger than its monitor: borderless %dx%d"),
+				Size.X, Size.Y, Monitor.NativeWidth, Monitor.NativeHeight);
+			return;
+		}
+	}
+}
 
 AUnchangedPlayerController::AUnchangedPlayerController()
 {
@@ -81,6 +154,8 @@ void AUnchangedPlayerController::BeginPlay()
 	// what the settings screen keeps: sound, brightness, captions, and the notebook's model, which is loaded now rather
 	// than on the first notebook entry
 	UnchangedSettings::ApplyAtStart();
+	// a moment after, on the engine's own clock: the title stops the world's, and the window settles after the level
+	FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateLambda([](float) { FitWindowToMonitor(); return false; }), 0.5f);
 
 	if (UUnchangedAutoPlay::IsRequested())
 	{
