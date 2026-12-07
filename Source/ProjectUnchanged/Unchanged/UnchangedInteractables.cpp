@@ -1988,11 +1988,6 @@ FText AUnchangedElevatorButton::GetPrompt(const APlayerController* PC) const
 		return FText::GetEmpty();
 	}
 	const int32 To = Cabin->GetPanelDestination();
-	const int32 Aimed = Cabin->GetAimedPanelFloor(PC);
-	if (Aimed != INDEX_NONE && Aimed != To)
-	{
-		return FText::Format(LOCTEXT("ElevatorPanelOther", "E {0}층 누르기"), Aimed);
-	}
 	return To == Cabin->GetFloorNumber()
 		? FText::Format(LOCTEXT("ElevatorPanelAgain", "E {0}층 다시 누르기"), To)
 		: FText::Format(LOCTEXT("ElevatorPanelPrompt", "E {0}층으로 이동"), To);
@@ -2041,18 +2036,9 @@ void AUnchangedElevatorButton::Interact(EUnchangedInput Input, APlayerController
 	}
 	if (Input == EUnchangedInput::Primary && Cabin.IsValid() && bPanel)
 	{
-		// the button looked at is the one pressed. The car only goes to the lobby and today's floor: any other button
-		// lights and goes out. Looked at no button in particular, the panel takes the press for the way the car can go
-		const int32 To = Cabin->GetPanelDestination();
-		const int32 Aimed = Cabin->GetAimedPanelFloor(PC);
-		if (Aimed == INDEX_NONE || Aimed == To)
-		{
-			Cabin->PressButton(To, PC);
-		}
-		else
-		{
-			Cabin->PressDeadButton(Aimed, PC);
-		}
+		// The panel is one generous target: never send an accidental adjacent floor press.
+		// A double chime still selects the current floor so that the player can retry.
+		Cabin->PressButton(Cabin->GetPanelDestination(), PC);
 	}
 }
 
@@ -2665,7 +2651,19 @@ bool AUnchangedElevatorCabin::CallFromHall(APlayerController* PC)
 	if (!PC || bSealed || ShouldBeSealed() || bEscort || !Riders.IsEmpty() || !GatherPawnsInside().IsEmpty()) return false;
 	if (State != EState::Idle && State != EState::ClosingIdle && State != EState::Opening) return false;
 	EmptyOpenSeconds = 0.0f;
-	if (DoorOpen < 1.0f || State == EState::ClosingIdle) State = EState::Opening;
+	if (DoorOpen < 1.0f || State == EState::ClosingIdle)
+	{
+		// One arrival sound as the empty car opens for boarding. Repeated calls while it is already opening
+		// do not ring again, and a hall call must not consume the rider's rule-bearing arrival.
+		if (State != EState::Opening)
+		{
+			if (UUnchangedDeliverySubsystem* Delivery = GetDelivery())
+			{
+				Delivery->OnReaction.Broadcast(UUnchangedDeliverySubsystem::GetPlayerId(PC), EUnchangedReaction::Elevator, NAME_None);
+			}
+		}
+		State = EState::Opening;
+	}
 	else GetWorldTimerManager().SetTimer(ButtonTimer, this, &AUnchangedElevatorCabin::UnlightButtons, 0.6f, false);
 	return true;
 }
@@ -2684,6 +2682,9 @@ void AUnchangedElevatorCabin::PressDoorButton(bool bOpen, APlayerController* PC)
 		return;
 	}
 	EmptyOpenSeconds = 0.0f;
+	// Open cancels the automatic departure until the passenger leaves and boards again.
+	bAutoDepartureArmed = false;
+	AutoBoardingSeconds = 0.0f;
 	// Opening a closed or closing car does not select or reset a rule-bearing destination.
 	if (State == EState::Closing || State == EState::ClosingIdle || (State == EState::Idle && DoorOpen < 1.0f))
 	{
@@ -2849,6 +2850,10 @@ void AUnchangedElevatorCabin::Arrive(const TArray<TWeakObjectPtr<APawn>>& InRide
 	Destination.Reset();
 
 	Riders = InRiders;
+	// Do not automatically send a passenger back before they have left this car.
+	bAutoDepartureArmed = Riders.IsEmpty();
+	bAutoNoticeShown = false;
+	AutoBoardingSeconds = 0.0f;
 	State = EState::Arriving;
 	DoorOpen = 0.0f;
 	ApplyDoors();
@@ -3127,6 +3132,39 @@ void AUnchangedElevatorCabin::Tick(float DeltaSeconds)
 			for (const APawn* Pawn : Inside)
 			{
 				Delivery->NoteInElevator(UUnchangedDeliverySubsystem::GetPlayerId(Pawn->GetController()), FloorNumber);
+			}
+		}
+
+		if (Inside.IsEmpty())
+		{
+			bAutoDepartureArmed = true;
+			bAutoNoticeShown = false;
+			AutoBoardingSeconds = 0.0f;
+		}
+		else if (bAutoDepartureArmed && !bEscort && !IsWarningPending() && !IsDoorwayBlocked())
+		{
+			APlayerController* PC = Cast<APlayerController>(Inside[0]->GetController());
+			const FString PlayerId = UUnchangedDeliverySubsystem::GetPlayerId(PC);
+			const AUnchangedPlayerController* Worker = Cast<AUnchangedPlayerController>(PC);
+			// Reading a tablet and the day-14 open-button choice must not be cut short.
+			const bool bWaitingForChoice = Delivery && Delivery->HasPendingRideOffer(PlayerId);
+			if (PC && !(Worker && Worker->IsTabletOpen()) && !bWaitingForChoice)
+			{
+				const int32 To = GetPanelDestination();
+				if (To != FloorNumber && FindCar(To))
+				{
+					if (!bAutoNoticeShown && Delivery)
+					{
+						bAutoNoticeShown = true;
+						Delivery->ShowFieldNote(PlayerId, FText::Format(LOCTEXT("ElevatorAutoDepart", "잠시 후 {0}층으로 이동합니다. 열림 버튼으로 출발을 취소할 수 있습니다."), To));
+					}
+					AutoBoardingSeconds += DeltaSeconds;
+					if (AutoBoardingSeconds >= 6.0f)
+					{
+						bAutoDepartureArmed = false;
+						PressButton(To, PC);
+					}
+				}
 			}
 		}
 		break;

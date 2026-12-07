@@ -216,6 +216,7 @@ protected:
 	void OnKnock() { Interact(EUnchangedInput::Knock); }
 	void OnPlace() { Interact(EUnchangedInput::Place); }
 	void OnToggleTablet() { SetTabletOpen(!bTabletOpen); }
+	void OnToggleEvidenceFullscreen();
 	/** Esc or M: steps back out of the hint window or the settings screen first, then opens or shuts the menu */
 	void OnToggleMenu();
 

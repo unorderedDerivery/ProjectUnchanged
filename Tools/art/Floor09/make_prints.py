@@ -56,17 +56,8 @@ for line in lines:
 assert y <= 1360
 im.save(OUT/'T_F9_PostingRules.png')
 
-# Preserve the approved 2F plan, including the centered stairs and callout;
-# only replace the floor and room labels, matching the existing 3F/4F method.
-im=Image.open(PROJECT/'Tools/art/Floor02/ApprovedDetails/T_F2_DirectoryApproved.png').convert('RGB')
-d=ImageDraw.Draw(im); bg=im.getpixel((675,110)); green=(0,69,43)
-def replace(box,text,pos,size):
-    d.rectangle(box,fill=bg)
-    d.text(pos,text,font=ImageFont.truetype(bold,size),fill=green,anchor='lt')
-replace((185,53,283,129),'9F',(190,53),74)
-replace((344,55,612,132),'9층 안내도',(347,57),57)
-for x,y,n in [(265,172,901),(445,225,902),(210,538,903),(445,850,904),(265,906,905),(900,172,906),(718,225,907),(718,850,908),(900,906,909)]:
-    replace((x-3,y-3,x+55,y+32),str(n),(x,y),27)
+# Use the approved 9F plan with 2F's rotated, centered presentation.
+im=Image.open(OUT.parent/'reference/T_F9_DirectoryRotated.png').convert('RGB')
 im.save(OUT/'T_F9_Directory.png')
 manifest=[{'id':'EV-9-01','font_px':size,'raw_text':raw}]
 for i in range(1,4): manifest.append(print_note(f'EV-9-N{i}',f'N{i}'))

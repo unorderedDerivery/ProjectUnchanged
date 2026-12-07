@@ -2,7 +2,7 @@ import unreal,json
 from pathlib import Path
 O=Path(__file__).resolve().parent;D='/Game/Unchanged/Art/Floor02'
 tools=unreal.AssetToolsHelpers.get_asset_tools();lib=unreal.EditorAssetLibrary;ml=unreal.MaterialEditingLibrary
-task=unreal.AssetImportTask();task.filename=str(O/'T_F2_DirectoryApproved.png');task.destination_path=D+'/Textures';task.destination_name='T_F2_DirectoryApproved';task.automated=True;task.replace_existing=True;task.save=True
+task=unreal.AssetImportTask();task.filename=str(O/'T_F2_DirectoryRotated.png');task.destination_path=D+'/Textures';task.destination_name='T_F2_DirectoryApproved';task.automated=True;task.replace_existing=True;task.save=True
 tools.import_asset_tasks([task]);texture=unreal.load_asset(D+'/Textures/T_F2_DirectoryApproved');assert texture
 texture.set_editor_property('srgb',True);assert lib.save_loaded_asset(texture)
 for spec in json.loads((O/'materials.json').read_text()):

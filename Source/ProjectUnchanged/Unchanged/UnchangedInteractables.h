@@ -713,6 +713,10 @@ protected:
 
 	/** How long someone has stood in the open car */
 	float InsideSeconds = 0.0f;
+	/** A new boarding starts one automatic trip; arrivals must first leave and board again. */
+	bool bAutoDepartureArmed = true;
+	bool bAutoNoticeShown = false;
+	float AutoBoardingSeconds = 0.0f;
 	/** Day 14, floor 9: the door-open button was pressed when asked. The doors stand open a moment on an empty corridor,
 	 *  shut by themselves, and the car goes down; no button is heard until then */
 	bool bEscort = false;

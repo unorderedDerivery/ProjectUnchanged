@@ -33,6 +33,8 @@ public:
 
 	/** Autoplay: the floor chip the records, the notebook and the rulebook show */
 	bool CloseEvidenceMap();
+	/** Toggle the focused records page without changing its current selection. */
+	void ToggleEvidenceFullscreen();
 	void SetShownFloor(FName FloorId) { DraftFloor = FloorId; NotebookSignature = MAX_uint32; }
 
 	/** Autoplay: the place in the list of the record with this id; INDEX_NONE when it is not listed on the shown floor */
@@ -122,6 +124,8 @@ private:
 	TSharedRef<SWidget> MakeTasksPage();
 	TSharedRef<SWidget> MakeMessagesPage();
 	TSharedRef<SWidget> MakeEvidencePage();
+	bool IsEvidenceFullscreen() const;
+	bool bEvidenceFullscreen = false;
 	TSharedRef<SWidget> MakeEvidenceMapViewer();
 	void OpenEvidenceMap(int32 Floor);
 	int32 MapViewerFloor = 0;

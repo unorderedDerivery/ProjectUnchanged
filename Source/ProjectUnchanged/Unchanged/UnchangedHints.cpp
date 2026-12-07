@@ -437,7 +437,7 @@ namespace UnchangedHints
 		Add(TEXT("H7_SHORTCUT"), 7, TEXT("골목에 들어서다 다친다"),
 			TEXT("7층 계단 문 옆 13조의 지도."),
 			TEXT("들어선 길이 지도에 있는지. 바닥에 먼지가 있었는지."),
-			TEXT("13조의 지도에 없는 길로는 들어서지 않는다. 7층 동쪽 집들은 8층을 거쳐 간다."),
+			TEXT("13조의 지도에 없는 길로는 들어서지 않는다. 지도에 그려진 길을 따라간다."),
 			{ UnchangedRuleId::OffTheMap }, {});
 		Add(TEXT("H78_FAKES"), 7, TEXT("같은 서식의 다른 말"),
 			TEXT("벽의 보고마다 적힌 접수 번호와 조, 태블릿의 보고 접수 목록과 통행 기록."),

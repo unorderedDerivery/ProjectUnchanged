@@ -2,7 +2,9 @@ Floor 2 approved details (2026-11-24)
 
 Use build.py in Blender and import_assets.py in Unreal Python to rebuild these additions.
 The parent geometry.py supplies shared centimetre authoring helpers.
-The source PNG is the user-approved print and must remain unchanged.
+T_F2_DirectoryRotated.png is the approved 2F print used by both the wall and tablet.
+The central stair is centered schematically, approximately 1 m from its world position.
+Keep T_F2_DirectoryApproved.png as the original source used by the 9F print generator.
 The world mesh samples its paper region; Slate uses the full image, aspect-preserved.
 
 Mesh origins: cabinet centre at wall surface (+X faces corridor), directory centre.

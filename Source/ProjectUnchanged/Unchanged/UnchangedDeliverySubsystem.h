@@ -224,6 +224,8 @@ public:
 	void NoteInElevator(const FString& PlayerId, int32 CarFloor);
 	/** The door-open button, pressed in the car on floor 9: true when it was the answer to what was asked */
 	bool AcceptRide(const FString& PlayerId);
+	/** While a specific passenger has been asked to press Open, give them time to decide. */
+	bool HasPendingRideOffer(const FString& PlayerId) const { return F9RideOffered.Contains(PlayerId) && RodeDownWith.IsEmpty(); }
 	/** The car left this floor with the player in it */
 	void RideDeparted(const FString& PlayerId, int32 FromFloor);
 	/** The button was pressed: whatever was let in has come down too, and the game ends at the front door */

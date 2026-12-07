@@ -430,6 +430,7 @@ void AUnchangedPlayerController::SetupInputComponent()
 		{ TEXT("IA_Camera"), { EKeys::C }, &AUnchangedPlayerController::OnToggleCamera },
 		{ TEXT("IA_Shutter"), { EKeys::LeftMouseButton }, &AUnchangedPlayerController::OnShutter },
 		{ TEXT("IA_Tablet"), { EKeys::Tab }, &AUnchangedPlayerController::OnToggleTablet },
+		{ TEXT("IA_EvidenceFullscreen"), { EKeys::V }, &AUnchangedPlayerController::OnToggleEvidenceFullscreen },
 		{ TEXT("IA_Page1"), { EKeys::One }, &AUnchangedPlayerController::OnPage1 },
 		{ TEXT("IA_Page2"), { EKeys::Two }, &AUnchangedPlayerController::OnPage2 },
 		{ TEXT("IA_Page3"), { EKeys::Three }, &AUnchangedPlayerController::OnPage3 },
@@ -447,6 +448,7 @@ void AUnchangedPlayerController::SetupInputComponent()
 		// the tablet and the reader stop it too: what opens and closes them, and the tablet's pages, go on working
 		return Handler == &AUnchangedPlayerController::OnToggleMenu || Handler == &AUnchangedPlayerController::OnConfirm
 			|| Handler == &AUnchangedPlayerController::OnToggleTablet || Handler == &AUnchangedPlayerController::OnWaybill
+			|| Handler == &AUnchangedPlayerController::OnToggleEvidenceFullscreen
 			|| Handler == &AUnchangedPlayerController::OnPrimary
 			|| Handler == &AUnchangedPlayerController::OnPage1 || Handler == &AUnchangedPlayerController::OnPage2
 			|| Handler == &AUnchangedPlayerController::OnPage3 || Handler == &AUnchangedPlayerController::OnPage4
@@ -570,6 +572,14 @@ void AUnchangedPlayerController::AddPitchInput(float Val)
 {
 	if (bLookFromBotOnly) return;
 	Super::AddPitchInput(Val * UnchangedSettings::GetLookScale());
+}
+
+void AUnchangedPlayerController::OnToggleEvidenceFullscreen()
+{
+	if (IsTabletScreenReady() && !bMenuOpen && TabletPage == ETabletPage::Records && Hud.IsValid() && !Hud->GetFocusedTextEntry().IsValid())
+	{
+		Hud->ToggleEvidenceFullscreen();
+	}
 }
 
 void AUnchangedPlayerController::OnConfirm()

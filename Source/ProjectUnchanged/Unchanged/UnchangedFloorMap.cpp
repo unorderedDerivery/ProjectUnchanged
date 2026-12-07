@@ -93,6 +93,7 @@ const FSlateBrush* SUnchangedFloorMap::PrintFor(int32 Floor) const
 		: Floor == 4 ? TEXT("/Game/Unchanged/Art/Floor04/Textures/T_F4_Directory")
 		: Floor == 5 ? TEXT("/Game/Unchanged/Art/Floor05/Textures/T_F5_Directory")
 		: Floor == 6 ? TEXT("/Game/Unchanged/Art/Floor06/Textures/T_F6_Directory")
+		: Floor == 7 ? TEXT("/Game/Unchanged/Art/Floor78/Textures/T_F78_Map13_Readable")
 		: Floor == 9 ? TEXT("/Game/Unchanged/Art/Floor09/Textures/T_F9_Directory")
 		: nullptr;
 	UTexture2D* Texture = Path ? LoadObject<UTexture2D>(nullptr, Path) : nullptr;
@@ -149,16 +150,20 @@ int32 SUnchangedFloorMap::OnPaint(const FPaintArgs& Args, const FGeometry& Viewp
 	const FVector2D Span = Bounds.GetSize();
 	const float Scale = FMath::Min((Size.X - Margin * 2.0f) / Span.X, (Size.Y - Margin * 2.0f) / Span.Y);
 	const FVector2D Origin = (Size - Span * Scale) * 0.5f;
+	// Floor 10 uses the same top-down orientation as the printed lower-floor maps.
+	const bool bReverse = FloorNumber.Get() == 10;
 	const auto ToLocal = [&](const FVector2D& World)
 	{
-		return FVector2f(Origin.X + (World.X - Bounds.Min.X) * Scale, Origin.Y + (Bounds.Max.Y - World.Y) * Scale);
+		return bReverse
+			? FVector2f(Origin.X + (Bounds.Max.X - World.X) * Scale, Origin.Y + (Bounds.Max.Y - World.Y) * Scale)
+			: FVector2f(Origin.X + (World.X - Bounds.Min.X) * Scale, Origin.Y + (Bounds.Max.Y - World.Y) * Scale);
 	};
 
 	const FSlateBrush* White = FCoreStyle::Get().GetBrush("GenericWhiteBox");
 	const auto Fill = [&](const FBox2D& Rect, const FLinearColor& Color, int32 Layer)
 	{
-		const FVector2f TopLeft = ToLocal(FVector2D(Rect.Min.X, Rect.Max.Y));
-		const FVector2f BottomRight = ToLocal(FVector2D(Rect.Max.X, Rect.Min.Y));
+		const FVector2f TopLeft = ToLocal(bReverse ? FVector2D(Rect.Max.X, Rect.Max.Y) : FVector2D(Rect.Min.X, Rect.Max.Y));
+		const FVector2f BottomRight = ToLocal(bReverse ? FVector2D(Rect.Min.X, Rect.Min.Y) : FVector2D(Rect.Max.X, Rect.Min.Y));
 		FSlateDrawElement::MakeBox(OutDrawElements, Layer, AllottedGeometry.ToPaintGeometry(BottomRight - TopLeft, FSlateLayoutTransform(TopLeft)), White, ESlateDrawEffect::None, Color);
 	};
 
@@ -190,7 +195,7 @@ int32 SUnchangedFloorMap::OnPaint(const FPaintArgs& Args, const FGeometry& Viewp
 	{
 		const FVector2D Facing = FVector2D(FRotator(0.0f, Room.Yaw, 0.0f).Vector());
 		const FVector2f Door = ToLocal(Room.Location);
-		const FVector2f Away(-Facing.X, Facing.Y);
+		const FVector2f Away = bReverse ? FVector2f(Facing.X, Facing.Y) : FVector2f(-Facing.X, Facing.Y);
 		Write(FString::Printf(TEXT("%d%02d"), Floor, Room.Room), Door + Away * 19.0f, Font, Ink);
 	}
 

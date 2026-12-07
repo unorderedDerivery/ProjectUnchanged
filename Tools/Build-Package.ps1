@@ -28,6 +28,11 @@ $Game = Join-Path $Archive "Windows"
 $Zip = Join-Path $Root "Build\ProjectUnchanged-v$Version-Win64.zip"
 # Windows tar, not the one Git Bash may put first on PATH
 $Tar = Join-Path $env:SystemRoot "System32\tar.exe"
+$AppLocal = Join-Path $EngineDir "Engine\Binaries\ThirdParty\AppLocalDependencies"
+$VcRuntime = Join-Path $AppLocal "Win64\x64\Microsoft.VC.CRT"
+if (-not (Test-Path (Join-Path $VcRuntime "vcruntime140.dll"))) {
+    throw "Visual C++ app-local runtime not found: $VcRuntime"
+}
 
 if (-not $SkipBuild) {
     # only an editor on this copy locks its files; for one on another checkout, -NoHotReloadFromIDE skips the Live Coding check
@@ -37,10 +42,15 @@ if (-not $SkipBuild) {
     $Started = Get-Date
     & (Join-Path $EngineDir "Engine\Build\BatchFiles\RunUAT.bat") BuildCookRun `
         "-project=$Project" -noP4 -platform=Win64 "-clientconfig=$Config" `
-        -build -cook -stage -pak -iostore -prereqs -nodebuginfo -archive "-archivedirectory=$Archive" -utf8output -unattended -ubtargs=-NoHotReloadFromIDE
+        -build -cook -stage -pak -iostore -prereqs "-applocaldirectory=$AppLocal" -nodebuginfo -archive "-archivedirectory=$Archive" -utf8output -unattended -ubtargs=-NoHotReloadFromIDE
     if ($LASTEXITCODE -ne 0) { throw "BuildCookRun failed with exit code $LASTEXITCODE" }
     "Build took {0:n1} min" -f ((Get-Date) - $Started).TotalMinutes
 }
+
+# Also backfill older staged builds when -SkipBuild is used. The launcher may still request the redistributable.
+$GameBinaries = Join-Path $Game "ProjectUnchanged\Binaries\Win64"
+if (-not (Test-Path $GameBinaries)) { throw "Game binaries not found: $GameBinaries" }
+Copy-Item (Join-Path $VcRuntime "*.dll") $GameBinaries -Force
 
 Copy-Item (Join-Path $PSScriptRoot "package\README.txt") (Join-Path $Game "README.txt") -Force
 # CC BY sounds need their credit shipped with the game
@@ -54,6 +64,8 @@ $LlmTo = Join-Path $Game "ProjectUnchanged\LlmServer"
 if (Test-Path $LlmTo) { Remove-Item $LlmTo -Recurse -Force }
 New-Item -ItemType Directory (Join-Path $LlmTo "models") | Out-Null
 Copy-Item (Join-Path $LlmFrom "vulkan\llama-server.exe"), (Join-Path $LlmFrom "vulkan\*.dll"), (Join-Path $LlmFrom "vulkan\LICENSE*") $LlmTo
+# llama-server is a separate executable and loads DLLs from its own directory.
+Copy-Item (Join-Path $VcRuntime "*.dll") $LlmTo -Force
 Copy-Item (Join-Path $LlmFrom "models\$LlmModel") (Join-Path $LlmTo "models")
 "LLM: $LlmModel from $LlmFrom"
 

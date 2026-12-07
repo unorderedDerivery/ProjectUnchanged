@@ -25,13 +25,6 @@ for row in rows:
   y+=20
  name='T_F4_Note_'+suffix;im.save(tex/(name+'.png'));items.append({'id':row['Name'],'suffix':suffix,'texture':name,'material':'M_F4_Note_'+suffix,'name':'SM_F4_Note_'+suffix,'medium':row['Medium'],'font_px':size})
 (O/'prints.json').write_text(json.dumps(items,ensure_ascii=False,indent=2),encoding='utf-8')
-im=Image.open(O.parent/'Floor03/reference/T_F3_DirectoryApproved.png').convert('RGB');d=ImageDraw.Draw(im)
-# Re-label the already reviewed plan; do not add the off-plan room 410.
-bg=im.getpixel((675,110)); green=(0,69,43)
-def replace(box,text,pos,size):
- d.rectangle(box,fill=bg);f=ImageFont.truetype('C:/Windows/Fonts/malgunbd.ttf',size);d.text(pos,text,font=f,fill=green,anchor='lt')
-replace((185,53,283,129),'4F',(190,53),74)
-replace((344,55,612,132),'4층 안내도',(347,57),57)
-for x,y,n in [(265,172,401),(445,225,402),(210,538,403),(445,850,404),(265,906,405),(900,172,406),(718,225,407),(718,850,408),(900,906,409)]:
- replace((x-3,y-3,x+55,y+32),str(n),(x,y),27)
+# Keep the user-approved rotated plan; 410 is intentionally absent.
+im=Image.open(O/'reference/T_F4_DirectoryRotated.png').convert('RGB')
 im.save(tex/'T_F4_Directory.png');print('notes',len(items),'map',im.size)

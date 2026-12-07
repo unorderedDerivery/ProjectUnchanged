@@ -890,16 +890,23 @@ bool FUnchangedElevatorRulesTest::RunTest(const FString& Parameters)
 	FinishDay2(D);
 	TestEqual(TEXT("day 3"), D->GetCurrentDay(), 3);
 
-	// one of the day's first two arrivals at floor 3 rings twice; staying in and coming again rings once
-	TestEqual(TEXT("the lobby never rings twice"), D->ArriveByElevator(1), 1);
-	D->SetDoubleChimeChance(0.0f);
-	TestEqual(TEXT("the first arrival may ring once"), D->ArriveByElevator(3), 1);
-	TestEqual(TEXT("then the second rings twice, whatever the chance"), D->ArriveByElevator(3), 2);
-	TestEqual(TEXT("only once a day"), D->ArriveByElevator(3), 1);
-	D->StepOutOfElevator(P1, 3, 1);
+	// The revised schedule keeps the double chime for the first arrival on day 11, floor 7 only.
+	TestEqual(TEXT("day 3 has no double chime"), D->ArriveByElevator(3), 1);
+	TestEqual(TEXT("a later arrival on day 3 also rings once"), D->ArriveByElevator(3), 1);
+	D->DebugSkipToDay(P1, 11);
+	TestEqual(TEXT("day 11 reached"), D->GetCurrentDay(), 11);
+	TestEqual(TEXT("the lobby rings once"), D->ArriveByElevator(1), 1);
+	TestEqual(TEXT("another floor rings once"), D->ArriveByElevator(8), 1);
+	TestEqual(TEXT("day 11 first arrival at floor 7 rings twice"), D->ArriveByElevator(7), 2);
+	TestEqual(TEXT("remaining aboard and retrying rings once"), D->ArriveByElevator(7), 1);
+	TestEqual(TEXT("later arrivals ring once"), D->ArriveByElevator(7), 1);
+	D->StepOutOfElevator(P1, 7, 1);
 	TestEqual(TEXT("stepping out after one chime is safe"), D->GetFlowers(), 5);
-	D->StepOutOfElevator(P1, 3, 2);
+	D->StepOutOfElevator(P1, 7, 2);
 	TestEqual(TEXT("stepping out after two chimes harms"), D->GetFlowers(), 4);
+	D->DebugSkipToDay(P1, 12);
+	TestEqual(TEXT("day 12 reached"), D->GetCurrentDay(), 12);
+	TestEqual(TEXT("floor 7 rings once on day 12"), D->ArriveByElevator(7), 1);
 	return true;
 }
 
@@ -1613,25 +1620,25 @@ bool FUnchangedDoubleChimeRetryTest::RunTest(const FString& Parameters)
 		return false;
 	}
 
-	// from day 3 the car rings twice once a day, on the first or the second arrival at the day's floor. With the chance
-	// at nothing, it is always the second
-	FinishDay1(D);
-	FinishDay2(D);
-	TestEqual(TEXT("day 3 reached"), D->GetCurrentDay(), 3);
-	D->SetDoubleChimeChance(0.0f);
-	TestEqual(TEXT("first arrival rings once"), D->ArriveByElevator(3), 1);
-	TestEqual(TEXT("second arrival rings twice"), D->ArriveByElevator(3), 2);
-	TestEqual(TEXT("only once a day"), D->ArriveByElevator(3), 1);
-	TestNotEqual(TEXT("a save is the morning: today's ring is not in it"), D->MakeSave(P1).DoubleChimeDay, 3);
+	// A retry and a loaded morning both reset day 11's first-arrival event.
+	D->DebugSkipToDay(P1, 11);
+	TestEqual(TEXT("day 11 reached"), D->GetCurrentDay(), 11);
+	TestEqual(TEXT("first arrival rings twice"), D->ArriveByElevator(7), 2);
+	TestEqual(TEXT("second arrival rings once"), D->ArriveByElevator(7), 1);
+	const auto Morning = D->MakeSave(P1);
+	TestNotEqual(TEXT("a save is the morning: today's ring is not in it"), Morning.DoubleChimeDay, 11);
+	TestTrue(TEXT("the morning save loads"), D->ApplySave(Morning, P1));
+	TestEqual(TEXT("loaded morning: first arrival rings twice again"), D->ArriveByElevator(7), 2);
+	TestEqual(TEXT("loaded morning: next arrival rings once"), D->ArriveByElevator(7), 1);
 
-	// the last flower goes, and the day is started over: it rings the way a fresh day does
+	// A fatal step after the double chime restarts the whole day, including its first arrival.
 	D->DebugSetFlowers(1);
-	D->KnockDoor(P1, Door301);
+	D->StepOutOfElevator(P1, 7, 2);
 	TestTrue(TEXT("the last flower ends the day"), D->GetStage() == EUnchangedStage::Failed);
 	D->RetryDay(P1);
-	TestEqual(TEXT("still day 3"), D->GetCurrentDay(), 3);
-	TestEqual(TEXT("retried day: first arrival rings once"), D->ArriveByElevator(3), 1);
-	TestEqual(TEXT("retried day: second arrival rings twice again"), D->ArriveByElevator(3), 2);
+	TestEqual(TEXT("still day 11"), D->GetCurrentDay(), 11);
+	TestEqual(TEXT("retried day: first arrival rings twice again"), D->ArriveByElevator(7), 2);
+	TestEqual(TEXT("retried day: next arrival rings once"), D->ArriveByElevator(7), 1);
 	return true;
 }
 

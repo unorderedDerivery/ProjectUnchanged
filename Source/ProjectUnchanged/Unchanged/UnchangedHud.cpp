@@ -602,16 +602,24 @@ void SUnchangedHud::Construct(const FArguments& InArgs)
 		.VAlign(VAlign_Center)
 		[
 			SNew(SBox)
-			.WidthOverride(Px(900.0f))
-			.HeightOverride(Px(660.0f))
+			.WidthOverride_Lambda([this]()
+			{
+				const FVector2D Size = GetCachedGeometry().GetLocalSize();
+				return IsEvidenceFullscreen() && Size.X > 32.0f ? float(Size.X - 32.0f) : Px(900.0f);
+			})
+			.HeightOverride_Lambda([this]()
+			{
+				const FVector2D Size = GetCachedGeometry().GetLocalSize();
+				return IsEvidenceFullscreen() && Size.Y > 32.0f ? float(Size.Y - 32.0f) : Px(660.0f);
+			})
 			.Visibility(this, &SUnchangedHud::GetTabletVisibility)
 			[
 				SNew(SOverlay)
 				+ SOverlay::Slot()
 				[
 					SNew(SBorder)
-					.BorderImage(Box(Bezel, Px(40.0f), BezelEdge, 2.0f))
-					.Padding(Px(15.0f))
+					.BorderImage_Lambda([this]() { return IsEvidenceFullscreen() ? Box(Screen, 0.0f) : Box(Bezel, Px(40.0f), BezelEdge, 2.0f); })
+					.Padding_Lambda([this]() { return FMargin(IsEvidenceFullscreen() ? 0.0f : Px(15.0f)); })
 					[
 						SNew(SBorder)
 						.BorderImage(Box(Screen, Px(26.0f)))
@@ -623,18 +631,21 @@ void SUnchangedHud::Construct(const FArguments& InArgs)
 								SNew(SVerticalBox)
 								+ SVerticalBox::Slot().AutoHeight()
 								[
-									MakeStatusBar()
+									SNew(SBox).Visibility_Lambda([this]() { return IsEvidenceFullscreen() ? EVisibility::Collapsed : EVisibility::Visible; })
+									[ MakeStatusBar() ]
 								]
 								+ SVerticalBox::Slot().FillHeight(1.0f)
 								[
 									SNew(SHorizontalBox)
 									+ SHorizontalBox::Slot().AutoWidth()
 									[
-										MakeSidebar()
+										SNew(SBox).Visibility_Lambda([this]() { return IsEvidenceFullscreen() ? EVisibility::Collapsed : EVisibility::Visible; })
+										[ MakeSidebar() ]
 									]
 									+ SHorizontalBox::Slot().AutoWidth()
 									[
 										SNew(SBox).WidthOverride(1.0f)
+										.Visibility_Lambda([this]() { return IsEvidenceFullscreen() ? EVisibility::Collapsed : EVisibility::Visible; })
 										[
 											SNew(SImage).Image(WhiteBrush()).ColorAndOpacity(FLinearColor(1.0f, 1.0f, 1.0f, 0.06f))
 										]
@@ -2361,7 +2372,8 @@ TSharedRef<SWidget> SUnchangedHud::MakeControlsPage()
 		{ nullptr, TEXT("문서와 메모는 읽기만 해서는 남지 않습니다. 촬영한 것만 태블릿에 저장됩니다.") },
 		{ nullptr, nullptr },
 		{ TEXT("태블릿"), TEXT("Tab") },
-		{ TEXT("페이지"), TEXT("1  업무 · 2  증거 · 3  추론 · 4  규칙집 · 5  조작 · 6  메시지") },
+		{ TEXT("페이지"), TEXT("1 업무 · 2 메시지 · 3 증거 · 4 추론 · 5 규칙집 · 6 조작") },
+		{ TEXT("증거 화면 확대 · 복귀"), TEXT("V   (증거 페이지)") },
 		{ TEXT("증거"), TEXT("찍은 기록과 겪은 사례를 층별로 본다.") },
 		{ TEXT("추론"), TEXT("규칙을 적고 판정을 받는다. 적기는 Enter로 마친다.") },
 		{ TEXT("규칙집"), TEXT("증거와 추론에서 맞다고 본 것을 담으면 층별로 모인다.") },
@@ -2993,6 +3005,7 @@ TSharedRef<SWidget> SUnchangedHud::MakeKeepRow(FName FloorId, const FString& Sho
 		+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Center)
 		[
 			SNew(STextBlock).Font(UnchangedFont::Get("Regular", FontSize)).ColorAndOpacity(Ink).AutoWrapText(true)
+			.LineHeightPercentage(bOnPaper && IsEvidenceFullscreen() ? 1.35f : 1.0f)
 			.Text(FText::FromString(Shown))
 		]
 		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(12.0f, 0.0f, 0.0f, 0.0f)
@@ -3044,7 +3057,7 @@ TSharedRef<SWidget> SUnchangedHud::MakeEvidenceMapViewer()
 				+ SHorizontalBox::Slot().FillWidth(1).VAlign(VAlign_Center)
 				[
 					SNew(STextBlock).Font(PadFont("Bold", 16)).ColorAndOpacity(Text)
-					.Text_Lambda([this]() { return FText::Format(LOCTEXT("MapViewerFloor", "{0}층 안내도"), MapViewerFloor); })
+					.Text_Lambda([this]() { return MapViewerFloor == 7 ? LOCTEXT("MapViewerSeven", "7층 13조 약도") : FText::Format(LOCTEXT("MapViewerFloor", "{0}층 안내도"), MapViewerFloor); })
 				]
 				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
 				[ MakeClickable(LOCTEXT("MapMinus", "−"), [this]() { MapViewer->ChangeZoom(-1); }) ]
@@ -3070,6 +3083,18 @@ TSharedRef<SWidget> SUnchangedHud::MakeEvidenceMapViewer()
 				]
 			]
 		];
+}
+
+void SUnchangedHud::ToggleEvidenceFullscreen()
+{
+	bEvidenceFullscreen = !bEvidenceFullscreen;
+	NotebookSignature = 0;
+}
+
+bool SUnchangedHud::IsEvidenceFullscreen() const
+{
+	const AUnchangedPlayerController* PC = Controller.Get();
+	return bEvidenceFullscreen && PC && PC->IsTabletOpen() && PC->GetTabletPage() == ETabletPage::Records;
 }
 
 TSharedRef<SWidget> SUnchangedHud::MakeEvidencePage()
@@ -3111,6 +3136,30 @@ TSharedRef<SWidget> SUnchangedHud::MakeEvidencePage()
 							[
 								SNew(STextBlock).Font(PadFont("Bold", 11.0f)).ColorAndOpacity(Text)
 								.Text_Lambda([this]() { return bEvidenceOverview ? LOCTEXT("EvidenceSingleMode", "선택 보기") : LOCTEXT("EvidenceOverviewMode", "모아 보기"); })
+							]
+						]
+					]
+					+ SVerticalBox::Slot().AutoHeight().Padding(Px(2.0f), 0.0f, Px(4.0f), Px(8.0f))
+					[
+						SNew(SBorder).BorderImage(Box(Srgb(37, 104, 87), Px(8.0f), Tint, 1.5f))
+						.Padding(FMargin(Px(12.0f), Px(11.0f))).Cursor(EMouseCursor::Hand)
+						.OnMouseButtonDown_Lambda([this](const FGeometry&, const FPointerEvent& Event)
+						{
+							if (Event.GetEffectingButton() != EKeys::LeftMouseButton) return FReply::Unhandled();
+							ToggleEvidenceFullscreen();
+							return FReply::Handled();
+						})
+						[
+							SNew(SHorizontalBox)
+							+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Center)
+							[
+								SNew(STextBlock).Font(PadFont("Bold", 14.0f)).ColorAndOpacity(Text)
+								.Text_Lambda([this]() { return IsEvidenceFullscreen() ? LOCTEXT("EvidenceScreenRestore", "원래 크기") : LOCTEXT("EvidenceScreenExpand", "증거 화면 확대"); })
+							]
+							+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(Px(8.0f), 0, 0, 0)
+							[
+								SNew(SBorder).BorderImage(Box(Srgb(20, 56, 47), Px(4.0f), Tint, 1.0f)).Padding(FMargin(Px(7.0f), Px(3.0f)))
+								[ SNew(STextBlock).Font(PadFont("Bold", 13.0f)).ColorAndOpacity(Text).Text(LOCTEXT("EvidenceFullscreenKey", "V")) ]
 							]
 						]
 					]
@@ -3343,14 +3392,15 @@ void SUnchangedHud::RebuildEvidenceList()
 	const FText Kept = LOCTEXT("EvidenceKept", "담김");
 
 	// how wide a plan or a picture may be on the sheet, and on each of two sheets set side by side with the menu folded
-	const float SheetWidth = 590.0f;
-	const float PairWidth = 356.0f;
+	const float SheetWidth = IsEvidenceFullscreen() ? 850.0f : 590.0f;
+	const float PairWidth = IsEvidenceFullscreen() ? 500.0f : 356.0f;
 
-	const auto AddPlainTo = [](SVerticalBox& Into, const FString& Plain, int32 FontSize, float Bottom)
+	const auto AddPlainTo = [this](SVerticalBox& Into, const FString& Plain, int32 FontSize, float Bottom)
 	{
-		Into.AddSlot().AutoHeight().Padding(0.0f, 0.0f, 0.0f, Bottom)
+		Into.AddSlot().AutoHeight().Padding(0.0f, 0.0f, 0.0f, IsEvidenceFullscreen() ? Bottom * 1.5f : Bottom)
 		[
-			SNew(STextBlock).Font(UnchangedFont::Get("Regular", FontSize)).ColorAndOpacity(PaperInk).AutoWrapText(true).Text(FText::FromString(Plain))
+			SNew(STextBlock).Font(UnchangedFont::Get("Regular", IsEvidenceFullscreen() ? FMath::RoundToInt(FontSize * 1.25f) : FontSize)).ColorAndOpacity(PaperInk).AutoWrapText(true)
+			.LineHeightPercentage(IsEvidenceFullscreen() ? 1.35f : 1.0f).Text(FText::FromString(Plain))
 		];
 	};
 	// bKeepBlankLines: photos set side by side keep their empty lines, so the same line sits at the same height in each
@@ -3408,8 +3458,10 @@ void SUnchangedHud::RebuildEvidenceList()
 				: FString::Printf(TEXT("[%s]  %s  ·  작성자 표기: %s"), MediumName(E), *E.FoundAt, *E.ClaimedAuthor), 10, 2.0f);
 		}
 
-		if (E.Medium == EUnchangedEvidenceMedium::FloorMap)
+		const bool bThirteenMap = E.EvidenceId == FName(TEXT("EV-7-MAP"));
+		if (E.Medium == EUnchangedEvidenceMedium::FloorMap || bThirteenMap)
 		{
+			// The 13-team sketch is a photograph, but uses the same zoomable viewer as a directory.
 			// the plan draws itself to whatever room it is given
 			const FUnchangedFloorDefinition* Floor = Delivery->FindFloor(E.AppliesToFloor);
 			const int32 FloorNumber = Floor ? Floor->FloorNumber : 0;
@@ -3419,7 +3471,7 @@ void SUnchangedHud::RebuildEvidenceList()
 			];
 			Into.AddSlot().AutoHeight().HAlign(HAlign_Left).Padding(0.0f, 0.0f, 0.0f, 6.0f)
 			[
-				SNew(SBox).WidthOverride(Width).HeightOverride(Width * 400.0f / 620.0f)
+				SNew(SBox).WidthOverride(Width).HeightOverride(bThirteenMap ? Width : Width * 400.0f / 620.0f)
 				[
 					SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("NoBrush")).Padding(0)
 					.Cursor(EMouseCursor::Hand)
@@ -3434,7 +3486,7 @@ void SUnchangedHud::RebuildEvidenceList()
 			];
 		}
 
-		if (const FSlateBrush* Picture = GetEvidenceBrush(E.EvidenceId))
+		if (const FSlateBrush* Picture = bThirteenMap ? nullptr : GetEvidenceBrush(E.EvidenceId))
 		{
 			const FVector2f Size = Picture->GetImageSize();
 			const float Shown = FMath::Min(Width, Size.X);
@@ -3451,7 +3503,8 @@ void SUnchangedHud::RebuildEvidenceList()
 		// sits on a rule, a line that runs over onto a second one sits on two, and one empty rule follows the last.
 		// The rules run nearly to the sheet's edges. What was printed stays on plain paper
 		const bool bRuled = E.Medium == EUnchangedEvidenceMedium::HandNote || E.Medium == EUnchangedEvidenceMedium::TornPage;
-		const FSlateFontInfo LineFont = UnchangedFont::Get("Regular", 16);
+		const int32 RecordFontSize = IsEvidenceFullscreen() ? 20 : 16;
+		const FSlateFontInfo LineFont = UnchangedFont::Get("Regular", RecordFontSize);
 		const float LineHeight = FSlateApplication::Get().GetRenderer()->GetFontMeasureService()->GetMaxCharacterHeight(LineFont);
 		const float Pitch = LineHeight * RuledLineHeight;
 		const float Past = -Px(9.0f);
@@ -3487,9 +3540,9 @@ void SUnchangedHud::RebuildEvidenceList()
 				AddPlainTo(Into, Lines[i], 16, 7.0f);
 				continue;
 			}
-			Into.AddSlot().AutoHeight().Padding(0.0f, 0.0f, 0.0f, bRuled ? 0.0f : 7.0f)
+			Into.AddSlot().AutoHeight().Padding(0.0f, 0.0f, 0.0f, bRuled ? 0.0f : (IsEvidenceFullscreen() ? 10.5f : 7.0f))
 			[
-				MakeKeepRow(FloorId, Lines[i], Rule, E.ClaimedAuthor, Delivery->IsRuleKept(PlayerId, FloorId, Rule) ? Kept : Keep, 16, true, false)
+				MakeKeepRow(FloorId, Lines[i], Rule, E.ClaimedAuthor, Delivery->IsRuleKept(PlayerId, FloorId, Rule) ? Kept : Keep, RecordFontSize, true, false)
 			];
 			if (bRuled)
 			{

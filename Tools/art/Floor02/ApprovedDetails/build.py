@@ -5,9 +5,8 @@ import bpy, math, json, shutil
 from pathlib import Path
 O=Path(__file__).resolve().parent
 (O/'fbx').mkdir(exist_ok=True)
-source=O.parent/'concepts_lived_in/07_directory_clear_callout.png'
-if source.exists():shutil.copy2(source,O/'T_F2_DirectoryApproved.png')
-assert (O/'T_F2_DirectoryApproved.png').exists(), 'Approved source bitmap required'
+source=O/'T_F2_DirectoryRotated.png'
+assert source.exists(), 'Approved rotated directory bitmap required'
 bpy.ops.object.select_all(action='SELECT');bpy.ops.object.delete(use_global=False)
 S=bpy.context.scene;S.unit_settings.system='METRIC'
 M={};assets={};manifest=[];specs=[]
@@ -47,7 +46,7 @@ for z in [-h/2-1,h/2+1]:box(p,'UtilityHardware',(1.5,2.8,-w/2,w/2,z-1,z+1),.15)
 verts=[(.025,-w/200,-h/200),(.025,w/200,-h/200),(.025,w/200,h/200),(.025,-w/200,h/200)]
 me=bpy.data.meshes.new('DirectoryPaper');me.from_pydata(verts,[],[(0,1,2,3)]);me.update()
 o=bpy.data.objects.new('DirectoryPaper',me);bpy.context.collection.objects.link(o);o.data.materials.append(M['Directory'])
-im=bpy.data.images.load(str(O/'T_F2_DirectoryApproved.png'));iw,ih=im.size
+im=bpy.data.images.load(str(source));iw,ih=im.size
 uvs=[(35/iw,1-1081/ih),(1370/iw,1-1081/ih),(1370/iw,1-31/ih),(35/iw,1-31/ih)]
 u=me.uv_layers.new(name='UVMap')
 for i,pt in enumerate(uvs):u.data[i].uv=pt

@@ -2246,7 +2246,8 @@ void AUnchangedVilla::BuildLineFloor(int32 FloorNumber)
 		const FRotator DoorTurn(0.0f, bWest ? 0.0f : 180.0f, 0.0f);
 		for (int32 Side : { -1, 1 })
 		{
-			const FVector Offset = DoorTurn.RotateVector(FVector(5.5f, Side * 53.0f, 0.0f));
+			// Keep the white corner guard clear of the door frame face to avoid z-fighting.
+			const FVector Offset = DoorTurn.RotateVector(FVector(6.1f, Side * 53.0f, 0.0f));
 			UStaticMeshComponent* Guard = AddArt(TEXT("/Game/Unchanged/Art/Floor10/Meshes/SM_F10_CornerGuard"), Spot + Up + Offset, DoorTurn.Yaw, false);
 			if (Guard && Side > 0) Guard->SetRelativeScale3D(FVector(1.0f,-1.0f,1.0f));
 			LineDoorGuards.Add(Guard);
